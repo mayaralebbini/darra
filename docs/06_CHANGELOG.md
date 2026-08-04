@@ -147,3 +147,20 @@ Example versions:
 - Verified flutter analyze with no issues.
 - Verified all 8 Flutter tests passed.
 - Backend acceptance API integration remains pending.
+
+### MOB-07 Main Module Selection
+
+- Implemented the English-only Main Module Selection screen.
+- Added the Jam3ete and Rentals module cards.
+- Replaced Jam'iya and Associations with Jam3ete in user-facing UI.
+- Added an API-ready home summary provider.
+- Added loading, error, retry, refresh, and zero-summary states.
+- Added the shared DARRA application header.
+- Added Home, Wallet, Alerts, and Profile bottom navigation.
+- Added unread-notification badges.
+- Added StatefulShellRoute indexed-stack navigation.
+- Added placeholder destinations for screens pending approved designs.
+- Removed unsupported Darra Intelligence branding.
+- Verified flutter analyze with no issues.
+- Verified all 10 Flutter tests passed.
+- Backend home-summary integration remains pending.

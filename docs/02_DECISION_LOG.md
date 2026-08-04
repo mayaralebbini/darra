@@ -1,4 +1,4 @@
-﻿# DARRA Decision Log
+# DARRA Decision Log
 
 This document records the approved decisions for the DARRA project.
 
@@ -270,3 +270,18 @@ Approved sequence:
   - Use Jam3ete as the user-facing module name.
   - Do not make unsupported production security or legal commitments.
   - Clearly state that financial activity, cards, wallets, and payments are simulated.
+
+---
+
+## DEC-018 - Shared Mobile Application Shell
+
+- Date: 2026-08-04
+- Status: Approved
+- Decision:
+  - Protected mobile screens use a reusable DARRA application shell.
+  - The primary mobile navigation contains Home, Wallet, Alerts, and Profile.
+  - The shared header contains the DARRA logo, current title, notifications, and profile actions.
+  - No hamburger menu or navigation drawer is added.
+  - Secondary actions are placed under Profile and Settings.
+  - StatefulShellRoute.indexedStack preserves each main tab state.
+  - Deep workflow screens may use back navigation without the bottom navigation bar.
