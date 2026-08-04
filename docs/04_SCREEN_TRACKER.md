@@ -1,4 +1,4 @@
-﻿# DARRA Screen Tracker
+# DARRA Screen Tracker
 
 - Last Updated: 2026-08-04
 - Total Mobile Screens: 39
@@ -51,7 +51,7 @@ A screen is not considered completed until:
 | MOB-03 | Create Account | Approved | Yes | Temporary | Pending | Yes | API Pending |
 | MOB-04 | Forgot Password | Pending | No | No | No | No | Not Started |
 | MOB-05 | Reset Password | Pending | No | No | No | No | Not Started |
-| MOB-06 | Terms and Conditions | Pending | No | No | No | No | Not Started |
+| MOB-06 | Terms and Conditions | Approved | Yes | Temporary | Pending | Yes | API Pending |
 | MOB-07 | Main Module Selection | Pending | No | No | No | No | Not Started |
 | MOB-08 | Unified Wallet | Pending | No | No | No | No | Not Started |
 | MOB-09 | All Transactions | Pending | No | No | No | No | Not Started |
@@ -211,5 +211,4 @@ Main Module Selection:
 - flutter analyze completes with no issues.
 - Documentation is updated.
 - A Git commit is created.
-
 

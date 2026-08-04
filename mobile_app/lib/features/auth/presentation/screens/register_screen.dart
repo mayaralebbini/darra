@@ -1,6 +1,7 @@
 import 'package:darra_app/core/constants/app_assets.dart';
 import 'package:darra_app/core/constants/app_validation.dart';
 import 'package:darra_app/core/router/app_routes.dart';
+import 'package:darra_app/features/legal/data/legal_content.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -212,10 +213,19 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   }
 
   Future<void> _openLegalScreen({required String section}) async {
-    await context.push('${AppRoutes.terms}?section=$section&source=register');
+    final bool? accepted = await context.push<bool>(
+      '${AppRoutes.terms}?section=$section&source=register',
+    );
 
-    if (mounted) {
-      setState(() {});
+    if (!mounted) {
+      return;
+    }
+
+    if (accepted == true) {
+      setState(() {
+        _acceptedTerms = true;
+        _formError = null;
+      });
     }
   }
 
@@ -292,6 +302,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         'email': _emailController.text.trim().toLowerCase(),
         'password': _passwordController.text,
         'acceptedTerms': _acceptedTerms,
+        'termsVersion': LegalContent.termsVersion,
+        'termsAcceptedAt': DateTime.now().toUtc().toIso8601String(),
         'mockCardProfile': <String, Object>{
           'cardholderName': _fullNameController.text.trim(),
           'lastFourDigits': '8891',
@@ -875,7 +887,7 @@ class _MockPaymentCard extends StatelessWidget {
                           alignment: Alignment.centerLeft,
                           fit: BoxFit.scaleDown,
                           child: Text(
-                            '••••  ••••  ••••  8891',
+                            'â€¢â€¢â€¢â€¢  â€¢â€¢â€¢â€¢  â€¢â€¢â€¢â€¢  8891',
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 19,
@@ -944,7 +956,7 @@ class _MockPaymentCard extends StatelessWidget {
           const SizedBox(height: 16),
           const _ReadOnlyMockValue(
             label: 'Card Number',
-            value: '•••• •••• •••• 8891',
+            value: 'â€¢â€¢â€¢â€¢ â€¢â€¢â€¢â€¢ â€¢â€¢â€¢â€¢ 8891',
           ),
           const SizedBox(height: 12),
           const _ReadOnlyMockValue(label: 'Expiry', value: '12/28'),

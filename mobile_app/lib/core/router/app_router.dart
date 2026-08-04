@@ -2,6 +2,7 @@ import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/auth/presentation/screens/login_screen.dart';
 import 'package:darra_app/features/auth/presentation/screens/register_screen.dart';
 import 'package:darra_app/features/auth/presentation/screens/splash_screen.dart';
+import 'package:darra_app/features/legal/presentation/screens/terms_and_conditions_screen.dart';
 import 'package:darra_app/shared/widgets/feature_placeholder_screen.dart';
 import 'package:go_router/go_router.dart';
 
@@ -33,12 +34,11 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) {
         final String section = state.uri.queryParameters['section'] ?? 'terms';
 
-        return FeaturePlaceholderScreen(
-          title: section == 'privacy'
-              ? 'Privacy Policy'
-              : 'Terms and Conditions',
-          message:
-              'The approved legal content screen is pending implementation.',
+        final String source = state.uri.queryParameters['source'] ?? 'login';
+
+        return TermsAndConditionsScreen(
+          source: source,
+          initialSection: section,
         );
       },
     ),

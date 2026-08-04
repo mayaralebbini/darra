@@ -1,4 +1,4 @@
-﻿# DARRA Changelog
+# DARRA Changelog
 
 This document records the major approved changes and completed development milestones in the DARRA project.
 
@@ -132,3 +132,18 @@ Example versions:
 - Verified flutter analyze with no issues.
 - Verified 5 Flutter tests passed.
 - Backend registration integration remains pending.
+
+### MOB-06 Terms and Conditions
+
+- Implemented the English-only Terms and Conditions screen.
+- Added compact DARRA branding and back navigation.
+- Added training-environment and simulated-financial-activity notices.
+- Added Jam3ete, Rentals, mock wallet, payment-card, privacy, and account-access sections.
+- Added source-aware behavior for Registration, Login, and Settings.
+- Added Privacy Policy deep-link navigation.
+- Registration now receives the terms-acceptance result and preserves entered data.
+- Added loading, decline confirmation, and error states.
+- Removed the external decorative image and unsupported production legal claims.
+- Verified flutter analyze with no issues.
+- Verified all 8 Flutter tests passed.
+- Backend acceptance API integration remains pending.

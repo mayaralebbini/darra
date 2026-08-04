@@ -246,3 +246,27 @@ Approved sequence:
   - Privacy Policy opens the privacy section of MOB-06.
   - Registration form data must remain available when returning.
   - No separate Privacy Policy screen is added to the approved core screen count.
+
+---
+
+## DEC-017 - Source-Aware Terms and Conditions
+
+- Date: 2026-08-04
+- Status: Approved
+- Screen: MOB-06 Terms and Conditions
+- Decision:
+  - MOB-06 is reused from Registration, Login onboarding, and Settings.
+  - Registration acceptance returns a positive result to MOB-03 and preserves the registration draft.
+  - Login onboarding acceptance continues to MOB-07 Main Module Selection.
+  - Settings opens MOB-06 in read-only review mode.
+  - Privacy Policy opens the privacy section inside MOB-06.
+  - Terms acceptance must later record the terms version and acceptance timestamp.
+  - Static legal content is bundled with the Flutter application for offline readability.
+- Branding:
+  - Use a compact DARRA icon and English wordmark in the application bar.
+  - Do not use a large decorative brand block inside the legal content.
+- Content:
+  - English only.
+  - Use Jam3ete as the user-facing module name.
+  - Do not make unsupported production security or legal commitments.
+  - Clearly state that financial activity, cards, wallets, and payments are simulated.
