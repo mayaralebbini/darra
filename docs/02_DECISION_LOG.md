@@ -186,3 +186,34 @@ Approved sequence:
 - Initial Platform: Android
 - Decision: The first verified DARRA mobile build targets Android. Additional Flutter mobile platforms may be added later without changing the approved architecture.
 - Rule: The package name and application identifier must not be changed without a documented technical decision.
+
+---
+
+## DEC-013 - English-Only User Interface
+
+- Date: 2026-08-04
+- Status: Approved
+- Decision: All DARRA mobile and administration user interfaces are English-only.
+- Rule: Arabic text supplied in screen designs must be removed before implementation.
+- Scope:
+  - Titles
+  - Labels
+  - Placeholders
+  - Buttons
+  - Validation messages
+  - Success and error messages
+  - Empty states
+  - Dialogs
+  - Notifications
+- Branding Rule: Application screens use the icon-only DARRA logo or an English-only DARRA lockup.
+
+---
+
+## DEC-014 - User-Facing Module Names
+
+- Date: 2026-08-04
+- Status: Approved
+- Application Name: DARRA
+- Associations Module User-Facing Name: Jam3ete
+- Rentals Module User-Facing Name: Rentals
+- Rule: Internal code and database names may continue using the technical term Association.

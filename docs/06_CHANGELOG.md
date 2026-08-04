@@ -96,3 +96,19 @@ Example versions:
 - flutter analyze completed with no issues.
 - All Flutter foundation tests passed.
 - DARRA mobile foundation is ready for the first approved screen design.
+
+### MOB-02 Login
+
+- Implemented MOB-02 Login from the approved design.
+- Applied the English-only UI rule.
+- Added the approved DARRA icon.
+- Added email/mobile and password validation.
+- Added password visibility control.
+- Added Remember me.
+- Added Forgot Password and Create Account navigation.
+- Added loading and duplicate-submission protection.
+- Added temporary mock login navigation.
+- Added widget tests.
+- Verified flutter analyze with no issues.
+- Verified all Flutter tests passed.
+- Backend authentication integration remains pending.

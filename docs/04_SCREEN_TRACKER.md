@@ -47,7 +47,7 @@ A screen is not considered completed until:
 | ID | Screen | Design | UI | Mock Data | API | Tested | Status |
 |---|---|---|---|---|---|---|---|
 | MOB-01 | Splash Screen | Pending | No | No | No | No | Not Started |
-| MOB-02 | Login | Pending | No | No | No | No | Not Started |
+| MOB-02 | Login | Approved | Yes | Temporary | Pending | Yes | API Pending |
 | MOB-03 | Create Account | Pending | No | No | No | No | Not Started |
 | MOB-04 | Forgot Password | Pending | No | No | No | No | Not Started |
 | MOB-05 | Reset Password | Pending | No | No | No | No | Not Started |
@@ -211,3 +211,5 @@ Main Module Selection:
 - flutter analyze completes with no issues.
 - Documentation is updated.
 - A Git commit is created.
+
+

@@ -1,5 +1,7 @@
 import 'package:darra_app/core/router/app_routes.dart';
+import 'package:darra_app/features/auth/presentation/screens/login_screen.dart';
 import 'package:darra_app/features/auth/presentation/screens/splash_screen.dart';
+import 'package:darra_app/shared/widgets/feature_placeholder_screen.dart';
 import 'package:go_router/go_router.dart';
 
 final GoRouter appRouter = GoRouter(
@@ -8,6 +10,40 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: AppRoutes.splash,
       builder: (context, state) => const SplashScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.login,
+      builder: (context, state) => const LoginScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.register,
+      builder: (context, state) => const FeaturePlaceholderScreen(
+        title: 'Create Account',
+        message: 'The approved Create Account design will be implemented next.',
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.forgotPassword,
+      builder: (context, state) => const FeaturePlaceholderScreen(
+        title: 'Forgot Password',
+        message:
+            'The approved password-recovery design will be implemented later.',
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.terms,
+      builder: (context, state) => const FeaturePlaceholderScreen(
+        title: 'Terms and Conditions',
+        message:
+            'The approved Terms and Conditions design is pending implementation.',
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.modules,
+      builder: (context, state) => const FeaturePlaceholderScreen(
+        title: 'DARRA',
+        message: 'The Main Module Selection design is pending implementation.',
+      ),
     ),
   ],
 );

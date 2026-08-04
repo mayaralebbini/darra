@@ -1,0 +1,446 @@
+import 'package:darra_app/core/constants/app_assets.dart';
+import 'package:darra_app/core/constants/app_validation.dart';
+import 'package:darra_app/core/router/app_routes.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+class LoginScreen extends ConsumerStatefulWidget {
+  const LoginScreen({super.key});
+
+  @override
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends ConsumerState<LoginScreen> {
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final TextEditingController _identifierController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+  final FocusNode _identifierFocusNode = FocusNode();
+  final FocusNode _passwordFocusNode = FocusNode();
+
+  bool _obscurePassword = true;
+  bool _rememberMe = false;
+  bool _isLoading = false;
+  String? _formError;
+
+  bool get _isFormReady =>
+      _identifierController.text.trim().isNotEmpty &&
+      _passwordController.text.isNotEmpty &&
+      !_isLoading;
+
+  @override
+  void initState() {
+    super.initState();
+    _identifierController.addListener(_refreshFormState);
+    _passwordController.addListener(_refreshFormState);
+  }
+
+  void _refreshFormState() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  String? _validateIdentifier(String? value) {
+    final String identifier = value?.trim() ?? '';
+
+    if (identifier.isEmpty) {
+      return 'Enter your email or mobile number.';
+    }
+
+    if (identifier.contains('@')) {
+      final RegExp emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
+      if (!emailPattern.hasMatch(identifier)) {
+        return 'Enter a valid email address or mobile number.';
+      }
+
+      return null;
+    }
+
+    final String normalizedMobile = identifier.replaceAll(
+      RegExp(r'[\s\-\(\)]'),
+      '',
+    );
+
+    final String mobileDigits = normalizedMobile.startsWith('+')
+        ? normalizedMobile.substring(1)
+        : normalizedMobile;
+
+    final bool isValidMobile = RegExp(r'^\d{9,15}$').hasMatch(mobileDigits);
+
+    if (!isValidMobile) {
+      return 'Enter a valid email address or mobile number.';
+    }
+
+    return null;
+  }
+
+  String? _validatePassword(String? value) {
+    final String password = value ?? '';
+
+    if (password.isEmpty) {
+      return 'Enter your password.';
+    }
+
+    if (password.length < AppValidation.minimumPasswordLength) {
+      return 'Password must be at least '
+          '${AppValidation.minimumPasswordLength} characters.';
+    }
+
+    return null;
+  }
+
+  Future<void> _submit() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+
+    setState(() {
+      _formError = null;
+    });
+
+    final bool isValid = _formKey.currentState?.validate() ?? false;
+
+    if (!isValid || _isLoading) {
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      // Temporary mock transition.
+      // Replace with AuthRepository.login during backend integration.
+      await Future<void>.delayed(const Duration(milliseconds: 700));
+
+      if (!mounted) {
+        return;
+      }
+
+      context.go(AppRoutes.modules);
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        _formError =
+            'We could not load this information. '
+            'Check your connection and try again.';
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _identifierController
+      ..removeListener(_refreshFormState)
+      ..dispose();
+    _passwordController
+      ..removeListener(_refreshFormState)
+      ..dispose();
+    _identifierFocusNode.dispose();
+    _passwordFocusNode.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
+    final TextTheme textTheme = Theme.of(context).textTheme;
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF8F9FB),
+      body: SafeArea(
+        child: Stack(
+          children: <Widget>[
+            const Positioned(
+              left: -90,
+              bottom: -100,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Color(0x0D000666),
+                    shape: BoxShape.circle,
+                  ),
+                  child: SizedBox(width: 260, height: 260),
+                ),
+              ),
+            ),
+            LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints constraints) {
+                return SingleChildScrollView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 24,
+                  ),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight - 48,
+                    ),
+                    child: IntrinsicHeight(
+                      child: AutofillGroup(
+                        child: Form(
+                          key: _formKey,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: <Widget>[
+                              const SizedBox(height: 8),
+                              Center(
+                                child: Semantics(
+                                  label: 'DARRA logo',
+                                  image: true,
+                                  child: Image.asset(
+                                    AppAssets.iconLogo,
+                                    width: 92,
+                                    height: 92,
+                                    fit: BoxFit.contain,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 28),
+                              Text(
+                                'Welcome back',
+                                textAlign: TextAlign.center,
+                                style: textTheme.headlineMedium?.copyWith(
+                                  color: const Color(0xFF191C1E),
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              const SizedBox(height: 42),
+                              _FieldLabel(
+                                label: 'Email or Mobile Number',
+                                isFocused: _identifierFocusNode.hasFocus,
+                              ),
+                              const SizedBox(height: 8),
+                              TextFormField(
+                                controller: _identifierController,
+                                focusNode: _identifierFocusNode,
+                                autofillHints: const <String>[
+                                  AutofillHints.username,
+                                ],
+                                keyboardType: TextInputType.emailAddress,
+                                textInputAction: TextInputAction.next,
+                                autocorrect: false,
+                                enableSuggestions: false,
+                                validator: _validateIdentifier,
+                                onFieldSubmitted: (_) {
+                                  _passwordFocusNode.requestFocus();
+                                },
+                                onTapOutside: (_) {
+                                  FocusManager.instance.primaryFocus?.unfocus();
+                                },
+                                onChanged: (_) {
+                                  if (_formError != null) {
+                                    setState(() {
+                                      _formError = null;
+                                    });
+                                  }
+                                },
+                                decoration: const InputDecoration(
+                                  hintText: 'Enter your email or mobile number',
+                                ),
+                              ),
+                              const SizedBox(height: 24),
+                              _FieldLabel(
+                                label: 'Password',
+                                isFocused: _passwordFocusNode.hasFocus,
+                              ),
+                              const SizedBox(height: 8),
+                              TextFormField(
+                                controller: _passwordController,
+                                focusNode: _passwordFocusNode,
+                                autofillHints: const <String>[
+                                  AutofillHints.password,
+                                ],
+                                obscureText: _obscurePassword,
+                                textInputAction: TextInputAction.done,
+                                autocorrect: false,
+                                enableSuggestions: false,
+                                validator: _validatePassword,
+                                onFieldSubmitted: (_) {
+                                  if (_isFormReady) {
+                                    _submit();
+                                  }
+                                },
+                                onTapOutside: (_) {
+                                  FocusManager.instance.primaryFocus?.unfocus();
+                                },
+                                onChanged: (_) {
+                                  if (_formError != null) {
+                                    setState(() {
+                                      _formError = null;
+                                    });
+                                  }
+                                },
+                                decoration: InputDecoration(
+                                  hintText: 'Enter your password',
+                                  suffixIcon: IconButton(
+                                    tooltip: _obscurePassword
+                                        ? 'Show password'
+                                        : 'Hide password',
+                                    onPressed: () {
+                                      setState(() {
+                                        _obscurePassword = !_obscurePassword;
+                                      });
+                                    },
+                                    icon: Icon(
+                                      _obscurePassword
+                                          ? Icons.visibility_outlined
+                                          : Icons.visibility_off_outlined,
+                                      color: const Color(0xFF454652),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Row(
+                                children: <Widget>[
+                                  Checkbox(
+                                    value: _rememberMe,
+                                    onChanged: _isLoading
+                                        ? null
+                                        : (bool? value) {
+                                            setState(() {
+                                              _rememberMe = value ?? false;
+                                            });
+                                          },
+                                  ),
+                                  Expanded(
+                                    child: InkWell(
+                                      borderRadius: BorderRadius.circular(6),
+                                      onTap: _isLoading
+                                          ? null
+                                          : () {
+                                              setState(() {
+                                                _rememberMe = !_rememberMe;
+                                              });
+                                            },
+                                      child: const Padding(
+                                        padding: EdgeInsets.symmetric(
+                                          vertical: 10,
+                                        ),
+                                        child: Text('Remember me'),
+                                      ),
+                                    ),
+                                  ),
+                                  TextButton(
+                                    onPressed: _isLoading
+                                        ? null
+                                        : () {
+                                            context.push(
+                                              AppRoutes.forgotPassword,
+                                            );
+                                          },
+                                    child: const Text('Forgot Password?'),
+                                  ),
+                                ],
+                              ),
+                              if (_formError != null) ...<Widget>[
+                                const SizedBox(height: 8),
+                                Semantics(
+                                  liveRegion: true,
+                                  child: Text(
+                                    _formError!,
+                                    style: textTheme.bodyMedium?.copyWith(
+                                      color: colors.error,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                              const SizedBox(height: 22),
+                              SizedBox(
+                                height: 56,
+                                child: FilledButton(
+                                  onPressed: _isFormReady ? _submit : null,
+                                  child: _isLoading
+                                      ? const SizedBox(
+                                          width: 24,
+                                          height: 24,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2.4,
+                                            color: Colors.white,
+                                          ),
+                                        )
+                                      : const Text('Log In'),
+                                ),
+                              ),
+                              const SizedBox(height: 32),
+                              const Divider(),
+                              const Spacer(),
+                              const SizedBox(height: 26),
+                              Wrap(
+                                alignment: WrapAlignment.center,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: <Widget>[
+                                  Text(
+                                    "Don't have an account?",
+                                    style: textTheme.bodyLarge?.copyWith(
+                                      color: const Color(0xFF454652),
+                                    ),
+                                  ),
+                                  TextButton(
+                                    onPressed: _isLoading
+                                        ? null
+                                        : () {
+                                            context.push(AppRoutes.register);
+                                          },
+                                    child: const Text('Create Account'),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              Text(
+                                'Training mode: all data and activity '
+                                'are simulated.',
+                                textAlign: TextAlign.center,
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: const Color(0xFF767683),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FieldLabel extends StatelessWidget {
+  const _FieldLabel({required this.label, required this.isFocused});
+
+  final String label;
+  final bool isFocused;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedDefaultTextStyle(
+      duration: const Duration(milliseconds: 180),
+      style: Theme.of(context).textTheme.labelLarge!.copyWith(
+        color: isFocused
+            ? Theme.of(context).colorScheme.primary
+            : const Color(0xFF454652),
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.4,
+      ),
+      child: Text(label.toUpperCase()),
+    );
+  }
+}
