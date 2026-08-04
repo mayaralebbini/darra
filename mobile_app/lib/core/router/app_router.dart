@@ -1,4 +1,5 @@
 import 'package:darra_app/core/router/app_routes.dart';
+import 'package:darra_app/features/associations/presentation/screens/jam3ete_details_screen.dart';
 import 'package:darra_app/features/associations/presentation/screens/jam3ete_home_screen.dart';
 import 'package:darra_app/features/associations/presentation/screens/public_jam3ete_screen.dart';
 import 'package:darra_app/features/auth/presentation/screens/login_screen.dart';
@@ -44,9 +45,11 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: AppRoutes.terms,
       builder: (BuildContext context, GoRouterState state) {
-        final String section = state.uri.queryParameters['section'] ?? 'terms';
+        final String section =
+            state.uri.queryParameters['section'] ?? 'terms';
 
-        final String source = state.uri.queryParameters['source'] ?? 'login';
+        final String source =
+            state.uri.queryParameters['source'] ?? 'login';
 
         return TermsAndConditionsScreen(
           source: source,
@@ -55,26 +58,33 @@ final GoRouter appRouter = GoRouter(
       },
     ),
     StatefulShellRoute.indexedStack(
-      builder:
-          (
-            BuildContext context,
-            GoRouterState state,
-            StatefulNavigationShell navigationShell,
-          ) {
-            return DarraAppShell(navigationShell: navigationShell);
-          },
+      builder: (
+        BuildContext context,
+        GoRouterState state,
+        StatefulNavigationShell navigationShell,
+      ) {
+        return DarraAppShell(
+          navigationShell: navigationShell,
+        );
+      },
       branches: <StatefulShellBranch>[
         StatefulShellBranch(
           routes: <RouteBase>[
             GoRoute(
               path: AppRoutes.modules,
-              builder: (BuildContext context, GoRouterState state) {
+              builder: (
+                BuildContext context,
+                GoRouterState state,
+              ) {
                 return const MainModuleSelectionScreen();
               },
               routes: <RouteBase>[
                 GoRoute(
                   path: 'rentals',
-                  builder: (BuildContext context, GoRouterState state) {
+                  builder: (
+                    BuildContext context,
+                    GoRouterState state,
+                  ) {
                     return const _ShellPlaceholderScreen(
                       icon: Icons.real_estate_agent_outlined,
                       title: 'Rentals',
@@ -88,19 +98,28 @@ final GoRouter appRouter = GoRouter(
             ),
             GoRoute(
               path: AppRoutes.associations,
-              builder: (BuildContext context, GoRouterState state) {
+              builder: (
+                BuildContext context,
+                GoRouterState state,
+              ) {
                 return const Jam3eteHomeScreen();
               },
               routes: <RouteBase>[
                 GoRoute(
                   path: 'public',
-                  builder: (BuildContext context, GoRouterState state) {
+                  builder: (
+                    BuildContext context,
+                    GoRouterState state,
+                  ) {
                     return const PublicJam3eteScreen();
                   },
                 ),
                 GoRoute(
                   path: 'join-code',
-                  builder: (BuildContext context, GoRouterState state) {
+                  builder: (
+                    BuildContext context,
+                    GoRouterState state,
+                  ) {
                     return const _ShellPlaceholderScreen(
                       icon: Icons.key_outlined,
                       title: 'Join by Code',
@@ -111,7 +130,10 @@ final GoRouter appRouter = GoRouter(
                 ),
                 GoRoute(
                   path: 'create',
-                  builder: (BuildContext context, GoRouterState state) {
+                  builder: (
+                    BuildContext context,
+                    GoRouterState state,
+                  ) {
                     return const _ShellPlaceholderScreen(
                       icon: Icons.add_circle_outline,
                       title: 'Create Jam3ete',
@@ -122,45 +144,60 @@ final GoRouter appRouter = GoRouter(
                 ),
                 GoRoute(
                   path: 'invitations',
-                  builder: (BuildContext context, GoRouterState state) {
+                  builder: (
+                    BuildContext context,
+                    GoRouterState state,
+                  ) {
                     return const _ShellPlaceholderScreen(
                       icon: Icons.mail_outline,
                       title: 'Invitations',
                       message:
-                          'The Jam3ete Invitations screen is pending implementation.',
+                          'The Jam3ete Invitations screen is pending '
+                          'implementation.',
                     );
                   },
                 ),
                 GoRoute(
                   path: 'join-requests/:requestId',
-                  builder: (BuildContext context, GoRouterState state) {
+                  builder: (
+                    BuildContext context,
+                    GoRouterState state,
+                  ) {
                     return const _ShellPlaceholderScreen(
                       icon: Icons.person_add_alt_1_outlined,
                       title: 'Review Join Request',
                       message:
-                          'The Join Request review screen is pending implementation.',
+                          'The Join Request review screen is pending '
+                          'implementation.',
                     );
                   },
                 ),
                 GoRoute(
                   path: ':associationId',
-                  builder: (BuildContext context, GoRouterState state) {
-                    return const _ShellPlaceholderScreen(
-                      icon: Icons.groups_2_outlined,
-                      title: 'Jam3ete Details',
-                      message:
-                          'The Jam3ete Details screen is pending implementation.',
+                  builder: (
+                    BuildContext context,
+                    GoRouterState state,
+                  ) {
+                    final String associationId =
+                        state.pathParameters['associationId']!;
+
+                    return Jam3eteDetailsScreen(
+                      associationId: associationId,
                     );
                   },
                   routes: <RouteBase>[
                     GoRoute(
                       path: 'manage',
-                      builder: (BuildContext context, GoRouterState state) {
+                      builder: (
+                        BuildContext context,
+                        GoRouterState state,
+                      ) {
                         return const _ShellPlaceholderScreen(
                           icon: Icons.settings_outlined,
                           title: 'Manage Jam3ete',
                           message:
-                              'The Jam3ete management screen is pending implementation.',
+                              'The Jam3ete management screen is pending '
+                              'implementation.',
                         );
                       },
                     ),
@@ -174,7 +211,10 @@ final GoRouter appRouter = GoRouter(
           routes: <RouteBase>[
             GoRoute(
               path: AppRoutes.wallet,
-              builder: (BuildContext context, GoRouterState state) {
+              builder: (
+                BuildContext context,
+                GoRouterState state,
+              ) {
                 return const _ShellPlaceholderScreen(
                   icon: Icons.account_balance_wallet_outlined,
                   title: 'Wallet',
@@ -189,7 +229,10 @@ final GoRouter appRouter = GoRouter(
           routes: <RouteBase>[
             GoRoute(
               path: AppRoutes.alerts,
-              builder: (BuildContext context, GoRouterState state) {
+              builder: (
+                BuildContext context,
+                GoRouterState state,
+              ) {
                 return const _ShellPlaceholderScreen(
                   icon: Icons.notifications_outlined,
                   title: 'Alerts',
@@ -204,11 +247,15 @@ final GoRouter appRouter = GoRouter(
           routes: <RouteBase>[
             GoRoute(
               path: AppRoutes.profile,
-              builder: (BuildContext context, GoRouterState state) {
+              builder: (
+                BuildContext context,
+                GoRouterState state,
+              ) {
                 return const _ShellPlaceholderScreen(
                   icon: Icons.person_outline_rounded,
                   title: 'Profile',
-                  message: 'The Profile screen is pending implementation.',
+                  message:
+                      'The Profile screen is pending implementation.',
                 );
               },
             ),
@@ -217,7 +264,10 @@ final GoRouter appRouter = GoRouter(
       ],
     ),
   ],
-  errorBuilder: (BuildContext context, GoRouterState state) {
+  errorBuilder: (
+    BuildContext context,
+    GoRouterState state,
+  ) {
     return const FeaturePlaceholderScreen(
       title: 'Page Not Found',
       message: 'The requested page could not be found.',
@@ -247,7 +297,11 @@ class _ShellPlaceholderScreen extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Icon(icon, size: 60, color: theme.colorScheme.primary),
+              Icon(
+                icon,
+                size: 60,
+                color: theme.colorScheme.primary,
+              ),
               const SizedBox(height: 20),
               Text(
                 title,

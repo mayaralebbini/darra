@@ -319,3 +319,24 @@ Approved sequence:
   - Join requests require owner approval through ASC-11.
   - The screen reuses the shared DARRA application shell.
   - Temporary Riverpod data is used until the NestJS endpoint is approved.
+
+---
+
+## DEC-021 - Shared Jam3ete Details and Mock Data Source
+
+- Date: 2026-08-04
+- Status: Approved
+- Decision:
+  - ASC-03 is the shared Jam3ete Details screen.
+  - The technical route is `/associations/:associationId`.
+  - The visible action depends on the current-user relationship and Jam3ete lifecycle status.
+  - Applicants select the requested number of shares only.
+  - Applicants do not select receiving turns.
+  - Receiving turns are assigned later by the Jam3ete owner.
+  - Public membership requires owner approval.
+  - Duplicate headers and bottom navigation from designer references are not implemented.
+  - External profile photographs and unapproved verification badges are not used.
+  - Unapproved fees and real-wallet verification rules are removed.
+  - ASC-02 and ASC-03 use a shared `AssociationMockCatalog` until the Repository and NestJS APIs are implemented.
+  - The backend remains the source of truth for permissions, capacity, relationships, requests, invitations, audit records, and notifications.
+  - User-facing terminology uses Jam3ete while internal code and backend naming may use Association.

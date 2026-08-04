@@ -1,4 +1,4 @@
-﻿# DARRA API Contracts
+# DARRA API Contracts
 
 - Last Updated: 2026-08-04
 - Status: Initial Structure
@@ -100,8 +100,87 @@ Status: Not defined yet.
 
 ### Associations
 
-Status: Not defined yet.
+Status: Draft contract approved for mobile implementation. Backend implementation is pending.
 
+#### Public Jam3ete Directory
+
+```http
+GET /api/associations?visibility=PUBLIC
+```
+
+Returns public Jam3ete summaries including:
+
+- `id`
+- `name`
+- `ownerName`
+- `visibility`
+- `status`
+- `monthlyContribution`
+- `startDate`
+- `totalShares`
+- `filledShares`
+- `availableShares`
+
+#### Jam3ete Details
+
+```http
+GET /api/associations/:associationId
+```
+
+Returns group details, current-user relationship, pending-request information, invitation information, and backend-calculated permissions.
+
+Expected permission fields:
+
+- `canRequestToJoin`
+- `canCancelJoinRequest`
+- `canOpenManagement`
+- `canAcceptInvitation`
+- `canRejectInvitation`
+
+#### Submit Join Request
+
+```http
+POST /api/associations/:associationId/join-requests
+```
+
+Request body:
+
+```json
+{
+  "requestedShares": 2
+}
+```
+
+The applicant must not submit a receiving turn. Receiving turns are assigned later by the Jam3ete owner.
+
+Expected responses:
+
+- `201 Created`: Request created.
+- `400 Bad Request`: Invalid requested-share count.
+- `401 Unauthorized`: Authentication required.
+- `403 Forbidden`: Join request is not permitted.
+- `404 Not Found`: Jam3ete group does not exist.
+- `409 Conflict`: Duplicate request, closed group, or insufficient capacity.
+
+#### Cancel Join Request
+
+```http
+PATCH /api/association-join-requests/:requestId/cancel
+```
+
+#### Accept Invitation
+
+```http
+POST /api/association-invitations/:invitationId/accept
+```
+
+#### Reject Invitation
+
+```http
+POST /api/association-invitations/:invitationId/reject
+```
+
+The backend is the source of truth for lifecycle transitions, permissions, capacity checks, membership creation, audit records, and notifications.
 ### Rentals
 
 Status: Not defined yet.

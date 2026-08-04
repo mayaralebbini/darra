@@ -198,11 +198,37 @@ Example versions:
 - Added explicit filled-share and available-share information.
 - Added loading skeletons, empty states, error handling, Retry, and pull-to-refresh.
 - Added dynamic future training dates.
-- Added navigation from public group cards to ASC-03 placeholders.
+- Added navigation from public group cards to ASC-03 Jam3ete Details.
 - Updated the shared application shell for route-aware titles and back behavior.
 - Replaced the Public Jam3ete placeholder in the router.
 - Preserved the rule that public join requests require owner approval.
 - Verified flutter analyze with no issues.
 - Verified ASC-02 with 3 passing widget tests.
 - Verified the complete Flutter suite with 15 passing tests.
+- Backend API integration remains pending.
+
+---
+
+### ASC-03 Jam3ete Details
+
+- Implemented the shared Jam3ete Details screen.
+- Added `/associations/:associationId` route integration.
+- Connected ASC-02 public cards to the real details screen.
+- Added visibility, lifecycle status, filling progress, contribution, receiving amount, duration, start date, capacity, and approved-member information.
+- Added conditions and description display.
+- Added Guest, Pending Requester, Owner, Member, and Invited relationship states.
+- Added the share-selection bottom sheet.
+- Enforced share selection between one and the available capacity.
+- Preserved the rule that applicants cannot select receiving turns.
+- Added simulated join-request submission and cancellation.
+- Added simulated invitation acceptance and rejection.
+- Added full-capacity and joining-disabled states.
+- Added loading, Retry, pull-to-refresh, and not-found handling.
+- Removed duplicate navigation, external member images, unapproved badges, fees, and real-wallet requirements from the designer reference.
+- Added `AssociationMockCatalog` as the shared temporary data source for ASC-02 and ASC-03.
+- Prepared providers for future Repository and NestJS API integration.
+- Verified `flutter analyze` with no issues.
+- Verified ASC-02 with 3 passing tests.
+- Verified ASC-03 with 4 passing tests.
+- Verified the complete Flutter suite with 19 passing tests.
 - Backend API integration remains pending.
