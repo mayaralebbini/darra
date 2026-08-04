@@ -1,0 +1,69 @@
+﻿# ========================================
+# DARRA Root Git Ignore
+# ========================================
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# IDE and editor files
+.idea/
+.vscode/
+.cursor/
+*.iml
+*.code-workspace
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.keystore
+*.jks
+
+# Flutter and Dart
+**/.dart_tool/
+**/.packages
+**/.pub/
+**/build/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/android/local.properties
+**/android/key.properties
+**/ios/Flutter/ephemeral/
+
+# Node.js, NestJS, and Next.js
+**/node_modules/
+**/dist/
+**/.next/
+**/out/
+**/.turbo/
+**/.nestjs/
+**/.vercel/
+**/coverage/
+**/.nyc_output/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Database local files and dumps
+*.sql.gz
+*.dump
+*.backup
+*.sqlite
+*.sqlite3
+
+# Generated reports
+reports/generated/
+test-results/

@@ -1,0 +1,188 @@
+﻿# DARRA Decision Log
+
+This document records the approved decisions for the DARRA project.
+
+No approved decision may be changed silently. Any change must be added as a new decision with its reason and date.
+
+---
+
+## DEC-001 - Project Name
+
+- Date: 2026-08-04
+- Status: Approved
+- Decision: The official project and product name is DARRA.
+- Previous Name: JAMEYTE
+- Rule: Use DARRA consistently in documentation, code, screen titles, routes, messages, and future discussions.
+
+---
+
+## DEC-002 - Project Type
+
+- Date: 2026-08-04
+- Status: Approved
+- Decision: DARRA is a training full-stack application.
+- Scope: All users, associations, rental contracts, cards, balances, payments, deductions, credits, and transactions are simulated.
+- Excluded: Real banking, real payment processing, legal e-signature, OTP, SMS verification, and government identity integration.
+
+---
+
+## DEC-003 - Approved Technology Stack
+
+- Date: 2026-08-04
+- Status: Approved
+
+### Mobile
+- Flutter
+- Dart
+- Riverpod
+- go_router
+- Dio
+- flutter_secure_storage
+
+### Backend
+- Node.js
+- NestJS
+- TypeScript
+- REST API
+- Swagger / OpenAPI
+
+### Database
+- PostgreSQL
+- Prisma ORM
+- Prisma Migrate
+
+### Administration Portal
+- Next.js
+- React
+- TypeScript
+- Tailwind CSS
+- shadcn/ui
+
+### Authentication
+- JWT
+- USER role
+- ADMIN role
+
+- Excluded: Supabase and Firebase as the main backend or database.
+
+---
+
+## DEC-004 - New Project Codebase
+
+- Date: 2026-08-04
+- Status: Approved
+- Decision: DARRA will be created as a completely new project from scratch.
+- Rule: The old associations-platform mobile project will not be continued.
+- Reason: The old project was used for learning and experimentation.
+
+---
+
+## DEC-005 - Project Location
+
+- Date: 2026-08-04
+- Status: Approved
+- Decision: The official project location is:
+
+D:\Development\Projects\darra
+
+- Rule: Install tools, SDKs, databases, emulators, and project files on drive D whenever possible.
+
+---
+
+## DEC-006 - Development Method
+
+- Date: 2026-08-04
+- Status: Approved
+- Decision: Development will proceed in small verified groups.
+
+Approved sequence:
+
+1. Select a small group of mobile screens.
+2. Review and approve their designs.
+3. Analyze fields, actions, navigation, states, and validation.
+4. Implement the Flutter UI using a backend-ready architecture.
+5. Test on the Android Emulator.
+6. Run flutter analyze.
+7. Install or verify the required backend tools.
+8. Build the related database and backend features.
+9. Connect the mobile screens to the real API.
+10. Test the complete workflow.
+11. Update documentation and create a Git commit.
+12. Move to the next screen group.
+
+---
+
+## DEC-007 - Technical Responsibilities
+
+- Date: 2026-08-04
+- Status: Approved
+- Decision:
+  - The user acts as Product Owner and approves requirements, behavior, and designs.
+  - ChatGPT acts as Technical Lead and helps analyze, plan, structure, implement, review, and test the project.
+- Rule: Code must not be provided without considering architecture, future backend integration, validation, states, permissions, and maintainability.
+
+---
+
+## DEC-008 - Official Project References
+
+- Date: 2026-08-04
+- Status: Approved
+- Decision: The files inside the project docs directory and Git history are the official project references.
+- ChatGPT project sources are supporting copies used for continuity and review.
+- Rule: If the copies differ, the latest approved version stored in the project repository is authoritative.
+
+---
+
+## DEC-009 - Approved Screen Scope
+
+- Date: 2026-08-04
+- Status: Approved
+- Mobile Application: 39 screens
+- Administration Portal: 7 screens
+- Total Core Scope: 46 screens
+- Optional rental administration screens remain excluded until formally approved.
+
+---
+
+## DEC-010 - Architecture Authority
+
+- Date: 2026-08-04
+- Status: Approved
+- Decision:
+  - Flutter and Next.js communicate through the NestJS REST API.
+  - Prisma communicates with PostgreSQL.
+  - Flutter and Next.js must not connect directly to PostgreSQL.
+  - The backend is authoritative for permissions, calculations, validation, and status transitions.
+
+---
+
+## DEC-011 - Official Brand Logo
+
+- Date: 2026-08-04
+- Status: Approved
+- Decision: The official DARRA logo is the geometric interlocking-circle and house symbol.
+- English Wordmark: DARRA
+- Arabic Wordmark: دارّة
+- Arabic Spelling Rule: The Arabic name must include the shadda on the letter ر.
+- Usage:
+  - Flutter application
+  - Splash screen
+  - Authentication screens
+  - Application icon
+  - Next.js Administration Portal
+  - Project documentation
+  - Future brand materials
+- Rule: The logo geometry, spelling, and proportions must not be changed without a new approved branding decision.
+
+---
+
+## DEC-012 - Flutter Project Identity
+
+- Date: 2026-08-04
+- Status: Approved
+- Project Directory: D:\Development\Projects\darra\mobile_app
+- Dart Package Name: darra_app
+- Android Application ID: com.darra.darra_app
+- Initial Platform: Android
+- Decision: The first verified DARRA mobile build targets Android. Additional Flutter mobile platforms may be added later without changing the approved architecture.
+- Rule: The package name and application identifier must not be changed without a documented technical decision.
