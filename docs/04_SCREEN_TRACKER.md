@@ -48,7 +48,7 @@ A screen is not considered completed until:
 |---|---|---|---|---|---|---|---|
 | MOB-01 | Splash Screen | Pending | No | No | No | No | Not Started |
 | MOB-02 | Login | Approved | Yes | Temporary | Pending | Yes | API Pending |
-| MOB-03 | Create Account | Pending | No | No | No | No | Not Started |
+| MOB-03 | Create Account | Approved | Yes | Temporary | Pending | Yes | API Pending |
 | MOB-04 | Forgot Password | Pending | No | No | No | No | Not Started |
 | MOB-05 | Reset Password | Pending | No | No | No | No | Not Started |
 | MOB-06 | Terms and Conditions | Pending | No | No | No | No | Not Started |

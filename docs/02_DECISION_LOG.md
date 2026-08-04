@@ -217,3 +217,32 @@ Approved sequence:
 - Associations Module User-Facing Name: Jam3ete
 - Rentals Module User-Facing Name: Rentals
 - Rule: Internal code and database names may continue using the technical term Association.
+
+---
+
+## DEC-015 - Automatically Generated Mock Payment Card
+
+- Date: 2026-08-04
+- Status: Approved
+- Screen: MOB-03 Create Account
+- Decision:
+  - Registration creates a simulated payment-card profile automatically.
+  - The mock cardholder name is derived from the registered full name.
+  - Only masked card information may be displayed.
+  - CVV/CVC must never be requested, displayed, submitted, logged, or stored.
+  - Users must never enter real payment-card information.
+- Reason:
+  - DARRA is a training project with simulated financial activity only.
+  - The registration design must remain safe and clearly distinguish mock data from real payment data.
+
+---
+
+## DEC-016 - Registration Terms and Privacy Navigation
+
+- Date: 2026-08-04
+- Status: Approved
+- Decision:
+  - Terms and Conditions opens MOB-06.
+  - Privacy Policy opens the privacy section of MOB-06.
+  - Registration form data must remain available when returning.
+  - No separate Privacy Policy screen is added to the approved core screen count.

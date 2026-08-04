@@ -112,3 +112,23 @@ Example versions:
 - Verified flutter analyze with no issues.
 - Verified all Flutter tests passed.
 - Backend authentication integration remains pending.
+
+### MOB-03 Create Account
+
+- Implemented MOB-03 Create Account from the approved design.
+- Applied the English-only UI rule.
+- Replaced the design icon with the approved DARRA icon.
+- Removed the misleading multi-step indicator.
+- Added personal-information and credential validation.
+- Added country-code and mobile-number input.
+- Added password and confirm-password visibility controls.
+- Added an automatically generated simulated payment card.
+- Removed CVV/CVC collection completely.
+- Added mock-data safety notice.
+- Added Terms and Conditions and Privacy Policy navigation.
+- Added unsaved-registration confirmation.
+- Added temporary mock registration success navigation.
+- Added widget tests.
+- Verified flutter analyze with no issues.
+- Verified 5 Flutter tests passed.
+- Backend registration integration remains pending.
