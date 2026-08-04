@@ -162,8 +162,8 @@ Approved sequence:
 - Status: Approved
 - Decision: The official DARRA logo is the geometric interlocking-circle and house symbol.
 - English Wordmark: DARRA
-- Arabic Wordmark: دارّة
-- Arabic Spelling Rule: The Arabic name must include the shadda on the letter ر.
+- Arabic Wordmark: Ø¯Ø§Ø±Ù‘Ø©
+- Arabic Spelling Rule: The Arabic name must include the shadda on the letter Ø±.
 - Usage:
   - Flutter application
   - Splash screen
@@ -285,3 +285,18 @@ Approved sequence:
   - Secondary actions are placed under Profile and Settings.
   - StatefulShellRoute.indexedStack preserves each main tab state.
   - Deep workflow screens may use back navigation without the bottom navigation bar.
+
+---
+
+## DEC-019 - Jam3ete User-Facing Naming and Routing
+
+- Date: 2026-08-04
+- Status: Approved
+- Decision:
+  - The user-facing module name is Jam3ete.
+  - Internal code and backend naming may use Associations.
+  - The module root route is `/associations`.
+  - Jam'iya and Associations Home must not appear in user-facing UI.
+  - ASC-01 uses the shared DARRA application shell.
+  - Invitation and join-request decisions require opening their review screens.
+  - The Flutter screen uses temporary simulated provider data until the NestJS API contract is approved.

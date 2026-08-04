@@ -164,3 +164,23 @@ Example versions:
 - Verified flutter analyze with no issues.
 - Verified all 10 Flutter tests passed.
 - Backend home-summary integration remains pending.
+
+---
+
+### ASC-01 Jam3ete Home
+
+- Implemented the Jam3ete module home screen.
+- Added Created, Joined, and Pending group tabs.
+- Added group summary counts.
+- Added Browse Public, Join by Code, Create Jam3ete, and Invitations quick actions.
+- Added role-aware Jam3ete group cards.
+- Added contribution, start-date, share-progress, status, and next-action information.
+- Added invitation and owner join-request attention cards.
+- Added loading, error, retry, empty, and pull-to-refresh states.
+- Added temporary Riverpod simulated data provider.
+- Added `/associations` route hierarchy and placeholder destinations.
+- Preserved Jam3ete as the visible product label and Associations as the internal module name.
+- Verified English-only Flutter content.
+- Verified flutter analyze with no issues.
+- Verified all 12 Flutter tests passed.
+- Backend API integration remains pending.
