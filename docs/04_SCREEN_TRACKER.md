@@ -71,7 +71,7 @@ A screen is not considered completed until:
 | ID | Screen | Design | UI | Mock Data | API | Tested | Status |
 |---|---|---|---|---|---|---|---|
 | ASC-01 | Jam3ete Home | Approved | Yes | Temporary | Pending | Yes | API Pending |
-| ASC-02 | Public Associations | Pending | No | No | No | No | Not Started |
+| ASC-02 | Public Jam3ete | Approved | Yes | Temporary | Pending | Yes | API Pending |
 | ASC-03 | Association Details | Pending | No | No | No | No | Not Started |
 | ASC-04 | Join Using Association Code | Pending | No | No | No | No | Not Started |
 | ASC-05 | Create Association | Pending | No | No | No | No | Not Started |

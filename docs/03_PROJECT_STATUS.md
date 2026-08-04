@@ -2,7 +2,7 @@
 
 - Last Updated: 2026-08-04 10:10 +03:00
 - Project Location: D:\Development\Projects\darra
-- Overall Status: ASC-01 Jam3ete Home implemented and tested
+- Overall Status: ASC-02 Public Jam3ete implemented and tested
 
 ---
 

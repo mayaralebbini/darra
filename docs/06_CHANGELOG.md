@@ -184,3 +184,25 @@ Example versions:
 - Verified flutter analyze with no issues.
 - Verified all 12 Flutter tests passed.
 - Backend API integration remains pending.
+
+---
+
+### ASC-02 Public Jam3ete
+
+- Implemented the Public Jam3ete browsing screen.
+- Added group-name and owner-name search.
+- Added All, Open, Starting Soon, and Few Shares Left quick filters.
+- Added lifecycle, date-range, and available-share detailed filters.
+- Added a reusable filter modal bottom sheet.
+- Added public group cards with owner, status, contribution, start date, and share capacity.
+- Added explicit filled-share and available-share information.
+- Added loading skeletons, empty states, error handling, Retry, and pull-to-refresh.
+- Added dynamic future training dates.
+- Added navigation from public group cards to ASC-03 placeholders.
+- Updated the shared application shell for route-aware titles and back behavior.
+- Replaced the Public Jam3ete placeholder in the router.
+- Preserved the rule that public join requests require owner approval.
+- Verified flutter analyze with no issues.
+- Verified ASC-02 with 3 passing widget tests.
+- Verified the complete Flutter suite with 15 passing tests.
+- Backend API integration remains pending.

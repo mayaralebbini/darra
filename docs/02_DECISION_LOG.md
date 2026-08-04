@@ -162,8 +162,8 @@ Approved sequence:
 - Status: Approved
 - Decision: The official DARRA logo is the geometric interlocking-circle and house symbol.
 - English Wordmark: DARRA
-- Arabic Wordmark: Ø¯Ø§Ø±Ù‘Ø©
-- Arabic Spelling Rule: The Arabic name must include the shadda on the letter Ø±.
+- Arabic Wordmark: Ã˜Â¯Ã˜Â§Ã˜Â±Ã™â€˜Ã˜Â©
+- Arabic Spelling Rule: The Arabic name must include the shadda on the letter Ã˜Â±.
 - Usage:
   - Flutter application
   - Splash screen
@@ -300,3 +300,22 @@ Approved sequence:
   - ASC-01 uses the shared DARRA application shell.
   - Invitation and join-request decisions require opening their review screens.
   - The Flutter screen uses temporary simulated provider data until the NestJS API contract is approved.
+
+---
+
+## DEC-020 - Public Jam3ete Browsing and Join Entry
+
+- Date: 2026-08-04
+- Status: Approved
+- Decision:
+  - ASC-02 is the public Jam3ete browsing screen.
+  - The technical route is `/associations/public`.
+  - Visible user-facing terminology uses Jam3ete.
+  - Search supports group name and safe owner display name only.
+  - Quick filters are All, Open, Starting Soon, and Few Shares Left.
+  - Detailed filters use a reusable modal bottom sheet.
+  - A public group card opens ASC-03 Jam3ete Details.
+  - The public list never creates automatic membership.
+  - Join requests require owner approval through ASC-11.
+  - The screen reuses the shared DARRA application shell.
+  - Temporary Riverpod data is used until the NestJS endpoint is approved.
