@@ -1,6 +1,8 @@
 import 'package:darra_app/core/router/app_routes.dart';
+import 'package:darra_app/features/associations/presentation/screens/create_jam3ete_screen.dart';
 import 'package:darra_app/features/associations/presentation/screens/jam3ete_details_screen.dart';
 import 'package:darra_app/features/associations/presentation/screens/jam3ete_home_screen.dart';
+import 'package:darra_app/features/associations/presentation/screens/join_by_code_screen.dart';
 import 'package:darra_app/features/associations/presentation/screens/public_jam3ete_screen.dart';
 import 'package:darra_app/features/auth/presentation/screens/login_screen.dart';
 import 'package:darra_app/features/auth/presentation/screens/register_screen.dart';
@@ -11,7 +13,6 @@ import 'package:darra_app/shared/navigation/darra_app_shell.dart';
 import 'package:darra_app/shared/widgets/feature_placeholder_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:darra_app/features/associations/presentation/screens/join_by_code_screen.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: AppRoutes.splash,
@@ -100,7 +101,6 @@ final GoRouter appRouter = GoRouter(
                     return const PublicJam3eteScreen();
                   },
                 ),
-
                 GoRoute(
                   path: 'join-code',
                   builder: (BuildContext context, GoRouterState state) {
@@ -110,13 +110,22 @@ final GoRouter appRouter = GoRouter(
                 GoRoute(
                   path: 'create',
                   builder: (BuildContext context, GoRouterState state) {
-                    return const _ShellPlaceholderScreen(
-                      icon: Icons.add_circle_outline,
-                      title: 'Create Jam3ete',
-                      message:
-                          'The Create Jam3ete screen is pending implementation.',
-                    );
+                    return const CreateJam3eteScreen();
                   },
+                  routes: <RouteBase>[
+                    GoRoute(
+                      path: 'review',
+                      builder: (BuildContext context, GoRouterState state) {
+                        return const _ShellPlaceholderScreen(
+                          icon: Icons.fact_check_outlined,
+                          title: 'Review Jam3ete',
+                          message:
+                              'ASC-06 Review Jam3ete is pending '
+                              'implementation.',
+                        );
+                      },
+                    ),
+                  ],
                 ),
                 GoRoute(
                   path: 'invitations',
@@ -178,7 +187,8 @@ final GoRouter appRouter = GoRouter(
                   icon: Icons.account_balance_wallet_outlined,
                   title: 'Wallet',
                   message:
-                      'The Unified Wallet screen is pending implementation.',
+                      'The Unified Wallet screen is pending '
+                      'implementation.',
                 );
               },
             ),
@@ -193,7 +203,8 @@ final GoRouter appRouter = GoRouter(
                   icon: Icons.notifications_outlined,
                   title: 'Alerts',
                   message:
-                      'The Notifications screen is pending implementation.',
+                      'The Notifications screen is pending '
+                      'implementation.',
                 );
               },
             ),

@@ -345,3 +345,41 @@ Approved sequence:
   - Current validation codes and responses are temporary mock data used for development and automated testing.
   - The future NestJS backend remains authoritative for code validity, expiration, usage, eligibility, available shares, duplicate requests, join-request creation, and code consumption.
   - The expected validation endpoint is `POST /api/associations/join-codes/validate`.
+
+
+  ## DEC-023 - Jam3ete Creation Draft and Review Workflow
+
+- Date: 2026-08-05
+- Status: Approved
+- Decision:
+  - ASC-05 is the official Create Jam3ete screen.
+  - The technical route is `/associations/create`.
+  - ASC-06 is the official Review Jam3ete screen.
+  - The review route is `/associations/create/review`.
+  - ASC-05 collects and validates the creation information but does not create the Jam3ete.
+  - Final creation must occur only after explicit confirmation from ASC-06.
+  - Creation information is stored temporarily in `jam3eteCreationDraftProvider`.
+  - The draft is preserved when the user returns from ASC-06 to ASC-05 for editing.
+  - Leaving ASC-05 after entering information requires a discard-confirmation dialog.
+  - Discarding the draft resets all creation information.
+  - User-facing terminology uses Jam3ete, while internal code and backend naming may use Association.
+  - The supported visibility types are Public and Private.
+  - Public Jam3ete groups may appear in the public directory, but joining still requires owner approval.
+  - Private Jam3ete groups remain hidden from the public directory and are accessed through a valid code or invitation.
+  - Monthly Cycles is read-only and always equals Total Shares.
+  - Monthly Contribution per Share is calculated as Monthly Receiving Amount divided by Total Shares.
+  - Client-side financial calculations are previews only and must be recalculated by the backend.
+  - The owner must select one specific Owner Receiving Turn during creation.
+  - The `Any Turn` option is not supported.
+  - Applicants and invited members do not select their own receiving turns.
+  - Remaining receiving turns are assigned later by the Jam3ete owner.
+  - Description and Conditions are stored as separate fields.
+  - The planned start date is required and must be in the future.
+  - Reaching the planned start date does not automatically activate an incomplete Jam3ete.
+  - The current training implementation supports between 2 and 50 shares.
+  - Duplicate designer headers and bottom navigation are not implemented inside ASC-05.
+  - ASC-05 uses the shared `DarraAppShell` and approved reusable components.
+  - All financial activity remains simulated and no real payment information is collected.
+  - The expected creation endpoint is `POST /api/associations`.
+  - The creation request must be sent from ASC-06 only.
+  - The NestJS backend remains authoritative for validation, financial precision, capacity, owner membership, receiving-turn reservation, lifecycle status, private-code generation, database transactions, audit records, and duplicate-submission protection.

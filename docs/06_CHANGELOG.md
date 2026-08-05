@@ -232,3 +232,36 @@ Example versions:
 - Verified ASC-04 with 5 passing tests.
 - Verified the complete Flutter suite with 24 passing tests.
 - Backend API integration remains pending.
+
+
+### ASC-05 Create Jam3ete
+
+- Implemented the Create Jam3ete screen.
+- Added `/associations/create` route integration.
+- Added the temporary `/associations/create/review` route for ASC-06.
+- Replaced the previous Create Jam3ete placeholder with the implemented screen.
+- Added a shared Riverpod creation-draft provider.
+- Added draft preservation when navigating to ASC-06 and returning for editing.
+- Added discard confirmation when leaving an edited creation draft.
+- Added Jam3ete Name validation.
+- Added Public and Private visibility selection with contextual descriptions.
+- Added Monthly Receiving Amount input with monetary validation.
+- Added Total Shares controls with a supported range from 2 to 50.
+- Added read-only Monthly Cycles calculated from Total Shares.
+- Added automatic Monthly Contribution per Share calculation.
+- Added a future-only Start Date picker.
+- Added dynamic Owner Receiving Turn selection based on Total Shares.
+- Preserved the rule that applicants do not select their own receiving turns.
+- Separated Description and Conditions into independent fields.
+- Added client-side validation messages for all required fields.
+- Added a training-mode notice for simulated financial activity.
+- Added reusable Jam3ete Type, Share Count, and Contribution Summary components.
+- Ensured Review Jam3ete validates and preserves the draft without creating a database record.
+- Documented that final creation must occur from ASC-06 only.
+- Added the draft `POST /api/associations` contract.
+- Documented the required backend creation transaction.
+- Added 5 widget tests for initial values, calculations, visibility selection, validation, and draft preservation.
+- Verified ASC-05 with 5 passing tests.
+- Verified the complete Flutter suite with 29 passing tests.
+- Verified `flutter analyze` with no issues.
+- Backend API integration remains pending.
