@@ -383,3 +383,31 @@ Approved sequence:
   - The expected creation endpoint is `POST /api/associations`.
   - The creation request must be sent from ASC-06 only.
   - The NestJS backend remains authoritative for validation, financial precision, capacity, owner membership, receiving-turn reservation, lifecycle status, private-code generation, database transactions, audit records, and duplicate-submission protection.
+## DEC-024 - Review Jam3ete Submission and Creation States
+
+- Date: 2026-08-05
+- Status: Approved
+- Decision:
+  - ASC-06 is a review-only screen and does not allow direct field editing.
+  - Selecting Edit returns the user to ASC-05 while preserving the complete creation draft.
+  - ASC-06 reads creation information from `jam3eteCreationDraftProvider`.
+  - Missing and invalid drafts must display dedicated recovery states.
+  - Confirm & Create is the only action that starts the Jam3ete creation request.
+  - The creation request is managed through `jam3eteCreationProvider`.
+  - `jam3eteCreationExecutorProvider` separates the screen from the mock or future API implementation.
+  - Duplicate submissions are prevented while a creation request is in progress.
+  - Edit, Confirm, and normal back navigation are disabled during submission.
+  - Retry is available only for retryable network, server, or unexpected failures.
+  - Invalid-draft and conflict failures require returning to ASC-05 for review.
+  - Creation failures must preserve the complete creation draft.
+  - Successful creation returns a `Jam3eteCreationResult`.
+  - Successful creation navigates to `/associations/create/success`.
+  - ASC-07 is responsible for displaying creation success and sharing options.
+  - ASC-06 must not display an embedded success overlay.
+  - The visible status before creation is `READY FOR REVIEW`, not `Ready to Launch`.
+  - Smart Contract wording is not used because the project does not implement blockchain or smart contracts.
+  - The owner receiving position is displayed as `Turn N`.
+  - Mobile financial calculations are display previews only.
+  - The backend remains authoritative for validation, financial calculations, identifiers, lifecycle status, capacity, private access, and transaction integrity.
+  - The future backend must provide server-side duplicate-request protection through an idempotency key or equivalent mechanism.
+  - All current creation activity and financial information remain simulated for training purposes.

@@ -265,3 +265,45 @@ Example versions:
 - Verified the complete Flutter suite with 29 passing tests.
 - Verified `flutter analyze` with no issues.
 - Backend API integration remains pending.
+
+
+### ASC-06 Review Jam3ete
+
+- Implemented the Review Jam3ete screen.
+- Replaced the temporary `/associations/create/review` placeholder with the completed ASC-06 screen.
+- Added the temporary `/associations/create/success` route for ASC-07.
+- Added complete review of the draft created in ASC-05.
+- Displayed Jam3ete name, visibility, receiving amount, total shares, monthly cycles, start date, owner receiving turn, description, and conditions.
+- Added the Monthly Contribution per Share calculation summary.
+- Added Public and Private visibility badges and descriptions.
+- Added the `READY FOR REVIEW` state.
+- Confirmed that no Jam3ete is created before final submission.
+- Added Edit behavior that returns to ASC-05 while preserving the complete creation draft.
+- Added dedicated missing-draft and invalid-draft recovery states.
+- Added the `Jam3eteCreationResult` domain model.
+- Added creation lifecycle and private-access result models.
+- Added the `jam3eteCreationProvider` submission-state provider.
+- Added the `jam3eteCreationExecutorProvider` abstraction.
+- Added Idle, Creating, Success, and Failure submission states.
+- Added prevention of duplicate mobile submissions while creation is in progress.
+- Disabled Edit, Confirm, and normal back navigation during submission.
+- Added loading feedback with `Creating Jam3ete...`.
+- Added retryable Network, Server, and Unexpected failure states.
+- Added non-retryable Invalid Draft and Conflict failure states.
+- Preserved the complete creation draft after all creation failures.
+- Added a reusable creation-error card with Edit Draft and Try Again actions.
+- Added a temporary mock creation executor.
+- Added navigation to ASC-07 after successful creation.
+- Passed the complete `Jam3eteCreationResult` to the success route.
+- Removed the design’s embedded success overlay.
+- Removed unsupported Smart Contract wording.
+- Added a training-mode notice for simulated financial activity.
+- Updated the `POST /api/associations` contract.
+- Added request-header documentation for JWT authentication and idempotency.
+- Added successful response, private-access, failure-mapping, and transaction details.
+- Documented backend responsibility for financial calculations, identifiers, capacity, lifecycle status, and duplicate-submission protection.
+- Added 6 ASC-06 widget tests.
+- Verified ASC-06 with 6 passing tests.
+- Verified the complete Flutter suite with 35 passing tests.
+- Verified `flutter analyze` with no issues.
+- Backend API integration remains pending.

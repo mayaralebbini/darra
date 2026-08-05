@@ -1,4 +1,4 @@
-# DARRA Screen Tracker
+﻿# DARRA Screen Tracker
 
 - Last Updated: 2026-08-04
 - Total Mobile Screens: 39
@@ -75,8 +75,8 @@ A screen is not considered completed until:
 | ASC-03 | Jam3ete Details | Approved | Yes | Temporary | Pending | Yes | API Pending |
 | ASC-04 | Join by Code | Approved | Yes | Temporary | Pending | Yes | API Pending |
 | ASC-05 | Create Jam3ete | Approved | Yes | Temporary Draft | Pending | Yes | API Pending |
-| ASC-06 | Review Association | Pending | No | No | No | No | Not Started |
-| ASC-07 | Association Created and Share | Pending | No | No | No | No | Not Started |
+| ASC-06 | Review Jam3ete | Approved | Yes | Riverpod Draft + Mock Executor | Pending | Yes | API Pending |
+| ASC-07 | Jam3ete Created & Share | Pending | No | No | No | No | Not Started |
 | ASC-08 | Association Management | Pending | No | No | No | No | Not Started |
 | ASC-09 | Members and Shares | Pending | No | No | No | No | Not Started |
 | ASC-10 | Receiving Schedule | Pending | No | No | No | No | Not Started |

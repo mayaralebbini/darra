@@ -1,7 +1,7 @@
 # DARRA API Contracts
 
-- Last Updated: 2026-08-04
-- Status: Initial Structure
+- Last Updated: 2026-08-05
+- Status: Draft Contracts Approved for Current Mobile Scope
 - Backend: NestJS REST API
 - Consumers:
   - Flutter Mobile Application
@@ -13,51 +13,98 @@
 
 This document defines the official API contracts used between:
 
-- Flutter and NestJS
-- Next.js and NestJS
-- NestJS business services
+- Flutter Mobile Application and NestJS
+- Next.js Administration Portal and NestJS
+- NestJS controllers, services, and repositories
 
-No screen may assume an undocumented request or response structure.
+No screen may assume an undocumented API path, request field, response field, validation rule, permission, or status transition.
+
+The NestJS backend is the authoritative source for business rules, permissions, calculations, lifecycle transitions, and persisted data.
 
 ---
 
 ## 2. General API Rules
 
-- Base API path: /api
+- Base API path: `/api`
 - Data format: JSON
 - Authentication: JWT Bearer Token
-- Roles:
-  - USER
-  - ADMIN
-- The backend validates permissions and object-level access.
+- Supported roles:
+  - `USER`
+  - `ADMIN`
+- Protected endpoints require a valid access token.
+- The backend validates role permissions and object-level access.
+- The backend must not trust client-calculated values.
 - Duplicate submissions must be prevented.
-- Dates use ISO 8601 format.
-- Monetary values use JOD and are simulated only.
+- Dates and timestamps use ISO 8601 format.
+- Monetary values use JOD.
+- All financial activity is simulated in the current training project.
+- Flutter and Next.js must access PostgreSQL only through the NestJS REST API.
+- Prisma is the only approved application data-access layer for PostgreSQL.
+- Sensitive internal errors must not be exposed to API consumers.
 
 ---
 
 ## 3. Standard Success Response
 
-Example:
+Successful responses use the following structure:
 
+```json
 {
   "success": true,
+  "code": "OPERATION_COMPLETED",
   "message": "Operation completed successfully.",
   "data": {}
 }
+```
+
+### Success Response Fields
+
+| Field | Type | Description |
+|---|---|---|
+| `success` | Boolean | Always `true` for successful responses |
+| `code` | String | Stable machine-readable result code |
+| `message` | String | User-readable result message |
+| `data` | Object, Array, or Null | Returned response data |
 
 ---
 
 ## 4. Standard Error Response
 
-Example:
+Error responses use the following structure:
 
+```json
 {
   "success": false,
   "code": "ERROR_CODE",
   "message": "Readable error message.",
   "errors": []
 }
+```
+
+### Error Response Fields
+
+| Field | Type | Description |
+|---|---|---|
+| `success` | Boolean | Always `false` for failed responses |
+| `code` | String | Stable machine-readable error code |
+| `message` | String | Safe user-readable error message |
+| `errors` | Array | Optional validation or field-level errors |
+
+### Validation Error Example
+
+```json
+{
+  "success": false,
+  "code": "VALIDATION_FAILED",
+  "message": "One or more fields are invalid.",
+  "errors": [
+    {
+      "field": "startDate",
+      "message": "The start date must be in the future."
+    }
+  ]
+}
+```
 
 ---
 
@@ -65,25 +112,26 @@ Example:
 
 | Status | Usage |
 |---|---|
-| 200 | Successful request |
-| 201 | Resource created |
-| 400 | Invalid request |
-| 401 | Authentication required or expired |
-| 403 | User is not authorized |
-| 404 | Resource not found |
-| 409 | Duplicate or conflicting operation |
-| 422 | Field validation error |
-| 500 | Unexpected server error |
+| `200 OK` | Successful request |
+| `201 Created` | Resource created successfully |
+| `400 Bad Request` | Invalid request structure or values |
+| `401 Unauthorized` | Authentication is required or expired |
+| `403 Forbidden` | User is not authorized to perform the operation |
+| `404 Not Found` | Requested resource does not exist |
+| `409 Conflict` | Duplicate or conflicting operation |
+| `422 Unprocessable Entity` | Business or field validation failed |
+| `429 Too Many Requests` | Request limit exceeded |
+| `500 Internal Server Error` | Unexpected backend failure |
 
 ---
 
 ## 6. API Modules
 
-### Authentication
+## 6.1 Authentication
 
 Status: Not defined yet.
 
-Future endpoints:
+Planned endpoints:
 
 - Register
 - Login
@@ -93,22 +141,43 @@ Future endpoints:
 - Reset Password
 - Change Password
 - Terms Acceptance
+- Session Validation
 
-### Users and Profile
+---
+
+## 6.2 Users and Profile
 
 Status: Not defined yet.
 
-### Associations
+Planned responsibilities:
 
-Status: Draft contract approved for mobile implementation. Backend implementation is pending.
+- Read the authenticated user profile
+- Update allowed profile information
+- Read terms-acceptance status
+- Read user role
+- Read account status
 
-#### Public Jam3ete Directory
+---
+
+## 6.3 Associations
+
+Status: Draft contracts approved for the current Jam3ete mobile implementation. Backend implementation is pending.
+
+User-facing terminology uses `Jam3ete`.
+
+Internal API paths, database models, Prisma models, and backend classes may use `Association`.
+
+---
+
+### Public Jam3ete Directory
 
 ```http
 GET /api/associations?visibility=PUBLIC
 ```
 
-Returns public Jam3ete summaries including:
+Returns public Jam3ete summaries.
+
+### Returned Summary Fields
 
 - `id`
 - `name`
@@ -121,22 +190,50 @@ Returns public Jam3ete summaries including:
 - `filledShares`
 - `availableShares`
 
-#### Jam3ete Details
+### Expected Responses
+
+- `200 OK`: Public Jam3ete records returned successfully.
+- `401 Unauthorized`: Authentication is required.
+- `403 Forbidden`: User cannot access the directory.
+- `500 Internal Server Error`: Directory records could not be loaded.
+
+The backend must return Public Jam3ete records only.
+
+Private Jam3ete records must never appear in this endpoint.
+
+---
+
+### Jam3ete Details
 
 ```http
 GET /api/associations/:associationId
 ```
 
-Returns group details, current-user relationship, pending-request information, invitation information, and backend-calculated permissions.
+Returns:
 
-Expected permission fields:
+- Jam3ete details
+- Owner information
+- Current-user relationship
+- Current-user membership information
+- Pending join-request information
+- Invitation information
+- Backend-calculated permissions
+
+### Expected Permission Fields
 
 - `canRequestToJoin`
 - `canCancelJoinRequest`
 - `canOpenManagement`
 - `canAcceptInvitation`
 - `canRejectInvitation`
-#### Validate Join Code
+
+The backend must calculate permissions from the authenticated user, Jam3ete status, capacity, membership, invitations, and pending requests.
+
+The mobile application must not calculate authoritative permissions.
+
+---
+
+### Validate Join Code
 
 ```http
 POST /api/associations/join-codes/validate
@@ -144,7 +241,7 @@ POST /api/associations/join-codes/validate
 
 Validates a six-character private Jam3ete code and returns limited preview information.
 
-Request body:
+### Request Body
 
 ```json
 {
@@ -152,9 +249,11 @@ Request body:
 }
 ```
 
-The backend must normalize and validate the submitted code. The client-side uppercase conversion is only a user-interface convenience and must not be trusted as backend validation.
+The backend must normalize and validate the submitted code.
 
-Suggested successful response:
+Client-side uppercase conversion is a user-interface convenience only and must not be trusted as backend validation.
+
+### Successful Response
 
 ```json
 {
@@ -175,35 +274,40 @@ Suggested successful response:
 }
 ```
 
-Expected code statuses:
+### Supported Code Statuses
 
 - `VALID`
 - `INVALID`
 - `EXPIRED`
 - `ALREADY_USED`
 
-Expected responses:
+### Expected Responses
 
-- `200 OK`: Validation completed. The response contains the code status and preview data when valid.
+- `200 OK`: Validation completed. Preview data is included when valid.
 - `400 Bad Request`: Missing code or invalid code format.
-- `401 Unauthorized`: Authentication required.
+- `401 Unauthorized`: Authentication is required.
 - `403 Forbidden`: User is not permitted to validate the code.
 - `404 Not Found`: Code does not exist.
-- `409 Conflict`: Code is expired, already used, or the related Jam3ete cannot accept requests.
+- `409 Conflict`: Code is expired, already used, or cannot be used.
 - `429 Too Many Requests`: Too many validation attempts.
 - `500 Internal Server Error`: Validation could not be completed.
+
+### Validation Rules
 
 Validating a code:
 
 - Does not create membership.
 - Does not create a join request.
-- Does not consume the single-use code.
+- Does not consume the code.
 - Returns limited private Jam3ete preview information only.
 
-The code must be consumed only when the backend successfully creates the related join request. Join-request creation and code consumption must occur in one database transaction.
+The code must be consumed only when the backend successfully creates the related join request.
 
+Join-request creation and code consumption must occur inside one database transaction.
 
-#### Create Jam3ete
+---
+
+### Create Jam3ete
 
 ```http
 POST /api/associations
@@ -211,9 +315,30 @@ POST /api/associations
 
 Creates a new Jam3ete after the owner reviews and confirms the creation draft in ASC-06.
 
-The request must not be sent directly from ASC-05.
+The creation request must not be sent directly from ASC-05.
 
-Request body:
+ASC-05 collects and validates the draft.
+
+ASC-06 performs the explicit final submission.
+
+#### Request Headers
+
+```http
+Authorization: Bearer <access-token>
+Idempotency-Key: <unique-request-identifier>
+Content-Type: application/json
+```
+
+#### Idempotency Rules
+
+- The client generates a unique idempotency key for each intentional creation request.
+- Retrying the same unresolved request must reuse the same idempotency key.
+- The backend must not create a second Jam3ete for the same idempotency key.
+- The backend should return the original creation result when the same completed request is retried.
+- A separate intentional creation request must use a new idempotency key.
+- Mobile-side button disabling is not a replacement for backend idempotency protection.
+
+#### Request Body
 
 ```json
 {
@@ -228,38 +353,48 @@ Request body:
 }
 ```
 
-Request fields:
+#### Request Fields
 
-- `name`
-- `visibility`
-- `monthlyReceivingAmount`
-- `totalShares`
-- `startDate`
-- `ownerReceivingTurn`
-- `description`
-- `conditions`
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | String | Yes | Jam3ete name |
+| `visibility` | String | Yes | `PUBLIC` or `PRIVATE` |
+| `monthlyReceivingAmount` | Number | Yes | Monthly amount received by the scheduled member |
+| `totalShares` | Integer | Yes | Total number of shares and monthly cycles |
+| `startDate` | String | Yes | Future date in ISO 8601 format |
+| `ownerReceivingTurn` | Integer | Yes | Owner’s reserved receiving turn |
+| `description` | String | Yes | Jam3ete description |
+| `conditions` | String | Yes | Jam3ete conditions and rules |
 
-Supported visibility values:
+#### Supported Visibility Values
 
 - `PUBLIC`
 - `PRIVATE`
 
-Business rules:
+#### Business Rules
 
 - The authenticated user becomes the Jam3ete owner.
+- The authenticated user must not submit an owner ID in the request.
 - Total Shares must be between 2 and 50.
 - Monthly Cycles always equals Total Shares.
-- Monthly Contribution per Share is calculated by the backend as Monthly Receiving Amount divided by Total Shares.
+- Monthly Contribution per Share is calculated by the backend.
+- Monthly Contribution per Share equals Monthly Receiving Amount divided by Total Shares.
+- The backend controls monetary precision and rounding.
 - The start date must be in the future.
 - Owner Receiving Turn must be between 1 and Total Shares.
+- The owner’s receiving turn must be reserved during creation.
 - Applicants and invited members do not select their receiving turns.
 - Description and Conditions are stored separately.
 - Public Jam3ete groups may appear in the public directory.
 - Private Jam3ete groups must not appear in the public directory.
 - Private access information is generated by the backend.
+- The client must not submit lifecycle status.
+- The client must not submit filled or available shares.
+- The client must not submit monthly cycles.
+- The client must not submit monthly contribution per share.
 - All financial activity is simulated in the current training project.
 
-Suggested successful response:
+#### Successful Response
 
 ```json
 {
@@ -278,54 +413,119 @@ Suggested successful response:
     "filledShares": 1,
     "availableShares": 9,
     "ownerReceivingTurn": 3,
-    "startDate": "2026-09-05"
+    "startDate": "2026-09-05",
+    "createdAt": "2026-08-05T12:15:00Z",
+    "privateAccess": {
+      "joinCodeAvailable": true,
+      "invitationsAvailable": true
+    }
   }
 }
 ```
 
-For a private Jam3ete, the response may additionally include:
+For a Public Jam3ete, `privateAccess` should be `null` or omitted.
 
-```json
-{
-  "privateAccess": {
-    "joinCodeAvailable": true,
-    "invitationsAvailable": true
-  }
-}
-```
+The actual private join code may be returned according to the approved ASC-07 contract or obtained from a dedicated protected endpoint.
 
-Expected responses:
+A private join code must never be returned for a Public Jam3ete.
+
+#### Successful Response Fields
+
+| Field | Controlled By |
+|---|---|
+| `associationId` | Backend |
+| `name` | Validated by backend |
+| `visibility` | Validated by backend |
+| `status` | Backend |
+| `monthlyReceivingAmount` | Validated by backend |
+| `monthlyContributionPerShare` | Calculated by backend |
+| `totalShares` | Validated by backend |
+| `monthlyCycles` | Calculated by backend |
+| `filledShares` | Calculated by backend |
+| `availableShares` | Calculated by backend |
+| `ownerReceivingTurn` | Reserved by backend |
+| `startDate` | Validated by backend |
+| `createdAt` | Backend |
+| `privateAccess` | Backend |
+
+#### Expected Responses
 
 - `201 Created`: Jam3ete created successfully.
-- `400 Bad Request`: Missing fields, invalid amounts, invalid share count, invalid owner turn, or invalid start date.
-- `401 Unauthorized`: Authentication required.
+- `400 Bad Request`: Missing fields, invalid values, invalid share count, invalid owner turn, or invalid start date.
+- `401 Unauthorized`: Authentication is required or expired.
 - `403 Forbidden`: User is not permitted to create a Jam3ete.
 - `409 Conflict`: Duplicate submission or conflicting creation request.
 - `422 Unprocessable Entity`: Business validation failed.
 - `500 Internal Server Error`: Jam3ete creation failed.
 
+#### Mobile Failure Mapping
+
+| Condition | API Result | Mobile Handling | Retry |
+|---|---|---|---|
+| Missing or invalid request data | `400 Bad Request` | `invalidDraft` | No |
+| Business validation failure | `422 Unprocessable Entity` | `invalidDraft` | No |
+| Duplicate or conflicting request | `409 Conflict` | `conflict` | No |
+| Authentication expired | `401 Unauthorized` | Global authentication handling | After login or token refresh |
+| Permission denied | `403 Forbidden` | Global authorization handling | No |
+| No connection or request timeout | No HTTP response | `network` | Yes |
+| Backend creation failure | `500 Internal Server Error` | `server` | Yes |
+| Unknown or invalid response | Other | `unexpected` | Yes |
+
+Error responses must:
+
+- Use the standard error envelope.
+- Include a stable machine-readable error code.
+- Avoid exposing database or server internals.
+- Return field-level validation errors when applicable.
+
+#### Database Transaction
+
 The backend must create the following inside one database transaction:
 
 1. Association record.
 2. Owner membership.
-3. Owner share and receiving-turn reservation.
-4. Initial schedule structure.
-5. Private access information when required.
-6. Audit record.
+3. Owner share.
+4. Owner receiving-turn reservation.
+5. Initial schedule structure.
+6. Private access information when required.
+7. Audit record.
 
-If any step fails, the complete transaction must be rolled back.
+If any step fails, the entire transaction must be rolled back.
 
-The backend is the source of truth for financial precision, contribution calculation, capacity, lifecycle status, owner membership, receiving-turn reservation, private-code generation, audit information, and duplicate-submission protection.
+No partial Jam3ete creation is allowed.
 
+#### Backend Authority
 
+The backend is the source of truth for:
 
-#### Submit Join Request
+- Authentication
+- Owner identity
+- Permissions
+- Input validation
+- Financial precision
+- Monthly contribution calculation
+- Monthly cycle calculation
+- Capacity
+- Lifecycle status
+- Owner membership
+- Owner share
+- Receiving-turn reservation
+- Filled shares
+- Available shares
+- Private-code generation
+- Audit information
+- Database transaction integrity
+- Duplicate-submission protection
+
+---
+
+### Submit Join Request
 
 ```http
 POST /api/associations/:associationId/join-requests
 ```
 
-Request body:
+#### Request Body
 
 ```json
 {
@@ -333,49 +533,95 @@ Request body:
 }
 ```
 
-The applicant must not submit a receiving turn. Receiving turns are assigned later by the Jam3ete owner.
+The applicant must not submit a receiving turn.
 
-Expected responses:
+Receiving turns are assigned later by the Jam3ete owner.
 
-- `201 Created`: Request created.
+#### Expected Responses
+
+- `201 Created`: Join request created successfully.
 - `400 Bad Request`: Invalid requested-share count.
-- `401 Unauthorized`: Authentication required.
+- `401 Unauthorized`: Authentication is required.
 - `403 Forbidden`: Join request is not permitted.
-- `404 Not Found`: Jam3ete group does not exist.
-- `409 Conflict`: Duplicate request, closed group, or insufficient capacity.
+- `404 Not Found`: Jam3ete does not exist.
+- `409 Conflict`: Duplicate request, closed Jam3ete, or insufficient capacity.
+- `500 Internal Server Error`: Join request creation failed.
 
-#### Cancel Join Request
+The backend is responsible for:
+
+- Validating the Jam3ete lifecycle status
+- Validating available capacity
+- Preventing duplicate pending requests
+- Preventing requests from existing members
+- Creating audit information
+- Preserving receiving-turn assignment for the owner workflow
+
+---
+
+### Cancel Join Request
 
 ```http
 PATCH /api/association-join-requests/:requestId/cancel
 ```
 
-#### Accept Invitation
+Expected behavior:
+
+- Only the applicant may cancel their eligible pending request.
+- Completed, rejected, or already-cancelled requests cannot be cancelled.
+- The backend validates the current request status.
+
+---
+
+### Accept Invitation
 
 ```http
 POST /api/association-invitations/:invitationId/accept
 ```
 
-#### Reject Invitation
+Expected behavior:
+
+- Only the invited user may accept the invitation.
+- The backend validates invitation validity and expiration.
+- The backend validates available Jam3ete capacity.
+- Membership creation must occur inside a database transaction.
+
+---
+
+### Reject Invitation
 
 ```http
 POST /api/association-invitations/:invitationId/reject
 ```
 
+Expected behavior:
+
+- Only the invited user may reject the invitation.
+- The backend validates invitation status.
+- A completed invitation cannot be processed again.
+
 The backend is the source of truth for lifecycle transitions, permissions, capacity checks, membership creation, audit records, and notifications.
-### Rentals
+
+---
+
+## 6.4 Rentals
 
 Status: Not defined yet.
 
-### Wallet and Transactions
+---
+
+## 6.5 Wallet and Transactions
 
 Status: Not defined yet.
 
-### Notifications
+---
+
+## 6.6 Notifications
 
 Status: Not defined yet.
 
-### Administration
+---
+
+## 6.7 Administration
 
 Status: Not defined yet.
 
@@ -383,4 +629,13 @@ Status: Not defined yet.
 
 ## 7. Change Rule
 
-API paths, request fields, response fields, validation rules, status codes, and authorization rules must be documented here before implementation.
+API paths, request fields, response fields, validation rules, status codes, authorization rules, and lifecycle rules must be documented in this file before implementation.
+
+Any contract change must also update:
+
+- Related screen documentation
+- Decision Log
+- Project Status when applicable
+- Automated tests
+- Flutter models and providers
+- NestJS DTOs and services after backend implementation

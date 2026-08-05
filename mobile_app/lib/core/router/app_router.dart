@@ -4,6 +4,7 @@ import 'package:darra_app/features/associations/presentation/screens/jam3ete_det
 import 'package:darra_app/features/associations/presentation/screens/jam3ete_home_screen.dart';
 import 'package:darra_app/features/associations/presentation/screens/join_by_code_screen.dart';
 import 'package:darra_app/features/associations/presentation/screens/public_jam3ete_screen.dart';
+import 'package:darra_app/features/associations/presentation/screens/review_jam3ete_screen.dart';
 import 'package:darra_app/features/auth/presentation/screens/login_screen.dart';
 import 'package:darra_app/features/auth/presentation/screens/register_screen.dart';
 import 'package:darra_app/features/auth/presentation/screens/splash_screen.dart';
@@ -82,8 +83,8 @@ final GoRouter appRouter = GoRouter(
                       icon: Icons.real_estate_agent_outlined,
                       title: 'Rentals',
                       message:
-                          'The Rentals Home screen will be implemented '
-                          'with its approved design.',
+                          'The Rentals Home screen will be '
+                          'implemented with its approved design.',
                     );
                   },
                 ),
@@ -116,12 +117,18 @@ final GoRouter appRouter = GoRouter(
                     GoRoute(
                       path: 'review',
                       builder: (BuildContext context, GoRouterState state) {
+                        return const ReviewJam3eteScreen();
+                      },
+                    ),
+                    GoRoute(
+                      path: 'success',
+                      builder: (BuildContext context, GoRouterState state) {
                         return const _ShellPlaceholderScreen(
-                          icon: Icons.fact_check_outlined,
-                          title: 'Review Jam3ete',
+                          icon: Icons.check_circle_outline_rounded,
+                          title: 'Jam3ete Created',
                           message:
-                              'ASC-06 Review Jam3ete is pending '
-                              'implementation.',
+                              'ASC-07 Jam3ete Created & Share '
+                              'is pending implementation.',
                         );
                       },
                     ),
@@ -134,8 +141,8 @@ final GoRouter appRouter = GoRouter(
                       icon: Icons.mail_outline,
                       title: 'Invitations',
                       message:
-                          'The Jam3ete Invitations screen is pending '
-                          'implementation.',
+                          'The Jam3ete Invitations screen is '
+                          'pending implementation.',
                     );
                   },
                 ),
@@ -146,8 +153,8 @@ final GoRouter appRouter = GoRouter(
                       icon: Icons.person_add_alt_1_outlined,
                       title: 'Review Join Request',
                       message:
-                          'The Join Request review screen is pending '
-                          'implementation.',
+                          'The Join Request review screen is '
+                          'pending implementation.',
                     );
                   },
                 ),
@@ -167,8 +174,8 @@ final GoRouter appRouter = GoRouter(
                           icon: Icons.settings_outlined,
                           title: 'Manage Jam3ete',
                           message:
-                              'The Jam3ete management screen is pending '
-                              'implementation.',
+                              'The Jam3ete management screen '
+                              'is pending implementation.',
                         );
                       },
                     ),
