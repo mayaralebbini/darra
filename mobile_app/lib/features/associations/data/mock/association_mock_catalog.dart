@@ -140,6 +140,27 @@ class AssociationMockCatalog {
         conditions: standardConditions,
         showInPublicDirectory: true,
       ),
+
+      _AssociationMockSeed(
+        id: 'private-code-association-001',
+        name: 'Private Growth Circle',
+        ownerName: 'Rana Khalil',
+        visibility: AssociationVisibility.private,
+        status: AssociationLifecycleStatus.openForJoining,
+        relationship: AssociationUserRelationship.guest,
+        monthlyContribution: 120,
+        monthlyReceivingAmount: 1200,
+        totalShares: 10,
+        filledShares: 6,
+        approvedMembers: 5,
+        durationMonths: 10,
+        startDate: futureMonth(2),
+        description:
+            'A private training Jam3ete group available only '
+            'through a valid single-use invitation code.',
+        conditions: standardConditions,
+      ),
+
       _AssociationMockSeed(
         id: 'owner-association-001',
         name: 'Family Circle',

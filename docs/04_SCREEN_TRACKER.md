@@ -73,7 +73,7 @@ A screen is not considered completed until:
 | ASC-01 | Jam3ete Home | Approved | Yes | Temporary | Pending | Yes | API Pending |
 | ASC-02 | Public Jam3ete | Approved | Yes | Temporary | Pending | Yes | API Pending |
 | ASC-03 | Jam3ete Details | Approved | Yes | Temporary | Pending | Yes | API Pending |
-| ASC-04 | Join Using Association Code | Pending | No | No | No | No | Not Started |
+| ASC-04 | Join by Code | Approved | Yes | Temporary | Pending | Yes | API Pending |
 | ASC-05 | Create Association | Pending | No | No | No | No | Not Started |
 | ASC-06 | Review Association | Pending | No | No | No | No | Not Started |
 | ASC-07 | Association Created and Share | Pending | No | No | No | No | Not Started |

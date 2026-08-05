@@ -136,7 +136,71 @@ Expected permission fields:
 - `canOpenManagement`
 - `canAcceptInvitation`
 - `canRejectInvitation`
+#### Validate Join Code
 
+```http
+POST /api/associations/join-codes/validate
+```
+
+Validates a six-character private Jam3ete code and returns limited preview information.
+
+Request body:
+
+```json
+{
+  "code": "JAM123"
+}
+```
+
+The backend must normalize and validate the submitted code. The client-side uppercase conversion is only a user-interface convenience and must not be trusted as backend validation.
+
+Suggested successful response:
+
+```json
+{
+  "success": true,
+  "code": "JOIN_CODE_VALID",
+  "message": "The Jam3ete code is valid.",
+  "data": {
+    "codeStatus": "VALID",
+    "associationId": "private-code-association-001",
+    "name": "Private Growth Circle",
+    "ownerName": "Rana Khalil",
+    "monthlyContribution": 120,
+    "totalShares": 10,
+    "filledShares": 6,
+    "availableShares": 4,
+    "startDate": "2026-10-01"
+  }
+}
+```
+
+Expected code statuses:
+
+- `VALID`
+- `INVALID`
+- `EXPIRED`
+- `ALREADY_USED`
+
+Expected responses:
+
+- `200 OK`: Validation completed. The response contains the code status and preview data when valid.
+- `400 Bad Request`: Missing code or invalid code format.
+- `401 Unauthorized`: Authentication required.
+- `403 Forbidden`: User is not permitted to validate the code.
+- `404 Not Found`: Code does not exist.
+- `409 Conflict`: Code is expired, already used, or the related Jam3ete cannot accept requests.
+- `429 Too Many Requests`: Too many validation attempts.
+- `500 Internal Server Error`: Validation could not be completed.
+
+Validating a code:
+
+- Does not create membership.
+- Does not create a join request.
+- Does not consume the single-use code.
+- Returns limited private Jam3ete preview information only.
+
+The code must be consumed only when the backend successfully creates the related join request. Join-request creation and code consumption must occur in one database transaction.
 #### Submit Join Request
 
 ```http

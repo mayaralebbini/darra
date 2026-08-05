@@ -209,26 +209,26 @@ Example versions:
 
 ---
 
-### ASC-03 Jam3ete Details
+### ASC-04 Join by Code
 
-- Implemented the shared Jam3ete Details screen.
-- Added `/associations/:associationId` route integration.
-- Connected ASC-02 public cards to the real details screen.
-- Added visibility, lifecycle status, filling progress, contribution, receiving amount, duration, start date, capacity, and approved-member information.
-- Added conditions and description display.
-- Added Guest, Pending Requester, Owner, Member, and Invited relationship states.
-- Added the share-selection bottom sheet.
-- Enforced share selection between one and the available capacity.
-- Preserved the rule that applicants cannot select receiving turns.
-- Added simulated join-request submission and cancellation.
-- Added simulated invitation acceptance and rejection.
-- Added full-capacity and joining-disabled states.
-- Added loading, Retry, pull-to-refresh, and not-found handling.
-- Removed duplicate navigation, external member images, unapproved badges, fees, and real-wallet requirements from the designer reference.
-- Added `AssociationMockCatalog` as the shared temporary data source for ASC-02 and ASC-03.
-- Prepared providers for future Repository and NestJS API integration.
+- Implemented the Join by Code screen for accessing private Jam3ete groups.
+- Added `/associations/join-code` route integration.
+- Added a six-character code input that accepts English letters and numbers only.
+- Added automatic uppercase normalization and input-length validation.
+- Added loading and duplicate-request prevention during validation.
+- Added Valid, Invalid, Expired, Already Used, and API Error states.
+- Added a limited verified private Jam3ete preview.
+- Added owner, monthly contribution, capacity, available shares, and expected start-date information.
+- Connected the valid mock code `JAM123` to `private-code-association-001`.
+- Added the private Jam3ete record to the shared `AssociationMockCatalog`.
+- Prevented the private record from appearing in ASC-02 Public Jam3ete.
+- Connected the View Jam3ete Details action to ASC-03.
+- Preserved the rule that validation does not create membership or submit a join request.
+- Preserved the rule that validation does not consume the single-use code.
+- Documented that code consumption must occur with successful join-request creation in one backend transaction.
+- Added the draft `POST /api/associations/join-codes/validate` API contract.
+- Added 5 widget tests covering all validation outcomes.
 - Verified `flutter analyze` with no issues.
-- Verified ASC-02 with 3 passing tests.
-- Verified ASC-03 with 4 passing tests.
-- Verified the complete Flutter suite with 19 passing tests.
+- Verified ASC-04 with 5 passing tests.
+- Verified the complete Flutter suite with 24 passing tests.
 - Backend API integration remains pending.

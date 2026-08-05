@@ -322,21 +322,26 @@ Approved sequence:
 
 ---
 
-## DEC-021 - Shared Jam3ete Details and Mock Data Source
 
-- Date: 2026-08-04
+
+## DEC-022 - Join by Code Validation Flow
+
+- Date: 2026-08-05
 - Status: Approved
 - Decision:
-  - ASC-03 is the shared Jam3ete Details screen.
-  - The technical route is `/associations/:associationId`.
-  - The visible action depends on the current-user relationship and Jam3ete lifecycle status.
-  - Applicants select the requested number of shares only.
-  - Applicants do not select receiving turns.
-  - Receiving turns are assigned later by the Jam3ete owner.
-  - Public membership requires owner approval.
-  - Duplicate headers and bottom navigation from designer references are not implemented.
-  - External profile photographs and unapproved verification badges are not used.
-  - Unapproved fees and real-wallet verification rules are removed.
-  - ASC-02 and ASC-03 use a shared `AssociationMockCatalog` until the Repository and NestJS APIs are implemented.
-  - The backend remains the source of truth for permissions, capacity, relationships, requests, invitations, audit records, and notifications.
-  - User-facing terminology uses Jam3ete while internal code and backend naming may use Association.
+  - ASC-04 is the official Join by Code screen.
+  - The technical route is `/associations/join-code`.
+  - The screen is used to access private Jam3ete groups through a six-character code.
+  - Codes accept English letters and numbers only and are normalized to uppercase.
+  - The Validate Code action checks the code but does not create membership or submit a join request.
+  - Code validation does not consume the single-use code.
+  - The code is consumed only when the backend successfully creates the related join request.
+  - A successful validation displays limited Jam3ete preview information.
+  - Complete Jam3ete information is displayed through the existing ASC-03 Jam3ete Details screen.
+  - A separate private Jam3ete details screen will not be created.
+  - Private Jam3ete records must not appear in ASC-02 Public Jam3ete.
+  - Invalid, expired, already-used, loading, and API-error states are required.
+  - ASC-04 uses the shared `DarraAppShell`; duplicate designer headers and navigation components are not implemented.
+  - Current validation codes and responses are temporary mock data used for development and automated testing.
+  - The future NestJS backend remains authoritative for code validity, expiration, usage, eligibility, available shares, duplicate requests, join-request creation, and code consumption.
+  - The expected validation endpoint is `POST /api/associations/join-codes/validate`.
