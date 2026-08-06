@@ -36,6 +36,7 @@ class Jam3etePrivateAccess {
 class Jam3eteCreationResult {
   const Jam3eteCreationResult({
     required this.associationId,
+    required this.displayId,
     required this.name,
     required this.type,
     required this.status,
@@ -52,6 +53,7 @@ class Jam3eteCreationResult {
   });
 
   final String associationId;
+  final String displayId;
   final String name;
   final Jam3eteCreationType type;
   final Jam3eteCreatedLifecycleStatus status;

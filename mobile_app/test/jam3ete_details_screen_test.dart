@@ -112,7 +112,7 @@ void main() {
     expect(find.byKey(const Key('select_shares_request_button')), findsNothing);
   });
 
-  testWidgets('ASC-03 shows management action for a member', (
+  testWidgets('ASC-03 hides management tools from a member', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(buildScreen('public-association-003'));
@@ -122,11 +122,16 @@ void main() {
 
     expect(find.text('Young Professionals'), findsOneWidget);
 
+    expect(find.text('Active Member'), findsOneWidget);
+
     expect(
-      find.byKey(const Key('open_jam3ete_management_button')),
+      find.textContaining('Management tools are available only to the owner'),
       findsOneWidget,
     );
 
-    expect(find.text('You are a member'), findsOneWidget);
+    expect(
+      find.byKey(const Key('open_jam3ete_management_button')),
+      findsNothing,
+    );
   });
 }

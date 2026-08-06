@@ -99,6 +99,7 @@ Future<Jam3eteCreationResult> _mockCreateJam3ete(
 
   return Jam3eteCreationResult(
     associationId: 'mock-association-${createdAt.microsecondsSinceEpoch}',
+    displayId: 'DR-${createdAt.microsecondsSinceEpoch.toString().substring(7)}',
     name: draft.name.trim(),
     type: draft.type,
     status: Jam3eteCreatedLifecycleStatus.openForJoining,

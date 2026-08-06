@@ -32,6 +32,7 @@ void main() {
   Jam3eteCreationResult createSuccessResult(Jam3eteCreationDraft draft) {
     return Jam3eteCreationResult(
       associationId: 'association-success-001',
+      displayId: 'DR-9001',
       name: draft.name,
       type: draft.type,
       status: Jam3eteCreatedLifecycleStatus.openForJoining,

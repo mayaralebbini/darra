@@ -75,6 +75,7 @@ Completed screens:
 - ASC-05 Create Jam3ete
 - ASC-06 Review Jam3ete
 - ASC-07 Jam3ete Created and Share
+- ASC-08 Jam3ete Management
 
 Deferred temporarily:
 
@@ -98,36 +99,42 @@ Deferred temporarily:
 - Private and Public Jam3ete success states implemented.
 - Join Code copying implemented through the device clipboard.
 - Native sharing implemented through `share_plus`.
+- Owner-only Jam3ete management hub implemented.
+- Members are prevented from accessing owner-management actions.
+- Management summary, permissions, insights, refresh, retry, and failure states implemented.
+- Temporary routes prepared for ASC-09 through ASC-12.
 - Current screen data and authentication remain simulated until backend integration.
 
 ### Screen Progress
 
-- Completed mobile screens: 12 of 39.
-- Mobile completion: 30.8%.
-- Completed total screens: 12 of 46.
-- Overall completion: 26.1%.
+- Completed mobile screens: 13 of 39.
+- Mobile completion: 33.3%.
+- Completed total screens: 13 of 46.
+- Overall completion: 28.3%.
 
 ### Quality Verification
 
-- `flutter analyze`: No issues found.
-- `flutter test`: 42 tests passed.
-- `git diff --check`: No whitespace errors.
-- Current implementation includes widget tests for the ASC-07 success, summary, sharing, private, public, unavailable-code, and missing-result states.
+- `flutter analyze lib test`: No issues found.
+- ASC-03 widget tests: 4 passed.
+- ASC-08 widget tests: 7 passed.
+- Full Flutter test suite: 49 tests passed.
+- Current implementation includes tests for owner access, member restriction, private and public invitation states, permission denial, temporary failures, retry, and details navigation.
 
 ---
 
 ## 6. Current Work
 
-ASC-07 Jam3ete Created and Share is implemented and verified.
+ASC-08 Jam3ete Management is implemented and verified.
 
 Current documentation work:
 
-- Record ASC-07 product decisions.
+- Record ASC-08 product and permission decisions.
 - Update project status.
 - Update the screen tracker.
 - Update API contracts.
 - Update the changelog.
-- Create the final Git commit for ASC-07.
+- Review the final Git diff.
+- Create the focused Git commit for ASC-08.
 
 ---
 
@@ -150,7 +157,8 @@ The approved architecture remains:
 - Flutter and Next.js communicate only with the NestJS REST API.
 - NestJS is the authoritative business layer.
 - Prisma communicates with PostgreSQL.
-- Mobile calculations and mock responses are temporary development previews only.
+- Mobile calculations, permissions, and mock responses are temporary development previews only.
+- The backend remains authoritative for management access, individual permissions, lifecycle status, share capacity, member counts, pending requests, private access, and management insights.
 
 ---
 
@@ -166,9 +174,13 @@ The Android Emulator is used only when runtime visual verification is required t
 
 ## 9. Next Step
 
-Complete the documentation and Git commit for ASC-07 Jam3ete Created and Share.
+Complete the documentation and focused Git commit for ASC-08 Jam3ete Management.
 
-After the commit is verified and the working tree is clean, review the next Jam3ete screen from the approved Screen Tracker before implementation.
+After the commit is verified and the working tree is clean, review and approve:
+
+- ASC-09 Members & Shares
+
+No ASC-09 implementation should begin before its design, behavior, permissions, states, and navigation are approved.
 
 ---
 
@@ -179,7 +191,7 @@ For every screen:
 1. Review the supplied design.
 2. Approve the final behavior and navigation.
 3. Implement backend-ready models, providers, screens, and reusable widgets.
-4. Add loading, success, empty, validation, and error states as applicable.
+4. Add loading, success, empty, validation, permission, and error states as applicable.
 5. Run formatting and static analysis.
 6. Run the screen-specific tests.
 7. Run the complete mobile test suite.
@@ -193,27 +205,42 @@ No client application may communicate directly with PostgreSQL.
 
 ## 11. Latest Verified Milestone
 
-- Milestone: ASC-07 Jam3ete Created and Share
+- Milestone: ASC-08 Jam3ete Management
 - Verified Date: 2026-08-06
 - Status: Completed
 
 Verified items:
 
-- Successful Jam3ete creation result screen implemented.
-- Private Jam3ete Join Code displayed only when available.
-- Public Jam3ete directory-sharing state implemented without a Join Code.
-- Clipboard copying implemented.
-- Native Android and iOS sharing integration added through `share_plus`.
-- Creation summary implemented using returned creation-result values.
-- Missing creation-result recovery state implemented.
-- Unavailable Join Code state implemented.
-- Duplicate return to ASC-06 prevented through controlled navigation.
-- Management route connected to `/associations/{associationId}/manage`.
-- Jam3ete Home navigation connected to `/associations`.
-- `flutter analyze`: No issues found.
-- ASC-07 tests: 7 passed.
-- Full Flutter test suite: 42 passed.
+- Owner-only Jam3ete management screen implemented.
+- Technical route connected to `/associations/{associationId}/manage`.
+- Management summary implemented with display ID, lifecycle status, shares, members, planned start date, and receiving day.
+- Dedicated management models and Riverpod provider implemented.
+- Backend-ready permission model implemented.
+- `canManage` enforced as the primary management gate.
+- Members prevented from seeing owner-management actions in ASC-03.
+- Members receive an informational membership state instead.
+- Members & Shares navigation prepared for ASC-09.
+- Receiving Schedule navigation prepared for ASC-10.
+- Join Requests navigation prepared for ASC-11.
+- Invite Members navigation prepared for ASC-12.
+- Private invitation availability rules implemented.
+- Public Jam3ete sharing state implemented without a private Join Code.
+- Pending join-request badge implemented.
+- Backend-provided management insight structure implemented.
+- View Jam3ete Details connected to the existing ASC-03 route.
+- Loading and pull-to-refresh states implemented.
+- Not-found state implemented.
+- Permission-denied state implemented.
+- Management-disabled state implemented.
+- Temporary-unavailable and unknown-error states implemented.
+- Manual retry behavior implemented.
+- Automatic Riverpod retry disabled for the management provider.
+- `displayId` added to `Jam3eteCreationResult`.
+- `flutter analyze lib test`: No issues found.
+- ASC-03 tests: 4 passed.
+- ASC-08 tests: 7 passed.
+- Full Flutter test suite: 49 passed.
 
 Next approved activity:
 
-Complete ASC-07 documentation updates and create the final focused Git commit.
+Complete ASC-08 documentation updates and create the final focused Git commit.

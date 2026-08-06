@@ -196,6 +196,7 @@ Future<void> _pumpScreen(
 Jam3eteCreationResult _privateResult({Jam3etePrivateAccess? privateAccess}) {
   return Jam3eteCreationResult(
     associationId: 'association-success-001',
+    displayId: 'DR-9002',
     name: 'Future Builders',
     type: Jam3eteCreationType.privateGroup,
     status: Jam3eteCreatedLifecycleStatus.openForJoining,
@@ -221,6 +222,7 @@ Jam3eteCreationResult _privateResult({Jam3etePrivateAccess? privateAccess}) {
 Jam3eteCreationResult _publicResult() {
   return Jam3eteCreationResult(
     associationId: 'association-success-002',
+      displayId: 'DR-9002',
     name: 'Community Circle',
     type: Jam3eteCreationType.publicGroup,
     status: Jam3eteCreatedLifecycleStatus.openForJoining,

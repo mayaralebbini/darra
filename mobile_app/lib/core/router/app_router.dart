@@ -15,6 +15,7 @@ import 'package:darra_app/shared/navigation/darra_app_shell.dart';
 import 'package:darra_app/shared/widgets/feature_placeholder_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:darra_app/features/associations/presentation/screens/jam3ete_management_screen.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: AppRoutes.splash,
@@ -165,14 +166,63 @@ final GoRouter appRouter = GoRouter(
                     GoRoute(
                       path: 'manage',
                       builder: (BuildContext context, GoRouterState state) {
-                        return const _ShellPlaceholderScreen(
-                          icon: Icons.settings_outlined,
-                          title: 'Manage Jam3ete',
-                          message:
-                              'The Jam3ete management screen '
-                              'is pending implementation.',
+                        final String associationId =
+                            state.pathParameters['associationId']!;
+
+                        return Jam3eteManagementScreen(
+                          associationId: associationId,
                         );
                       },
+                      routes: <RouteBase>[
+                        GoRoute(
+                          path: 'members',
+                          builder: (BuildContext context, GoRouterState state) {
+                            return const _ShellPlaceholderScreen(
+                              icon: Icons.groups_outlined,
+                              title: 'Members & Shares',
+                              message:
+                                  'The Members and Shares management screen '
+                                  'is pending implementation.',
+                            );
+                          },
+                        ),
+                        GoRoute(
+                          path: 'schedule',
+                          builder: (BuildContext context, GoRouterState state) {
+                            return const _ShellPlaceholderScreen(
+                              icon: Icons.event_repeat_rounded,
+                              title: 'Receiving Schedule',
+                              message:
+                                  'The Receiving Schedule screen '
+                                  'is pending implementation.',
+                            );
+                          },
+                        ),
+                        GoRoute(
+                          path: 'join-requests',
+                          builder: (BuildContext context, GoRouterState state) {
+                            return const _ShellPlaceholderScreen(
+                              icon: Icons.person_add_alt_1_outlined,
+                              title: 'Join Requests',
+                              message:
+                                  'The Join Requests management screen '
+                                  'is pending implementation.',
+                            );
+                          },
+                        ),
+                        GoRoute(
+                          path: 'invite',
+                          builder: (BuildContext context, GoRouterState state) {
+                            return const _ShellPlaceholderScreen(
+                              icon: Icons.share_outlined,
+                              title: 'Invite Members',
+                              message:
+                                  'The member invitation screen '
+                                  'is pending implementation.',
+                            );
+                          },
+                        ),
+                      ],
                     ),
                   ],
                 ),

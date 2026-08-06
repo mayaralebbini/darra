@@ -49,9 +49,12 @@ class Jam3eteRelationshipAction extends StatelessWidget {
         roleLabel: 'You are the owner',
         onPressed: onOpenManagement,
       ),
-      AssociationUserRelationship.member => _ManagementAction(
-        roleLabel: 'You are a member',
-        onPressed: onOpenManagement,
+      AssociationUserRelationship.member => const _InformationAction(
+        icon: Icons.verified_user_outlined,
+        title: 'Active Member',
+        message:
+            'You are an approved member of this Jam3ete. '
+            'Management tools are available only to the owner.',
       ),
       AssociationUserRelationship.pendingRequester => _PendingRequestAction(
         requestedShares:

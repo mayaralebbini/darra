@@ -342,3 +342,60 @@ Example versions:
 - Verified `flutter analyze` with no issues.
 - Verified `git diff --check` with no whitespace errors.
 - Backend API integration remains pending.
+
+---
+
+### ASC-08 Jam3ete Management
+
+- Implemented the Jam3ete Management screen.
+- Replaced the temporary `/associations/{associationId}/manage` placeholder with the completed ASC-08 screen.
+- Added the dedicated `AssociationManagementData` domain model.
+- Added the `AssociationManagementPermissions` model.
+- Added the `AssociationManagementPrivateAccess` model.
+- Added the `AssociationManagementInsight` model.
+- Added typed management loading failures for not-found, permission-denied, management-disabled, temporary-unavailable, and unknown-error states.
+- Added the `associationManagementProvider` using a replaceable backend-ready loader.
+- Connected ASC-08 to the successful `Jam3eteCreationResult` returned after creation.
+- Added `displayId` to `Jam3eteCreationResult`.
+- Updated the mock creation executor and related tests to return a backend-style display identifier.
+- Implemented the Jam3ete management summary with:
+  - Jam3ete display ID.
+  - Jam3ete name.
+  - Lifecycle status.
+  - Filled and total shares.
+  - Available shares.
+  - Active-member count.
+  - Planned start date.
+  - Monthly receiving day.
+- Added the owner-only Management Hub.
+- Added the Members & Shares navigation entry for ASC-09.
+- Added the Receiving Schedule navigation entry for ASC-10.
+- Added the Join Requests navigation entry for ASC-11.
+- Added the Invite Members navigation entry for ASC-12.
+- Added temporary nested placeholder routes for ASC-09 through ASC-12.
+- Added pending join-request badges that appear only when the pending count is greater than zero.
+- Added Private Jam3ete invitation-availability handling.
+- Added Public Jam3ete sharing behavior without requiring a Private Join Code.
+- Enforced `canManage` as the primary permission gate.
+- Prevented child management actions from opening when `canManage` is false.
+- Restricted ASC-08 to the Jam3ete owner.
+- Removed the Open Management action from approved members in ASC-03.
+- Added an informational Active Member state for approved members.
+- Added a backend-provided prioritized management insight.
+- Added pull-to-refresh behavior.
+- Added manual retry for temporary loading failures.
+- Disabled automatic Riverpod retry for the management provider.
+- Added loading, not-found, permission-denied, management-disabled, temporary-unavailable, and unknown-error states.
+- Reused ASC-03 for View Jam3ete Details instead of creating a duplicate details screen.
+- Added reusable management summary, tile, insight, details-action, loading, and state widgets.
+- Added the approved `GET /api/associations/:associationId/management` contract.
+- Documented owner authorization and management permission rules.
+- Documented Private and Public management-response behavior.
+- Documented lifecycle, insight, refresh, retry, and error-response rules.
+- Added 7 ASC-08 widget tests.
+- Updated ASC-03 tests to verify that members cannot access owner-management tools.
+- Verified ASC-03 with 4 passing tests.
+- Verified ASC-08 with 7 passing tests.
+- Verified the complete Flutter suite with 49 passing tests.
+- Verified `flutter analyze lib test` with no issues.
+- Backend API integration remains pending.

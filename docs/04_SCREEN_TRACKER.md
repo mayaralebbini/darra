@@ -77,7 +77,7 @@ A screen is not considered completed until:
 | ASC-05 | Create Jam3ete | Approved | Yes | Temporary Draft | Pending | Yes | API Pending |
 | ASC-06 | Review Jam3ete | Approved | Yes | Riverpod Draft + Mock Executor | Pending | Yes | API Pending |
 | ASC-07 | Jam3ete Created & Share | Approved | Yes | Mock Result + Native Share | Pending | Yes | API Pending |
-| ASC-08 | Association Management | Pending | No | No | No | No | Not Started |
+| ASC-08 | Jam3ete Management | Approved | Yes | Mock Provider | Pending | Yes | API Pending |
 | ASC-09 | Members and Shares | Pending | No | No | No | No | Not Started |
 | ASC-10 | Receiving Schedule | Pending | No | No | No | No | Not Started |
 | ASC-11 | Join Requests | Pending | No | No | No | No | Not Started |
@@ -131,9 +131,9 @@ They must not be implemented unless a new approved decision is added to the Deci
 # 6. Current Work Group
 
 - Group Name: Group 2 - Jam3ete Core Experience
-- Status: Completed
+- Status: In Progress
 - Start Date: 2026-08-05
-- Completion Date: 2026-08-06
+- Latest Verified Date: 2026-08-06
 
 ## Completed Screens
 
@@ -144,6 +144,7 @@ They must not be implemented unless a new approved decision is added to the Deci
 - ASC-05 Create Jam3ete
 - ASC-06 Review Jam3ete
 - ASC-07 Jam3ete Created and Share
+- ASC-08 Jam3ete Management
 
 ## Completed Workflow
 
@@ -160,28 +161,42 @@ POST /api/associations
     ↓
 Jam3ete Created and Share
     ↓
-Jam3ete Management or Jam3ete Home
+Jam3ete Management
+    ├── Members & Shares
+    ├── Receiving Schedule
+    ├── Join Requests
+    ├── Invite Members
+    └── Jam3ete Details
 ~~~
 
-## Implemented ASC-07 Behavior
+## Implemented ASC-08 Behavior
 
-- Displays the successful creation result returned from ASC-06.
-- Displays a six-character Join Code for Private Jam3ete only.
-- Public Jam3ete does not display a Join Code.
-- Copy Code uses the device clipboard.
-- Share uses the native Android or iOS sharing sheet.
-- Invitation text states that owner approval is required.
-- Missing creation results display a safe recovery state.
-- Unavailable Join Codes disable copy and invitation actions.
-- Go to Management navigates to `/associations/{associationId}/manage`.
-- Back navigation and system navigation return to `/associations`.
-- Returning to ASC-06 after successful creation is prevented.
-- All payment and wallet activity remains simulated.
+- Provides the official owner-management hub for a Jam3ete.
+- Uses the technical route `/associations/{associationId}/manage`.
+- Restricts owner-management actions to the Jam3ete owner.
+- Prevents approved members from seeing the Open Management action in ASC-03.
+- Displays an informational membership state to approved members.
+- Enforces `canManage` as the primary management-permission gate.
+- Displays the backend-ready Jam3ete display ID, lifecycle status, filled shares, total shares, available shares, active members, planned start date, and receiving day.
+- Provides navigation to Members & Shares, Receiving Schedule, Join Requests, and Invite Members.
+- Uses temporary placeholder routes for ASC-09 through ASC-12 until those screens are implemented.
+- Displays a pending-request badge only when the returned count is greater than zero.
+- Supports Private Jam3ete invitation availability rules.
+- Supports Public Jam3ete sharing without a Private Join Code.
+- Displays one prioritized management insight returned by the data source.
+- Reuses ASC-03 for View Jam3ete Details.
+- Supports pull-to-refresh and manually controlled retry.
+- Supports loading, not-found, permission-denied, management-disabled, temporary-unavailable, and unknown-error states.
+- Disables automatic Riverpod retries for the management provider.
+- Keeps all current members, shares, schedules, payments, and wallet data simulated.
 
 ## Current Backend Dependencies
 
+### Jam3ete Creation
+
 - `POST /api/associations`
 - Server-generated association identifier.
+- Server-generated display identifier.
 - Server-generated Private Join Code.
 - Association lifecycle status.
 - Available and filled shares.
@@ -191,14 +206,30 @@ Jam3ete Management or Jam3ete Home
 - Persisted creation result.
 - Owner membership and receiving-turn reservation.
 
-The current Flutter implementation uses temporary Riverpod providers and mock creation responses until NestJS integration is completed.
+### Jam3ete Management
+
+- `GET /api/associations/{associationId}/management`
+- Owner-management authorization.
+- Primary `canManage` permission.
+- Individual management-action permissions.
+- Active-member count.
+- Pending join-request count.
+- Total, filled, and available shares.
+- Planned start date.
+- Monthly receiving day.
+- Private Join Code availability.
+- Invitation availability.
+- Prioritized management insight.
+- Current lifecycle status.
+
+The current Flutter implementation uses temporary Riverpod providers and mock responses until NestJS integration is completed.
 
 ## Verification
 
-- `flutter analyze`: No issues found.
-- ASC-07 widget tests: 7 passed.
-- Complete Flutter test suite: 42 passed.
-- `git diff --check`: No whitespace errors.
+- `flutter analyze lib test`: No issues found.
+- ASC-03 widget tests: 4 passed.
+- ASC-08 widget tests: 7 passed.
+- Complete Flutter test suite: 49 passed.
 
 ## Deferred Authentication Screens
 
@@ -209,6 +240,6 @@ These screens remain deferred until the authentication backend and account-recov
 
 ## Next Screen
 
-- ASC-08 Association Management
+- ASC-09 Members & Shares
 
-ASC-08 will be reviewed and approved only after the ASC-07 documentation and focused Git commit are completed.
+ASC-09 must be reviewed and approved before implementation, including member roles, share ownership, owner permissions, empty states, member-removal rules, and navigation.
