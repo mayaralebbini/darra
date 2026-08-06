@@ -113,6 +113,8 @@ Future<Jam3eteCreationResult> _mockCreateJam3ete(
     createdAt: createdAt,
     privateAccess: draft.type == Jam3eteCreationType.privateGroup
         ? const Jam3etePrivateAccess(
+            joinCode: 'DRX9B2',
+
             joinCodeAvailable: true,
             invitationsAvailable: true,
           )

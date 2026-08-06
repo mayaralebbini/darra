@@ -76,7 +76,7 @@ A screen is not considered completed until:
 | ASC-04 | Join by Code | Approved | Yes | Temporary | Pending | Yes | API Pending |
 | ASC-05 | Create Jam3ete | Approved | Yes | Temporary Draft | Pending | Yes | API Pending |
 | ASC-06 | Review Jam3ete | Approved | Yes | Riverpod Draft + Mock Executor | Pending | Yes | API Pending |
-| ASC-07 | Jam3ete Created & Share | Pending | No | No | No | No | Not Started |
+| ASC-07 | Jam3ete Created & Share | Approved | Yes | Mock Result + Native Share | Pending | Yes | API Pending |
 | ASC-08 | Association Management | Pending | No | No | No | No | Not Started |
 | ASC-09 | Members and Shares | Pending | No | No | No | No | Not Started |
 | ASC-10 | Receiving Schedule | Pending | No | No | No | No | Not Started |
@@ -128,86 +128,87 @@ The following screens are not included in the approved core scope:
 They must not be implemented unless a new approved decision is added to the Decision Log.
 
 ---
-
 # 6. Current Work Group
 
-- Group Name: Group 1 - Core Entry and Authentication UI
-- Status: Planning
-- Start Date: 2026-08-04
+- Group Name: Group 2 - Jam3ete Core Experience
+- Status: Completed
+- Start Date: 2026-08-05
+- Completion Date: 2026-08-06
 
-## Included Screens
+## Completed Screens
 
-- MOB-01 Splash Screen
-- MOB-02 Login
-- MOB-03 Create Account
-- MOB-06 Terms and Conditions
-- MOB-07 Main Module Selection
+- ASC-01 Jam3ete Home
+- ASC-02 Public Jam3ete
+- ASC-03 Jam3ete Details
+- ASC-04 Join by Code
+- ASC-05 Create Jam3ete
+- ASC-06 Review Jam3ete
+- ASC-07 Jam3ete Created and Share
 
-## Deferred Screens
+## Completed Workflow
+
+~~~text
+Jam3ete Home
+    ↓
+Public Jam3ete / Join by Code / Create Jam3ete
+    ↓
+Create Jam3ete
+    ↓
+Review Jam3ete
+    ↓
+POST /api/associations
+    ↓
+Jam3ete Created and Share
+    ↓
+Jam3ete Management or Jam3ete Home
+~~~
+
+## Implemented ASC-07 Behavior
+
+- Displays the successful creation result returned from ASC-06.
+- Displays a six-character Join Code for Private Jam3ete only.
+- Public Jam3ete does not display a Join Code.
+- Copy Code uses the device clipboard.
+- Share uses the native Android or iOS sharing sheet.
+- Invitation text states that owner approval is required.
+- Missing creation results display a safe recovery state.
+- Unavailable Join Codes disable copy and invitation actions.
+- Go to Management navigates to `/associations/{associationId}/manage`.
+- Back navigation and system navigation return to `/associations`.
+- Returning to ASC-06 after successful creation is prevented.
+- All payment and wallet activity remains simulated.
+
+## Current Backend Dependencies
+
+- `POST /api/associations`
+- Server-generated association identifier.
+- Server-generated Private Join Code.
+- Association lifecycle status.
+- Available and filled shares.
+- Invitation availability.
+- Public-directory visibility.
+- Duplicate-submission protection.
+- Persisted creation result.
+- Owner membership and receiving-turn reservation.
+
+The current Flutter implementation uses temporary Riverpod providers and mock creation responses until NestJS integration is completed.
+
+## Verification
+
+- `flutter analyze`: No issues found.
+- ASC-07 widget tests: 7 passed.
+- Complete Flutter test suite: 42 passed.
+- `git diff --check`: No whitespace errors.
+
+## Deferred Authentication Screens
 
 - MOB-04 Forgot Password
 - MOB-05 Reset Password
 
-These screens are deferred until the authentication backend and recovery workflow are reviewed.
+These screens remain deferred until the authentication backend and account-recovery workflow are reviewed.
 
-## Required Designs
+## Next Screen
 
-- Splash Screen
-- Login
-- Create Account
-- Terms and Conditions
-- Main Module Selection
+- ASC-08 Association Management
 
-## Expected Navigation
-
-Splash:
-
-- Login when no valid session exists.
-- Main Module Selection when a valid session exists.
-
-Login:
-
-- Create Account.
-- Terms and Conditions when acceptance is missing.
-- Main Module Selection after successful login.
-
-Create Account:
-
-- Terms and Conditions.
-- Main Module Selection after successful registration.
-
-Terms and Conditions:
-
-- Return to Create Account.
-- Main Module Selection when acceptance is required after login.
-
-Main Module Selection:
-
-- Associations Home.
-- Rentals Home.
-- Unified Wallet.
-- Notifications.
-- Profile.
-
-## Initial Backend Dependencies
-
-- Register user.
-- Login.
-- JWT access and refresh tokens.
-- Current authenticated user.
-- Account status.
-- Terms acceptance.
-- Logout.
-
-## Completion Criteria
-
-- All five designs are approved.
-- Flutter routes and navigation work.
-- Forms and validation are implemented.
-- Loading and error states are implemented.
-- UI works with temporary mock repositories.
-- Architecture is ready for Dio API integration.
-- Screens run successfully on Android Emulator.
-- flutter analyze completes with no issues.
-- Documentation is updated.
-- A Git commit is created.
+ASC-08 will be reviewed and approved only after the ASC-07 documentation and focused Git commit are completed.

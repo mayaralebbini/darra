@@ -1,5 +1,6 @@
 import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/associations/presentation/screens/create_jam3ete_screen.dart';
+import 'package:darra_app/features/associations/presentation/screens/jam3ete_created_screen.dart';
 import 'package:darra_app/features/associations/presentation/screens/jam3ete_details_screen.dart';
 import 'package:darra_app/features/associations/presentation/screens/jam3ete_home_screen.dart';
 import 'package:darra_app/features/associations/presentation/screens/join_by_code_screen.dart';
@@ -123,13 +124,7 @@ final GoRouter appRouter = GoRouter(
                     GoRoute(
                       path: 'success',
                       builder: (BuildContext context, GoRouterState state) {
-                        return const _ShellPlaceholderScreen(
-                          icon: Icons.check_circle_outline_rounded,
-                          title: 'Jam3ete Created',
-                          message:
-                              'ASC-07 Jam3ete Created & Share '
-                              'is pending implementation.',
-                        );
+                        return const Jam3eteCreatedScreen();
                       },
                     ),
                   ],

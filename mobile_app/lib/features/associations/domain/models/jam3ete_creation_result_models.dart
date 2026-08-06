@@ -19,12 +19,18 @@ extension Jam3eteCreatedLifecycleStatusDetails
 
 class Jam3etePrivateAccess {
   const Jam3etePrivateAccess({
+    required this.joinCode,
     required this.joinCodeAvailable,
     required this.invitationsAvailable,
   });
 
+  final String joinCode;
   final bool joinCodeAvailable;
   final bool invitationsAvailable;
+
+  bool get hasUsableJoinCode {
+    return joinCodeAvailable && joinCode.trim().isNotEmpty;
+  }
 }
 
 class Jam3eteCreationResult {
@@ -62,6 +68,24 @@ class Jam3eteCreationResult {
 
   bool get isPrivate {
     return type == Jam3eteCreationType.privateGroup;
+  }
+
+  bool get isPublic {
+    return type == Jam3eteCreationType.publicGroup;
+  }
+
+  bool get hasPrivateJoinCode {
+    return isPrivate &&
+        privateAccess != null &&
+        privateAccess!.hasUsableJoinCode;
+  }
+
+  String? get joinCode {
+    if (!hasPrivateJoinCode) {
+      return null;
+    }
+
+    return privateAccess!.joinCode;
   }
 }
 

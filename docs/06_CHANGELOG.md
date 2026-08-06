@@ -295,7 +295,7 @@ Example versions:
 - Added a temporary mock creation executor.
 - Added navigation to ASC-07 after successful creation.
 - Passed the complete `Jam3eteCreationResult` to the success route.
-- Removed the design’s embedded success overlay.
+- Removed the design's embedded success overlay.
 - Removed unsupported Smart Contract wording.
 - Added a training-mode notice for simulated financial activity.
 - Updated the `POST /api/associations` contract.
@@ -306,4 +306,39 @@ Example versions:
 - Verified ASC-06 with 6 passing tests.
 - Verified the complete Flutter suite with 35 passing tests.
 - Verified `flutter analyze` with no issues.
+- Backend API integration remains pending.
+---
+
+### ASC-07 Jam3ete Created and Share
+
+- Implemented the Jam3ete Created and Share screen.
+- Replaced the temporary `/associations/create/success` placeholder with the completed ASC-07 screen.
+- Connected ASC-07 to the successful `Jam3eteCreationResult` returned from ASC-06.
+- Added a dedicated missing-result recovery state for direct or invalid route access.
+- Added the successful creation header and `OPEN_FOR_JOINING` lifecycle status.
+- Added a creation summary containing monthly contribution, available shares, and planned start date.
+- Added Private Jam3ete sharing behavior with a backend-provided six-character Join Code.
+- Added Public Jam3ete sharing behavior without exposing a Join Code.
+- Added Join Code copying through the device clipboard.
+- Added temporary `Copied` feedback and copy-error handling.
+- Added native Android and iOS sharing through `share_plus`.
+- Added replaceable clipboard and native-share executors for automated testing.
+- Added loading and error states for copying and sharing.
+- Disabled Private invitation actions when the Join Code or invitations are unavailable.
+- Added invitation text explaining that every join request requires owner approval.
+- Removed the proposed Early Bird badge because badges are outside the approved project scope.
+- Added controlled system-back navigation that returns to Jam3ete Home.
+- Prevented navigation back to ASC-06 after successful creation.
+- Connected Go to Management to `/associations/{associationId}/manage`.
+- Connected Back to Jam3ete Home to `/associations`.
+- Updated `Jam3etePrivateAccess` to include the backend-generated `joinCode`.
+- Updated the temporary creation executor to return `DRX9B2` for Private Jam3ete.
+- Updated the `POST /api/associations` success contract for Private and Public results.
+- Documented that Flutter must never generate or fabricate a Join Code.
+- Added `share_plus` to the Flutter project dependencies.
+- Added 7 ASC-07 widget tests.
+- Verified ASC-07 with 7 passing tests.
+- Verified the complete Flutter suite with 42 passing tests.
+- Verified `flutter analyze` with no issues.
+- Verified `git diff --check` with no whitespace errors.
 - Backend API integration remains pending.

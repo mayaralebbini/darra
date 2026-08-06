@@ -57,18 +57,24 @@ Prepare the new DARRA Flutter application architecture and shared foundation bef
 - Changed the official Git branch from master to main.
 
 ---
-
 ## 4. Current Screen Group
 
-Group 1 - Core Entry and Authentication UI
+Group 2 - Jam3ete Core Experience
 
-Included screens:
+Completed screens:
 
 - MOB-01 Splash Screen
 - MOB-02 Login
 - MOB-03 Create Account
 - MOB-06 Terms and Conditions
 - MOB-07 Main Module Selection
+- ASC-01 Jam3ete Home
+- ASC-02 Public Jam3ete
+- ASC-03 Jam3ete Details
+- ASC-04 Join by Code
+- ASC-05 Create Jam3ete
+- ASC-06 Review Jam3ete
+- ASC-07 Jam3ete Created and Share
 
 Deferred temporarily:
 
@@ -77,31 +83,59 @@ Deferred temporarily:
 
 ---
 
-## 5. In Progress
+## 5. Current Implementation Status
 
-- Preparing the Flutter folder architecture.
-- Preparing shared application configuration.
-- Preparing the approved dependencies.
-- Preparing logo integration.
+### Mobile Application
+
+- Flutter application foundation completed.
+- Riverpod state management configured.
+- go_router navigation configured.
+- Dio dependency installed for future REST integration.
+- flutter_secure_storage installed for future token storage.
+- DARRA application theme and brand assets configured.
+- Shared DARRA application shell implemented.
+- Jam3ete creation workflow implemented from data entry through successful creation.
+- Private and Public Jam3ete success states implemented.
+- Join Code copying implemented through the device clipboard.
+- Native sharing implemented through `share_plus`.
+- Current screen data and authentication remain simulated until backend integration.
+
+### Screen Progress
+
+- Completed mobile screens: 12 of 39.
+- Mobile completion: 30.8%.
+- Completed total screens: 12 of 46.
+- Overall completion: 26.1%.
+
+### Quality Verification
+
+- `flutter analyze`: No issues found.
+- `flutter test`: 42 tests passed.
+- `git diff --check`: No whitespace errors.
+- Current implementation includes widget tests for the ASC-07 success, summary, sharing, private, public, unavailable-code, and missing-result states.
 
 ---
 
-## 6. Not Started
+## 6. Current Work
 
-- Flutter screen implementation.
-- Flutter API integration.
-- Backend tools verification.
-- NestJS backend project.
-- PostgreSQL database.
-- Prisma configuration.
-- Next.js Administration Portal.
-- Automated testing.
+ASC-07 Jam3ete Created and Share is implemented and verified.
+
+Current documentation work:
+
+- Record ASC-07 product decisions.
+- Update project status.
+- Update the screen tracker.
+- Update API contracts.
+- Update the changelog.
+- Create the final Git commit for ASC-07.
 
 ---
 
 ## 7. Backend Tools Status
 
-The following tools have not yet been fully verified:
+Backend installation and verification have not started yet.
+
+Pending tools:
 
 - Node.js
 - npm
@@ -111,7 +145,12 @@ The following tools have not yet been fully verified:
 - Prisma
 - Postman
 
-No backend installation or configuration step is considered complete until verified.
+The approved architecture remains:
+
+- Flutter and Next.js communicate only with the NestJS REST API.
+- NestJS is the authoritative business layer.
+- Prisma communicates with PostgreSQL.
+- Mobile calculations and mock responses are temporary development previews only.
 
 ---
 
@@ -119,48 +158,62 @@ No backend installation or configuration step is considered complete until verif
 
 No active technical blocker.
 
-The Android Emulator will not be used during the current foundation steps to avoid unnecessary device load.
+The current mobile implementation is ready to continue using mock providers until the approved backend foundation is installed and verified.
+
+The Android Emulator is used only when runtime visual verification is required to reduce unnecessary laptop load.
 
 ---
 
 ## 9. Next Step
 
-Create the approved Flutter source-code architecture and add only the required foundation dependencies.
+Complete the documentation and Git commit for ASC-07 Jam3ete Created and Share.
+
+After the commit is verified and the working tree is clean, review the next Jam3ete screen from the approved Screen Tracker before implementation.
 
 ---
 
 ## 10. Working Rule
 
-Do not implement the first screen before:
+For every screen:
 
-- The Flutter architecture is created.
-- Required dependencies are installed successfully.
-- Logo assets are placed correctly.
-- flutter analyze completes with no issues.
+1. Review the supplied design.
+2. Approve the final behavior and navigation.
+3. Implement backend-ready models, providers, screens, and reusable widgets.
+4. Add loading, success, empty, validation, and error states as applicable.
+5. Run formatting and static analysis.
+6. Run the screen-specific tests.
+7. Run the complete mobile test suite.
+8. Update the project documentation.
+9. Create a focused Git commit.
+10. Confirm that the working tree is clean.
+
+No client application may communicate directly with PostgreSQL.
 
 ---
 
 ## 11. Latest Verified Milestone
 
-- Milestone: DARRA Flutter Mobile Foundation
-- Verified Date: 2026-08-04
+- Milestone: ASC-07 Jam3ete Created and Share
+- Verified Date: 2026-08-06
 - Status: Completed
 
 Verified items:
 
-- New Flutter project created successfully.
-- Official DARRA logo assets added.
-- Riverpod configured.
-- go_router configured.
-- Dio installed.
-- flutter_secure_storage installed.
-- Initial application theme created.
-- Initial router created.
-- Preliminary Splash Screen created.
-- Widget test updated for DarraApp.
-- flutter analyze result: No issues found.
-- flutter test result: All tests passed.
+- Successful Jam3ete creation result screen implemented.
+- Private Jam3ete Join Code displayed only when available.
+- Public Jam3ete directory-sharing state implemented without a Join Code.
+- Clipboard copying implemented.
+- Native Android and iOS sharing integration added through `share_plus`.
+- Creation summary implemented using returned creation-result values.
+- Missing creation-result recovery state implemented.
+- Unavailable Join Code state implemented.
+- Duplicate return to ASC-06 prevented through controlled navigation.
+- Management route connected to `/associations/{associationId}/manage`.
+- Jam3ete Home navigation connected to `/associations`.
+- `flutter analyze`: No issues found.
+- ASC-07 tests: 7 passed.
+- Full Flutter test suite: 42 passed.
 
 Next approved activity:
 
-Review and approve the MOB-02 Login screen design before implementing the first production screen group.
+Complete ASC-07 documentation updates and create the final focused Git commit.

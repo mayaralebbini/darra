@@ -46,6 +46,8 @@ void main() {
       createdAt: DateTime(2026, 8, 5, 14, 0),
       privateAccess: draft.type == Jam3eteCreationType.privateGroup
           ? const Jam3etePrivateAccess(
+              joinCode: 'DRX9B2',
+
               joinCodeAvailable: true,
               invitationsAvailable: true,
             )
