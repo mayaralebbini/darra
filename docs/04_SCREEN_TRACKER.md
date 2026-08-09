@@ -85,7 +85,7 @@ Screens implemented using mock providers remain `API Pending` until NestJS integ
 | ASC-10 | Receiving Schedule | Approved | Yes | Mock Provider | Pending | Yes | API Pending |
 | ASC-11 | Join Requests | Approved | Yes | Mock Provider | Pending | Yes | API Pending |
 | ASC-12 | Invite Members | Approved | Yes | Mock Provider | Pending | Yes | API Pending |
-| ASC-13 | Association Invitations | Pending | No | No | No | No | Not Started |
+| ASC-13 | Association Invitations | Approved | Yes | Mock Provider | Pending | Yes | API Pending |
 
 ---
 
@@ -135,11 +135,11 @@ They must not be implemented unless a new approved decision is added to the Deci
 # 6. Current Work Group
 
 - Group Name: Group 2 - Jam3ete Core Experience
-- Status: In Progress
+- Status: Jam3ete Screen Implementation Complete; API Integration Pending
 - Start Date: 2026-08-05
 - Latest Verified Date: 2026-08-09
-- Implemented Screens: 12 / 13
-- Jam3ete Implementation Progress: 92.3%
+- Implemented Screens: 13 / 13
+- Jam3ete Implementation Progress: 100%
 
 ## Implemented Screens
 
@@ -155,10 +155,11 @@ They must not be implemented unless a new approved decision is added to the Deci
 - ASC-10 Receiving Schedule
 - ASC-11 Join Requests
 - ASC-12 Invite Members
+- ASC-13 Association Invitations
 
 ## Remaining Screen
 
-- ASC-13 Association Invitations
+- None in the approved Jam3ete 13-screen mobile scope.
 
 ---
 
@@ -166,28 +167,36 @@ They must not be implemented unless a new approved decision is added to the Deci
 
 ~~~text
 Jam3ete Home
-    ↓
-Public Jam3ete / Join by Code / Create Jam3ete
-    ↓
-Create Jam3ete
-    ↓
-Review Jam3ete
-    ↓
-POST /api/associations
-    ↓
-Jam3ete Created & Share
-    ↓
-Jam3ete Management
-    ├── Members & Shares
-    ├── Receiving Schedule
-    ├── Join Requests
-    ├── Invite Members
-    └── Jam3ete Details
+    |
+    +-- Public Jam3ete
+    +-- Join by Code
+    +-- Create Jam3ete
+    +-- Association Invitations
+    +-- Existing Jam3ete
+            |
+      Jam3ete Details
+            |
+      Jam3ete Management
+            +-- Members & Shares
+            +-- Receiving Schedule
+            +-- Join Requests
+            +-- Invite Members
+            +-- Jam3ete Details
 
+Owner-side invitation flow
+    |
+ASC-12 Invite Members
+    |
+Pending invitation sent
+    |
 Member-side invitation flow
-    ↓
+    |
 ASC-13 Association Invitations
+    +-- Accept -> membership + requested shares
+    |             -> no automatic receiving turn
+    +-- Decline -> no capacity change
 ~~~
+
 
 ---
 
@@ -305,6 +314,38 @@ ASC-13 Association Invitations
 
 ---
 
+## Implemented ASC-13 Behavior
+
+- Provides the member-side Association Invitations screen.
+- Uses `/associations/invitations`.
+- Separates Pending invitations from invitation History.
+- Displays Jam3ete summary, inviter, requested shares, monthly contribution, planned start date, sent date, and expiry information.
+- Supports Pending, Accepted, Declined, Cancelled, and Expired invitation states.
+- Allows only actionable Pending invitations to be accepted or declined.
+- Requires explicit confirmation before Accept or Decline.
+- Revalidates available share capacity before simulated acceptance.
+- Blocks acceptance when the requested shares no longer fit the current available capacity.
+- Successful acceptance creates simulated approved membership with the invitation's requested shares.
+- Successful acceptance updates filled and available share capacity.
+- Successful acceptance does not automatically assign receiving turns.
+- Receiving turns remain owner-managed through ASC-10.
+- Declining an invitation does not change filled shares, available shares, or receiving schedule.
+- Cancelled and Expired invitations are read-only.
+- Handles a stale already-member invitation defensively without exposing response actions.
+- Reuses ASC-03 for View Details.
+- Synchronizes member-side invitation state with Jam3ete Home.
+- Synchronizes accepted / declined relationship state with ASC-03.
+- Supports loading, empty, unavailable, conflict, and historical states.
+- Keeps invitation operations simulated until NestJS integration.
+
+Approved member-side backend endpoints:
+
+- `GET /api/users/me/association-invitations`
+- `PATCH /api/association-invitations/{invitationId}/accept`
+- `PATCH /api/association-invitations/{invitationId}/decline`
+
+---
+
 # 7. Current Backend Dependencies
 
 ## Jam3ete Creation
@@ -389,6 +430,22 @@ ASC-13 Association Invitations
 - Private Join Code visibility where authorized.
 - Acceptance-time capacity revalidation remains a backend responsibility.
 
+## Received Invitations
+
+- `GET /api/users/me/association-invitations`
+- `PATCH /api/association-invitations/{invitationId}/accept`
+- `PATCH /api/association-invitations/{invitationId}/decline`
+- Authenticated invited-user ownership validation.
+- Pending-only action validation.
+- Expiration validation.
+- Acceptance-time lifecycle and share-capacity revalidation.
+- Atomic membership creation after acceptance.
+- Accepted requested-share allocation.
+- Authoritative filled-share and available-share update.
+- No automatic receiving-turn assignment.
+- Decline without capacity modification.
+- Processed-invitation conflict handling.
+
 The current Flutter implementation uses temporary Riverpod providers and mock responses until NestJS integration is completed.
 
 ---
@@ -397,12 +454,13 @@ The current Flutter implementation uses temporary Riverpod providers and mock re
 
 Latest verification on 2026-08-09:
 
-- `flutter analyze lib`: No issues found.
-- ASC-10 Receiving Schedule tests: Passed.
+- `flutter analyze`: No issues found.
 - ASC-11 Join Requests tests: 9 / 9 passed.
 - ASC-12 Invite Members tests: 9 / 9 passed.
-- Complete Flutter test suite: 90 / 90 passed.
-- No Android Emulator verification has been performed for the final Jam3ete group yet.
+- ASC-13 Association Invitations tests: 11 / 11 passed.
+- ASC-01 focused regression tests after invitation synchronization: 2 / 2 passed.
+- Complete Flutter test suite: 101 / 101 passed.
+- No Android Emulator verification has been performed for the final complete Jam3ete group yet.
 
 ---
 
@@ -417,25 +475,17 @@ These screens remain deferred until the authentication backend and account-recov
 
 # 10. Next Screen
 
-## ASC-13 Association Invitations
+## No Remaining Jam3ete Screen
 
-ASC-13 is the remaining Jam3ete mobile screen.
+ASC-13 Association Invitations is implemented.
 
-It must define the member-side invitation workflow, including:
+The approved Jam3ete screen group is now:
 
-- Viewing received invitations.
-- Invitation status.
-- Jam3ete summary.
-- Requested share count.
-- Accept action.
-- Decline action.
-- Capacity revalidation on acceptance.
-- Membership creation after successful acceptance.
-- Receiving turns remaining unassigned until ASC-10.
-- Loading, empty, error, and action states.
-- Navigation after acceptance.
-- Backend-ready API contract.
+- Implemented: 13 / 13
+- Screen implementation progress: 100%
+- API integration: Pending
+- Final Android Emulator verification: Pending
 
-ASC-13 must be reviewed and approved before implementation.
+The immediate next checkpoint is documentation synchronization, focused Git commit, and one complete Jam3ete Android Emulator verification.
 
----
+After that checkpoint, work may proceed to the next approved mobile group or backend foundation phase.

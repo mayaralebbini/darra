@@ -1,11 +1,12 @@
 import 'package:darra_app/core/router/app_routes.dart';
+import 'package:darra_app/features/associations/presentation/screens/association_invitations_screen.dart';
 import 'package:darra_app/features/associations/presentation/screens/create_jam3ete_screen.dart';
+import 'package:darra_app/features/associations/presentation/screens/invite_members_screen.dart';
 import 'package:darra_app/features/associations/presentation/screens/jam3ete_created_screen.dart';
 import 'package:darra_app/features/associations/presentation/screens/jam3ete_details_screen.dart';
 import 'package:darra_app/features/associations/presentation/screens/jam3ete_home_screen.dart';
 import 'package:darra_app/features/associations/presentation/screens/jam3ete_management_screen.dart';
 import 'package:darra_app/features/associations/presentation/screens/join_by_code_screen.dart';
-import 'package:darra_app/features/associations/presentation/screens/invite_members_screen.dart';
 import 'package:darra_app/features/associations/presentation/screens/join_requests_screen.dart';
 import 'package:darra_app/features/associations/presentation/screens/members_and_shares_screen.dart';
 import 'package:darra_app/features/associations/presentation/screens/public_jam3ete_screen.dart';
@@ -137,13 +138,7 @@ final GoRouter appRouter = GoRouter(
                 GoRoute(
                   path: 'invitations',
                   builder: (BuildContext context, GoRouterState state) {
-                    return const _ShellPlaceholderScreen(
-                      icon: Icons.mail_outline,
-                      title: 'Invitations',
-                      message:
-                          'The Jam3ete Invitations screen is '
-                          'pending implementation.',
-                    );
+                    return const AssociationInvitationsScreen();
                   },
                 ),
                 GoRoute(

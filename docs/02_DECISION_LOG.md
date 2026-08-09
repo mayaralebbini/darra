@@ -969,8 +969,105 @@ Approved sequence:
 
 ---
 
+## DEC-031 - Jam3ete Received Association Invitations
+
+- Date: 2026-08-09
+- Status: Approved
+- Related Screen: ASC-13 Association Invitations
+
+### Decision
+
+- ASC-13 is the official member-side screen for reviewing invitations received by the authenticated user.
+- The technical route is `/associations/invitations`.
+- ASC-13 is separate from ASC-12:
+  - ASC-12 is the owner-side invitation-management screen.
+  - ASC-13 is the invited-user response screen.
+- ASC-13 uses Pending and History views.
+- Pending contains currently actionable invitations.
+- History may contain:
+  - Accepted.
+  - Declined.
+  - Cancelled.
+  - Expired.
+- Each received invitation may display:
+  - Jam3ete display ID.
+  - Jam3ete name.
+  - Inviter name.
+  - Requested share count.
+  - Monthly contribution per share.
+  - Planned start date.
+  - Sent date.
+  - Expiration date when applicable.
+  - Current invitation status.
+- The invited user may open ASC-03 Jam3ete Details from an eligible invitation instead of using a duplicate details screen.
+- Only a current Pending invitation may be accepted or declined.
+- Only the invited user may respond to their invitation.
+- Accept and Decline require explicit confirmation.
+- Duplicate actions are blocked while an invitation response is being processed.
+- Acceptance must revalidate the latest persisted invitation state.
+- Acceptance must revalidate current Jam3ete lifecycle and current available-share capacity at transaction time.
+- Sending an invitation does not reserve shares; therefore the capacity visible when the invitation was sent is not guaranteed at acceptance time.
+- If the requested shares are no longer available, acceptance must fail without creating membership or partially changing invitation state.
+- The approved capacity conflict code remains `INSUFFICIENT_SHARE_CAPACITY`.
+- Successful acceptance:
+  - Marks the invitation as Accepted.
+  - Creates the invited user's approved membership.
+  - Assigns the invitation's requested share count to that membership.
+  - Increases filled shares by the accepted share count.
+  - Decreases available shares by the accepted share count.
+  - Does not automatically assign any receiving turn.
+- Receiving turns for the newly accepted membership remain unassigned until the Jam3ete owner configures them through ASC-10 Receiving Schedule.
+- Declining an invitation:
+  - Marks the invitation as Declined.
+  - Does not create membership.
+  - Does not change filled shares.
+  - Does not change available shares.
+  - Does not change the receiving schedule.
+- Cancelled and Expired invitations are read-only historical states.
+- A stale Pending invitation for a user who is already an approved member must not expose Accept or Decline actions.
+- The Jam3ete Home invitation state, ASC-13 state, and ASC-03 relationship state must remain synchronized after invitation actions.
+- After successful acceptance, the accepted Jam3ete is treated as joined membership in the member-side Jam3ete experience.
+- Current Flutter invitation data and mutations remain simulated for development and automated testing until NestJS integration.
+- The approved ASC-13 backend endpoints are:
+  - `GET /api/users/me/association-invitations`
+  - `PATCH /api/association-invitations/{invitationId}/accept`
+  - `PATCH /api/association-invitations/{invitationId}/decline`
+- The `GET /api/users/me/association-invitations` endpoint must return only invitations belonging to the authenticated user.
+- Invitation acceptance must be processed atomically.
+- The backend remains authoritative for authentication, invitation ownership, latest invitation state, expiration, lifecycle eligibility, capacity, membership creation, share allocation, totals, audit, notifications, and concurrency protection.
+- DEC-031 finalizes the ASC-13 API methods and paths that DEC-030 intentionally left pending.
+
+### Verification
+
+- ASC-13 route integrated successfully.
+- Received-invitation domain models implemented.
+- Pending and History invitation views implemented.
+- Received-invitation Riverpod provider implemented.
+- Invitation response action provider implemented.
+- Accept confirmation implemented.
+- Decline confirmation implemented.
+- Acceptance-time share-capacity validation implemented.
+- Accepted membership state implemented in the simulated store.
+- Accepted-share capacity updates implemented.
+- Acceptance without automatic receiving-turn assignment implemented.
+- Decline without capacity modification implemented.
+- Expired invitation handling implemented.
+- Already-member defensive state implemented.
+- ASC-03 View Details navigation implemented.
+- Jam3ete Home invitation synchronization implemented.
+- ASC-03 relationship synchronization implemented.
+- Loading, empty, unavailable, conflict, processed, expired, and already-member behavior implemented.
+- ASC-13 automated tests: 11 / 11 passed.
+- ASC-01 regression tests updated for deterministic invitation-provider isolation: 2 / 2 passed.
+- Complete Flutter regression suite: 101 / 101 passed.
+- `flutter analyze`: No issues found.
+- Android Emulator verification remains pending for the complete Jam3ete screen group.
+- NestJS backend implementation remains pending.
+
+---
+
 ## Pending Next Decision
 
-ASC-13 Association Invitations has not been approved yet.
+No additional Jam3ete mobile screen remains in the approved 13-screen Jam3ete scope.
 
-Its member-side invitation review, Accept, Decline, capacity-conflict handling, membership-creation response, navigation, synchronization, and final API contracts must be reviewed before a new decision is recorded.
+The next project checkpoint is the final Android Emulator verification and focused Git commit for ASC-13 and its documentation. Backend foundation and real API integration remain a later approved phase.

@@ -1,6 +1,9 @@
 import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/associations/domain/models/association_details_models.dart';
+import 'package:darra_app/features/associations/domain/models/received_association_invitations_models.dart';
 import 'package:darra_app/features/associations/presentation/providers/association_details_provider.dart';
+import 'package:darra_app/features/associations/presentation/providers/association_home_provider.dart';
+import 'package:darra_app/features/associations/presentation/providers/received_association_invitations_provider.dart';
 import 'package:darra_app/features/associations/presentation/widgets/jam3ete_details_header.dart';
 import 'package:darra_app/features/associations/presentation/widgets/jam3ete_details_stats.dart';
 import 'package:darra_app/features/associations/presentation/widgets/jam3ete_relationship_action.dart';
@@ -22,7 +25,6 @@ class Jam3eteDetailsScreen extends ConsumerStatefulWidget {
 class _Jam3eteDetailsScreenState extends ConsumerState<Jam3eteDetailsScreen> {
   AssociationUserRelationship? _relationshipOverride;
   int? _pendingRequestedShares;
-  bool _invitationDeclined = false;
   bool _isBusy = false;
 
   @override
@@ -37,7 +39,6 @@ class _Jam3eteDetailsScreenState extends ConsumerState<Jam3eteDetailsScreen> {
   void _resetLocalActionState() {
     _relationshipOverride = null;
     _pendingRequestedShares = null;
-    _invitationDeclined = false;
     _isBusy = false;
   }
 
@@ -133,34 +134,80 @@ class _Jam3eteDetailsScreenState extends ConsumerState<Jam3eteDetailsScreen> {
     _showMessage('Your join request was cancelled.');
   }
 
-  Future<void> _acceptInvitation() async {
+  Future<void> _acceptInvitation(AssociationDetails details) async {
+    final String? invitationId = details.invitationId;
+
+    if (invitationId == null || invitationId.trim().isEmpty) {
+      _showMessage('This invitation is no longer available.');
+      return;
+    }
+
+    final bool confirmed = await _showConfirmation(
+      title: 'Accept Invitation?',
+      message:
+          'You will become a member of this Jam3ete. '
+          'Your receiving turn will be assigned later '
+          'by the Jam3ete owner.',
+      confirmLabel: 'Accept Invitation',
+      destructive: false,
+    );
+
+    if (!confirmed || !mounted) {
+      return;
+    }
+
     setState(() {
       _isBusy = true;
     });
 
-    // Temporary simulated invitation acceptance.
-    await Future<void>.delayed(const Duration(milliseconds: 450));
+    final ReceivedAssociationInvitationActionResult? result = await ref
+        .read(receivedAssociationInvitationActionProvider.notifier)
+        .accept(invitationId: invitationId);
 
     if (!mounted) {
       return;
     }
 
+    if (result == null) {
+      setState(() {
+        _isBusy = false;
+      });
+
+      await _showInvitationActionFailure();
+      return;
+    }
+
+    _relationshipOverride = null;
+    _pendingRequestedShares = null;
+
+    ref.invalidate(associationDetailsProvider(widget.associationId));
+    ref.invalidate(associationHomeProvider);
+
     setState(() {
-      _relationshipOverride = AssociationUserRelationship.member;
-      _invitationDeclined = false;
       _isBusy = false;
     });
 
-    _showMessage('Invitation accepted. Membership was created.');
+    _showMessage(
+      'Invitation accepted. You are now a member of '
+      '${result.associationName}.',
+    );
   }
 
-  Future<void> _rejectInvitation() async {
+  Future<void> _rejectInvitation(AssociationDetails details) async {
+    final String? invitationId = details.invitationId;
+
+    if (invitationId == null || invitationId.trim().isEmpty) {
+      _showMessage('This invitation is no longer available.');
+      return;
+    }
+
     final bool confirmed = await _showConfirmation(
-      title: 'Reject Invitation?',
+      title: 'Decline Invitation?',
       message:
           'You will not become a member of this '
-          'Jam3ete group.',
-      confirmLabel: 'Reject Invitation',
+          'Jam3ete group. The invitation will move '
+          'to your history.',
+      confirmLabel: 'Decline Invitation',
       destructive: true,
     );
 
@@ -172,19 +219,74 @@ class _Jam3eteDetailsScreenState extends ConsumerState<Jam3eteDetailsScreen> {
       _isBusy = true;
     });
 
-    await Future<void>.delayed(const Duration(milliseconds: 450));
+    final ReceivedAssociationInvitationActionResult? result = await ref
+        .read(receivedAssociationInvitationActionProvider.notifier)
+        .decline(invitationId: invitationId);
 
     if (!mounted) {
       return;
     }
 
+    if (result == null) {
+      setState(() {
+        _isBusy = false;
+      });
+
+      await _showInvitationActionFailure();
+      return;
+    }
+
+    _relationshipOverride = null;
+    _pendingRequestedShares = null;
+
+    ref.invalidate(associationDetailsProvider(widget.associationId));
+    ref.invalidate(associationHomeProvider);
+
     setState(() {
-      _relationshipOverride = AssociationUserRelationship.guest;
-      _invitationDeclined = true;
       _isBusy = false;
     });
 
-    _showMessage('Invitation rejected.');
+    _showMessage('Invitation declined.');
+  }
+
+  Future<void> _showInvitationActionFailure() async {
+    final ReceivedAssociationInvitationActionState actionState = ref.read(
+      receivedAssociationInvitationActionProvider,
+    );
+
+    final ReceivedAssociationInvitationActionFailure? failure =
+        actionState.failure;
+
+    if (failure == null) {
+      _showMessage('The invitation action could not be completed.');
+      return;
+    }
+
+    await showDialog<void>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          title: Text(failure.title),
+          content: Text(failure.message),
+          actions: <Widget>[
+            FilledButton(
+              onPressed: () {
+                Navigator.of(dialogContext).pop();
+              },
+              child: const Text('OK'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (!mounted) {
+      return;
+    }
+
+    ref
+        .read(receivedAssociationInvitationActionProvider.notifier)
+        .clearFeedback();
   }
 
   void _openManagement(AssociationDetails details) {
@@ -260,7 +362,6 @@ class _Jam3eteDetailsScreenState extends ConsumerState<Jam3eteDetailsScreen> {
                     details: details,
                     relationship: relationship,
                     pendingRequestedShares: pendingShares,
-                    invitationDeclined: _invitationDeclined,
                     isBusy: _isBusy,
                     onRequestToJoin: () {
                       _openSelectShares(details);
@@ -269,8 +370,12 @@ class _Jam3eteDetailsScreenState extends ConsumerState<Jam3eteDetailsScreen> {
                     onOpenManagement: () {
                       _openManagement(details);
                     },
-                    onAcceptInvitation: _acceptInvitation,
-                    onRejectInvitation: _rejectInvitation,
+                    onAcceptInvitation: () {
+                      _acceptInvitation(details);
+                    },
+                    onRejectInvitation: () {
+                      _rejectInvitation(details);
+                    },
                   ),
                 ),
               ),

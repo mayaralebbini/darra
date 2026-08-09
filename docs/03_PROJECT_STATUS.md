@@ -1,11 +1,11 @@
 ﻿# DARRA Project Status
 
-- Last Updated: 2026-08-09 13:51 +03:00
+- Last Updated: 2026-08-09 15:56 +03:00
 - Project Location: D:\Development\Projects\darra
 - Current Branch: main
-- Overall Status: ASC-01 through ASC-12 implemented; ASC-13 remains
-- Current Mobile Tests: 90 / 90 passed
-- Current Jam3ete Progress: 12 / 13 screens implemented
+- Overall Status: ASC-01 through ASC-13 implemented; Jam3ete mobile screen implementation complete
+- Current Mobile Tests: 101 / 101 passed
+- Current Jam3ete Progress: 13 / 13 screens implemented (100%)
 
 ---
 
@@ -13,37 +13,41 @@
 
 Group 2 - Jam3ete Core Experience
 
-The Jam3ete module is in its final mobile implementation stage.
+The approved Jam3ete mobile screen implementation is complete.
 
 Implemented:
 
-- ASC-01 through ASC-12
+- ASC-01 through ASC-13
 
-Remaining:
+Current checkpoint:
 
-- ASC-13 Association Invitations
+- Jam3ete screen implementation: 13 / 13
+- Jam3ete implementation progress: 100%
+- Full Flutter regression suite: 101 / 101 passed
+- Flutter static analysis: No issues found
 
-The current priority is to close the ASC-11 and ASC-12 documentation and source-control checkpoint, then review and implement ASC-13.
+Remaining before closing the Jam3ete implementation checkpoint:
 
----
+- Synchronize ASC-13 documentation.
+- Review the final Git diff.
+- Create the focused ASC-13 Git commit.
+- Perform one final Android Emulator verification for the complete Jam3ete module.
+
+Real NestJS API integration remains pending and is not part of the current mock-UI completion checkpoint.
 
 ## 2. Current Objective
 
-Complete the documentation baseline for:
+Close the ASC-13 and complete Jam3ete mobile implementation checkpoint.
 
-- ASC-11 Join Requests
-- ASC-12 Invite Members
+Approved sequence:
 
-Then:
-
-1. Review the Git diff.
-2. Create the combined ASC-11 / ASC-12 focused Git commit.
-3. Review and approve ASC-13 Association Invitations.
-4. Implement ASC-13.
-5. Run the complete Jam3ete regression suite.
-6. Perform one final Android Emulator verification for the complete Jam3ete module.
-
----
+1. Update the project-control documentation for ASC-13.
+2. Review `git status`, `git diff`, and `git diff --check`.
+3. Create the focused ASC-13 Git commit.
+4. Confirm the working tree is clean.
+5. Perform one final Android Emulator verification for the complete Jam3ete module.
+6. Record any runtime-only issue if found.
+7. Move to the next approved project phase without reopening completed Jam3ete screen scope unless a defect is discovered.
 
 ## 3. Project Governance
 
@@ -145,6 +149,8 @@ Verified completed commits include:
 - ASC-08 Jam3ete Management
 - ASC-09 Members & Shares
 - ASC-10 Receiving Schedule
+- ASC-11 Join Requests
+- ASC-12 Invite Members
 
 ASC-09 commit:
 
@@ -154,15 +160,17 @@ ASC-10 commit:
 
 `a1f2295 feat: complete ASC-10 receiving schedule management`
 
-ASC-11 and ASC-12 implementation changes are currently pending their final documentation update and combined focused commit.
+ASC-11 / ASC-12 commit:
+
+`17787d7 feat: complete ASC-11 and ASC-12 association management`
+
+ASC-13 implementation and its documentation are currently pending their focused Git commit.
 
 Do not use destructive Git cleanup commands such as:
 
 `git clean -fd`
 
 The working tree must be reviewed before each commit.
-
----
 
 ## 6. Mobile Screen Progress
 
@@ -193,23 +201,20 @@ Temporarily deferred:
 - ASC-10 Receiving Schedule
 - ASC-11 Join Requests
 - ASC-12 Invite Members
-
-### Remaining Jam3ete Screen
-
 - ASC-13 Association Invitations
 
 ### Progress
 
-- Implemented Jam3ete screens: 12 / 13
-- Jam3ete implementation progress: 92.3%
-- Implemented mobile screens: 17 / 39
-- Mobile implementation progress: 43.6%
-- Implemented core screens: 17 / 46
-- Overall core implementation progress: 37.0%
+- Implemented Jam3ete screens: 13 / 13
+- Jam3ete implementation progress: 100%
+- Implemented mobile screens: 18 / 39
+- Mobile implementation progress: 46.2%
+- Implemented core screens: 18 / 46
+- Overall core implementation progress: 39.1%
 
 Screens using temporary mock providers remain API Pending until NestJS integration is completed.
 
----
+The 100% Jam3ete value refers to implementation of the approved 13 Jam3ete mobile screens, not real-backend completion.
 
 ## 7. Jam3ete Workflow Status
 
@@ -217,36 +222,52 @@ Current implemented flow:
 
 ~~~text
 Main Module Selection
-    ↓
+    |
 Jam3ete Home
-    ├── Public Jam3ete
-    ├── Join by Code
-    ├── Create Jam3ete
-    └── Existing Jam3ete
-            ↓
+    +-- Public Jam3ete
+    +-- Join by Code
+    +-- Create Jam3ete
+    +-- Association Invitations
+    +-- Existing Jam3ete
+            |
       Jam3ete Details
-            ↓
+            |
       Jam3ete Management
-            ├── Members & Shares
-            ├── Receiving Schedule
-            ├── Join Requests
-            ├── Invite Members
-            └── Jam3ete Details
+            +-- Members & Shares
+            +-- Receiving Schedule
+            +-- Join Requests
+            +-- Invite Members
+            +-- Jam3ete Details
 ~~~
 
-Remaining member-side invitation flow:
+Implemented member-side invitation flow:
 
 ~~~text
 Invitation Received
-    ↓
+    |
 ASC-13 Association Invitations
-    ↓
-Review Invitation
-    ├── Accept
-    └── Decline
+    +-- Pending
+    |     +-- View Details -> ASC-03
+    |     +-- Accept
+    |     |     +-- Revalidate invitation
+    |     |     +-- Revalidate capacity
+    |     |     +-- Create membership
+    |     |     +-- Assign requested shares
+    |     |     +-- No automatic receiving turn
+    |     +-- Decline
+    |
+    +-- History
+          +-- Accepted
+          +-- Declined
+          +-- Cancelled
+          +-- Expired
 ~~~
 
----
+ASC-12 sends and manages owner-side invitations.
+
+ASC-13 handles the invited user's response.
+
+ASC-10 remains responsible for receiving-turn assignment after a successful acceptance.
 
 ## 8. Implemented Jam3ete Management Capabilities
 
@@ -464,6 +485,61 @@ Cancelling a pending invitation does not change share capacity.
 
 ---
 
+## 12A. ASC-13 - Association Invitations
+
+Route:
+
+`/associations/invitations`
+
+Primary user:
+
+Authenticated user who has received Jam3ete invitations.
+
+Implemented:
+
+- Pending and History views.
+- Received invitation summary.
+- Jam3ete display ID and name.
+- Inviter information.
+- Requested shares.
+- Monthly contribution per share.
+- Planned start date.
+- Sent and expiration dates.
+- Pending, Accepted, Declined, Cancelled, and Expired states.
+- Accept confirmation.
+- Decline confirmation.
+- Duplicate-action prevention.
+- Acceptance-time share-capacity validation.
+- Membership creation in simulated state after successful acceptance.
+- Filled-share and available-share synchronization after acceptance.
+- No automatic receiving-turn assignment after acceptance.
+- Decline without share-capacity modification.
+- Already-member defensive state.
+- Expired invitation handling.
+- View Details navigation to ASC-03.
+- Jam3ete Home invitation synchronization.
+- ASC-03 relationship synchronization.
+- Loading state.
+- Empty state.
+- Temporary-unavailable state.
+- Capacity-conflict state.
+- Processed / stale state handling.
+- Error handling.
+
+Approved member-side API contracts:
+
+- `GET /api/users/me/association-invitations`
+- `PATCH /api/association-invitations/{invitationId}/accept`
+- `PATCH /api/association-invitations/{invitationId}/decline`
+
+Important acceptance rule:
+
+Accepting an invitation assigns the invitation's requested shares to the new membership only after authoritative capacity revalidation.
+
+Receiving turns remain unassigned until the Jam3ete owner configures them through ASC-10.
+
+ASC-13 focused tests: 11 / 11 passed.
+
 ## 13. Current Flutter Data Architecture
 
 The current Jam3ete implementation uses temporary Riverpod providers and simulated backend-ready stores.
@@ -536,7 +612,7 @@ Expected capacity conflict:
 
 `INSUFFICIENT_SHARE_CAPACITY`
 
-### Invitations Management
+### Owner-Side Invitations Management
 
 - `GET /api/associations/{associationId}/management/invitations`
 - `POST /api/associations/{associationId}/management/invitations`
@@ -544,11 +620,25 @@ Expected capacity conflict:
 
 Invitation creation must not reserve shares.
 
-Acceptance must revalidate capacity before creating membership.
+### Member-Side Received Invitations
 
-Member-side invitation acceptance and decline contracts will be finalized during ASC-13.
+- `GET /api/users/me/association-invitations`
+- `PATCH /api/association-invitations/{invitationId}/accept`
+- `PATCH /api/association-invitations/{invitationId}/decline`
 
----
+Acceptance must:
+
+- Verify invitation ownership.
+- Verify the latest invitation is still Pending.
+- Verify expiration and lifecycle eligibility.
+- Revalidate current share capacity.
+- Create membership atomically.
+- Assign the requested shares.
+- Update authoritative filled and available shares.
+- Mark the invitation Accepted.
+- Leave receiving turns unassigned.
+
+Decline must not change Jam3ete share capacity.
 
 ## 15. Quality Verification
 
@@ -559,28 +649,33 @@ Latest verified date:
 Current results:
 
 - Flutter static analysis: No issues found.
-- ASC-10 Receiving Schedule tests: 11 passed.
 - ASC-11 Join Requests tests: 9 / 9 passed.
 - ASC-12 Invite Members tests: 9 / 9 passed.
-- Complete Flutter regression suite: 90 / 90 passed.
+- ASC-13 Association Invitations tests: 11 / 11 passed.
+- ASC-01 focused regression tests after invitation synchronization update: 2 / 2 passed.
+- Complete Flutter regression suite: 101 / 101 passed.
 
-Latest command:
+Latest commands:
 
 ~~~text
 flutter test
-00:30 +90: All tests passed!
+00:39 +101: All tests passed!
+
+flutter analyze
+Analyzing mobile_app...
+No issues found! (ran in 2.9s)
 ~~~
 
-ASC-12 focused verification:
+ASC-13 focused verification:
 
 ~~~text
-flutter test ".\test\invite_members_screen_test.dart"
-00:05 +9: All tests passed!
+flutter test ".\test\association_invitations_screen_test.dart"
+00:06 +11: All tests passed!
 ~~~
 
-The current implemented mobile code has no known failing automated test.
+The current implemented Flutter code has no known failing automated test.
 
----
+Android Emulator final verification for the complete Jam3ete group remains pending.
 
 ## 16. Backend Tools Status
 
@@ -600,20 +695,20 @@ Approved architecture:
 
 ~~~text
 Flutter Mobile
-      │
-      │ REST / JSON
-      ▼
+      �
+      � REST / JSON
+      ?
 NestJS Backend
-      │
-      ▼
+      �
+      ?
 Prisma ORM
-      │
-      ▼
+      �
+      ?
 PostgreSQL
 
 Next.js Administration Portal
-      │
-      └──── REST / JSON ────> NestJS Backend
+      �
+      +---- REST / JSON ----> NestJS Backend
 ~~~
 
 Client applications never communicate directly with PostgreSQL.
@@ -624,91 +719,73 @@ Client applications never communicate directly with PostgreSQL.
 
 No active technical blocker.
 
-ASC-11 and ASC-12 automated testing is complete.
+ASC-13 automated testing is complete.
 
-The remaining work is:
+The complete Flutter regression suite is green.
 
-- Documentation.
-- Git checkpoint.
-- ASC-13 review and implementation.
-- Final Jam3ete runtime verification.
+The remaining Jam3ete checkpoint work is:
 
-Android Emulator runtime verification is intentionally deferred until the complete Jam3ete group is implemented, to avoid unnecessary development-machine load.
+- Documentation synchronization.
+- Final Git diff review.
+- Focused ASC-13 Git commit.
+- Final Android Emulator runtime verification for the complete Jam3ete module.
+
+Android Emulator runtime verification was intentionally deferred until all 13 Jam3ete screens were implemented.
+
+That condition is now satisfied, so runtime verification can be performed after the source-control checkpoint.
 
 iOS compilation and simulator testing require macOS with Xcode and are not part of the current Windows development environment.
 
----
-
 ## 18. Next Screen
 
-### ASC-13 - Association Invitations
+### No Remaining Jam3ete Screen
 
-Primary user:
+ASC-13 Association Invitations is implemented.
 
-Invited Jam3ete user.
+The approved Jam3ete mobile scope now has:
 
-Purpose:
+- 13 / 13 screens implemented.
+- 100% Jam3ete screen implementation.
 
-Allow the invited user to review private Jam3ete invitations and accept or decline them.
+The next work item is not another Jam3ete screen.
 
-Before implementation, the following must be approved:
+The immediate next checkpoint is:
 
-- Screen route.
-- Invitation list structure.
-- Pending / Accepted / Declined / Cancelled status handling.
-- Jam3ete summary shown to the invited user.
-- Requested shares.
-- Accept confirmation.
-- Decline confirmation.
-- Capacity conflict behavior.
-- Acceptance-time share revalidation.
-- Membership creation.
-- Receiving-turn behavior after acceptance.
-- Navigation after successful acceptance.
-- Empty state.
-- Loading state.
-- Permission state.
-- Error state.
-- Backend API contracts.
-- Cross-screen synchronization.
+1. Finalize ASC-13 documentation.
+2. Create the focused Git commit.
+3. Run one complete Android Emulator verification for Jam3ete.
 
-Important rule:
-
-Accepting an invitation must not silently create or assign receiving turns.
-
-After successful acceptance, the new member owns the accepted shares but receiving turns remain unassigned until they are configured through the Jam3ete management schedule.
-
----
+After that checkpoint, the next project phase should be selected from the remaining approved mobile scope or backend foundation work.
 
 ## 19. Current Documentation Work
 
-The following project-control files are being updated to the ASC-12 checkpoint:
+The following project-control files are being updated to the ASC-13 checkpoint:
 
+- `02_DECISION_LOG.md`
 - `03_PROJECT_STATUS.md`
 - `04_SCREEN_TRACKER.md`
 - `05_API_CONTRACTS.md`
-- `02_DECISION_LOG.md`
 - `06_CHANGELOG.md`
 
-Screen Tracker status:
+Screen Tracker target:
 
-- Updated through ASC-12.
-- ASC-13 remains Not Started.
-- Complete regression count updated to 90 / 90.
+- Updated through ASC-13.
+- Jam3ete implementation recorded as 13 / 13.
+- ASC-13 remains `API Pending` until real NestJS integration is completed.
+- Complete regression count updated to 101 / 101.
 
-Project Status:
+Project Status target:
 
-- This file represents the current ASC-12 checkpoint.
+- This file represents the complete Jam3ete mobile screen implementation checkpoint.
 
 After all documentation is synchronized:
 
 1. Review `git status`.
 2. Review `git diff`.
-3. Create the ASC-11 / ASC-12 focused commit.
-4. Confirm the committed checkpoint.
-5. Begin ASC-13 review.
-
----
+3. Run `git diff --check`.
+4. Create the focused ASC-13 commit.
+5. Confirm the committed checkpoint.
+6. Perform final Android Emulator verification for the complete Jam3ete module.
 
 ## 20. Working Rule
 
@@ -747,7 +824,7 @@ NestJS remains the authoritative business layer when backend integration begins.
 
 ### Milestone
 
-ASC-11 Join Requests + ASC-12 Invite Members
+ASC-13 Association Invitations + Complete Jam3ete Mobile Screen Implementation
 
 ### Verified Date
 
@@ -759,36 +836,38 @@ Implementation Completed and Automated Tests Passed
 
 ### Verification
 
-- ASC-11 implementation complete.
-- ASC-12 implementation complete.
-- ASC-11 tests: 9 / 9 passed.
-- ASC-12 tests: 9 / 9 passed.
-- ASC-11 + ASC-12 focused tests: 18 / 18 passed.
-- Full Flutter regression suite: 90 / 90 passed.
-- Flutter analysis: No current implementation issue reported.
-- ASC-11 route integrated.
-- ASC-12 route integrated.
-- Cross-screen mock state synchronization implemented.
-- Share capacity behavior verified.
-- Invitation cancellation behavior verified.
-- Invitation sending does not reserve shares.
-- Join approval creates membership without automatically assigning receiving turns.
+- ASC-13 implementation complete.
+- ASC-13 tests: 11 / 11 passed.
+- ASC-01 focused regression tests: 2 / 2 passed.
+- Full Flutter regression suite: 101 / 101 passed.
+- Flutter analysis: No issues found.
+- ASC-13 route integrated.
+- Pending and History invitation states implemented.
+- Acceptance-time capacity validation implemented.
+- Successful acceptance creates simulated membership and assigns the requested shares.
+- Successful acceptance does not automatically assign receiving turns.
+- Decline preserves Jam3ete share capacity.
+- Expired and already-member states are handled defensively.
+- Jam3ete Home invitation state is synchronized.
+- ASC-03 relationship state is synchronized.
+- Approved ASC-13 member-side API contracts are documented.
+- Android Emulator final Jam3ete verification remains pending.
+- NestJS backend implementation remains pending.
 
-The next implementation milestone is ASC-13 Association Invitations.
-
----
+All 13 approved Jam3ete mobile screens are now implemented.
 
 ## 22. Current Screen Checkpoint
 
-- Current Completed Screen: ASC-12 Invite Members
-- Next Screen: ASC-13 Association Invitations
-- Jam3ete Implemented Screens: 12 / 13
-- Jam3ete Implementation: 92.3%
-- Mobile Implemented Screens: 17 / 39
-- Mobile Implementation: 43.6%
-- Total Core Implemented Screens: 17 / 46
-- Total Core Implementation: 37.0%
-- Full Flutter Tests: 90 / 90 passed
+- Current Completed Implementation Screen: ASC-13 Association Invitations
+- Next Jam3ete Screen: None
+- Jam3ete Implemented Screens: 13 / 13
+- Jam3ete Screen Implementation: 100%
+- Mobile Implemented Screens: 18 / 39
+- Mobile Implementation: 46.2%
+- Total Core Implemented Screens: 18 / 46
+- Total Core Implementation: 39.1%
+- Full Flutter Tests: 101 / 101 passed
+- Flutter Analysis: No issues found
 - Current Backend Connection: Mock / API Pending
 - Android Emulator Final Jam3ete Verification: Pending
 - Current Technical Blocker: None

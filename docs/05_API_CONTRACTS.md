@@ -2359,7 +2359,7 @@ PATCH /api/association-invitations/:invitationId/cancel
 
 ---
 
-### ASC-11 / ASC-12 Cross-Screen Consistency
+### ASC-11 / ASC-12 / ASC-13 Cross-Screen Consistency
 
 The backend must keep the following data synchronized:
 
@@ -2408,37 +2408,442 @@ After ASC-12 cancellation:
 - Available shares do not change.
 - No membership changes occur.
 
+
+#### Invitation Acceptance
+
+After ASC-13 acceptance:
+
+- The invitation becomes `ACCEPTED`.
+- The invited user becomes an approved member.
+- The new membership receives the invitation's requested share count.
+- Filled shares increase by the accepted share count.
+- Available shares decrease by the accepted share count.
+- No receiving turn is automatically assigned.
+- Jam3ete Home no longer shows the invitation as pending.
+- ASC-03 reflects approved membership.
+- ASC-09 reflects the new approved member after authoritative refresh.
+- ASC-10 reflects the required unassigned receiving-turn capacity.
+
+#### Invitation Decline
+
+After ASC-13 decline:
+
+- The invitation becomes `DECLINED`.
+- Jam3ete Home no longer shows the invitation as pending.
+- No membership is created.
+- Filled shares do not change.
+- Available shares do not change.
+- Receiving schedule does not change.
+
 ---
 
 ### ASC-13 Association Invitations
 
-Status: Pending product and API review.
+Status: Contract approved for ASC-13. Backend implementation pending.
 
-ASC-13 is the member-side invitation screen.
+ASC-13 is the member-side screen used by the authenticated invited user to review received Jam3ete invitations and respond to current Pending invitations.
 
-The following operations are intentionally **not finalized yet**:
+The mobile route is:
 
-- Read received invitations.
-- Accept invitation.
-- Decline invitation.
-- Acceptance-time capacity conflict response.
-- Membership creation response.
-- Navigation after acceptance.
+```text
+/associations/invitations
+```
+
+Owner-side invitation creation and cancellation remain part of ASC-12.
+
+ASC-13 does not provide owner-management actions.
+
+#### Supported Invitation Statuses
+
+- `PENDING`
+- `ACCEPTED`
+- `DECLINED`
+- `CANCELLED`
+- `EXPIRED`
+
+Only `PENDING` invitations may expose Accept or Decline actions.
+
+`ACCEPTED`, `DECLINED`, `CANCELLED`, and `EXPIRED` are historical read-only states.
+
+---
+
+#### Read Received Invitations
+
+```http
+GET /api/users/me/association-invitations
+```
+
+Returns invitations belonging to the authenticated user.
+
+##### Authentication and Authorization
+
+- A valid JWT Bearer token is required.
+- The backend identifies the invited user from the authenticated session.
+- The request must not accept a target user ID or username from Flutter.
+- Only invitations addressed to the authenticated user may be returned.
+- Flutter must not infer invitation ownership from locally cached data.
+- Owner-side sent-invitation administration is not returned by this endpoint.
+
+##### Query Behavior
+
+The initial approved contract may return Pending and History records in one response.
+
+Flutter may separate the returned records into Pending and History presentation tabs.
+
+A later backend optimization may introduce documented filtering or pagination without changing the business meaning of the statuses.
+
+##### Successful Response
+
+```http
+200 OK
+```
+
+```json
+{
+  "success": true,
+  "code": "RECEIVED_ASSOCIATION_INVITATIONS_LOADED",
+  "message": "Jam3ete invitations loaded successfully.",
+  "data": {
+    "invitations": [
+      {
+        "invitationId": "invitation-001",
+        "associationId": "invitation-association-001",
+        "displayId": "DR-4812",
+        "associationName": "Friends Planning Circle",
+        "inviter": {
+          "fullName": "Dana Mahmoud",
+          "initials": "DM"
+        },
+        "requestedShares": 2,
+        "monthlyContribution": 80,
+        "totalShares": 10,
+        "filledShares": 5,
+        "availableShares": 5,
+        "plannedStartDate": "2026-11-01",
+        "sentAt": "2026-08-07T10:00:00Z",
+        "expiresAt": "2026-08-14T10:00:00Z",
+        "status": "PENDING",
+        "alreadyMember": false,
+        "permissions": {
+          "canViewDetails": true,
+          "canAccept": true,
+          "canDecline": true
+        }
+      }
+    ]
+  }
+}
+```
+
+##### Invitation Fields
+
+| Field | Type | Description |
+|---|---|---|
+| `invitationId` | String | Internal invitation identifier |
+| `associationId` | String | Internal Jam3ete identifier |
+| `displayId` | String | Backend-generated user-facing Jam3ete identifier |
+| `associationName` | String | Jam3ete display name |
+| `inviter` | Object | Safe inviter display information |
+| `requestedShares` | Integer | Share count requested by the invitation |
+| `monthlyContribution` | Number | Simulated monthly contribution per share |
+| `totalShares` | Integer | Current Jam3ete total share capacity |
+| `filledShares` | Integer | Current backend-authoritative filled share count |
+| `availableShares` | Integer | Current backend-authoritative available share count |
+| `plannedStartDate` | String | Planned Jam3ete start date |
+| `sentAt` | String | Invitation creation timestamp |
+| `expiresAt` | String or Null | Invitation expiration timestamp when applicable |
+| `status` | String | Current invitation status |
+| `alreadyMember` | Boolean | Defensive current-membership indicator |
+| `permissions` | Object | Backend-calculated member-side invitation actions |
+
+##### Permission Fields
+
+| Permission | Meaning |
+|---|---|
+| `canViewDetails` | The authenticated user may open the related Jam3ete details |
+| `canAccept` | The invitation is currently eligible for Accept |
+| `canDecline` | The invitation is currently eligible for Decline |
+
+The backend calculates invitation permissions from:
+
+- Authenticated invitation ownership.
+- Current persisted invitation status.
+- Expiration.
+- Current approved membership.
+- Jam3ete lifecycle.
+- Current share capacity where applicable.
+- Any other authoritative eligibility rule.
+
+Flutter may hide actions defensively but must not become the source of truth for authorization.
+
+##### Read Rules
+
+- A Pending invitation whose expiration time has passed must be returned as `EXPIRED` or with permissions that make it non-actionable.
+- A user who is already an approved member must not be allowed to accept or decline a stale Pending invitation.
+- `requestedShares` must be greater than zero.
+- `filledShares` must not exceed `totalShares`.
+- `availableShares` must be non-negative.
+- Current capacity information is informative for the initial view only.
+- Capacity must be revalidated during Accept.
+- The response must not expose another user's private invitation data.
+- The response must not expose real payment-card data.
+- All financial values remain simulated in the current training project.
+
+##### Expected Read Errors
+
+| HTTP Status | Stable Code | Meaning |
+|---|---|---|
+| `401 Unauthorized` | `AUTHENTICATION_REQUIRED` | Session missing or expired |
+| `403 Forbidden` | `RECEIVED_INVITATIONS_FORBIDDEN` | User cannot access received invitations |
+| `503 Service Unavailable` | `RECEIVED_INVITATIONS_UNAVAILABLE` | Temporary backend failure |
+| `500 Internal Server Error` | Stable server code | Unexpected backend failure |
+
+---
+
+#### Accept Invitation
+
+```http
+PATCH /api/association-invitations/:invitationId/accept
+```
+
+Accepts one invitation belonging to the authenticated invited user.
+
+##### Request Body
+
+No request body is required for the current ASC-13 contract.
+
+The authoritative requested share count comes from the persisted invitation.
+
+Flutter must not submit or override the accepted share count.
+
+##### Acceptance Rules
+
+Before changing data, the backend must:
+
+1. Authenticate the current user.
+2. Load the latest persisted invitation.
+3. Verify that the invitation belongs to the authenticated user.
+4. Verify that the invitation still has status `PENDING`.
+5. Verify that the invitation has not expired.
+6. Verify that the user is not already an approved member of the Jam3ete.
+7. Revalidate the current Jam3ete lifecycle.
+8. Revalidate the invitation's requested share count.
+9. Revalidate the latest available-share capacity.
+10. Revalidate any object-level access or eligibility rules.
+
+If the requested shares are no longer available, the operation must fail without partially changing membership, invitation status, or Jam3ete totals.
+
+The approved capacity conflict code is:
+
+`INSUFFICIENT_SHARE_CAPACITY`
+
+##### Successful Acceptance Behavior
+
+A successful acceptance must atomically:
+
+1. Create the invited user's approved membership.
+2. Assign the invitation's requested share count to the new membership.
+3. Mark the invitation as `ACCEPTED`.
+4. Recalculate authoritative filled shares.
+5. Recalculate authoritative available shares.
+6. Preserve receiving turns as unassigned for the new membership.
+7. Create required audit information.
+8. Create or queue any approved notification behavior.
+
+##### Important Receiving-Turn Rule
+
+Accepting an invitation does **not** automatically assign receiving turns.
+
+The new member owns the accepted shares.
+
+The Jam3ete owner later assigns one receiving turn per accepted share through ASC-10 Receiving Schedule.
+
+##### Successful Response
+
+```http
+200 OK
+```
+
+```json
+{
+  "success": true,
+  "code": "ASSOCIATION_INVITATION_ACCEPTED",
+  "message": "Invitation accepted successfully.",
+  "data": {
+    "associationId": "invitation-association-001",
+    "invitationId": "invitation-001",
+    "invitationStatus": "ACCEPTED",
+    "member": {
+      "memberId": "member-generated-001",
+      "role": "MEMBER",
+      "sharesCount": 2,
+      "receivingTurns": []
+    },
+    "totalShares": 10,
+    "filledShares": 7,
+    "availableShares": 3
+  }
+}
+```
+
+##### Expected Acceptance Errors
+
+| HTTP Status | Stable Code | Meaning |
+|---|---|---|
+| `401 Unauthorized` | `AUTHENTICATION_REQUIRED` | Session missing or expired |
+| `403 Forbidden` | `INVITATION_RESPONSE_FORBIDDEN` | Authenticated user does not own this invitation or cannot respond |
+| `404 Not Found` | `ASSOCIATION_INVITATION_NOT_FOUND` | Invitation does not exist |
+| `409 Conflict` | `INVITATION_ALREADY_PROCESSED` | Invitation is no longer Pending |
+| `409 Conflict` | `INVITATION_EXPIRED` | Invitation can no longer be accepted |
+| `409 Conflict` | `USER_ALREADY_ASSOCIATION_MEMBER` | User is already an approved member |
+| `409 Conflict` | `INSUFFICIENT_SHARE_CAPACITY` | Current capacity cannot satisfy the requested shares |
+| `409 Conflict` | `ASSOCIATION_LIFECYCLE_CONFLICT` | Current Jam3ete lifecycle blocks acceptance |
+| `503 Service Unavailable` | `ASSOCIATION_INVITATION_RESPONSE_UNAVAILABLE` | Temporary backend failure |
+| `500 Internal Server Error` | Stable server code | Unexpected backend failure |
+
+After a stale-state or capacity conflict, Flutter must refresh the authoritative received-invitation state before allowing another action.
+
+##### Database Transaction
+
+Invitation acceptance must be atomic.
+
+The backend transaction must include, at minimum:
+
+1. Invitation-state validation.
+2. Invitation-owner validation.
+3. Expiration validation.
+4. Current membership validation.
+5. Current lifecycle validation.
+6. Current capacity validation.
+7. Membership creation.
+8. Share allocation.
+9. Invitation status update.
+10. Filled-share and available-share update or authoritative recalculation.
+11. Audit information.
+12. Required notification state.
+
+If any required step fails, the entire transaction must roll back.
+
+The API must never leave:
+
+- An Accepted invitation without its membership.
+- A membership with only part of the requested shares.
+- `filledShares > totalShares`.
+- Incorrect available-share capacity.
+- Receiving turns automatically assigned without owner scheduling.
+- A partial invitation-state update.
+
+---
+
+#### Decline Invitation
+
+```http
+PATCH /api/association-invitations/:invitationId/decline
+```
+
+Declines one Pending invitation belonging to the authenticated invited user.
+
+##### Request Body
+
+No request body is required in the current ASC-13 scope.
+
+No decline reason is required.
+
+##### Decline Rules
+
+- Only the authenticated invited user may decline the invitation.
+- Only a current `PENDING` invitation may be declined.
+- The latest persisted invitation state must be revalidated.
+- Expired, Accepted, Declined, and Cancelled invitations cannot be declined again.
+- Declining an invitation does not create membership.
+- Declining an invitation does not change `filledShares`.
+- Declining an invitation does not change `availableShares`.
+- Declining an invitation does not create, clear, or modify receiving turns.
+- The invitation becomes `DECLINED`.
+- The action must be auditable.
+
+##### Successful Response
+
+```http
+200 OK
+```
+
+```json
+{
+  "success": true,
+  "code": "ASSOCIATION_INVITATION_DECLINED",
+  "message": "Invitation declined.",
+  "data": {
+    "associationId": "invitation-association-001",
+    "invitationId": "invitation-001",
+    "invitationStatus": "DECLINED",
+    "filledShares": 5,
+    "availableShares": 5
+  }
+}
+```
+
+##### Expected Decline Errors
+
+| HTTP Status | Stable Code | Meaning |
+|---|---|---|
+| `401 Unauthorized` | `AUTHENTICATION_REQUIRED` | Session missing or expired |
+| `403 Forbidden` | `INVITATION_RESPONSE_FORBIDDEN` | Authenticated user does not own this invitation or cannot respond |
+| `404 Not Found` | `ASSOCIATION_INVITATION_NOT_FOUND` | Invitation does not exist |
+| `409 Conflict` | `INVITATION_ALREADY_PROCESSED` | Invitation is no longer Pending |
+| `409 Conflict` | `INVITATION_EXPIRED` | Invitation is no longer actionable |
+| `503 Service Unavailable` | `ASSOCIATION_INVITATION_RESPONSE_UNAVAILABLE` | Temporary backend failure |
+| `500 Internal Server Error` | Stable server code | Unexpected backend failure |
+
+---
+
+#### ASC-13 Cross-Screen Synchronization
+
+After successful Accept:
+
+- ASC-13 moves the invitation from Pending to Accepted History.
+- Jam3ete Home no longer shows the invitation as a pending action.
+- Jam3ete Home may show the accepted Jam3ete as a Joined group.
+- ASC-03 current-user relationship becomes approved member.
+- The member owns the invitation's accepted share count.
+- ASC-09 must include the new member after authoritative owner-side refresh.
+- ASC-10 must represent the required receiving-turn capacity as unassigned until owner configuration.
+- Filled shares increase by the accepted share count.
+- Available shares decrease by the accepted share count.
+
+After successful Decline:
+
+- ASC-13 moves the invitation from Pending to Declined History.
+- Jam3ete Home no longer shows the invitation as pending.
+- ASC-03 must no longer expose Accept or Decline for that invitation.
+- Approved membership does not change.
+- Filled shares do not change.
+- Available shares do not change.
+- Receiving schedule does not change.
+
+Cancelled or Expired invitations are read-only and must not expose response actions.
+
+#### Backend Authority
+
+The NestJS backend is authoritative for:
+
+- Authentication.
+- Invitation ownership.
+- Invitation status.
+- Invitation expiration.
+- Already-member validation.
+- Jam3ete lifecycle.
+- Accepted share count.
+- Current total, filled, and available shares.
+- Capacity conflicts.
+- Membership creation.
+- Receiving-turn non-assignment after acceptance.
+- Audit information.
 - Notification behavior.
+- Transaction integrity.
+- Concurrency protection.
 
-No final API method or path for ASC-13 acceptance/decline should be implemented until ASC-13 is reviewed and approved.
-
-The following business principles are already fixed:
-
-- Only the invited user may respond to their invitation.
-- Only a current `PENDING` invitation may be accepted or declined.
-- Acceptance must revalidate current available-share capacity.
-- Acceptance must create membership transactionally.
-- The accepted share count comes from the invitation.
-- Acceptance must not automatically assign receiving turns.
-- Declining an invitation does not change share capacity.
-- Previously processed invitations cannot be processed again.
-- Backend authorization, lifecycle validation, capacity validation, audit, and notifications remain authoritative.
+Current Flutter received-invitation data and actions remain simulated until these endpoints are implemented.
 
 ---
 
@@ -2488,9 +2893,9 @@ Status: Not defined yet.
 | ASC-12 Invitations | GET | `/api/associations/:associationId/management/invitations` | Approved |
 | ASC-12 Send Invitation | POST | `/api/associations/:associationId/management/invitations` | Approved |
 | ASC-12 Cancel Invitation | PATCH | `/api/association-invitations/:invitationId/cancel` | Approved |
-| ASC-13 Received Invitations | TBD | TBD | Pending Review |
-| ASC-13 Accept Invitation | TBD | TBD | Pending Review |
-| ASC-13 Decline Invitation | TBD | TBD | Pending Review |
+| ASC-13 Received Invitations | GET | `/api/users/me/association-invitations` | Approved |
+| ASC-13 Accept Invitation | PATCH | `/api/association-invitations/:invitationId/accept` | Approved |
+| ASC-13 Decline Invitation | PATCH | `/api/association-invitations/:invitationId/decline` | Approved |
 
 ---
 
@@ -2507,6 +2912,9 @@ Current Flutter behavior uses:
 - Mock member mutations.
 - Shared ASC-08 / ASC-09 / ASC-10 management mock data.
 - Mock receiving-schedule assignments, draft saving, and local versioning.
+- Mock ASC-11 join-request state and mutations.
+- Mock ASC-12 owner-side invitation state and mutations.
+- Mock ASC-13 received-invitation state and response mutations.
 - Client-side display calculations.
 
 These are temporary training-development mechanisms only.
