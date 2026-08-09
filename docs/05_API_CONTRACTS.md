@@ -1,6 +1,6 @@
 # DARRA API Contracts
 
-- Last Updated: 2026-08-06
+- Last Updated: 2026-08-09
 - Status: Draft Contracts Approved for Current Mobile Scope
 - Backend: NestJS REST API
 - Consumers:
@@ -41,6 +41,9 @@ The NestJS backend is the authoritative source for business rules, permissions, 
 - Flutter and Next.js must access PostgreSQL only through the NestJS REST API.
 - Prisma is the only approved application data-access layer for PostgreSQL.
 - Sensitive internal errors must not be exposed to API consumers.
+- Backend responses are authoritative even when Flutter currently displays simulated mock data.
+- Mutation endpoints must validate the latest persisted state before changing data.
+- UI-disabled actions are not a replacement for backend permission or lifecycle validation.
 
 ---
 
@@ -122,6 +125,7 @@ Error responses use the following structure:
 | `422 Unprocessable Entity` | Business or field validation failed |
 | `429 Too Many Requests` | Request limit exceeded |
 | `500 Internal Server Error` | Unexpected backend failure |
+| `503 Service Unavailable` | Requested service is temporarily unavailable |
 
 ---
 
@@ -405,6 +409,7 @@ Content-Type: application/json
   "message": "The Jam3ete was created successfully.",
   "data": {
     "associationId": "association-generated-id",
+    "displayId": "DR-9921",
     "name": "Future Builders",
     "visibility": "PRIVATE",
     "status": "OPEN_FOR_JOINING",
@@ -435,6 +440,7 @@ Content-Type: application/json
   "message": "The Jam3ete was created successfully.",
   "data": {
     "associationId": "association-generated-id",
+    "displayId": "DR-9922",
     "name": "Community Circle",
     "visibility": "PUBLIC",
     "status": "OPEN_FOR_JOINING",
@@ -473,6 +479,7 @@ Content-Type: application/json
 | Field | Controlled By |
 |---|---|
 | `associationId` | Backend |
+| `displayId` | Backend |
 | `name` | Validated by backend |
 | `visibility` | Validated by backend |
 | `status` | Backend |
@@ -817,6 +824,719 @@ All current Flutter management data remains simulated until this endpoint is imp
 
 ---
 
+
+### Get Members & Shares Management
+
+Status: Contract approved for ASC-09. Backend implementation pending.
+
+```http
+GET /api/associations/:associationId/management/members
+```
+
+Returns the approved-member directory and authoritative member/share management state used by ASC-09.
+
+#### Authentication and Authorization
+
+- A valid JWT Bearer token is required.
+- The authenticated user must be authorized to manage the requested Jam3ete.
+- `canManage` is the primary permission gate.
+- `canManageMembers` is required for Members & Shares management.
+- `canManageMembers: true` must never override `canManage: false`.
+- The backend must verify owner authorization from the authenticated identity.
+- Flutter must not infer authorization from local relationship information only.
+
+#### Path Parameters
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `associationId` | String | Yes | Internal identifier of the requested Jam3ete. |
+
+#### Success Response
+
+```http
+200 OK
+```
+
+```json
+{
+  "success": true,
+  "code": "ASSOCIATION_MEMBERS_LOADED",
+  "message": "Jam3ete members loaded successfully.",
+  "data": {
+    "associationId": "owner-association-001",
+    "displayId": "DR-9921",
+    "status": "OPEN_FOR_JOINING",
+    "totalMembers": 5,
+    "totalShares": 10,
+    "filledShares": 7,
+    "availableShares": 3,
+    "permissions": {
+      "canManage": true,
+      "canManageMembers": true,
+      "canInviteMembers": true
+    },
+    "members": [
+      {
+        "memberId": "member-owner-001",
+        "fullName": "Current User",
+        "avatarUrl": null,
+        "initials": "CU",
+        "role": "OWNER",
+        "sharesCount": 1,
+        "receivingTurns": [1],
+        "contributionStatus": "NOT_STARTED",
+        "permissions": {
+          "canAdjustShares": true,
+          "canAssignTurns": true,
+          "canRemoveMember": false
+        }
+      },
+      {
+        "memberId": "member-omar-001",
+        "fullName": "Omar Al-Zoubi",
+        "avatarUrl": null,
+        "initials": "OA",
+        "role": "MEMBER",
+        "sharesCount": 2,
+        "receivingTurns": [2, 6],
+        "contributionStatus": "NOT_STARTED",
+        "permissions": {
+          "canAdjustShares": true,
+          "canAssignTurns": true,
+          "canRemoveMember": true
+        }
+      },
+      {
+        "memberId": "member-rana-001",
+        "fullName": "Rana Khalil",
+        "avatarUrl": null,
+        "initials": "RK",
+        "role": "MEMBER",
+        "sharesCount": 1,
+        "receivingTurns": [3],
+        "contributionStatus": "NOT_STARTED",
+        "permissions": {
+          "canAdjustShares": true,
+          "canAssignTurns": true,
+          "canRemoveMember": true
+        }
+      },
+      {
+        "memberId": "member-sami-001",
+        "fullName": "Sami Jaber",
+        "avatarUrl": null,
+        "initials": "SJ",
+        "role": "MEMBER",
+        "sharesCount": 2,
+        "receivingTurns": [4],
+        "contributionStatus": "NOT_STARTED",
+        "permissions": {
+          "canAdjustShares": true,
+          "canAssignTurns": true,
+          "canRemoveMember": true
+        }
+      },
+      {
+        "memberId": "member-lina-001",
+        "fullName": "Lina Haddad",
+        "avatarUrl": null,
+        "initials": "LH",
+        "role": "MEMBER",
+        "sharesCount": 1,
+        "receivingTurns": [],
+        "contributionStatus": "NOT_STARTED",
+        "permissions": {
+          "canAdjustShares": true,
+          "canAssignTurns": true,
+          "canRemoveMember": true
+        }
+      }
+    ]
+  }
+}
+```
+
+#### Returned Top-Level Fields
+
+| Field | Type | Description |
+|---|---|---|
+| `associationId` | String | Internal Jam3ete identifier |
+| `displayId` | String | Backend-generated user-facing identifier |
+| `status` | String | Current Jam3ete lifecycle status |
+| `totalMembers` | Integer | Number of approved members, including the owner |
+| `totalShares` | Integer | Total Jam3ete share capacity |
+| `filledShares` | Integer | Shares currently assigned to approved members |
+| `availableShares` | Integer | Shares still available |
+| `permissions` | Object | Backend-calculated ASC-09 permissions |
+| `members` | Array | Approved-member directory |
+
+#### Member Fields
+
+| Field | Type | Description |
+|---|---|---|
+| `memberId` | String | Internal membership/member identifier |
+| `fullName` | String | Safe member display name |
+| `avatarUrl` | String or Null | Optional safe avatar URL |
+| `initials` | String | Safe fallback initials |
+| `role` | String | `OWNER` or `MEMBER` |
+| `sharesCount` | Integer | Number of shares currently owned |
+| `receivingTurns` | Integer Array | Receiving turns currently assigned to the member |
+| `contributionStatus` | String | Backend-provided contribution state |
+| `permissions` | Object | Backend-calculated member-specific actions |
+
+#### Supported Member Roles
+
+- `OWNER`
+- `MEMBER`
+
+No additional member role may be introduced without updating this contract.
+
+#### Supported Contribution Statuses
+
+- `NOT_STARTED`
+- `DUE`
+- `PAID`
+- `OVERDUE`
+- `COMPLETED`
+
+ASC-09 displays the returned contribution state.
+
+Flutter must not derive authoritative contribution status from locally calculated dates or payment values.
+
+#### Member Action Permissions
+
+| Permission | Purpose |
+|---|---|
+| `canAdjustShares` | Allows the owner to change the member's share count |
+| `canAssignTurns` | Allows navigation into receiving-schedule assignment |
+| `canRemoveMember` | Allows the member to be removed from the Jam3ete |
+
+The backend may return different action permissions for different members.
+
+The owner must always return:
+
+```json
+{
+  "canRemoveMember": false
+}
+```
+
+Flutter must still enforce a defensive owner-removal block even if inconsistent API data is returned.
+
+#### Receiving-Turn Rules
+
+- Each share requires exactly one receiving turn.
+- A member with one share requires one receiving turn.
+- A member with multiple shares requires the same number of receiving turns as their `sharesCount`.
+- `receivingTurns.length == sharesCount` means the member is fully scheduled.
+- `receivingTurns.length > 0 && receivingTurns.length < sharesCount` means the member is partially scheduled.
+- `receivingTurns.length == 0` means the member is unassigned.
+- `receivingTurns.length` must never exceed `sharesCount`.
+- The same receiving turn must not be assigned to multiple shares.
+- Receiving-turn mutation is not performed by this endpoint.
+- Receiving-turn mutation contracts are defined as part of ASC-10 Receiving Schedule.
+- ASC-09 may pass a selected `memberId` to ASC-10 for focused editing.
+
+#### Member Directory Rules
+
+- Only approved members are returned.
+- The owner is included in the approved-member directory.
+- Pending join requests are not returned as members.
+- Rejected requests are not returned as members.
+- Cancelled requests are not returned as members.
+- Invitations that have not become memberships are not returned as members.
+- Fake online-presence data must not be returned.
+- `avatarUrl` is optional.
+- Initials may be returned for display fallback.
+- Member ordering returned by the API does not prevent Flutter from applying supported local display sorting.
+
+#### Supported Flutter Sorting
+
+ASC-09 supports display sorting by:
+
+- Receiving Turn
+- Member Name
+- Share Count
+
+When sorting by receiving turn, members without assigned receiving turns are displayed last.
+
+Sorting is presentation behavior only and does not change authoritative backend data.
+
+#### Data Consistency Rules
+
+The following must always be true:
+
+```text
+filledShares <= totalShares
+availableShares = totalShares - filledShares
+totalMembers = members.length
+```
+
+For every returned member:
+
+```text
+sharesCount >= 1
+receivingTurns.length <= sharesCount
+```
+
+The owner must have at least one share.
+
+The backend must not return:
+
+- Negative share counts.
+- Duplicate member identifiers.
+- Duplicate receiving-turn assignments.
+- Receiving turns outside the valid schedule range.
+- An owner with zero shares.
+- Multiple owners unless the project rules are formally changed.
+
+If Flutter receives structurally inconsistent data, ASC-09 may display its dedicated inconsistent-data state rather than continuing with unsafe management actions.
+
+#### Lifecycle Rules
+
+ASC-09 is editable only when the current lifecycle allows member configuration.
+
+Current Flutter rules make the screen read-only for:
+
+- `ACTIVE`
+- `SUSPENDED`
+- `CANCELLED`
+- `COMPLETED`
+
+The backend remains authoritative.
+
+The backend must reject mutation requests that are not permitted for the current lifecycle even if a stale Flutter screen still displays an enabled action.
+
+#### Expected Error Responses
+
+| HTTP Status | Stable Code | Flutter Failure |
+|---|---|---|
+| `401 Unauthorized` | `AUTHENTICATION_REQUIRED` | Session handling |
+| `403 Forbidden` | `ASSOCIATION_MEMBERS_FORBIDDEN` | `permissionDenied` |
+| `404 Not Found` | `ASSOCIATION_NOT_FOUND` | Not-found or recovery handling |
+| `409 Conflict` | `ASSOCIATION_MEMBERS_DISABLED` | Management unavailable for current state |
+| `503 Service Unavailable` | `ASSOCIATION_MEMBERS_UNAVAILABLE` | `unavailable` |
+| Other server failure | Stable server code | `unknown` |
+
+Example permission response:
+
+```json
+{
+  "success": false,
+  "code": "ASSOCIATION_MEMBERS_FORBIDDEN",
+  "message": "You are not authorized to manage members for this Jam3ete.",
+  "errors": []
+}
+```
+
+Example unavailable response:
+
+```json
+{
+  "success": false,
+  "code": "ASSOCIATION_MEMBERS_UNAVAILABLE",
+  "message": "Member information is temporarily unavailable.",
+  "errors": []
+}
+```
+
+#### Refresh and Retry Behavior
+
+- This endpoint is read-only and idempotent.
+- Pull-to-refresh requests the latest authoritative member and share state.
+- Retryable temporary failures may be retried manually.
+- Authorization failures must not be treated as temporary errors.
+- Flutter controls screen retry behavior explicitly.
+- Automatic Riverpod retry may remain disabled where explicit retry behavior is required.
+
+#### Backend Authority
+
+The backend is authoritative for:
+
+- Jam3ete ownership.
+- `canManage`.
+- `canManageMembers`.
+- `canInviteMembers`.
+- Approved membership.
+- Member roles.
+- Member-specific action permissions.
+- Member share ownership.
+- Total shares.
+- Filled shares.
+- Available shares.
+- Receiving-turn assignments.
+- Contribution statuses.
+- Lifecycle restrictions.
+- Owner minimum-share rule.
+- Owner-removal protection.
+- Transaction consistency.
+
+---
+
+### Update Member Shares
+
+Status: Contract approved for ASC-09. Backend implementation pending.
+
+```http
+PATCH /api/associations/:associationId/members/:memberId/shares
+```
+
+Changes the number of shares assigned to one approved Jam3ete member.
+
+#### Authentication and Authorization
+
+- A valid JWT Bearer token is required.
+- The authenticated user must have `canManage: true`.
+- The authenticated user must have `canManageMembers: true`.
+- The targeted member must belong to the specified Jam3ete.
+- The backend must verify current lifecycle eligibility.
+- Flutter-side permission checks are defensive UI behavior only.
+
+#### Path Parameters
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `associationId` | String | Yes | Internal Jam3ete identifier |
+| `memberId` | String | Yes | Approved member identifier |
+
+#### Request Body
+
+```json
+{
+  "sharesCount": 2
+}
+```
+
+#### Request Fields
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `sharesCount` | Integer | Yes | New total share count for the selected member |
+
+#### Validation Rules
+
+- `sharesCount` must be an integer.
+- `sharesCount` must be at least `1`.
+- The owner must never be reduced below one share.
+- Increasing a member's share count must not exceed total Jam3ete capacity.
+- The backend must calculate the resulting filled and available shares.
+- Flutter must not submit the resulting `filledShares`.
+- Flutter must not submit the resulting `availableShares`.
+- The member must still exist and be approved when the update is processed.
+- The association must still permit member changes.
+- The update must not create an invalid receiving schedule.
+
+#### Receiving-Turn Reconciliation
+
+If the new share count is lower than the number of currently assigned receiving turns:
+
+- The backend must not silently leave excess receiving turns assigned.
+- Receiving-turn reconciliation must occur atomically according to the final ASC-10 scheduling rules.
+- Until ASC-10 backend rules are finalized, the backend implementation must not make an ambiguous destructive schedule change.
+
+If the new share count is higher:
+
+- The additional shares may remain temporarily without receiving turns.
+- The member is considered partially scheduled until the missing turns are assigned through ASC-10.
+- Jam3ete schedule completion must not be reported while required turns remain unassigned.
+
+#### Successful Response
+
+```http
+200 OK
+```
+
+```json
+{
+  "success": true,
+  "code": "ASSOCIATION_MEMBER_SHARES_UPDATED",
+  "message": "Member shares updated successfully.",
+  "data": {
+    "associationId": "owner-association-001",
+    "member": {
+      "memberId": "member-rana-001",
+      "fullName": "Rana Khalil",
+      "role": "MEMBER",
+      "sharesCount": 2,
+      "receivingTurns": [3],
+      "contributionStatus": "NOT_STARTED",
+      "permissions": {
+        "canAdjustShares": true,
+        "canAssignTurns": true,
+        "canRemoveMember": true
+      }
+    },
+    "totalMembers": 5,
+    "totalShares": 10,
+    "filledShares": 8,
+    "availableShares": 2
+  }
+}
+```
+
+The returned counts are authoritative and should be used to refresh the ASC-09 state.
+
+#### Expected Error Responses
+
+| HTTP Status | Stable Code | Meaning |
+|---|---|---|
+| `400 Bad Request` | `INVALID_MEMBER_SHARE_COUNT` | Invalid request structure or share count |
+| `401 Unauthorized` | `AUTHENTICATION_REQUIRED` | Session is missing or expired |
+| `403 Forbidden` | `MEMBER_SHARE_UPDATE_FORBIDDEN` | User cannot modify the selected member |
+| `404 Not Found` | `ASSOCIATION_MEMBER_NOT_FOUND` | Jam3ete or member does not exist |
+| `409 Conflict` | `MEMBER_SHARE_UPDATE_CONFLICT` | Current state changed or update conflicts with schedule/capacity |
+| `422 Unprocessable Entity` | `INSUFFICIENT_SHARE_CAPACITY` | Requested shares exceed available capacity |
+| `422 Unprocessable Entity` | `OWNER_MINIMUM_SHARE_REQUIRED` | Owner would be reduced below one share |
+| `422 Unprocessable Entity` | `ASSOCIATION_LIFECYCLE_READ_ONLY` | Lifecycle does not allow member changes |
+| `500 Internal Server Error` | Stable server code | Unexpected backend failure |
+
+#### Concurrency Rules
+
+The backend must calculate capacity using the latest persisted association and membership state.
+
+Two concurrent share updates must not allow:
+
+```text
+filledShares > totalShares
+```
+
+The backend should use an appropriate transaction or concurrency-control strategy.
+
+Flutter's current local mock update does not replace backend concurrency protection.
+
+#### Database Transaction
+
+A successful share update should atomically persist:
+
+1. Updated member share ownership.
+2. Updated association share totals if stored.
+3. Required schedule reconciliation.
+4. Audit information.
+
+If any required part fails, the operation must roll back.
+
+#### Backend Authority
+
+The backend controls:
+
+- Permission.
+- Lifecycle eligibility.
+- Current member existence.
+- New share count validity.
+- Capacity validation.
+- Owner minimum share.
+- Schedule consistency.
+- Filled-share total.
+- Available-share total.
+- Audit information.
+- Transaction integrity.
+
+---
+
+### Remove Jam3ete Member
+
+Status: Contract approved for ASC-09. Backend implementation pending.
+
+```http
+DELETE /api/associations/:associationId/members/:memberId
+```
+
+Removes one approved non-owner member from the Jam3ete.
+
+#### Authentication and Authorization
+
+- A valid JWT Bearer token is required.
+- The authenticated user must have `canManage: true`.
+- The authenticated user must have `canManageMembers: true`.
+- The targeted member must belong to the Jam3ete.
+- The targeted member must not be the Jam3ete owner.
+- The backend must validate the current lifecycle.
+- UI confirmation does not replace backend authorization.
+
+#### Path Parameters
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `associationId` | String | Yes | Internal Jam3ete identifier |
+| `memberId` | String | Yes | Approved non-owner member to remove |
+
+#### Request Body
+
+No request body is required.
+
+#### Business Rules
+
+- The owner can never be removed using this endpoint.
+- Only an approved member may be removed.
+- Removing a nonexistent member must not fabricate success.
+- The backend must validate whether the current Jam3ete lifecycle permits member removal.
+- The member's owned shares are released back to available capacity.
+- Any receiving turns owned by the removed member must be released or reconciled atomically.
+- Removed membership must no longer appear in the approved-member directory.
+- Pending join requests are not handled by this endpoint.
+- Invitation cancellation is not handled by this endpoint.
+- Historical financial or audit records must not be physically destroyed merely because membership is removed.
+- The exact persistence strategy may use status/soft-delete behavior rather than destructive database deletion.
+
+#### Successful Response
+
+```http
+200 OK
+```
+
+```json
+{
+  "success": true,
+  "code": "ASSOCIATION_MEMBER_REMOVED",
+  "message": "Member removed successfully.",
+  "data": {
+    "associationId": "owner-association-001",
+    "removedMemberId": "member-lina-001",
+    "releasedShares": 1,
+    "releasedReceivingTurns": [],
+    "totalMembers": 4,
+    "totalShares": 10,
+    "filledShares": 6,
+    "availableShares": 4
+  }
+}
+```
+
+#### Returned Fields
+
+| Field | Type | Description |
+|---|---|---|
+| `associationId` | String | Jam3ete identifier |
+| `removedMemberId` | String | Removed member identifier |
+| `releasedShares` | Integer | Shares returned to available capacity |
+| `releasedReceivingTurns` | Integer Array | Receiving turns released by the removal |
+| `totalMembers` | Integer | Updated approved-member count |
+| `totalShares` | Integer | Total Jam3ete shares |
+| `filledShares` | Integer | Updated filled-share count |
+| `availableShares` | Integer | Updated available capacity |
+
+#### Expected Error Responses
+
+| HTTP Status | Stable Code | Meaning |
+|---|---|---|
+| `401 Unauthorized` | `AUTHENTICATION_REQUIRED` | Session is missing or expired |
+| `403 Forbidden` | `MEMBER_REMOVAL_FORBIDDEN` | User cannot remove this member |
+| `403 Forbidden` | `OWNER_REMOVAL_FORBIDDEN` | Targeted member is the owner |
+| `404 Not Found` | `ASSOCIATION_MEMBER_NOT_FOUND` | Jam3ete or member does not exist |
+| `409 Conflict` | `MEMBER_REMOVAL_CONFLICT` | Current state changed or removal conflicts with another operation |
+| `422 Unprocessable Entity` | `ASSOCIATION_LIFECYCLE_READ_ONLY` | Lifecycle does not allow member removal |
+| `500 Internal Server Error` | Stable server code | Unexpected backend failure |
+
+Example owner-removal response:
+
+```json
+{
+  "success": false,
+  "code": "OWNER_REMOVAL_FORBIDDEN",
+  "message": "The Jam3ete owner cannot be removed.",
+  "errors": []
+}
+```
+
+#### Database Transaction
+
+Member removal must be processed atomically.
+
+The backend transaction should include:
+
+1. Validate current association lifecycle.
+2. Validate authenticated-owner permission.
+3. Validate target membership.
+4. Reject owner removal.
+5. Release member shares.
+6. Release or reconcile receiving-turn assignments.
+7. Update membership state.
+8. Recalculate authoritative totals.
+9. Create an audit record.
+
+If any required step fails, the operation must roll back.
+
+The API must not leave:
+
+- Removed members with active shares.
+- Removed members with active receiving turns.
+- Incorrect filled-share totals.
+- Incorrect available-share totals.
+- Broken schedule assignments.
+
+#### Backend Authority
+
+The backend controls:
+
+- Authorization.
+- Member identity.
+- Owner protection.
+- Lifecycle eligibility.
+- Membership state.
+- Released shares.
+- Released receiving turns.
+- Updated counts.
+- Audit history.
+- Transaction integrity.
+
+---
+
+### ASC-09 Flutter Failure Mapping
+
+The current ASC-09 Flutter implementation separates load failures from mutation failures.
+
+#### Load Failure Mapping
+
+| Backend Condition | Flutter Handling |
+|---|---|
+| Authentication expired | Global session handling |
+| Management permission denied | Permission state |
+| Temporary service failure | Retryable unavailable state |
+| Structurally inconsistent response | Inconsistent-data state |
+| Unknown backend failure | Unknown-error state |
+
+#### Member Action Failure Mapping
+
+| Backend Condition | Flutter Handling |
+|---|---|
+| Permission denied | Forbidden action feedback |
+| Insufficient capacity | Capacity validation feedback |
+| Member no longer exists | Conflict/reload feedback |
+| Lifecycle became read-only | Conflict or forbidden feedback |
+| Owner-removal attempt | Forbidden action feedback |
+| Invalid share count | Validation feedback |
+| Temporary backend failure | Action failure feedback |
+| Unexpected response | Unknown action failure |
+
+After mutation conflicts caused by stale client data, Flutter should refresh ASC-09 from the authoritative GET endpoint.
+
+---
+
+### ASC-09 and ASC-10 Contract Boundary
+
+ASC-09 owns:
+
+- Reading approved members.
+- Displaying share ownership.
+- Adjusting member share count.
+- Removing non-owner approved members.
+- Displaying receiving-turn completeness.
+- Navigating to ASC-10 for schedule editing.
+
+ASC-10 will own:
+
+- Reading the full receiving schedule.
+- Assigning receiving turns.
+- Editing receiving turns.
+- Detecting duplicate receiving turns.
+- Validating complete schedule coverage.
+- Resolving schedule conflicts.
+- Determining schedule readiness rules.
+
+ASC-09 must not introduce temporary schedule-mutation API paths before the ASC-10 contract is reviewed and approved.
+
+---
+
 ### Submit Join Request
 
 ```http
@@ -925,7 +1645,49 @@ Status: Not defined yet.
 
 ---
 
-## 7. Change Rule
+## 7. Current Approved Jam3ete API Summary
+
+| Screen / Feature | Method | Endpoint | Contract |
+|---|---|---|---|
+| ASC-02 Public Jam3ete | GET | `/api/associations?visibility=PUBLIC` | Draft Approved |
+| ASC-03 Jam3ete Details | GET | `/api/associations/:associationId` | Draft Approved |
+| ASC-04 Validate Join Code | POST | `/api/associations/join-codes/validate` | Approved |
+| ASC-05 / ASC-06 Create Jam3ete | POST | `/api/associations` | Approved |
+| ASC-08 Management | GET | `/api/associations/:associationId/management` | Approved |
+| ASC-09 Members & Shares | GET | `/api/associations/:associationId/management/members` | Approved |
+| ASC-09 Adjust Shares | PATCH | `/api/associations/:associationId/members/:memberId/shares` | Approved |
+| ASC-09 Remove Member | DELETE | `/api/associations/:associationId/members/:memberId` | Approved |
+| Join Request | POST | `/api/associations/:associationId/join-requests` | Draft |
+| Cancel Join Request | PATCH | `/api/association-join-requests/:requestId/cancel` | Draft |
+| Accept Invitation | POST | `/api/association-invitations/:invitationId/accept` | Draft |
+| Reject Invitation | POST | `/api/association-invitations/:invitationId/reject` | Draft |
+| ASC-10 Receiving Schedule | TBD | TBD | Pending Review |
+| ASC-11 Join Requests Management | TBD | TBD | Pending Review |
+| ASC-12 Invite Members | TBD | TBD | Pending Review |
+
+---
+
+## 8. Current Backend Implementation Status
+
+The API contracts above describe the approved application boundary.
+
+The NestJS backend has not yet been installed or implemented.
+
+Current Flutter behavior uses:
+
+- Riverpod providers.
+- Mock responses.
+- Mock member mutations.
+- Shared ASC-08 / ASC-09 management mock data.
+- Client-side display calculations.
+
+These are temporary training-development mechanisms only.
+
+They must not become the final source of truth once the NestJS backend is connected.
+
+---
+
+## 9. Change Rule
 
 API paths, request fields, response fields, validation rules, status codes, authorization rules, and lifecycle rules must be documented in this file before implementation.
 
@@ -937,3 +1699,9 @@ Any contract change must also update:
 - Automated tests
 - Flutter models and providers
 - NestJS DTOs and services after backend implementation
+
+No client application may connect directly to PostgreSQL.
+
+No new API path should be implemented solely because a temporary Flutter mock action currently exists.
+
+The approved backend contract must define the final behavior first.

@@ -478,3 +478,130 @@ Approved sequence:
   - Automatic Riverpod retry is disabled for the management provider because retry behavior is explicitly controlled by the screen.
   - Destructive actions such as cancelling or deleting a Jam3ete are excluded from ASC-08 and require separate approved rules and screens.
   - All members, shares, schedules, payments, wallet activity, and management data remain simulated until the NestJS backend is connected.
+---
+
+## DEC-027 - Jam3ete Members and Shares Management
+
+- Date: 2026-08-09
+- Status: Approved
+- Screen: ASC-09 Members & Shares
+
+- Decision:
+  - ASC-09 is the official Members & Shares management screen for a Jam3ete.
+  - The technical route is `/associations/{associationId}/manage/members`.
+  - ASC-09 is part of the owner-management workflow and is reached from ASC-08 Jam3ete Management.
+  - User-facing terminology uses `Members & Shares`; internal code and backend naming may continue using Association and Member entities.
+  - Access requires the primary `canManage` permission and the specific `canManageMembers` permission.
+  - `canManageMembers` must never override a false `canManage` permission.
+  - The NestJS backend remains authoritative for all management permissions.
+  - ASC-09 displays approved members only.
+  - Pending membership requests are excluded from ASC-09 and remain part of ASC-11 Join Requests.
+  - The screen displays:
+    - Total approved members.
+    - Filled shares.
+    - Total shares.
+    - Available shares.
+    - Member role.
+    - Member share count.
+    - Assigned receiving turns.
+    - Contribution status.
+  - Supported member roles are Owner and Member.
+  - The Jam3ete owner is represented as an approved member.
+  - A member may own one or multiple shares.
+  - Each share must correspond to exactly one receiving turn.
+  - A member owning multiple shares therefore requires the same number of receiving turns as owned shares.
+  - ASC-09 must represent receiving-turn assignment as:
+    - Complete when all required turns are assigned.
+    - Partial when only some required turns are assigned.
+    - Unassigned when no receiving turn is assigned.
+  - An incomplete receiving-turn assignment is allowed during configuration but must prevent final schedule completion or activation when complete scheduling is required.
+  - Receiving-turn assignment and schedule editing are handled by ASC-10 Receiving Schedule.
+  - ASC-09 routes a selected member to ASC-10 using the `memberId` query parameter.
+  - ASC-09 does not independently persist receiving-turn changes.
+  - Member contribution states are:
+    - Not Started
+    - Due
+    - Paid
+    - Overdue
+    - Completed
+  - Contribution status is informational in ASC-09 and must later come from authoritative backend data.
+  - Fake online or presence indicators are not supported.
+  - Member avatars are optional.
+  - Initials are used as the fallback when no avatar is available.
+  - Member sorting supports:
+    - Receiving Turn
+    - Member Name
+    - Share Count
+  - When sorting by receiving turn, members without an assigned turn are displayed last.
+  - The owner may adjust a member's share count while the Jam3ete lifecycle and available capacity permit the change.
+  - Increasing a member's shares must not exceed the Jam3ete total share capacity.
+  - Reducing a member's shares must keep receiving-turn assignments consistent with the resulting share count.
+  - The Jam3ete owner must always retain at least one share.
+  - The owner cannot be removed from the Jam3ete.
+  - Non-owner approved members may be removed only when management permissions and lifecycle rules permit it.
+  - Member removal requires explicit confirmation.
+  - Removing a member releases that member's shares back into the available-share capacity.
+  - Removed-member receiving-turn assignments must later be reconciled by the authoritative backend transaction.
+  - ASC-09 routes invitation actions to ASC-12 Invite Members.
+  - ASC-09 becomes read-only when the Jam3ete lifecycle is:
+    - Active
+    - Suspended
+    - Cancelled
+    - Completed
+  - Lifecycle restrictions must be enforced by the backend and must not depend only on Flutter UI disabling.
+  - ASC-09 supports:
+    - Loading state.
+    - Successful state.
+    - Permission-denied state.
+    - Retryable temporary-unavailable state.
+    - Inconsistent-data state.
+    - Unknown-error state.
+    - Read-only lifecycle state.
+  - Retry behavior is explicitly controlled by the screen.
+  - Automatic Riverpod retry is disabled where controlled retry behavior is required.
+  - ASC-08 and ASC-09 use one shared temporary mock catalog for common Jam3ete management information.
+  - Shared mock data prevents member totals and share-capacity values from diverging between management screens.
+  - The shared mock catalog is temporary development infrastructure and does not replace backend persistence.
+  - Member share adjustment and removal currently use simulated operations for training and automated testing.
+  - Flutter must not become the authoritative source for member totals, share ownership, permissions, lifecycle transitions, or receiving schedules.
+  - The NestJS backend remains authoritative for:
+    - Owner authorization.
+    - Member-management authorization.
+    - Approved membership.
+    - Member roles.
+    - Share ownership.
+    - Total share capacity.
+    - Filled shares.
+    - Available shares.
+    - Receiving-turn assignments.
+    - Contribution status.
+    - Owner minimum-share enforcement.
+    - Owner-removal protection.
+    - Lifecycle edit restrictions.
+    - Transaction consistency.
+    - Conflict handling.
+  - Planned ASC-09 backend endpoints are:
+    - `GET /api/associations/{associationId}/management/members`
+    - `PATCH /api/associations/{associationId}/members/{memberId}/shares`
+    - `DELETE /api/associations/{associationId}/members/{memberId}`
+  - Receiving-schedule mutation endpoints are deferred to the approved ASC-10 contract.
+  - All current members, shares, receiving turns, contribution states, payments, and wallet activity remain simulated until NestJS integration is completed.
+
+### Verification
+
+- ASC-09 route integrated successfully.
+- Shared ASC-08 / ASC-09 mock management catalog implemented.
+- Member and share domain models implemented.
+- Riverpod members provider implemented.
+- Member-management action provider implemented.
+- Share adjustment implemented.
+- Member removal implemented.
+- Owner-removal protection implemented.
+- Owner minimum-share rule implemented.
+- Lifecycle read-only behavior implemented.
+- ASC-10 selected-member navigation implemented.
+- ASC-12 invitation navigation implemented.
+- Loading, permission, retry, and failure states implemented.
+- `flutter analyze lib test`: No issues found.
+- ASC-09 tests: 12 passed.
+- Complete Flutter regression suite: 61 tests passed.

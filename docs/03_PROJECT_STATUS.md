@@ -1,20 +1,20 @@
 ﻿# DARRA Project Status
 
-- Last Updated: 2026-08-05 15:08 +03:00
+- Last Updated: 2026-08-09 08:45 +03:00
 - Project Location: D:\Development\Projects\darra
-- Overall Status: ASC-06 Review Jam3ete implemented, integrated, documented, and tested
+- Overall Status: ASC-09 Members & Shares implemented and verified; documentation finalization in progress
 
 ---
 
 ## 1. Current Phase
 
-Jam3ete Creation Workflow Implementation
+Jam3ete Management Workflow Implementation
 
 ---
 
 ## 2. Current Objective
 
-Prepare the new DARRA Flutter application architecture and shared foundation before implementing the first approved mobile screen group.
+Complete the documentation and focused Git commit for ASC-09 Members & Shares, then review and approve ASC-10 Receiving Schedule before implementation.
 
 ---
 
@@ -26,9 +26,12 @@ Prepare the new DARRA Flutter application architecture and shared foundation bef
 - Confirmed the approved technology stack.
 - Confirmed that DARRA starts from a new codebase.
 - Created and verified all six project control documents.
-- Registered the first mobile screen group.
+- Registered the mobile screen inventory.
 - Approved and stored the official DARRA logo assets.
 - Registered the official logo decision as DEC-011.
+- Confirmed English-only application UI for the first version.
+- Confirmed Jam3ete as the user-facing name for the Associations module.
+- Confirmed that all payment, wallet, association, and rental data remain simulated for training purposes.
 
 ### Flutter Foundation
 
@@ -44,19 +47,26 @@ Prepare the new DARRA Flutter application architecture and shared foundation bef
 
   com.darra.darra_app
 
-- Android is the initial Flutter platform.
-- Executed flutter analyze successfully.
-- Result:
-
-  No issues found!
+- Android is the initial Flutter runtime platform.
+- Riverpod state management configured.
+- go_router navigation configured.
+- Dio installed for future NestJS REST integration.
+- flutter_secure_storage installed for future JWT token storage.
+- Shared DARRA theme configured.
+- Shared application shell implemented.
+- Official DARRA branding assets integrated.
+- Flutter static analysis currently passes with no issues.
 
 ### Source Control
 
 - Initialized Git from the DARRA project root.
-- Created the root .gitignore file.
-- Changed the official Git branch from master to main.
+- Created the root `.gitignore` file.
+- Changed the official Git branch from `master` to `main`.
+- Previous implemented screens were committed through ASC-08.
+- ASC-09 changes are currently prepared for final documentation and a focused commit.
 
 ---
+
 ## 4. Current Screen Group
 
 Group 2 - Jam3ete Core Experience
@@ -76,6 +86,11 @@ Completed screens:
 - ASC-06 Review Jam3ete
 - ASC-07 Jam3ete Created and Share
 - ASC-08 Jam3ete Management
+- ASC-09 Members & Shares
+
+Next screen:
+
+- ASC-10 Receiving Schedule
 
 Deferred temporarily:
 
@@ -89,12 +104,8 @@ Deferred temporarily:
 ### Mobile Application
 
 - Flutter application foundation completed.
-- Riverpod state management configured.
-- go_router navigation configured.
-- Dio dependency installed for future REST integration.
-- flutter_secure_storage installed for future token storage.
-- DARRA application theme and brand assets configured.
 - Shared DARRA application shell implemented.
+- Authentication UI foundation implemented using simulated session data.
 - Jam3ete creation workflow implemented from data entry through successful creation.
 - Private and Public Jam3ete success states implemented.
 - Join Code copying implemented through the device clipboard.
@@ -102,39 +113,83 @@ Deferred temporarily:
 - Owner-only Jam3ete management hub implemented.
 - Members are prevented from accessing owner-management actions.
 - Management summary, permissions, insights, refresh, retry, and failure states implemented.
-- Temporary routes prepared for ASC-09 through ASC-12.
-- Current screen data and authentication remain simulated until backend integration.
+- ASC-09 Members & Shares implemented and connected to the management workflow.
+- ASC-09 uses the technical route:
+
+  `/associations/{associationId}/manage/members`
+
+- ASC-08 and ASC-09 now use a shared authoritative mock catalog to prevent management-data divergence.
+- Approved members are displayed in ASC-09.
+- Pending membership requests remain separated for ASC-11.
+- Member roles, shares, receiving turns, and contribution states are modeled.
+- Members may own one or multiple shares.
+- Each share requires exactly one receiving turn.
+- Complete, partial, and unassigned receiving-turn states are represented.
+- Members can be sorted by receiving turn, name, or share count.
+- Unassigned members remain last when sorting by receiving turn.
+- The owner can adjust member share counts while capacity permits.
+- The owner must retain at least one share.
+- Non-owner members can be removed after confirmation.
+- The Jam3ete owner cannot be removed.
+- Removing a member releases their shares back into available capacity.
+- ASC-09 navigation to ASC-10 includes the selected `memberId`.
+- ASC-09 navigation to ASC-12 Invite Members is connected.
+- ASC-10, ASC-11, and ASC-12 remain pending implementation.
+- Management actions become read-only for Active, Suspended, Cancelled, and Completed lifecycle states.
+- Loading, retry, permission, unavailable, inconsistent-data, and unknown-error states are supported.
+- Current application data and authentication remain simulated until backend integration.
 
 ### Screen Progress
 
-- Completed mobile screens: 13 of 39.
-- Mobile completion: 33.3%.
-- Completed total screens: 13 of 46.
-- Overall completion: 28.3%.
+- Completed mobile screens: 14 of 39.
+- Mobile completion: 35.9%.
+- Completed total screens: 14 of 46.
+- Overall completion: 30.4%.
 
 ### Quality Verification
 
 - `flutter analyze lib test`: No issues found.
 - ASC-03 widget tests: 4 passed.
 - ASC-08 widget tests: 7 passed.
-- Full Flutter test suite: 49 tests passed.
-- Current implementation includes tests for owner access, member restriction, private and public invitation states, permission denial, temporary failures, retry, and details navigation.
+- ASC-09 tests: 12 passed.
+- Full Flutter test suite: 61 tests passed.
+- ASC-09 verification covers loading, successful data display, member roles, shares, receiving turns, sorting, permissions, retry, share adjustment, member removal, owner protection, lifecycle read-only behavior, ASC-10 navigation, and ASC-12 navigation.
 
 ---
 
 ## 6. Current Work
 
-ASC-08 Jam3ete Management is implemented and verified.
+ASC-09 Members & Shares is implemented and technically verified.
+
+Completed during ASC-09:
+
+- Backend-ready member and share domain models implemented.
+- Shared ASC-08 / ASC-09 mock data catalog implemented.
+- Members provider implemented.
+- Member-management action provider implemented.
+- Member share adjustment implemented.
+- Member removal implemented.
+- Owner protection implemented.
+- Receiving-turn completeness rules represented.
+- Member sorting implemented.
+- Loading and error states implemented.
+- Lifecycle read-only behavior implemented.
+- Router integration completed.
+- ASC-10 selected-member navigation prepared.
+- ASC-12 invitation navigation prepared.
+- ASC-09 test suite completed.
+- Full Flutter regression suite completed successfully.
+- Screen Tracker updated for ASC-09.
 
 Current documentation work:
 
-- Record ASC-08 product and permission decisions.
 - Update project status.
-- Update the screen tracker.
+- Record ASC-09 product and technical decisions.
 - Update API contracts.
 - Update the changelog.
 - Review the final Git diff.
-- Create the focused Git commit for ASC-08.
+- Create the focused Git commit for ASC-09.
+- Verify the working tree is clean after the commit.
 
 ---
 
@@ -157,8 +212,28 @@ The approved architecture remains:
 - Flutter and Next.js communicate only with the NestJS REST API.
 - NestJS is the authoritative business layer.
 - Prisma communicates with PostgreSQL.
-- Mobile calculations, permissions, and mock responses are temporary development previews only.
-- The backend remains authoritative for management access, individual permissions, lifecycle status, share capacity, member counts, pending requests, private access, and management insights.
+- Client applications never communicate directly with PostgreSQL.
+- Mobile calculations, permissions, mock providers, and simulated actions are temporary development previews only.
+- The backend remains authoritative for authentication and authorization.
+- The backend remains authoritative for Jam3ete lifecycle status.
+- The backend remains authoritative for management access and individual action permissions.
+- The backend remains authoritative for total, filled, and available share capacity.
+- The backend remains authoritative for approved members and pending membership requests.
+- The backend remains authoritative for member roles.
+- The backend remains authoritative for member share ownership.
+- The backend remains authoritative for receiving-turn assignments.
+- The backend remains authoritative for contribution status.
+- The backend remains authoritative for owner minimum-share enforcement.
+- The backend remains authoritative for owner-removal protection.
+- The backend remains authoritative for lifecycle-based edit restrictions.
+
+### ASC-09 Planned Backend Endpoints
+
+- `GET /api/associations/{associationId}/management/members`
+- `PATCH /api/associations/{associationId}/members/{memberId}/shares`
+- `DELETE /api/associations/{associationId}/members/{memberId}`
+
+Receiving-schedule mutations will be implemented as part of ASC-10 rather than ASC-09.
 
 ---
 
@@ -166,21 +241,39 @@ The approved architecture remains:
 
 No active technical blocker.
 
-The current mobile implementation is ready to continue using mock providers until the approved backend foundation is installed and verified.
+The current Flutter implementation is ready to continue using mock providers until the approved backend foundation is installed and verified.
 
-The Android Emulator is used only when runtime visual verification is required to reduce unnecessary laptop load.
+The Android Emulator remains optional and is used only when runtime visual verification is required to reduce unnecessary laptop load.
+
+iOS compilation and simulator testing require macOS with Xcode and therefore are not part of the current Windows development environment.
 
 ---
 
 ## 9. Next Step
 
-Complete the documentation and focused Git commit for ASC-08 Jam3ete Management.
+Complete the remaining ASC-09 documentation updates and create the final focused Git commit.
 
 After the commit is verified and the working tree is clean, review and approve:
 
-- ASC-09 Members & Shares
+- ASC-10 Receiving Schedule
 
-No ASC-09 implementation should begin before its design, behavior, permissions, states, and navigation are approved.
+ASC-10 review must define:
+
+- Receiving-turn assignment behavior.
+- One receiving turn per share.
+- Multiple turns for members owning multiple shares.
+- Partial schedule states.
+- Complete schedule validation.
+- Duplicate-turn prevention.
+- Unassigned-turn handling.
+- Owner permissions.
+- Lifecycle-based edit restrictions.
+- Conflict handling.
+- Navigation from ASC-09 using `memberId`.
+- Loading, success, validation, permission, and error states.
+- Backend API requirements.
+
+No ASC-10 implementation should begin before its design, business behavior, permissions, states, validations, and navigation are approved.
 
 ---
 
@@ -189,58 +282,114 @@ No ASC-09 implementation should begin before its design, behavior, permissions, 
 For every screen:
 
 1. Review the supplied design.
-2. Approve the final behavior and navigation.
-3. Implement backend-ready models, providers, screens, and reusable widgets.
-4. Add loading, success, empty, validation, permission, and error states as applicable.
-5. Run formatting and static analysis.
-6. Run the screen-specific tests.
-7. Run the complete mobile test suite.
-8. Update the project documentation.
-9. Create a focused Git commit.
-10. Confirm that the working tree is clean.
+2. Approve the final product behavior and navigation.
+3. Resolve business rules and permission rules before implementation.
+4. Implement backend-ready models, providers, screens, and reusable widgets.
+5. Add loading, success, empty, validation, permission, and error states as applicable.
+6. Use shared authoritative mock data when multiple screens represent the same business entity.
+7. Run Dart formatting.
+8. Run static analysis.
+9. Run the screen-specific tests.
+10. Run the complete mobile regression test suite.
+11. Update the project documentation.
+12. Review the Git diff.
+13. Create a focused Git commit.
+14. Confirm that the working tree is clean.
 
 No client application may communicate directly with PostgreSQL.
+
+NestJS remains the authoritative business layer once backend integration begins.
 
 ---
 
 ## 11. Latest Verified Milestone
 
-- Milestone: ASC-08 Jam3ete Management
-- Verified Date: 2026-08-06
-- Status: Completed
+- Milestone: ASC-09 Members & Shares
+- Verified Date: 2026-08-09
+- Status: Implementation Completed and Verified
 
 Verified items:
 
-- Owner-only Jam3ete management screen implemented.
-- Technical route connected to `/associations/{associationId}/manage`.
-- Management summary implemented with display ID, lifecycle status, shares, members, planned start date, and receiving day.
-- Dedicated management models and Riverpod provider implemented.
-- Backend-ready permission model implemented.
-- `canManage` enforced as the primary management gate.
-- Members prevented from seeing owner-management actions in ASC-03.
-- Members receive an informational membership state instead.
-- Members & Shares navigation prepared for ASC-09.
-- Receiving Schedule navigation prepared for ASC-10.
-- Join Requests navigation prepared for ASC-11.
-- Invite Members navigation prepared for ASC-12.
-- Private invitation availability rules implemented.
-- Public Jam3ete sharing state implemented without a private Join Code.
-- Pending join-request badge implemented.
-- Backend-provided management insight structure implemented.
-- View Jam3ete Details connected to the existing ASC-03 route.
-- Loading and pull-to-refresh states implemented.
-- Not-found state implemented.
+- Owner-only Members & Shares screen implemented.
+- Technical route connected to `/associations/{associationId}/manage/members`.
+- ASC-09 connected from ASC-08 Jam3ete Management.
+- `canManage` enforced as the primary Jam3ete management gate.
+- `canManageMembers` enforced for member-management operations.
+- Dedicated backend-ready member domain models implemented.
+- Member-management permission models implemented.
+- Shared ASC-08 / ASC-09 mock catalog implemented.
+- Shared catalog prevents conflicting management totals between screens.
+- Approved-member directory implemented.
+- Pending join requests excluded from the approved-member directory.
+- Owner and Member roles implemented.
+- Member share counts implemented.
+- Multiple shares per member supported.
+- Receiving-turn lists implemented.
+- One receiving turn per share represented as the scheduling rule.
+- Complete receiving-turn assignment state implemented.
+- Partial receiving-turn assignment state implemented.
+- Unassigned receiving-turn state implemented.
+- Contribution statuses implemented:
+  - Not Started
+  - Due
+  - Paid
+  - Overdue
+  - Completed
+- Sorting by receiving turn implemented.
+- Sorting by member name implemented.
+- Sorting by share count implemented.
+- Unassigned members remain last in receiving-turn sorting.
+- Share adjustment flow implemented.
+- Share-capacity validation implemented.
+- Owner minimum of one share enforced.
+- Member removal flow implemented with confirmation.
+- Owner removal prevented.
+- Removed member shares return to available capacity.
+- Member-management totals update after share changes.
+- Member-management totals update after member removal.
+- ASC-10 navigation prepared with the selected `memberId`.
+- ASC-12 invitation navigation connected.
+- Lifecycle-based read-only behavior implemented.
+- Active Jam3ete management restrictions implemented.
+- Suspended Jam3ete management restrictions represented.
+- Cancelled Jam3ete management restrictions represented.
+- Completed Jam3ete management restrictions represented.
+- Initials implemented as avatar fallback.
+- Fake online-presence indicators intentionally excluded.
+- Loading state implemented.
 - Permission-denied state implemented.
-- Management-disabled state implemented.
-- Temporary-unavailable and unknown-error states implemented.
-- Manual retry behavior implemented.
-- Automatic Riverpod retry disabled for the management provider.
-- `displayId` added to `Jam3eteCreationResult`.
+- Temporary-unavailable state implemented.
+- Retry behavior implemented.
+- Inconsistent-data handling implemented.
+- Unknown-error handling implemented.
+- Automatic Riverpod retries disabled where controlled retry behavior is required.
+- Riverpod provider lifecycle issue discovered during testing and corrected.
+- Members statistics layout issue discovered during testing and corrected.
+- Member-list scrolling behavior verified through widget tests.
 - `flutter analyze lib test`: No issues found.
-- ASC-03 tests: 4 passed.
-- ASC-08 tests: 7 passed.
-- Full Flutter test suite: 49 passed.
+- ASC-09 tests: 12 passed.
+- Full Flutter test suite: 61 passed.
 
-Next approved activity:
+### Current ASC-09 Backend Readiness
 
-Complete ASC-08 documentation updates and create the final focused Git commit.
+Planned endpoints:
+
+- `GET /api/associations/{associationId}/management/members`
+- `PATCH /api/associations/{associationId}/members/{memberId}/shares`
+- `DELETE /api/associations/{associationId}/members/{memberId}`
+
+The Flutter implementation currently uses mock providers and simulated mutations while preserving backend-ready boundaries.
+
+### Next Approved Activity
+
+Complete ASC-09 documentation updates and create the focused ASC-09 Git commit.
+
+After the ASC-09 commit is verified and the working tree is clean:
+
+- Review ASC-10 Receiving Schedule.
+- Approve its scheduling rules.
+- Approve its validation rules.
+- Approve its permissions.
+- Approve its navigation.
+- Approve its backend contract.
+- Then begin ASC-10 implementation.

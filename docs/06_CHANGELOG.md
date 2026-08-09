@@ -399,3 +399,81 @@ Example versions:
 - Verified the complete Flutter suite with 49 passing tests.
 - Verified `flutter analyze lib test` with no issues.
 - Backend API integration remains pending.
+
+---
+
+### ASC-09 Members & Shares
+
+- Implemented the Members & Shares management screen.
+- Replaced the temporary `/associations/{associationId}/manage/members` placeholder with the completed ASC-09 screen.
+- Connected ASC-09 to ASC-08 Jam3ete Management.
+- Added the dedicated `AssociationMembersData` domain model and member-management supporting models.
+- Added typed member roles for Owner and Member.
+- Added typed contribution statuses:
+  - Not Started.
+  - Due.
+  - Paid.
+  - Overdue.
+  - Completed.
+- Added member-level permissions for share adjustment, receiving-turn assignment, and member removal.
+- Enforced both `canManage` and `canManageMembers` for member-management access.
+- Preserved `canManage` as the primary management permission gate.
+- Added a shared `AssociationManagementMockCatalog` used by ASC-08 and ASC-09.
+- Removed duplicate management seed logic that could cause member and share totals to diverge between screens.
+- Added the `associationMembersProvider` with replaceable backend-ready loading behavior.
+- Added the `associationMembersStoreProvider` to keep simulated member mutations synchronized during the current training implementation.
+- Added the `associationMemberActionProvider` for member-management operations.
+- Added the approved-member directory.
+- Kept pending join requests outside ASC-09 for future ASC-11 handling.
+- Added total approved members, filled shares, total shares, and available-share statistics.
+- Included the Jam3ete owner in the approved-member directory.
+- Added support for members owning one or multiple shares.
+- Added receiving-turn display for every member.
+- Preserved the rule that every share requires exactly one receiving turn.
+- Added Complete receiving-turn assignment state.
+- Added Partial receiving-turn assignment state.
+- Added Unassigned receiving-turn state.
+- Added sorting by Receiving Turn.
+- Added sorting by Member Name.
+- Added sorting by Share Count.
+- Kept members without assigned receiving turns last when sorting by receiving turn.
+- Added optional avatar support with initials as the fallback.
+- Excluded fake online-presence indicators.
+- Added member-details and member-actions bottom sheets.
+- Added share-adjustment dialog behavior.
+- Added simulated share-capacity validation.
+- Prevented member share increases from exceeding total Jam3ete capacity.
+- Enforced a minimum of one share for the Jam3ete owner.
+- Added non-owner member removal with explicit confirmation.
+- Prevented removal of the Jam3ete owner.
+- Released removed members' shares back to the available-share count.
+- Updated filled-share and available-share totals after member share changes.
+- Updated member and share totals after member removal.
+- Added receiving-turn assignment navigation to ASC-10.
+- Added the selected `memberId` as a query parameter when navigating from ASC-09 to ASC-10.
+- Connected Invite Members navigation to ASC-12.
+- Added loading state.
+- Added permission-denied state.
+- Added retryable temporary-unavailable state.
+- Added inconsistent-data state.
+- Added unknown-error state.
+- Added manual retry behavior.
+- Disabled automatic Riverpod retry where controlled retry behavior is required.
+- Added lifecycle-based read-only behavior for:
+  - Active.
+  - Suspended.
+  - Cancelled.
+  - Completed.
+- Kept member-management actions simulated until NestJS integration is completed.
+- Added the approved `GET /api/associations/:associationId/management/members` contract.
+- Added the approved `PATCH /api/associations/:associationId/members/:memberId/shares` contract.
+- Added the approved `DELETE /api/associations/:associationId/members/:memberId` contract.
+- Documented backend authority for membership, roles, permissions, share capacity, receiving turns, contribution status, lifecycle restrictions, owner protection, and transaction consistency.
+- Documented the contract boundary between ASC-09 Members & Shares and ASC-10 Receiving Schedule.
+- Added 12 ASC-09 tests covering loading, member display, roles, shares, receiving-turn states, sorting, permissions, retry, share adjustment, member removal, owner protection, read-only lifecycle behavior, ASC-10 navigation, and ASC-12 navigation.
+- Fixed a Riverpod lifecycle issue discovered during widget testing by removing provider mutation during widget-tree initialization.
+- Fixed member-statistics layout behavior discovered during widget testing.
+- Verified `flutter analyze lib test` with no issues.
+- Verified ASC-09 with 12 passing tests.
+- Verified the complete Flutter suite with 61 passing tests.
+- Backend API integration remains pending.

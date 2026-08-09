@@ -1,6 +1,8 @@
-import 'package:darra_app/features/associations/domain/models/association_details_models.dart';
+import 'package:darra_app/features/associations/data/mock/association_management_mock_catalog.dart';
 import 'package:darra_app/features/associations/domain/models/association_management_models.dart';
+import 'package:darra_app/features/associations/domain/models/association_members_models.dart';
 import 'package:darra_app/features/associations/domain/models/jam3ete_creation_result_models.dart';
+import 'package:darra_app/features/associations/presentation/providers/association_members_provider.dart';
 import 'package:darra_app/features/associations/presentation/providers/jam3ete_creation_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,11 +16,20 @@ final associationManagementLoaderProvider =
     Provider<AssociationManagementLoader>((ref) {
       return _mockLoadAssociationManagement;
     });
+
 final associationManagementProvider = FutureProvider.autoDispose
     .family<AssociationManagementData, String>((
       ref,
       String associationId,
     ) async {
+      final AssociationMembersData? storedMembers = ref.watch(
+        associationMembersStoreProvider.select((
+          Map<String, AssociationMembersData> values,
+        ) {
+          return values[associationId];
+        }),
+      );
+
       final AssociationManagementLoader loader = ref.watch(
         associationManagementLoaderProvider,
       );
@@ -27,9 +38,18 @@ final associationManagementProvider = FutureProvider.autoDispose
         jam3eteCreationProvider,
       );
 
-      return loader(
+      final AssociationManagementData management = await loader(
         associationId: associationId,
         createdResult: creationState.result,
+      );
+
+      if (storedMembers == null) {
+        return management;
+      }
+
+      return _synchronizeManagementWithMembers(
+        management: management,
+        members: storedMembers,
       );
     }, retry: (int retryCount, Object error) => null);
 
@@ -39,14 +59,7 @@ Future<AssociationManagementData> _mockLoadAssociationManagement({
 }) async {
   await Future<void>.delayed(const Duration(milliseconds: 450));
 
-  if (createdResult != null && createdResult.associationId == associationId) {
-    return _managementFromCreatedResult(createdResult);
-  }
-
   switch (associationId) {
-    case 'owner-association-001':
-      return _existingOwnerManagement();
-
     case 'management-permission-denied':
       throw const AssociationManagementLoadFailure.permissionDenied();
 
@@ -55,103 +68,78 @@ Future<AssociationManagementData> _mockLoadAssociationManagement({
 
     case 'management-unavailable':
       throw const AssociationManagementLoadFailure.unavailable();
-
-    default:
-      throw const AssociationManagementLoadFailure.notFound();
   }
+
+  final AssociationManagementData? management =
+      AssociationManagementMockCatalog.managementById(
+        associationId: associationId,
+        now: DateTime.now(),
+        createdResult: createdResult,
+      );
+
+  if (management == null) {
+    throw const AssociationManagementLoadFailure.notFound();
+  }
+
+  return management;
 }
 
-AssociationManagementData _managementFromCreatedResult(
-  Jam3eteCreationResult result,
-) {
-  final AssociationVisibility visibility = result.isPrivate
-      ? AssociationVisibility.private
-      : AssociationVisibility.public;
+AssociationManagementData _synchronizeManagementWithMembers({
+  required AssociationManagementData management,
+  required AssociationMembersData members,
+}) {
+  return AssociationManagementData(
+    associationId: management.associationId,
+    displayId: management.displayId,
+    name: management.name,
+    visibility: management.visibility,
+    status: management.status,
+    totalShares: members.totalShares,
+    filledShares: members.filledShares,
+    availableShares: members.availableShares,
+    activeMembersCount: members.totalMembers,
+    pendingJoinRequestsCount: management.pendingJoinRequestsCount,
+    startDate: management.startDate,
+    receivingDay: management.receivingDay,
+    permissions: management.permissions,
+    privateAccess: management.privateAccess,
+    insight: _synchronizedInsight(management: management, members: members),
+  );
+}
 
-  final AssociationManagementInsight insight;
+AssociationManagementInsight _synchronizedInsight({
+  required AssociationManagementData management,
+  required AssociationMembersData members,
+}) {
+  if (management.pendingJoinRequestsCount > 0) {
+    return AssociationManagementInsight(
+      type: AssociationManagementInsightType.pendingJoinRequests,
+      title:
+          '${management.pendingJoinRequestsCount} join requests '
+          'need your review',
+      message:
+          'Review them before the planned start date '
+          'to keep your Jam3ete on schedule.',
+    );
+  }
 
-  if (result.availableShares > 0) {
-    insight = AssociationManagementInsight(
+  if (members.availableShares > 0) {
+    return AssociationManagementInsight(
       type: AssociationManagementInsightType.availableShares,
-      title: '${result.availableShares} shares are still available',
+      title: members.availableShares == 1
+          ? '1 share is still available'
+          : '${members.availableShares} shares are still available',
       message:
           'Invite members to complete your Jam3ete before '
           'the planned start date.',
     );
-  } else {
-    insight = const AssociationManagementInsight(
-      type: AssociationManagementInsightType.readyToStart,
-      title: 'All shares are filled',
-      message:
-          'Review the receiving schedule before activating '
-          'your Jam3ete.',
-    );
   }
 
-  return AssociationManagementData(
-    associationId: result.associationId,
-    displayId: result.displayId,
-    name: result.name,
-    visibility: visibility,
-    status: AssociationLifecycleStatus.openForJoining,
-    totalShares: result.totalShares,
-    filledShares: result.filledShares,
-    availableShares: result.availableShares,
-    activeMembersCount: 1,
-    pendingJoinRequestsCount: 0,
-    startDate: result.startDate,
-    receivingDay: result.startDate.day,
-    permissions: const AssociationManagementPermissions(
-      canManage: true,
-      canManageMembers: true,
-      canManageSchedule: true,
-      canReviewJoinRequests: true,
-      canInviteMembers: true,
-    ),
-    privateAccess: result.isPrivate
-        ? AssociationManagementPrivateAccess(
-            joinCodeAvailable: result.privateAccess?.joinCodeAvailable ?? false,
-            invitationsAvailable:
-                result.privateAccess?.invitationsAvailable ?? false,
-          )
-        : null,
-    insight: insight,
-  );
-}
-
-AssociationManagementData _existingOwnerManagement() {
-  final DateTime now = DateTime.now();
-
-  return AssociationManagementData(
-    associationId: 'owner-association-001',
-    displayId: 'DR-9921',
-    name: 'Family Circle',
-    visibility: AssociationVisibility.private,
-    status: AssociationLifecycleStatus.openForJoining,
-    totalShares: 10,
-    filledShares: 7,
-    availableShares: 3,
-    activeMembersCount: 5,
-    pendingJoinRequestsCount: 3,
-    startDate: DateTime(now.year, now.month + 2, 5),
-    receivingDay: 5,
-    permissions: const AssociationManagementPermissions(
-      canManage: true,
-      canManageMembers: true,
-      canManageSchedule: true,
-      canReviewJoinRequests: true,
-      canInviteMembers: true,
-    ),
-    privateAccess: const AssociationManagementPrivateAccess(
-      joinCodeAvailable: true,
-      invitationsAvailable: true,
-    ),
-    insight: const AssociationManagementInsight(
-      type: AssociationManagementInsightType.pendingJoinRequests,
-      title: '3 join requests need your review',
-      message:
-          'Review them before the planned start date '
-          'to keep your Jam3ete on schedule.',
-    ),
+  return const AssociationManagementInsight(
+    type: AssociationManagementInsightType.readyToStart,
+    title: 'All shares are filled',
+    message:
+        'Review the receiving schedule before activating '
+        'your Jam3ete.',
   );
 }

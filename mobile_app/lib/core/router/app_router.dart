@@ -16,6 +16,7 @@ import 'package:darra_app/shared/widgets/feature_placeholder_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:darra_app/features/associations/presentation/screens/jam3ete_management_screen.dart';
+import 'package:darra_app/features/associations/presentation/screens/members_and_shares_screen.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: AppRoutes.splash,
@@ -177,12 +178,11 @@ final GoRouter appRouter = GoRouter(
                         GoRoute(
                           path: 'members',
                           builder: (BuildContext context, GoRouterState state) {
-                            return const _ShellPlaceholderScreen(
-                              icon: Icons.groups_outlined,
-                              title: 'Members & Shares',
-                              message:
-                                  'The Members and Shares management screen '
-                                  'is pending implementation.',
+                            final String associationId =
+                                state.pathParameters['associationId']!;
+
+                            return MembersAndSharesScreen(
+                              associationId: associationId,
                             );
                           },
                         ),

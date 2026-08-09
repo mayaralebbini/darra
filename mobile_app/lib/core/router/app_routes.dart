@@ -17,17 +17,13 @@ abstract final class AppRoutes {
 
   static const String rentals = '/home/rentals';
 
-  static const String associationsPublic =
-      '/associations/public';
+  static const String associationsPublic = '/associations/public';
 
-  static const String associationsJoinCode =
-      '/associations/join-code';
+  static const String associationsJoinCode = '/associations/join-code';
 
-  static const String associationsCreate =
-      '/associations/create';
+  static const String associationsCreate = '/associations/create';
 
-  static const String associationsInvitations =
-      '/associations/invitations';
+  static const String associationsInvitations = '/associations/invitations';
 
   static String associationDetails(String associationId) {
     return '/associations/$associationId';
@@ -35,6 +31,28 @@ abstract final class AppRoutes {
 
   static String associationManage(String associationId) {
     return '/associations/$associationId/manage';
+  }
+
+  static String associationMembers(String associationId) {
+    return '/associations/$associationId/manage/members';
+  }
+
+  static String associationSchedule(String associationId, {String? memberId}) {
+    final String path = '/associations/$associationId/manage/schedule';
+
+    if (memberId == null || memberId.trim().isEmpty) {
+      return path;
+    }
+
+    return '$path?memberId=${Uri.encodeQueryComponent(memberId)}';
+  }
+
+  static String associationManagementJoinRequests(String associationId) {
+    return '/associations/$associationId/manage/join-requests';
+  }
+
+  static String associationInviteMembers(String associationId) {
+    return '/associations/$associationId/manage/invite';
   }
 
   static String associationJoinRequest(String requestId) {

@@ -1,4 +1,4 @@
-﻿# DARRA Screen Tracker
+# DARRA Screen Tracker
 
 - Last Updated: 2026-08-04
 - Total Mobile Screens: 39
@@ -78,7 +78,7 @@ A screen is not considered completed until:
 | ASC-06 | Review Jam3ete | Approved | Yes | Riverpod Draft + Mock Executor | Pending | Yes | API Pending |
 | ASC-07 | Jam3ete Created & Share | Approved | Yes | Mock Result + Native Share | Pending | Yes | API Pending |
 | ASC-08 | Jam3ete Management | Approved | Yes | Mock Provider | Pending | Yes | API Pending |
-| ASC-09 | Members and Shares | Pending | No | No | No | No | Not Started |
+| ASC-09 | Members and Shares | Approved | Yes | Mock Provider | Pending | Yes | API Pending |
 | ASC-10 | Receiving Schedule | Pending | No | No | No | No | Not Started |
 | ASC-11 | Join Requests | Pending | No | No | No | No | Not Started |
 | ASC-12 | Invite Members | Pending | No | No | No | No | Not Started |
@@ -179,7 +179,7 @@ Jam3ete Management
 - Enforces `canManage` as the primary management-permission gate.
 - Displays the backend-ready Jam3ete display ID, lifecycle status, filled shares, total shares, available shares, active members, planned start date, and receiving day.
 - Provides navigation to Members & Shares, Receiving Schedule, Join Requests, and Invite Members.
-- Uses temporary placeholder routes for ASC-09 through ASC-12 until those screens are implemented.
+- Uses the implemented ASC-09 Members & Shares route and temporary placeholder routes for ASC-10 through ASC-12    until those screens are implemented.
 - Displays a pending-request badge only when the returned count is greater than zero.
 - Supports Private Jam3ete invitation availability rules.
 - Supports Public Jam3ete sharing without a Private Join Code.
@@ -189,6 +189,33 @@ Jam3ete Management
 - Supports loading, not-found, permission-denied, management-disabled, temporary-unavailable, and unknown-error states.
 - Disables automatic Riverpod retries for the management provider.
 - Keeps all current members, shares, schedules, payments, and wallet data simulated.
+## Implemented ASC-09 Behavior
+
+- Provides the owner-only Members & Shares management screen for a Jam3ete.
+- Uses the technical route `/associations/{associationId}/manage/members`.
+- Requires both `canManage` and `canManageMembers`.
+- Displays approved members only; pending join requests remain in ASC-11.
+- Displays total approved members, filled shares, total shares, and available shares.
+- Uses the same authoritative mock catalog as ASC-08 to keep management totals synchronized.
+- Displays each member's role, number of shares, receiving turns, and contribution status.
+- Supports Owner and Member roles.
+- Uses contribution states: Not Started, Due, Paid, Overdue, and Completed.
+- Supports members with one or multiple shares.
+- Requires one receiving turn per share before the Jam3ete can be considered fully scheduled.
+- Clearly displays complete, partial, and unassigned receiving-turn states.
+- Supports sorting members by receiving turn, member name, and share count.
+- Keeps members without assigned receiving turns last when sorting by receiving turn.
+- Allows the owner to adjust member shares while capacity is available.
+- Prevents the owner from being reduced below one share.
+- Allows non-owner members to be removed after confirmation.
+- Prevents removal of the Jam3ete owner.
+- Releases removed members' shares back to the available-share count.
+- Routes receiving-turn assignment and editing to ASC-10 with the selected `memberId`.
+- Routes member invitations to ASC-12.
+- Supports loading, retryable unavailable, permission-denied, inconsistent-data, and unknown-error states.
+- Becomes read-only once the Jam3ete lifecycle reaches Active, Suspended, Cancelled, or Completed.
+- Uses initials as the avatar fallback and does not simulate online-presence indicators.
+- Keeps all member-management operations simulated until NestJS integration is completed.
 
 ## Current Backend Dependencies
 
@@ -224,13 +251,31 @@ Jam3ete Management
 
 The current Flutter implementation uses temporary Riverpod providers and mock responses until NestJS integration is completed.
 
+
+### Members & Shares Management
+
+- `GET /api/associations/{associationId}/management/members`
+- `PATCH /api/associations/{associationId}/members/{memberId}/shares`
+- `DELETE /api/associations/{associationId}/members/{memberId}`
+- Owner-management authorization.
+- Member-management permission.
+- Approved-member directory.
+- Member roles.
+- Share ownership and capacity validation.
+- Receiving-turn assignments.
+- Contribution status.
+- Owner minimum-share enforcement.
+- Owner-removal protection.
+- Lifecycle-based edit restrictions.
+- Updated member, filled-share, and available-share totals.
+
 ## Verification
 
 - `flutter analyze lib test`: No issues found.
 - ASC-03 widget tests: 4 passed.
 - ASC-08 widget tests: 7 passed.
-- Complete Flutter test suite: 49 passed.
-
+- ASC-09 tests: 12 passed.
+- Complete Flutter test suite: 61 passed.
 ## Deferred Authentication Screens
 
 - MOB-04 Forgot Password
@@ -240,6 +285,9 @@ These screens remain deferred until the authentication backend and account-recov
 
 ## Next Screen
 
-- ASC-09 Members & Shares
+- ASC-10 Receiving Schedule
+
+ASC-10 must be reviewed and approved before implementation, including receiving-turn assignment, one-turn-per-share enforcement, scheduling completeness, owner permissions, lifecycle restrictions, conflict handling, and navigation from ASC-09.
+
 
 ASC-09 must be reviewed and approved before implementation, including member roles, share ownership, owner permissions, empty states, member-removal rules, and navigation.
