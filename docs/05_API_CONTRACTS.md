@@ -1523,7 +1523,7 @@ ASC-09 owns:
 - Displaying receiving-turn completeness.
 - Navigating to ASC-10 for schedule editing.
 
-ASC-10 will own:
+ASC-10 owns:
 
 - Reading the full receiving schedule.
 - Assigning receiving turns.
@@ -1537,8 +1537,293 @@ ASC-09 must not introduce temporary schedule-mutation API paths before the ASC-1
 
 ---
 
-### Submit Join Request
+### ASC-10 Receiving Schedule
 
+Status: Contract approved for ASC-10. Backend implementation pending.
+
+ASC-10 is the owner management surface for assigning one receiving turn to every approved Jam3ete share.
+
+The mobile route is:
+
+```text
+/associations/:associationId/manage/schedule
+```
+
+The optional `memberId` query parameter is presentation-only and may be used by Flutter to focus a selected member. It does not change backend authorization or schedule ownership.
+
+#### Read Receiving Schedule
+
+```http
+GET /api/associations/:associationId/management/schedule
+```
+
+Returns the authoritative receiving schedule, approved member assignment capacity, lifecycle state, permissions, and version used for concurrency control.
+
+##### Authentication and Authorization
+
+- A valid JWT Bearer token is required.
+- The authenticated user must have `canManage: true`.
+- The authenticated user must have `canManageSchedule: true`.
+- ASC-10 is an owner-management screen.
+- `canManageSchedule` must never override `canManage: false`.
+- Backend authorization is required even when Flutter already hides the route.
+
+##### Successful Response
+
+```http
+200 OK
+```
+
+```json
+{
+  "success": true,
+  "code": "ASSOCIATION_SCHEDULE_RETRIEVED",
+  "message": "Receiving schedule retrieved successfully.",
+  "data": {
+    "associationId": "owner-association-001",
+    "displayId": "DR-9921",
+    "status": "OPEN_FOR_JOINING",
+    "totalShares": 10,
+    "startDate": "2026-10-05",
+    "receivingDay": 5,
+    "version": 1,
+    "permissions": {
+      "canManage": true,
+      "canManageSchedule": true
+    },
+    "turns": [
+      {
+        "turnNumber": 1,
+        "scheduledDate": "2026-10-05",
+        "assignmentState": "OWNER_RESERVED",
+        "timelineState": "UPCOMING",
+        "memberId": "member-owner-001",
+        "memberName": "Current User",
+        "memberInitials": "CU",
+        "memberAvatarUrl": null,
+        "memberRole": "OWNER"
+      },
+      {
+        "turnNumber": 5,
+        "scheduledDate": "2027-02-05",
+        "assignmentState": "UNASSIGNED",
+        "timelineState": "UPCOMING",
+        "memberId": null,
+        "memberName": null,
+        "memberInitials": null,
+        "memberAvatarUrl": null,
+        "memberRole": null
+      }
+    ],
+    "members": [
+      {
+        "memberId": "member-sami-001",
+        "fullName": "Sami Jaber",
+        "initials": "SJ",
+        "avatarUrl": null,
+        "role": "MEMBER",
+        "sharesCount": 2,
+        "assignedTurnsCount": 1
+      }
+    ]
+  }
+}
+```
+
+##### Supported Assignment States
+
+- `OWNER_RESERVED`
+- `ASSIGNED`
+- `UNASSIGNED`
+
+##### Supported Timeline States
+
+- `UPCOMING`
+- `CURRENT`
+- `COMPLETED`
+
+##### Read Rules
+
+- The number of returned turns must equal `totalShares`.
+- Valid turn numbers are `1..totalShares`.
+- Every turn number must appear exactly once.
+- Every assigned member must be an approved Jam3ete member.
+- A member may appear on multiple turns only up to their `sharesCount`.
+- The owner reserved turn must exist and must remain assigned to the owner.
+- `scheduledDate` is backend authoritative.
+- Flutter must not invent authoritative schedule dates after NestJS integration.
+- `timelineState` is backend authoritative after integration.
+- Payment status is not part of ASC-10.
+- No real payment, payout, transfer, card, or settlement data is returned by this contract.
+
+##### Expected Read Errors
+
+| HTTP Status | Stable Code | Meaning |
+|---|---|---|
+| `401 Unauthorized` | `AUTHENTICATION_REQUIRED` | Session is missing or expired |
+| `403 Forbidden` | `ASSOCIATION_SCHEDULE_FORBIDDEN` | User cannot manage this schedule |
+| `404 Not Found` | `ASSOCIATION_NOT_FOUND` | Jam3ete does not exist |
+| `409 Conflict` | `ASSOCIATION_SCHEDULE_DISABLED` | Schedule management is unavailable for the current state |
+| `409 Conflict` | `ASSOCIATION_SCHEDULE_INCONSISTENT` | Persisted schedule/member data is structurally inconsistent |
+| `503 Service Unavailable` | `ASSOCIATION_SCHEDULE_UNAVAILABLE` | Temporary backend failure |
+| `500 Internal Server Error` | Stable server code | Unexpected backend failure |
+
+---
+
+#### Save Receiving Schedule
+
+```http
+PUT /api/associations/:associationId/management/schedule
+```
+
+Replaces the editable receiving-turn assignment set as one atomic schedule update.
+
+##### Request Body
+
+```json
+{
+  "version": 1,
+  "assignments": [
+    {
+      "turnNumber": 1,
+      "memberId": "member-owner-001"
+    },
+    {
+      "turnNumber": 2,
+      "memberId": "member-omar-001"
+    },
+    {
+      "turnNumber": 5,
+      "memberId": null
+    }
+  ]
+}
+```
+
+##### Request Fields
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `version` | Integer | Yes | Version returned by the latest authoritative schedule read/save |
+| `assignments` | Array | Yes | Complete receiving-turn assignment set |
+| `assignments[].turnNumber` | Integer | Yes | Turn number in `1..totalShares` |
+| `assignments[].memberId` | String or Null | Yes | Approved member assignment or `null` for an unassigned editable turn |
+
+##### Save Rules
+
+- The request represents the complete schedule assignment set, not a single-row patch.
+- The backend must process the update atomically.
+- Partial schedules are allowed before Jam3ete start.
+- A partial schedule may contain editable turns with `memberId: null`.
+- The owner reserved turn cannot be changed, cleared, moved, or assigned to another member.
+- Every turn number must appear exactly once.
+- Duplicate turn numbers are invalid.
+- Out-of-range turn numbers are invalid.
+- Unknown or non-approved member identifiers are invalid.
+- A member's assigned-turn count must not exceed their `sharesCount`.
+- Schedule completion requires:
+  - assigned-turn count equals `totalShares`;
+  - every approved member has exactly one receiving turn per owned share;
+  - no turn is duplicated or out of range;
+  - the owner reserved turn remains valid.
+- Flutter may display schedule completeness, but Flutter must not activate or advance the Jam3ete lifecycle.
+- The backend remains authoritative for lifecycle readiness and transitions.
+- `ACTIVE`, `SUSPENDED`, `CANCELLED`, and `COMPLETED` schedules are read-only.
+- A stale `version` must fail with `409 Conflict`.
+- The backend must not silently overwrite a newer receiving schedule.
+- The response must return the new authoritative version and schedule state.
+
+##### Successful Response
+
+```http
+200 OK
+```
+
+```json
+{
+  "success": true,
+  "code": "ASSOCIATION_SCHEDULE_UPDATED",
+  "message": "Receiving schedule saved successfully.",
+  "data": {
+    "associationId": "owner-association-001",
+    "version": 2
+  }
+}
+```
+
+The final backend implementation may return the complete updated schedule in `data`; if it does, Flutter should replace its local schedule with that authoritative response.
+
+##### Expected Save Errors
+
+| HTTP Status | Stable Code | Meaning |
+|---|---|---|
+| `400 Bad Request` | `INVALID_ASSOCIATION_SCHEDULE` | Invalid request structure |
+| `401 Unauthorized` | `AUTHENTICATION_REQUIRED` | Session is missing or expired |
+| `403 Forbidden` | `ASSOCIATION_SCHEDULE_UPDATE_FORBIDDEN` | User cannot modify the schedule |
+| `404 Not Found` | `ASSOCIATION_NOT_FOUND` | Jam3ete does not exist |
+| `409 Conflict` | `ASSOCIATION_SCHEDULE_VERSION_CONFLICT` | Client version is stale |
+| `409 Conflict` | `ASSOCIATION_SCHEDULE_STATE_CONFLICT` | Latest member/share state conflicts with the submitted schedule |
+| `422 Unprocessable Entity` | `OWNER_RESERVED_TURN_REQUIRED` | Reserved owner turn was changed or removed |
+| `422 Unprocessable Entity` | `MEMBER_TURN_CAPACITY_EXCEEDED` | Member received more turns than owned shares |
+| `422 Unprocessable Entity` | `ASSOCIATION_LIFECYCLE_READ_ONLY` | Lifecycle does not allow schedule changes |
+| `503 Service Unavailable` | `ASSOCIATION_SCHEDULE_UNAVAILABLE` | Temporary backend failure |
+| `500 Internal Server Error` | Stable server code | Unexpected backend failure |
+
+##### Concurrency and Transaction Rules
+
+The backend must validate the latest persisted:
+
+1. Jam3ete lifecycle.
+2. Owner-management permission.
+3. Approved membership set.
+4. Member share counts.
+5. Reserved owner turn.
+6. Current schedule version.
+
+The schedule update and version increment must occur inside one database transaction.
+
+If any validation or persistence step fails, the complete update must roll back.
+
+The API must never leave:
+
+- Duplicate receiving turns.
+- A missing owner reserved turn.
+- A member with more receiving turns than owned shares.
+- Assigned turns referencing removed members.
+- A partially written schedule.
+- A version increment without the corresponding schedule update.
+
+##### ASC-09 Synchronization
+
+After a successful ASC-10 save:
+
+- ASC-09 receiving-turn summaries must reflect the latest authoritative schedule.
+- A member's `receivingTurns` must match the saved schedule.
+- Share-count changes and member removal must reconcile with the schedule atomically.
+- Reducing shares must not silently destroy receiving-turn assignments without an explicit backend reconciliation rule.
+- Stale client state must be refreshed after a conflict.
+
+##### Backend Authority
+
+The backend controls:
+
+- Schedule authorization.
+- Current lifecycle eligibility.
+- Approved membership.
+- Share ownership.
+- Owner reserved turn.
+- Receiving dates.
+- Timeline state.
+- Schedule version.
+- Conflict detection.
+- Schedule structural validity.
+- Schedule readiness.
+- Audit information.
+- Transaction integrity.
+
+---
+
+### Submit Join Request
 ```http
 POST /api/associations/:associationId/join-requests
 ```
@@ -1661,7 +1946,8 @@ Status: Not defined yet.
 | Cancel Join Request | PATCH | `/api/association-join-requests/:requestId/cancel` | Draft |
 | Accept Invitation | POST | `/api/association-invitations/:invitationId/accept` | Draft |
 | Reject Invitation | POST | `/api/association-invitations/:invitationId/reject` | Draft |
-| ASC-10 Receiving Schedule | TBD | TBD | Pending Review |
+| ASC-10 Receiving Schedule | GET | `/api/associations/:associationId/management/schedule` | Approved |
+| ASC-10 Save Receiving Schedule | PUT | `/api/associations/:associationId/management/schedule` | Approved |
 | ASC-11 Join Requests Management | TBD | TBD | Pending Review |
 | ASC-12 Invite Members | TBD | TBD | Pending Review |
 
@@ -1678,7 +1964,8 @@ Current Flutter behavior uses:
 - Riverpod providers.
 - Mock responses.
 - Mock member mutations.
-- Shared ASC-08 / ASC-09 management mock data.
+- Shared ASC-08 / ASC-09 / ASC-10 management mock data.
+- Mock receiving-schedule assignments, draft saving, and local versioning.
 - Client-side display calculations.
 
 These are temporary training-development mechanisms only.

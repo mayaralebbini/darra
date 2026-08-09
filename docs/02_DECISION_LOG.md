@@ -605,3 +605,142 @@ Approved sequence:
 - `flutter analyze lib test`: No issues found.
 - ASC-09 tests: 12 passed.
 - Complete Flutter regression suite: 61 tests passed.
+---
+
+## DEC-028 - Jam3ete Receiving Schedule Management
+
+- Date: 2026-08-09
+- Status: Approved
+- Related Screen: ASC-10 Receiving Schedule
+
+### Decision
+
+- ASC-10 is the official Receiving Schedule management screen for a Jam3ete.
+- The technical route is `/associations/{associationId}/manage/schedule`.
+- ASC-10 is part of the owner-management workflow and is accessible from ASC-08 Jam3ete Management.
+- ASC-09 Members & Shares may open ASC-10 with an optional `memberId` query parameter:
+  - `/associations/{associationId}/manage/schedule?memberId={memberId}`
+- The `memberId` query parameter only focuses the selected member in the UI.
+- The `memberId` query parameter does not create a separate schedule screen or change authorization.
+- User-facing terminology uses `Receiving Schedule`.
+- Payment, payout, transfer, settlement, and real financial terminology are excluded from ASC-10.
+- Each Jam3ete share requires exactly one receiving turn.
+- A member owning multiple shares therefore requires the same number of receiving turns as owned shares.
+- Receiving turns are numbered from `1` through `totalShares`.
+- Every valid turn number must appear exactly once.
+- A receiving turn may be:
+  - Owner Reserved.
+  - Assigned.
+  - Unassigned.
+- The owner's receiving turn selected during Jam3ete creation is reserved.
+- The reserved owner turn:
+  - Must remain assigned to the owner.
+  - Cannot be cleared.
+  - Cannot be reassigned.
+  - Cannot be moved through ASC-10.
+- Editable assigned turns support:
+  - Change Member.
+  - Clear Assignment.
+- Unassigned turns support:
+  - Assign Member.
+- A member may only be selected when that member still needs one or more receiving turns for owned shares.
+- ASC-10 must never assign more receiving turns to a member than the member's current share count.
+- A schedule may remain partially assigned while the Jam3ete is still being configured.
+- Partial schedules may be saved before activation.
+- A schedule is considered complete only when:
+  - `assignedTurns == totalShares`.
+  - Every approved member has exactly one receiving turn for every owned share.
+  - No receiving turn is duplicated.
+  - No receiving turn is outside the valid range.
+  - The owner reserved turn exists and remains valid.
+- Flutter may calculate and display schedule completeness for UI feedback.
+- Flutter must not independently activate the Jam3ete or advance its lifecycle when the schedule becomes complete.
+- The backend remains authoritative for schedule readiness and lifecycle transitions.
+- ASC-10 displays timeline state as:
+  - Upcoming.
+  - Current.
+  - Completed.
+- Receiving dates and timeline state become backend-authoritative after NestJS integration.
+- Temporary Flutter mock dates may be calculated during the training phase only.
+- ASC-10 becomes read-only when the Jam3ete lifecycle is:
+  - Active.
+  - Suspended.
+  - Cancelled.
+  - Completed.
+- Lifecycle restrictions must be enforced by the backend and must not depend only on Flutter UI disabling.
+- ASC-10 access requires:
+  - `canManage: true`.
+  - `canManageSchedule: true`.
+- `canManageSchedule` must never override `canManage: false`.
+- Schedule authorization remains backend-authoritative.
+- ASC-10 supports:
+  - Loading state.
+  - Successful state.
+  - Permission-denied state.
+  - Management-disabled state.
+  - Not-found state.
+  - Retryable temporary-unavailable state.
+  - Inconsistent-data state.
+  - Unknown-error state.
+  - Lifecycle read-only state.
+  - Save validation failure.
+  - Save conflict.
+  - Save temporary-unavailable failure.
+- ASC-10 uses a local draft while the owner edits receiving-turn assignments.
+- Unsaved schedule changes must be protected before leaving the screen.
+- `Save Schedule` is enabled only when the draft:
+  - Contains changes.
+  - Is structurally valid.
+  - Is still editable.
+- ASC-10 saves the complete receiving schedule as one logical update rather than independent per-turn mutations.
+- The approved backend save contract uses optimistic concurrency through a schedule `version`.
+- A stale version must result in a conflict instead of silently overwriting newer schedule changes.
+- The backend update must be atomic.
+- A successful schedule save must keep ASC-09 member receiving-turn summaries synchronized with the authoritative schedule.
+- Member share adjustment and member removal must reconcile receiving-turn assignments atomically.
+- Reducing member shares must not silently delete receiving-turn assignments through ambiguous client-side behavior.
+- The final reconciliation behavior belongs to the NestJS backend contract.
+- Flutter must not become the source of truth for:
+  - Receiving-turn ownership.
+  - Member share ownership.
+  - Schedule dates.
+  - Schedule version.
+  - Lifecycle status.
+  - Permissions.
+  - Schedule readiness.
+  - Conflict resolution.
+- The approved ASC-10 backend endpoints are:
+  - `GET /api/associations/{associationId}/management/schedule`
+  - `PUT /api/associations/{associationId}/management/schedule`
+- The `PUT` endpoint represents the complete editable receiving schedule and must be processed atomically.
+- The current Flutter implementation uses simulated schedule data, local draft persistence, and simulated saves for training and automated testing only.
+- All current receiving schedules, member assignments, financial activity, and related data remain simulated until NestJS integration is completed.
+
+### Verification
+
+- ASC-10 route integrated successfully.
+- ASC-08 Receiving Schedule navigation integrated.
+- ASC-09 selected-member navigation integrated.
+- Receiving Schedule domain models implemented.
+- Riverpod schedule provider implemented.
+- Schedule draft state implemented.
+- Schedule action provider implemented.
+- Schedule version handling implemented.
+- Owner reserved-turn protection implemented.
+- Assign Member behavior implemented.
+- Change Assignment behavior implemented.
+- Clear Assignment behavior implemented.
+- Partial schedule saving implemented.
+- Schedule structural validation implemented.
+- Member share-to-turn validation implemented.
+- Lifecycle read-only behavior implemented.
+- Loading, permission, retry, inconsistent-data, and failure states implemented.
+- Unsaved-change protection implemented.
+- ASC-09 receiving-turn synchronization implemented after schedule save.
+- Approved GET schedule API contract documented.
+- Approved PUT schedule API contract documented.
+- Receiving-turn timeline layout issue discovered during testing and fixed.
+- `flutter analyze`: No issues found.
+- ASC-10 tests: 11 passed.
+- Complete Flutter regression suite: 72 tests passed.
+- NestJS backend implementation remains pending.

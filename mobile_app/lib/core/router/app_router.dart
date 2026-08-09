@@ -17,6 +17,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:darra_app/features/associations/presentation/screens/jam3ete_management_screen.dart';
 import 'package:darra_app/features/associations/presentation/screens/members_and_shares_screen.dart';
+import 'package:darra_app/features/associations/presentation/screens/receiving_schedule_screen.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: AppRoutes.splash,
@@ -189,15 +190,19 @@ final GoRouter appRouter = GoRouter(
                         GoRoute(
                           path: 'schedule',
                           builder: (BuildContext context, GoRouterState state) {
-                            return const _ShellPlaceholderScreen(
-                              icon: Icons.event_repeat_rounded,
-                              title: 'Receiving Schedule',
-                              message:
-                                  'The Receiving Schedule screen '
-                                  'is pending implementation.',
+                            final String associationId =
+                                state.pathParameters['associationId']!;
+
+                            final String? memberId =
+                                state.uri.queryParameters['memberId'];
+
+                            return ReceivingScheduleScreen(
+                              associationId: associationId,
+                              memberId: memberId,
                             );
                           },
                         ),
+
                         GoRoute(
                           path: 'join-requests',
                           builder: (BuildContext context, GoRouterState state) {

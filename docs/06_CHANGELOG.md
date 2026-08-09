@@ -477,3 +477,48 @@ Example versions:
 - Verified ASC-09 with 12 passing tests.
 - Verified the complete Flutter suite with 61 passing tests.
 - Backend API integration remains pending.
+
+---
+
+### ASC-10 Receiving Schedule
+
+- Implemented the Receiving Schedule management screen.
+- Replaced the temporary `/associations/{associationId}/manage/schedule` placeholder with the completed ASC-10 screen.
+- Connected ASC-10 to ASC-08 Jam3ete Management and ASC-09 Members & Shares.
+- Added optional `memberId` query focus when opening ASC-10 from a selected ASC-09 member.
+- Added the dedicated receiving-schedule domain models for permissions, turns, member options, assignment states, timeline states, save requests, failures, and action state.
+- Added the `associationScheduleProvider` with replaceable backend-ready loading behavior.
+- Added local draft state for schedule editing.
+- Added schedule version state for optimistic-concurrency preparation.
+- Added whole-schedule save behavior.
+- Added synchronization from saved schedule assignments back into ASC-09 simulated member receiving-turn summaries.
+- Added assigned-turn and remaining-turn summary cards.
+- Added one receiving-turn row for every Jam3ete share.
+- Added Owner Reserved, Assigned, and Unassigned assignment states.
+- Added Upcoming, Current, and Completed timeline states.
+- Preserved the owner receiving turn selected during creation as fixed and non-editable.
+- Added Assign Member for unassigned editable turns.
+- Added Change and Clear actions for editable assigned turns.
+- Limited assignment options to approved members who still require receiving turns for owned shares.
+- Supported members with multiple shares receiving multiple distinct turns.
+- Added schedule-completeness validation.
+- Added structural validation for duplicate, missing, out-of-range, unknown-member, over-assigned-member, and owner-reservation inconsistencies.
+- Allowed partial schedule saves before activation.
+- Added dirty-state tracking and disabled Save Schedule when no valid change exists.
+- Added unsaved-change confirmation before leaving edited schedule data.
+- Added focused-member guidance when ASC-10 is opened from ASC-09.
+- Added loading, not-found, permission-denied, management-disabled, temporary-unavailable, inconsistent-data, and unknown-error handling.
+- Added retry behavior for temporary failures.
+- Added save failure handling for validation, conflict, temporary-unavailable, and unknown failures.
+- Added lifecycle-based read-only behavior for Active, Suspended, Cancelled, and Completed Jam3ete states.
+- Removed payout/payment timeline behavior from ASC-10.
+- Kept all financial activity simulated and excluded real payment controls.
+- Added the approved `GET /api/associations/:associationId/management/schedule` contract.
+- Added the approved `PUT /api/associations/:associationId/management/schedule` contract.
+- Documented whole-schedule atomic saving, version conflicts, owner reserved-turn protection, member/share reconciliation, backend date authority, lifecycle authority, and transaction integrity.
+- Added 11 ASC-10 widget tests.
+- Fixed receiving-turn timeline layout sizing discovered during widget testing.
+- Verified ASC-10 with 11 passing tests.
+- Verified the complete Flutter suite with 72 passing tests.
+- Verified `flutter analyze` with no issues.
+- Backend API integration remains pending.

@@ -79,7 +79,7 @@ A screen is not considered completed until:
 | ASC-07 | Jam3ete Created & Share | Approved | Yes | Mock Result + Native Share | Pending | Yes | API Pending |
 | ASC-08 | Jam3ete Management | Approved | Yes | Mock Provider | Pending | Yes | API Pending |
 | ASC-09 | Members and Shares | Approved | Yes | Mock Provider | Pending | Yes | API Pending |
-| ASC-10 | Receiving Schedule | Pending | No | No | No | No | Not Started |
+| ASC-10 | Receiving Schedule | Approved | Yes | Temporary | Pending | Yes | API Pending |
 | ASC-11 | Join Requests | Pending | No | No | No | No | Not Started |
 | ASC-12 | Invite Members | Pending | No | No | No | No | Not Started |
 | ASC-13 | Association Invitations | Pending | No | No | No | No | Not Started |

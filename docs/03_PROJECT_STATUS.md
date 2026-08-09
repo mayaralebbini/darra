@@ -1,8 +1,8 @@
-﻿# DARRA Project Status
+# DARRA Project Status
 
 - Last Updated: 2026-08-09 08:45 +03:00
 - Project Location: D:\Development\Projects\darra
-- Overall Status: ASC-09 Members & Shares implemented and verified; documentation finalization in progress
+- Overall Status: ASC-10 Receiving Schedule implemented and tested
 
 ---
 
@@ -393,3 +393,31 @@ After the ASC-09 commit is verified and the working tree is clean:
 - Approve its navigation.
 - Approve its backend contract.
 - Then begin ASC-10 implementation.
+
+---
+
+## 12. Current Screen Checkpoint
+
+- Screen: ASC-10 Receiving Schedule
+- Flutter UI: Implemented
+- Design Status: Approved with documented adaptations
+- Language: English only
+- Route: `/associations/{associationId}/manage/schedule`
+- Optional Focus Query: `?memberId={memberId}`
+- Owner Access: `canManage && canManageSchedule`
+- Receiving-Turn Timeline: Implemented
+- Owner Reserved Turn: Protected and read-only
+- Assigned / Unassigned Turns: Implemented
+- Assign / Change / Clear: Implemented before activation
+- Partial Schedule Save: Supported
+- Version Conflict Protection: Prepared in provider contract
+- Lifecycle Read-only: Active / Suspended / Cancelled / Completed
+- Loading / Permission / Error / Retry States: Implemented
+- Unsaved Changes Protection: Implemented
+- ASC-09 Member Focus Integration: Implemented
+- Provider: Temporary simulated backend-ready data
+- Backend API: Contract approved; NestJS implementation pending
+- ASC-10 Tests: 11 passed
+- Full Flutter Tests: 72 passed
+- flutter analyze: No issues found
+- Next Screen: ASC-11 Join Requests Management
