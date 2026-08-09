@@ -17,6 +17,61 @@ final associationManagementLoaderProvider =
       return _mockLoadAssociationManagement;
     });
 
+class AssociationManagementStoreEntry {
+  const AssociationManagementStoreEntry({
+    required this.pendingJoinRequestsCount,
+  });
+
+  final int pendingJoinRequestsCount;
+}
+
+final associationManagementStoreProvider =
+    NotifierProvider<
+      AssociationManagementStoreNotifier,
+      Map<String, AssociationManagementStoreEntry>
+    >(AssociationManagementStoreNotifier.new);
+
+class AssociationManagementStoreNotifier
+    extends Notifier<Map<String, AssociationManagementStoreEntry>> {
+  @override
+  Map<String, AssociationManagementStoreEntry> build() {
+    return const <String, AssociationManagementStoreEntry>{};
+  }
+
+  void savePendingJoinRequestsCount({
+    required String associationId,
+    required int pendingJoinRequestsCount,
+  }) {
+    final int normalizedCount = pendingJoinRequestsCount < 0
+        ? 0
+        : pendingJoinRequestsCount;
+
+    state = <String, AssociationManagementStoreEntry>{
+      ...state,
+      associationId: AssociationManagementStoreEntry(
+        pendingJoinRequestsCount: normalizedCount,
+      ),
+    };
+  }
+
+  void remove(String associationId) {
+    if (!state.containsKey(associationId)) {
+      return;
+    }
+
+    final Map<String, AssociationManagementStoreEntry> updated =
+        <String, AssociationManagementStoreEntry>{...state};
+
+    updated.remove(associationId);
+
+    state = updated;
+  }
+
+  void clear() {
+    state = const <String, AssociationManagementStoreEntry>{};
+  }
+}
+
 final associationManagementProvider = FutureProvider.autoDispose
     .family<AssociationManagementData, String>((
       ref,
@@ -30,6 +85,14 @@ final associationManagementProvider = FutureProvider.autoDispose
         }),
       );
 
+      final AssociationManagementStoreEntry? storedManagement = ref.watch(
+        associationManagementStoreProvider.select((
+          Map<String, AssociationManagementStoreEntry> values,
+        ) {
+          return values[associationId];
+        }),
+      );
+
       final AssociationManagementLoader loader = ref.watch(
         associationManagementLoaderProvider,
       );
@@ -38,19 +101,26 @@ final associationManagementProvider = FutureProvider.autoDispose
         jam3eteCreationProvider,
       );
 
-      final AssociationManagementData management = await loader(
+      AssociationManagementData management = await loader(
         associationId: associationId,
         createdResult: creationState.result,
       );
 
-      if (storedMembers == null) {
-        return management;
+      if (storedManagement != null) {
+        management = _synchronizeManagementPendingRequests(
+          management: management,
+          pendingJoinRequestsCount: storedManagement.pendingJoinRequestsCount,
+        );
       }
 
-      return _synchronizeManagementWithMembers(
-        management: management,
-        members: storedMembers,
-      );
+      if (storedMembers != null) {
+        management = _synchronizeManagementWithMembers(
+          management: management,
+          members: storedMembers,
+        );
+      }
+
+      return _synchronizeManagementInsight(management);
     }, retry: (int retryCount, Object error) => null);
 
 Future<AssociationManagementData> _mockLoadAssociationManagement({
@@ -84,6 +154,29 @@ Future<AssociationManagementData> _mockLoadAssociationManagement({
   return management;
 }
 
+AssociationManagementData _synchronizeManagementPendingRequests({
+  required AssociationManagementData management,
+  required int pendingJoinRequestsCount,
+}) {
+  return AssociationManagementData(
+    associationId: management.associationId,
+    displayId: management.displayId,
+    name: management.name,
+    visibility: management.visibility,
+    status: management.status,
+    totalShares: management.totalShares,
+    filledShares: management.filledShares,
+    availableShares: management.availableShares,
+    activeMembersCount: management.activeMembersCount,
+    pendingJoinRequestsCount: pendingJoinRequestsCount,
+    startDate: management.startDate,
+    receivingDay: management.receivingDay,
+    permissions: management.permissions,
+    privateAccess: management.privateAccess,
+    insight: management.insight,
+  );
+}
+
 AssociationManagementData _synchronizeManagementWithMembers({
   required AssociationManagementData management,
   required AssociationMembersData members,
@@ -103,32 +196,54 @@ AssociationManagementData _synchronizeManagementWithMembers({
     receivingDay: management.receivingDay,
     permissions: management.permissions,
     privateAccess: management.privateAccess,
-    insight: _synchronizedInsight(management: management, members: members),
+    insight: management.insight,
   );
 }
 
-AssociationManagementInsight _synchronizedInsight({
-  required AssociationManagementData management,
-  required AssociationMembersData members,
-}) {
+AssociationManagementData _synchronizeManagementInsight(
+  AssociationManagementData management,
+) {
+  return AssociationManagementData(
+    associationId: management.associationId,
+    displayId: management.displayId,
+    name: management.name,
+    visibility: management.visibility,
+    status: management.status,
+    totalShares: management.totalShares,
+    filledShares: management.filledShares,
+    availableShares: management.availableShares,
+    activeMembersCount: management.activeMembersCount,
+    pendingJoinRequestsCount: management.pendingJoinRequestsCount,
+    startDate: management.startDate,
+    receivingDay: management.receivingDay,
+    permissions: management.permissions,
+    privateAccess: management.privateAccess,
+    insight: _synchronizedInsight(management),
+  );
+}
+
+AssociationManagementInsight _synchronizedInsight(
+  AssociationManagementData management,
+) {
   if (management.pendingJoinRequestsCount > 0) {
     return AssociationManagementInsight(
       type: AssociationManagementInsightType.pendingJoinRequests,
-      title:
-          '${management.pendingJoinRequestsCount} join requests '
-          'need your review',
+      title: management.pendingJoinRequestsCount == 1
+          ? '1 join request needs your review'
+          : '${management.pendingJoinRequestsCount} join requests '
+                'need your review',
       message:
           'Review them before the planned start date '
           'to keep your Jam3ete on schedule.',
     );
   }
 
-  if (members.availableShares > 0) {
+  if (management.availableShares > 0) {
     return AssociationManagementInsight(
       type: AssociationManagementInsightType.availableShares,
-      title: members.availableShares == 1
+      title: management.availableShares == 1
           ? '1 share is still available'
-          : '${members.availableShares} shares are still available',
+          : '${management.availableShares} shares are still available',
       message:
           'Invite members to complete your Jam3ete before '
           'the planned start date.',

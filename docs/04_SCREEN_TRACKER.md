@@ -1,10 +1,10 @@
 # DARRA Screen Tracker
 
-- Last Updated: 2026-08-04
+- Last Updated: 2026-08-09
 - Total Mobile Screens: 39
 - Total Administration Screens: 7
 - Total Core Screens: 46
-- Current Screen Group: Group 1 - Core Entry and Authentication UI
+- Current Screen Group: Group 2 - Jam3ete Core Experience
 
 ---
 
@@ -20,25 +20,28 @@
 | API Pending | UI is ready, but the backend API is not connected. |
 | API Connected | The screen is connected to the real backend API. |
 | Testing | Success, validation, loading, permission, and error scenarios are being tested. |
-| Completed | Design, UI, API, testing, documentation, and Git commit are complete. |
+| Completed | Design, UI, API, testing, documentation, runtime verification, and Git commit are complete. |
 | Blocked | Work cannot continue until a listed issue is resolved. |
 
 ---
 
 ## Completion Rules
 
-A screen is not considered completed until:
+A screen is not considered Completed until:
 
 - Its design is approved.
 - Its route and navigation work correctly.
 - Required fields and validation are implemented.
 - Loading, empty, error, unauthorized, and success states are handled where applicable.
 - Duplicate submissions are prevented.
-- The screen is prepared for or connected to the backend API.
-- It has been tested on the Android Emulator or browser.
+- The screen is connected to the required backend API.
+- It has been tested on the Android Emulator or browser where applicable.
 - Static analysis completes successfully.
+- Automated tests pass.
 - The tracker and project status files are updated.
 - A Git commit is created.
+
+Screens implemented using mock providers remain `API Pending` until NestJS integration is completed.
 
 ---
 
@@ -46,7 +49,7 @@ A screen is not considered completed until:
 
 | ID | Screen | Design | UI | Mock Data | API | Tested | Status |
 |---|---|---|---|---|---|---|---|
-| MOB-01 | Splash Screen | Pending | No | No | No | No | Not Started |
+| MOB-01 | Splash Screen | Approved | Yes | Temporary | Pending | Yes | API Pending |
 | MOB-02 | Login | Approved | Yes | Temporary | Pending | Yes | API Pending |
 | MOB-03 | Create Account | Approved | Yes | Temporary | Pending | Yes | API Pending |
 | MOB-04 | Forgot Password | Pending | No | No | No | No | Not Started |
@@ -76,12 +79,12 @@ A screen is not considered completed until:
 | ASC-04 | Join by Code | Approved | Yes | Temporary | Pending | Yes | API Pending |
 | ASC-05 | Create Jam3ete | Approved | Yes | Temporary Draft | Pending | Yes | API Pending |
 | ASC-06 | Review Jam3ete | Approved | Yes | Riverpod Draft + Mock Executor | Pending | Yes | API Pending |
-| ASC-07 | Jam3ete Created & Share | Approved | Yes | Mock Result + Native Share | Pending | Yes | API Pending |
+| ASC-07 | Jam3ete Created & Share | Approved | Yes | Mock Result | Pending | Yes | API Pending |
 | ASC-08 | Jam3ete Management | Approved | Yes | Mock Provider | Pending | Yes | API Pending |
 | ASC-09 | Members and Shares | Approved | Yes | Mock Provider | Pending | Yes | API Pending |
-| ASC-10 | Receiving Schedule | Approved | Yes | Temporary | Pending | Yes | API Pending |
-| ASC-11 | Join Requests | Pending | No | No | No | No | Not Started |
-| ASC-12 | Invite Members | Pending | No | No | No | No | Not Started |
+| ASC-10 | Receiving Schedule | Approved | Yes | Mock Provider | Pending | Yes | API Pending |
+| ASC-11 | Join Requests | Approved | Yes | Mock Provider | Pending | Yes | API Pending |
+| ASC-12 | Invite Members | Approved | Yes | Mock Provider | Pending | Yes | API Pending |
 | ASC-13 | Association Invitations | Pending | No | No | No | No | Not Started |
 
 ---
@@ -128,14 +131,17 @@ The following screens are not included in the approved core scope:
 They must not be implemented unless a new approved decision is added to the Decision Log.
 
 ---
+
 # 6. Current Work Group
 
 - Group Name: Group 2 - Jam3ete Core Experience
 - Status: In Progress
 - Start Date: 2026-08-05
-- Latest Verified Date: 2026-08-06
+- Latest Verified Date: 2026-08-09
+- Implemented Screens: 12 / 13
+- Jam3ete Implementation Progress: 92.3%
 
-## Completed Screens
+## Implemented Screens
 
 - ASC-01 Jam3ete Home
 - ASC-02 Public Jam3ete
@@ -143,10 +149,20 @@ They must not be implemented unless a new approved decision is added to the Deci
 - ASC-04 Join by Code
 - ASC-05 Create Jam3ete
 - ASC-06 Review Jam3ete
-- ASC-07 Jam3ete Created and Share
+- ASC-07 Jam3ete Created & Share
 - ASC-08 Jam3ete Management
+- ASC-09 Members and Shares
+- ASC-10 Receiving Schedule
+- ASC-11 Join Requests
+- ASC-12 Invite Members
 
-## Completed Workflow
+## Remaining Screen
+
+- ASC-13 Association Invitations
+
+---
+
+## Current Jam3ete Workflow
 
 ~~~text
 Jam3ete Home
@@ -159,7 +175,7 @@ Review Jam3ete
     ↓
 POST /api/associations
     ↓
-Jam3ete Created and Share
+Jam3ete Created & Share
     ↓
 Jam3ete Management
     ├── Members & Shares
@@ -167,7 +183,13 @@ Jam3ete Management
     ├── Join Requests
     ├── Invite Members
     └── Jam3ete Details
+
+Member-side invitation flow
+    ↓
+ASC-13 Association Invitations
 ~~~
+
+---
 
 ## Implemented ASC-08 Behavior
 
@@ -175,11 +197,9 @@ Jam3ete Management
 - Uses the technical route `/associations/{associationId}/manage`.
 - Restricts owner-management actions to the Jam3ete owner.
 - Prevents approved members from seeing the Open Management action in ASC-03.
-- Displays an informational membership state to approved members.
 - Enforces `canManage` as the primary management-permission gate.
 - Displays the backend-ready Jam3ete display ID, lifecycle status, filled shares, total shares, available shares, active members, planned start date, and receiving day.
 - Provides navigation to Members & Shares, Receiving Schedule, Join Requests, and Invite Members.
-- Uses the implemented ASC-09 Members & Shares route and temporary placeholder routes for ASC-10 through ASC-12    until those screens are implemented.
 - Displays a pending-request badge only when the returned count is greater than zero.
 - Supports Private Jam3ete invitation availability rules.
 - Supports Public Jam3ete sharing without a Private Join Code.
@@ -188,38 +208,106 @@ Jam3ete Management
 - Supports pull-to-refresh and manually controlled retry.
 - Supports loading, not-found, permission-denied, management-disabled, temporary-unavailable, and unknown-error states.
 - Disables automatic Riverpod retries for the management provider.
-- Keeps all current members, shares, schedules, payments, and wallet data simulated.
+- Keeps current management data simulated until NestJS integration is completed.
+
+---
+
 ## Implemented ASC-09 Behavior
 
-- Provides the owner-only Members & Shares management screen for a Jam3ete.
-- Uses the technical route `/associations/{associationId}/manage/members`.
+- Provides the owner-only Members & Shares management screen.
+- Uses `/associations/{associationId}/manage/members`.
 - Requires both `canManage` and `canManageMembers`.
-- Displays approved members only; pending join requests remain in ASC-11.
+- Displays approved members only.
 - Displays total approved members, filled shares, total shares, and available shares.
-- Uses the same authoritative mock catalog as ASC-08 to keep management totals synchronized.
-- Displays each member's role, number of shares, receiving turns, and contribution status.
 - Supports Owner and Member roles.
-- Uses contribution states: Not Started, Due, Paid, Overdue, and Completed.
 - Supports members with one or multiple shares.
-- Requires one receiving turn per share before the Jam3ete can be considered fully scheduled.
-- Clearly displays complete, partial, and unassigned receiving-turn states.
-- Supports sorting members by receiving turn, member name, and share count.
-- Keeps members without assigned receiving turns last when sorting by receiving turn.
-- Allows the owner to adjust member shares while capacity is available.
+- Requires one receiving turn per share.
+- Displays complete, partial, and unassigned receiving-turn states.
+- Supports member sorting.
+- Allows share adjustment while capacity is available.
 - Prevents the owner from being reduced below one share.
 - Allows non-owner members to be removed after confirmation.
-- Prevents removal of the Jam3ete owner.
-- Releases removed members' shares back to the available-share count.
-- Routes receiving-turn assignment and editing to ASC-10 with the selected `memberId`.
+- Prevents removal of the owner.
+- Releases removed members' shares back to available capacity.
+- Routes receiving-turn assignment to ASC-10 with the selected `memberId`.
 - Routes member invitations to ASC-12.
-- Supports loading, retryable unavailable, permission-denied, inconsistent-data, and unknown-error states.
-- Becomes read-only once the Jam3ete lifecycle reaches Active, Suspended, Cancelled, or Completed.
-- Uses initials as the avatar fallback and does not simulate online-presence indicators.
-- Keeps all member-management operations simulated until NestJS integration is completed.
+- Supports loading, error, permission, inconsistent-data, and retry states.
+- Becomes read-only for Active, Suspended, Cancelled, and Completed lifecycle states.
+- Keeps member-management operations simulated until NestJS integration.
 
-## Current Backend Dependencies
+---
 
-### Jam3ete Creation
+## Implemented ASC-10 Behavior
+
+- Provides the owner-only Receiving Schedule screen.
+- Uses `/associations/{associationId}/manage/schedule`.
+- Supports an optional `memberId` query parameter from ASC-09 or ASC-11.
+- Requires both `canManage` and `canManageSchedule`.
+- Maintains one receiving turn for every share.
+- Keeps the owner's creation-time receiving turn reserved and non-editable.
+- Displays assigned, unassigned, and owner-reserved turns.
+- Supports assigning, changing, and clearing receiving-turn assignments.
+- Prevents a member from receiving more turns than the number of shares they own.
+- Supports partial schedule saves.
+- Detects whether the schedule has unsaved changes.
+- Warns before navigating away with unsaved changes.
+- Displays schedule completeness.
+- Becomes read-only after the Jam3ete lifecycle begins.
+- Keeps lifecycle and authoritative schedule validation as backend responsibilities.
+- Uses a backend-ready whole-schedule save contract with optimistic version support.
+- Keeps schedule operations simulated until NestJS integration.
+
+---
+
+## Implemented ASC-11 Behavior
+
+- Provides the owner-only Join Requests review screen.
+- Uses `/associations/{associationId}/manage/join-requests`.
+- Requires both `canManage` and `canReviewJoinRequests`.
+- Displays pending join requests only.
+- Displays request source as Public Listing or Private Code.
+- Displays requested shares and current available-share capacity.
+- Allows the owner to Approve or Reject a pending request.
+- Revalidates available-share capacity before approval.
+- Approval creates an approved member with the requested shares.
+- Approval does not automatically assign receiving turns.
+- Newly approved members remain unassigned until ASC-10 is used.
+- Provides an optional Assign Turn action after approval.
+- Rejecting a request does not affect share capacity.
+- Updates pending-request counts after Approve or Reject.
+- Becomes read-only for Active, Suspended, Cancelled, and Completed lifecycle states.
+- Supports loading, empty, permission, conflict, unavailable, inconsistent-data, and failure states.
+- Keeps approval and rejection operations simulated until NestJS integration.
+
+---
+
+## Implemented ASC-12 Behavior
+
+- Provides the owner-only Invite Members screen.
+- Uses `/associations/{associationId}/manage/invite`.
+- Requires both `canManage` and `canInviteMembers`.
+- Allows the owner to invite a user by username.
+- Supports selecting the number of requested shares.
+- Prevents invalid usernames.
+- Prevents invitations to existing members.
+- Prevents duplicate pending invitations.
+- Prevents requests above current available-share capacity.
+- Sending an invitation does not reserve shares.
+- Share availability must be revalidated when the invitation is accepted.
+- Displays invitation history with Pending, Accepted, Declined, and Cancelled states.
+- Allows only Pending invitations to be cancelled.
+- Cancelling an invitation does not change share capacity.
+- Private Jam3ete displays its Private Join Code.
+- Supports copying the Private Join Code.
+- Supports a lightweight invitation-message preview without requiring a native sharing dependency.
+- Becomes read-only when the lifecycle no longer allows new invitations.
+- Keeps invitation operations simulated until NestJS integration.
+
+---
+
+# 7. Current Backend Dependencies
+
+## Jam3ete Creation
 
 - `POST /api/associations`
 - Server-generated association identifier.
@@ -227,13 +315,12 @@ Jam3ete Management
 - Server-generated Private Join Code.
 - Association lifecycle status.
 - Available and filled shares.
-- Invitation availability.
 - Public-directory visibility.
 - Duplicate-submission protection.
-- Persisted creation result.
-- Owner membership and receiving-turn reservation.
+- Owner membership.
+- Owner receiving-turn reservation.
 
-### Jam3ete Management
+## Jam3ete Management
 
 - `GET /api/associations/{associationId}/management`
 - Owner-management authorization.
@@ -249,45 +336,106 @@ Jam3ete Management
 - Prioritized management insight.
 - Current lifecycle status.
 
-The current Flutter implementation uses temporary Riverpod providers and mock responses until NestJS integration is completed.
-
-
-### Members & Shares Management
+## Members & Shares Management
 
 - `GET /api/associations/{associationId}/management/members`
 - `PATCH /api/associations/{associationId}/members/{memberId}/shares`
 - `DELETE /api/associations/{associationId}/members/{memberId}`
 - Owner-management authorization.
-- Member-management permission.
-- Approved-member directory.
-- Member roles.
-- Share ownership and capacity validation.
-- Receiving-turn assignments.
-- Contribution status.
+- Share-capacity validation.
 - Owner minimum-share enforcement.
 - Owner-removal protection.
-- Lifecycle-based edit restrictions.
-- Updated member, filled-share, and available-share totals.
+- Lifecycle restrictions.
 
-## Verification
+## Receiving Schedule Management
 
-- `flutter analyze lib test`: No issues found.
-- ASC-03 widget tests: 4 passed.
-- ASC-08 widget tests: 7 passed.
-- ASC-09 tests: 12 passed.
-- Complete Flutter test suite: 61 passed.
-## Deferred Authentication Screens
+- `GET /api/associations/{associationId}/management/schedule`
+- `PUT /api/associations/{associationId}/management/schedule`
+- Owner-management authorization.
+- Schedule-management permission.
+- Whole-schedule atomic update.
+- One receiving turn per share.
+- Owner reserved-turn protection.
+- Server-authoritative lifecycle validation.
+- Optimistic version validation.
+- Stale-update conflict handling.
+
+## Join Requests Management
+
+- `GET /api/associations/{associationId}/management/join-requests`
+- `PATCH /api/association-join-requests/{requestId}/approve`
+- `PATCH /api/association-join-requests/{requestId}/reject`
+- Owner-management authorization.
+- Join-request review permission.
+- Share-capacity revalidation.
+- Atomic membership creation after approval.
+- Updated pending-request count.
+- No automatic receiving-turn assignment after approval.
+- Conflict handling when available capacity changes.
+
+## Invitations Management
+
+- `GET /api/associations/{associationId}/management/invitations`
+- `POST /api/associations/{associationId}/management/invitations`
+- `PATCH /api/association-invitations/{invitationId}/cancel`
+- Owner-management authorization.
+- Invitation-management permission.
+- Username resolution.
+- Existing-member validation.
+- Duplicate-pending-invitation validation.
+- Share-capacity validation.
+- Invitation creation without share reservation.
+- Pending-only cancellation.
+- Private Join Code visibility where authorized.
+- Acceptance-time capacity revalidation remains a backend responsibility.
+
+The current Flutter implementation uses temporary Riverpod providers and mock responses until NestJS integration is completed.
+
+---
+
+# 8. Verification
+
+Latest verification on 2026-08-09:
+
+- `flutter analyze lib`: No issues found.
+- ASC-10 Receiving Schedule tests: Passed.
+- ASC-11 Join Requests tests: 9 / 9 passed.
+- ASC-12 Invite Members tests: 9 / 9 passed.
+- Complete Flutter test suite: 90 / 90 passed.
+- No Android Emulator verification has been performed for the final Jam3ete group yet.
+
+---
+
+# 9. Deferred Authentication Screens
 
 - MOB-04 Forgot Password
 - MOB-05 Reset Password
 
 These screens remain deferred until the authentication backend and account-recovery workflow are reviewed.
 
-## Next Screen
+---
 
-- ASC-10 Receiving Schedule
+# 10. Next Screen
 
-ASC-10 must be reviewed and approved before implementation, including receiving-turn assignment, one-turn-per-share enforcement, scheduling completeness, owner permissions, lifecycle restrictions, conflict handling, and navigation from ASC-09.
+## ASC-13 Association Invitations
 
+ASC-13 is the remaining Jam3ete mobile screen.
 
-ASC-09 must be reviewed and approved before implementation, including member roles, share ownership, owner permissions, empty states, member-removal rules, and navigation.
+It must define the member-side invitation workflow, including:
+
+- Viewing received invitations.
+- Invitation status.
+- Jam3ete summary.
+- Requested share count.
+- Accept action.
+- Decline action.
+- Capacity revalidation on acceptance.
+- Membership creation after successful acceptance.
+- Receiving turns remaining unassigned until ASC-10.
+- Loading, empty, error, and action states.
+- Navigation after acceptance.
+- Backend-ready API contract.
+
+ASC-13 must be reviewed and approved before implementation.
+
+---

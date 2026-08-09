@@ -3,8 +3,13 @@ import 'package:darra_app/features/associations/presentation/screens/create_jam3
 import 'package:darra_app/features/associations/presentation/screens/jam3ete_created_screen.dart';
 import 'package:darra_app/features/associations/presentation/screens/jam3ete_details_screen.dart';
 import 'package:darra_app/features/associations/presentation/screens/jam3ete_home_screen.dart';
+import 'package:darra_app/features/associations/presentation/screens/jam3ete_management_screen.dart';
 import 'package:darra_app/features/associations/presentation/screens/join_by_code_screen.dart';
+import 'package:darra_app/features/associations/presentation/screens/invite_members_screen.dart';
+import 'package:darra_app/features/associations/presentation/screens/join_requests_screen.dart';
+import 'package:darra_app/features/associations/presentation/screens/members_and_shares_screen.dart';
 import 'package:darra_app/features/associations/presentation/screens/public_jam3ete_screen.dart';
+import 'package:darra_app/features/associations/presentation/screens/receiving_schedule_screen.dart';
 import 'package:darra_app/features/associations/presentation/screens/review_jam3ete_screen.dart';
 import 'package:darra_app/features/auth/presentation/screens/login_screen.dart';
 import 'package:darra_app/features/auth/presentation/screens/register_screen.dart';
@@ -15,9 +20,6 @@ import 'package:darra_app/shared/navigation/darra_app_shell.dart';
 import 'package:darra_app/shared/widgets/feature_placeholder_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:darra_app/features/associations/presentation/screens/jam3ete_management_screen.dart';
-import 'package:darra_app/features/associations/presentation/screens/members_and_shares_screen.dart';
-import 'package:darra_app/features/associations/presentation/screens/receiving_schedule_screen.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: AppRoutes.splash,
@@ -202,28 +204,25 @@ final GoRouter appRouter = GoRouter(
                             );
                           },
                         ),
-
                         GoRoute(
                           path: 'join-requests',
                           builder: (BuildContext context, GoRouterState state) {
-                            return const _ShellPlaceholderScreen(
-                              icon: Icons.person_add_alt_1_outlined,
-                              title: 'Join Requests',
-                              message:
-                                  'The Join Requests management screen '
-                                  'is pending implementation.',
+                            final String associationId =
+                                state.pathParameters['associationId']!;
+
+                            return JoinRequestsScreen(
+                              associationId: associationId,
                             );
                           },
                         ),
                         GoRoute(
                           path: 'invite',
                           builder: (BuildContext context, GoRouterState state) {
-                            return const _ShellPlaceholderScreen(
-                              icon: Icons.share_outlined,
-                              title: 'Invite Members',
-                              message:
-                                  'The member invitation screen '
-                                  'is pending implementation.',
+                            final String associationId =
+                                state.pathParameters['associationId']!;
+
+                            return InviteMembersScreen(
+                              associationId: associationId,
                             );
                           },
                         ),

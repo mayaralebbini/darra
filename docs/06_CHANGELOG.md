@@ -522,3 +522,121 @@ Example versions:
 - Verified the complete Flutter suite with 72 passing tests.
 - Verified `flutter analyze` with no issues.
 - Backend API integration remains pending.
+
+---
+
+### ASC-11 Join Requests
+
+- Implemented the Join Requests management screen.
+- Added the technical route `/associations/{associationId}/manage/join-requests`.
+- Connected ASC-11 to ASC-08 Jam3ete Management.
+- Added dedicated join-request domain models and typed request sources.
+- Added Public Listing and Private Code request-source handling.
+- Added the `associationJoinRequestsProvider` with replaceable backend-ready loading behavior.
+- Added simulated join-request state storage for the current training implementation.
+- Added join-request action handling for Approve and Reject.
+- Enforced both `canManage` and `canReviewJoinRequests`.
+- Preserved `canManage` as the primary management permission gate.
+- Added pending-request count and current available-share summary.
+- Added applicant identity, initials fallback, requested shares, request source, and request date information.
+- Added Approve confirmation.
+- Added Reject confirmation.
+- Added duplicate-action prevention while a request action is processing.
+- Added approval-time share-capacity validation.
+- Added simulated approved-member creation after successful approval.
+- Added requested-share assignment to the newly approved member.
+- Preserved the rule that approval does not automatically assign receiving turns.
+- Added optional Assign Turn navigation to ASC-10 using the newly approved member ID.
+- Synchronized approved-member state with ASC-09 Members & Shares.
+- Synchronized pending-request count with ASC-08 Jam3ete Management.
+- Preserved share capacity when a request is rejected.
+- Added loading state.
+- Added empty state.
+- Added permission-denied state.
+- Added lifecycle read-only state.
+- Added action-submitting state.
+- Added capacity-conflict handling.
+- Added temporary-unavailable handling.
+- Added inconsistent-data handling.
+- Added unknown-error handling.
+- Added the approved `GET /api/associations/:associationId/management/join-requests` contract.
+- Added the approved `PATCH /api/association-join-requests/:requestId/approve` contract.
+- Added the approved `PATCH /api/association-join-requests/:requestId/reject` contract.
+- Documented atomic approval behavior, capacity revalidation, membership creation, share updates, pending-count updates, audit expectations, and receiving-turn separation.
+- Added 9 ASC-11 widget tests.
+- Verified ASC-11 with 9 / 9 passing tests.
+- Backend API integration remains pending.
+
+---
+
+### ASC-12 Invite Members
+
+- Implemented the Invite Members owner-management screen.
+- Added the technical route `/associations/{associationId}/manage/invite`.
+- Connected ASC-12 to ASC-08 Jam3ete Management and ASC-09 Members & Shares.
+- Added dedicated invitation domain models.
+- Added typed invitation statuses:
+  - Pending.
+  - Accepted.
+  - Declined.
+  - Cancelled.
+- Added the `associationInvitationsProvider` with replaceable backend-ready loading behavior.
+- Added simulated invitation storage for cross-screen consistency during the training implementation.
+- Added the invitation action provider.
+- Enforced both `canManage` and `canInviteMembers`.
+- Preserved `canManage` as the primary management permission gate.
+- Added Invite by Username.
+- Added requested-share selection.
+- Added username normalization and validation.
+- Added existing-member validation.
+- Added duplicate pending invitation validation.
+- Added current share-capacity validation.
+- Preserved the rule that sending an invitation does not reserve shares.
+- Preserved the rule that invitation acceptance must revalidate capacity later.
+- Added invitation history containing Pending, Accepted, Declined, and Cancelled states.
+- Added Pending-only invitation cancellation.
+- Preserved available-share capacity when cancelling a pending invitation.
+- Added Private Jam3ete Join Code display.
+- Added Copy Join Code through the device clipboard.
+- Added lightweight invitation-message preview without adding a new native sharing dependency.
+- Excluded live user search, contacts integration, QR-code generation, SMS invitations, and email invitations from the current ASC-12 scope.
+- Added loading state.
+- Added empty sent-invitations state.
+- Added permission-denied state.
+- Added validation feedback.
+- Added duplicate invitation feedback.
+- Added existing-member feedback.
+- Added capacity feedback.
+- Added lifecycle read-only behavior.
+- Added cancellation confirmation.
+- Added conflict and failure handling.
+- Added the approved `GET /api/associations/:associationId/management/invitations` contract.
+- Added the approved `POST /api/associations/:associationId/management/invitations` contract.
+- Added the approved `PATCH /api/association-invitations/:invitationId/cancel` contract.
+- Documented that invitation creation and cancellation do not change approved membership, filled shares, available shares, or receiving-turn assignments.
+- Left ASC-13 member-side Accept and Decline API paths intentionally pending until ASC-13 product review.
+- Added 9 ASC-12 widget tests.
+- Fixed the ASC-12 cancellation widget-test timing so the simulated delayed cancellation finishes before persisted store assertions are evaluated.
+- Verified ASC-12 with 9 / 9 passing tests.
+- Backend API integration remains pending.
+
+---
+
+### Documentation and Regression Checkpoint - ASC-11 / ASC-12
+
+- Added DEC-029 for Jam3ete Join Requests Management.
+- Added DEC-030 for Jam3ete Member Invitations Management.
+- Updated `03_PROJECT_STATUS.md` through the ASC-12 implementation checkpoint.
+- Updated `04_SCREEN_TRACKER.md` through ASC-12.
+- Updated `05_API_CONTRACTS.md` with approved ASC-11 and ASC-12 contracts.
+- Preserved ASC-13 Association Invitations as the remaining Jam3ete screen pending review.
+- Corrected Jam3ete progress to 12 of 13 implemented screens.
+- Recorded 17 of 39 mobile screens currently implemented.
+- Recorded 17 of 46 total core screens currently implemented.
+- Verified ASC-11 tests: 9 / 9 passed.
+- Verified ASC-12 tests: 9 / 9 passed.
+- Verified ASC-11 and ASC-12 focused tests: 18 / 18 passed.
+- Verified the complete Flutter regression suite: 90 / 90 passed.
+- Verified current Flutter static analysis with no reported implementation issues.
+- Android Emulator verification remains deferred until the complete Jam3ete screen group is implemented.
+- Next implementation target: ASC-13 Association Invitations.

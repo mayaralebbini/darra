@@ -744,3 +744,233 @@ Approved sequence:
 - ASC-10 tests: 11 passed.
 - Complete Flutter regression suite: 72 tests passed.
 - NestJS backend implementation remains pending.
+
+---
+
+## DEC-029 - Jam3ete Join Requests Management
+
+- Date: 2026-08-09
+- Status: Approved
+- Related Screen: ASC-11 Join Requests
+
+### Decision
+
+- ASC-11 is the official owner-management screen for reviewing pending Jam3ete join requests.
+- The technical route is `/associations/{associationId}/manage/join-requests`.
+- Access requires:
+  - `canManage: true`.
+  - `canReviewJoinRequests: true`.
+- `canReviewJoinRequests` must never override `canManage: false`.
+- The NestJS backend remains authoritative for owner authorization and review permissions.
+- ASC-11 displays pending join requests only.
+- Supported request sources are:
+  - Public Listing.
+  - Private Code.
+- Invitations are not handled by ASC-11.
+- Owner-sent invitations remain part of ASC-12 Invite Members.
+- Member-side received invitations remain part of ASC-13 Association Invitations.
+- Each request displays:
+  - Applicant identity.
+  - Safe display initials when no avatar is available.
+  - Request source.
+  - Requested share count.
+  - Request date/time.
+  - Current available-share capacity.
+- The owner may approve or reject an eligible pending request.
+- Approve and Reject require explicit confirmation.
+- Duplicate actions must be disabled while a request action is processing.
+- The backend must revalidate the latest request state before processing Approve or Reject.
+- The backend must revalidate current Jam3ete lifecycle and permissions during each action.
+- Approval must revalidate available share capacity at transaction time.
+- Flutter must not assume that the capacity displayed during the initial load remains available during approval.
+- Approval creates an approved member and assigns the number of shares requested in the authoritative pending request.
+- Approval does not automatically assign receiving turns.
+- A newly approved member appears in ASC-09 Members & Shares with the accepted share count.
+- Required receiving turns remain unassigned until the owner configures them through ASC-10 Receiving Schedule.
+- After approval, ASC-11 may provide an optional `Assign Turn` action that opens ASC-10 using the new `memberId`.
+- The optional navigation does not automatically modify the receiving schedule.
+- Rejection does not create membership.
+- Rejection does not change filled-share capacity.
+- Rejection does not change available-share capacity.
+- Approved and rejected requests are removed from the current pending list.
+- The pending-request count must remain synchronized with ASC-08 Jam3ete Management.
+- Approval must keep ASC-09 Members & Shares synchronized.
+- Approval must keep ASC-10 Receiving Schedule structurally consistent.
+- ASC-11 becomes read-only when the Jam3ete lifecycle is:
+  - Active.
+  - Suspended.
+  - Cancelled.
+  - Completed.
+- Lifecycle restrictions must be enforced by NestJS and must not depend only on Flutter UI disabling.
+- ASC-11 supports:
+  - Loading state.
+  - Successful state.
+  - Empty state.
+  - Permission-denied state.
+  - Read-only lifecycle state.
+  - Action submitting state.
+  - Capacity conflict state.
+  - Temporary-unavailable state.
+  - Inconsistent-data state.
+  - Unknown-error state.
+  - Retry behavior where applicable.
+- A capacity change that makes approval impossible must return a conflict and require authoritative refresh.
+- The approved capacity conflict code is `INSUFFICIENT_SHARE_CAPACITY`.
+- Rejection does not require a rejection reason in the current training scope.
+- The approved ASC-11 backend endpoints are:
+  - `GET /api/associations/{associationId}/management/join-requests`
+  - `PATCH /api/association-join-requests/{requestId}/approve`
+  - `PATCH /api/association-join-requests/{requestId}/reject`
+- Join-request approval must be processed atomically.
+- The approval transaction must keep membership, shares, request status, totals, audit, and notification data consistent.
+- Current Flutter join-request data and actions are simulated for development and automated testing only.
+- All final authorization, lifecycle checks, capacity checks, membership creation, persistence, audit, and concurrency rules remain backend-authoritative.
+
+### Verification
+
+- ASC-11 route integrated successfully.
+- Join Requests domain models implemented.
+- Riverpod join-requests provider implemented.
+- Join-request action provider implemented.
+- Public and Private Code request sources implemented.
+- Pending-request summary implemented.
+- Approve confirmation implemented.
+- Reject confirmation implemented.
+- Capacity validation implemented.
+- Membership creation in simulated state implemented.
+- ASC-09 member-store synchronization implemented.
+- ASC-08 pending-request count synchronization implemented.
+- Optional ASC-10 Assign Turn navigation implemented.
+- Approval without automatic receiving-turn assignment implemented.
+- Rejection without capacity modification implemented.
+- Lifecycle read-only behavior implemented.
+- Loading, empty, permission, conflict, retry, inconsistent-data, and failure states implemented.
+- ASC-11 automated tests: 9 / 9 passed.
+- NestJS backend implementation remains pending.
+
+---
+
+## DEC-030 - Jam3ete Member Invitations Management
+
+- Date: 2026-08-09
+- Status: Approved
+- Related Screen: ASC-12 Invite Members
+
+### Decision
+
+- ASC-12 is the official owner-management screen for sending and managing Jam3ete invitations.
+- The technical route is `/associations/{associationId}/manage/invite`.
+- Access requires:
+  - `canManage: true`.
+  - `canInviteMembers: true`.
+- `canInviteMembers` must never override `canManage: false`.
+- The NestJS backend remains authoritative for owner authorization, invitation permissions, lifecycle eligibility, and current capacity.
+- ASC-12 supports inviting a user by username.
+- The owner selects the number of requested shares before sending the invitation.
+- Username input is normalized and validated.
+- The backend must resolve the target username.
+- The target user must exist before a final invitation is created.
+- The target user must not already be an approved member of the same Jam3ete.
+- The target user must not already have another pending invitation for the same Jam3ete.
+- Requested shares must be greater than zero.
+- Requested shares must not exceed current available Jam3ete share capacity at invitation creation time.
+- Sending an invitation does not reserve shares.
+- Pending invitations therefore do not reduce `availableShares`.
+- Available-share capacity must be revalidated again when the invited user accepts the invitation.
+- ASC-12 must not create membership when an invitation is sent.
+- ASC-12 must not create or assign receiving turns when an invitation is sent.
+- Invitation history supports:
+  - Pending.
+  - Accepted.
+  - Declined.
+  - Cancelled.
+- Only Pending invitations may be cancelled.
+- Cancelling a Pending invitation changes its invitation status to Cancelled.
+- Cancelling an invitation does not change Jam3ete share capacity because pending invitations never reserve shares.
+- Accepted, declined, and cancelled invitations remain available as historical invitation states where the backend returns them.
+- Private Jam3ete may display the backend-provided Private Join Code.
+- Flutter must never generate or fabricate a Private Join Code.
+- Private Join Code display is conditional on backend permission and availability.
+- Copy Code uses the device clipboard.
+- ASC-12 supports a lightweight invitation-message preview for training purposes.
+- No additional native sharing dependency is required for the ASC-12 invitation preview flow.
+- No live user search screen is added.
+- No contacts integration is added.
+- No QR-code generator is added.
+- No SMS invitation workflow is added.
+- No email invitation workflow is added.
+- Favorites remain a separate approved shared screen and are not duplicated inside ASC-12.
+- ASC-12 becomes read-only when the Jam3ete lifecycle no longer permits sending or cancelling invitations.
+- Current lifecycle restrictions remain aligned with backend-authoritative rules.
+- ASC-12 supports:
+  - Loading state.
+  - Successful state.
+  - Empty sent-invitations state.
+  - Permission-denied state.
+  - Read-only lifecycle state.
+  - Validation state.
+  - Duplicate-pending-invitation state.
+  - Existing-member validation state.
+  - Capacity validation state.
+  - Action submitting state.
+  - Cancellation confirmation.
+  - Conflict state.
+  - Temporary-unavailable state.
+  - Inconsistent-data state.
+  - Unknown-error state.
+- Invitation state must remain synchronized with current Jam3ete management information.
+- Sending an invitation must not modify:
+  - Approved-member count.
+  - Filled shares.
+  - Available shares.
+  - Receiving schedule.
+- Cancelling an invitation must not modify:
+  - Approved-member count.
+  - Filled shares.
+  - Available shares.
+  - Receiving schedule.
+- Accepted invitation behavior is handled by the member-side ASC-13 workflow.
+- ASC-13 remains a separate screen and separate decision.
+- No final ASC-13 API method or path is approved by this decision.
+- The approved ASC-12 backend endpoints are:
+  - `GET /api/associations/{associationId}/management/invitations`
+  - `POST /api/associations/{associationId}/management/invitations`
+  - `PATCH /api/association-invitations/{invitationId}/cancel`
+- The backend must revalidate current lifecycle, owner permission, target-user eligibility, duplicate invitation state, and capacity for invitation creation.
+- The backend must revalidate latest persisted invitation state before cancellation.
+- Current Flutter invitation data and mutations are simulated for development and automated testing only.
+- Final persistence, audit, notifications, concurrency, capacity validation, and acceptance behavior remain backend-authoritative.
+
+### Verification
+
+- ASC-12 route integrated successfully.
+- Invitations domain models implemented.
+- Riverpod invitations provider implemented.
+- Invitation action provider implemented.
+- Username validation implemented.
+- Requested-share selection implemented.
+- Existing-member validation implemented.
+- Duplicate pending invitation validation implemented.
+- Capacity validation implemented.
+- Sending invitation without reserving shares implemented.
+- Invitation history implemented.
+- Pending, Accepted, Declined, and Cancelled states implemented.
+- Private Join Code display implemented.
+- Copy Private Join Code implemented.
+- Lightweight invitation-message preview implemented.
+- Pending invitation cancellation implemented.
+- Cancellation without capacity modification implemented.
+- Lifecycle read-only behavior implemented.
+- Loading, empty, permission, validation, conflict, and failure states implemented.
+- ASC-12 automated tests: 9 / 9 passed.
+- Combined ASC-11 and ASC-12 automated tests: 18 / 18 passed.
+- Complete Flutter regression suite after ASC-12: 90 / 90 passed.
+- NestJS backend implementation remains pending.
+
+---
+
+## Pending Next Decision
+
+ASC-13 Association Invitations has not been approved yet.
+
+Its member-side invitation review, Accept, Decline, capacity-conflict handling, membership-creation response, navigation, synchronization, and final API contracts must be reviewed before a new decision is recorded.
