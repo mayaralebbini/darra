@@ -1,53 +1,70 @@
 ﻿# DARRA Project Status
 
-- Last Updated: 2026-08-09 15:56 +03:00
+- Last Updated: 2026-08-10 14:41 +03:00
 - Project Location: D:\Development\Projects\darra
 - Current Branch: main
-- Overall Status: ASC-01 through ASC-13 implemented; Jam3ete mobile screen implementation complete
+- Overall Status: Jam3ete mobile implementation complete; DARRA mobile branding foundation implemented; Rentals preparation ready
 - Current Mobile Tests: 101 / 101 passed
+- Flutter Analysis: No issues found
 - Current Jam3ete Progress: 13 / 13 screens implemented (100%)
+- Jam3ete Runtime QA: Pending final APK / physical Android device verification
+- Current Backend Connection: Mock / API Pending
 
 ---
 
 ## 1. Current Phase
 
-Group 2 - Jam3ete Core Experience
+Mobile Branding Foundation Finalization / Rentals Preparation
 
 The approved Jam3ete mobile screen implementation is complete.
 
 Implemented:
 
 - ASC-01 through ASC-13
+- DARRA Android launcher icon
+- DARRA Android native splash screen
+- Animated Flutter splash experience for MOB-01
+- Updated splash regression test
+- Complete Flutter regression verification
 
 Current checkpoint:
 
 - Jam3ete screen implementation: 13 / 13
 - Jam3ete implementation progress: 100%
+- Mobile implemented screens: 18 / 39
+- Overall core implemented screens: 18 / 46
 - Full Flutter regression suite: 101 / 101 passed
 - Flutter static analysis: No issues found
+- Android launcher icon generation: Complete
+- Android native splash generation: Complete
+- Animated MOB-01 implementation: Complete
+- APK / physical-device visual verification: Pending
 
-Remaining before closing the Jam3ete implementation checkpoint:
+Jam3ete runtime QA is intentionally deferred until an APK is installed on a physical Android device.
 
-- Synchronize ASC-13 documentation.
-- Review the final Git diff.
-- Create the focused ASC-13 Git commit.
-- Perform one final Android Emulator verification for the complete Jam3ete module.
+This deferred runtime verification does not block development of the Rentals module.
 
-Real NestJS API integration remains pending and is not part of the current mock-UI completion checkpoint.
+Screens using temporary mock providers remain API Pending until NestJS integration is completed.
+
+Real NestJS API integration is not part of the current Flutter UI implementation checkpoint.
 
 ## 2. Current Objective
 
-Close the ASC-13 and complete Jam3ete mobile implementation checkpoint.
+Finalize the DARRA mobile branding source-control checkpoint, then begin the Rentals mobile module without reopening completed Jam3ete scope unless a defect is discovered.
 
 Approved sequence:
 
-1. Update the project-control documentation for ASC-13.
-2. Review `git status`, `git diff`, and `git diff --check`.
-3. Create the focused ASC-13 Git commit.
+1. Finalize DARRA branding documentation.
+2. Review the final branding Git diff.
+3. Create a focused branding Git commit.
 4. Confirm the working tree is clean.
-5. Perform one final Android Emulator verification for the complete Jam3ete module.
-6. Record any runtime-only issue if found.
-7. Move to the next approved project phase without reopening completed Jam3ete screen scope unless a defect is discovered.
+5. Begin the Rentals mobile screen group.
+6. Continue running Flutter analysis and regression tests after shared-navigation, theme, router, or shell changes.
+7. Build a release APK when runtime QA time is available.
+8. Perform the final Jam3ete runtime test on a physical Android device.
+9. Record and fix any runtime-only Jam3ete issue discovered during APK verification.
+
+The final Jam3ete APK test remains required before the Jam3ete module receives final runtime QA approval.
 
 ## 3. Project Governance
 
@@ -164,8 +181,9 @@ ASC-11 / ASC-12 commit:
 
 `17787d7 feat: complete ASC-11 and ASC-12 association management`
 
-ASC-13 implementation and its documentation are currently pending their focused Git commit.
+ASC-13 implementation and documentation are committed in:
 
+`a1bee7e feat: complete ASC-13 association invitations`
 Do not use destructive Git cleanup commands such as:
 
 `git clean -fd`
@@ -675,7 +693,7 @@ flutter test ".\test\association_invitations_screen_test.dart"
 
 The current implemented Flutter code has no known failing automated test.
 
-Android Emulator final verification for the complete Jam3ete group remains pending.
+Final release APK / physical Android device runtime verification for the complete Jam3ete module remains pending.
 
 ## 16. Backend Tools Status
 
@@ -718,74 +736,97 @@ Client applications never communicate directly with PostgreSQL.
 ## 17. Current Blockers
 
 No active technical blocker.
+ASC-13 implementation, automated testing, documentation, and focused Git commit are complete.
 
-ASC-13 automated testing is complete.
+The complete Flutter regression suite is green:
 
-The complete Flutter regression suite is green.
+- Full Flutter tests: 101 / 101 passed.
+- Flutter static analysis: No issues found.
 
-The remaining Jam3ete checkpoint work is:
+The DARRA mobile branding foundation is now implemented:
 
-- Documentation synchronization.
-- Final Git diff review.
-- Focused ASC-13 Git commit.
-- Final Android Emulator runtime verification for the complete Jam3ete module.
+- Android launcher icon generated from the official DARRA icon asset.
+- Android native splash screen generated.
+- MOB-01 upgraded from the temporary static splash to the animated Flutter splash experience.
+- Splash regression testing updated and passed.
 
-Android Emulator runtime verification was intentionally deferred until all 13 Jam3ete screens were implemented.
+Final visual runtime QA for the launcher icon, native splash, animated splash, and complete Jam3ete module remains pending on a physical Android device using a release APK.
 
-That condition is now satisfied, so runtime verification can be performed after the source-control checkpoint.
+This runtime QA is intentionally deferred and does not block continued Flutter development.
+
+The next active development phase is the Rentals mobile module.
+
+Jam3ete remains closed for new implementation work unless a defect is discovered during regression testing or final APK runtime QA.
+
+Real NestJS API integration remains pending and will be handled in the backend integration phase.
 
 iOS compilation and simulator testing require macOS with Xcode and are not part of the current Windows development environment.
+## 18. Next Development Phase
 
-## 18. Next Screen
+### Rentals Mobile Module
 
-### No Remaining Jam3ete Screen
+The approved Jam3ete mobile screen implementation is complete.
 
-ASC-13 Association Invitations is implemented.
+Current Jam3ete status:
 
-The approved Jam3ete mobile scope now has:
+- 13 / 13 approved screens implemented.
+- Jam3ete screen implementation: 100%.
+- Full Flutter regression suite: 101 / 101 passed.
+- Flutter static analysis: No issues found.
+- ASC-13 implementation and focused Git commit: Complete.
+- Final release APK / physical Android device runtime QA: Pending.
+- Real NestJS API integration: Pending.
 
-- 13 / 13 screens implemented.
-- 100% Jam3ete screen implementation.
+The deferred Jam3ete runtime QA does not block continued Flutter development.
 
-The next work item is not another Jam3ete screen.
+The next active development module is:
 
-The immediate next checkpoint is:
+**Rentals**
 
-1. Finalize ASC-13 documentation.
-2. Create the focused Git commit.
-3. Run one complete Android Emulator verification for Jam3ete.
+Before implementing the first Rentals screen, the Rentals screen scope, business workflow, navigation, shared components, mock-data architecture, and backend-ready boundaries must be reviewed against the approved project documentation.
 
-After that checkpoint, the next project phase should be selected from the remaining approved mobile scope or backend foundation work.
+Jam3ete should not be reopened for new scope while Rentals development is in progress unless:
 
-## 19. Current Documentation Work
+- A regression test fails.
+- A shared application change introduces a Jam3ete defect.
+- A defect is discovered during final APK / physical-device runtime QA.
 
-The following project-control files are being updated to the ASC-13 checkpoint:
+Shared changes to the router, application shell, navigation, theme, or common widgets must continue to be followed by Flutter analysis and regression testing.
+## 19. Current Documentation Checkpoint
 
-- `02_DECISION_LOG.md`
-- `03_PROJECT_STATUS.md`
-- `04_SCREEN_TRACKER.md`
-- `05_API_CONTRACTS.md`
-- `06_CHANGELOG.md`
+The Jam3ete implementation documentation has been synchronized through ASC-13.
 
-Screen Tracker target:
+Current documented state:
 
-- Updated through ASC-13.
-- Jam3ete implementation recorded as 13 / 13.
-- ASC-13 remains `API Pending` until real NestJS integration is completed.
-- Complete regression count updated to 101 / 101.
+- ASC-01 through ASC-13 are implemented.
+- Jam3ete mobile screen implementation is 13 / 13 (100%).
+- ASC-13 implementation and documentation are committed.
+- Full Flutter regression suite is 101 / 101 passed.
+- Flutter static analysis reports no issues.
+- Jam3ete screens remain API Pending until real NestJS integration is completed.
 
-Project Status target:
+The DARRA mobile branding foundation has now been added to the current source-control checkpoint:
 
-- This file represents the complete Jam3ete mobile screen implementation checkpoint.
+- Android launcher icon generated from the official DARRA icon asset.
+- Android native splash screen generated.
+- MOB-01 upgraded to the animated Flutter splash experience.
+- Splash widget test updated for the animated behavior.
+- Branding changes passed Flutter analysis.
+- Complete Flutter regression suite remains green at 101 / 101.
 
-After all documentation is synchronized:
+Final visual verification of the launcher icon, native splash, animated splash, and complete Jam3ete flow will be performed later using a release APK on a physical Android device.
 
-1. Review `git status`.
-2. Review `git diff`.
+This deferred runtime QA does not block Rentals development.
+
+Current documentation objective:
+
+1. Record the DARRA branding foundation changes.
+2. Review the final Git diff.
 3. Run `git diff --check`.
-4. Create the focused ASC-13 commit.
-5. Confirm the committed checkpoint.
-6. Perform final Android Emulator verification for the complete Jam3ete module.
+4. Create a focused branding Git commit.
+5. Confirm the working tree is clean.
+6. Begin the Rentals mobile module.
+7. Perform the deferred Jam3ete APK / physical-device runtime QA when appropriate.
 
 ## 20. Working Rule
 

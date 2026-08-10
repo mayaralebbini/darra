@@ -693,7 +693,7 @@ Example versions:
 - Verified the complete Flutter regression suite with 101 / 101 passing tests.
 - Verified `flutter analyze` with no issues.
 - Backend API integration remains pending.
-- Final Android Emulator verification for the complete Jam3ete module remains pending.
+- Final release APK / physical Android device runtime verification for the complete Jam3ete module remains pending.
 
 ---
 
@@ -716,5 +716,71 @@ Example versions:
 - Verified ASC-01 focused regression tests: 2 / 2 passed.
 - Verified the complete Flutter regression suite: 101 / 101 passed.
 - Verified `flutter analyze`: No issues found.
-- Final Android Emulator verification remains pending for the complete Jam3ete group.
-- Next checkpoint: review Git diff, create the focused ASC-13 commit, confirm a clean working tree, then perform the final Jam3ete Android Emulator verification.
+- Final release APK / physical Android device runtime verification remains pending for the complete Jam3ete group.
+- ASC-13 focused Git commit is complete (`a1bee7e feat: complete ASC-13 association invitations`).
+- Next checkpoint: finalize the DARRA mobile branding source-control checkpoint, then begin the Rentals mobile module.
+- Jam3ete final visual runtime QA remains deferred to a release APK on a physical Android device.
+
+---
+
+### DARRA Mobile Branding Foundation - 2026-08-10
+
+#### Added
+
+- Added `flutter_launcher_icons` as a development dependency.
+- Added `flutter_native_splash` as a development dependency.
+- Added `flutter_launcher_icons.yaml`.
+- Added `flutter_native_splash.yaml`.
+- Generated the Android launcher icon from the official `DARRA_Icon_Transparent.png` asset.
+- Generated Android adaptive launcher-icon resources.
+- Generated Android native splash resources for standard Android versions.
+- Generated Android 12+ native splash resources.
+- Added the generated Android color, drawable, mipmap, and Android 12 style resources required by the launcher icon and native splash.
+
+#### Changed
+
+- Upgraded MOB-01 Splash Screen from the initial static placeholder into the animated DARRA Flutter splash experience.
+- Added animated logo entrance using fade, scale, and slide transitions.
+- Added a subtle animated pulse ring around the DARRA icon.
+- Added animated DARRA branding presentation.
+- Added a lightweight three-dot loading animation during temporary session resolution.
+- Added a smooth splash exit before navigation.
+- Preserved the current temporary session behavior that routes to Login until secure JWT session handling is connected.
+- Kept the native splash intentionally lightweight so Android can hand off quickly to the animated Flutter splash.
+- Configured the Android launcher icon with the official DARRA icon and the approved DARRA background color.
+- Updated the MOB-01 widget test to support the animated splash lifecycle.
+
+#### Branding Configuration
+
+- DARRA primary color: `#000666`.
+- DARRA application background: `#F8F9FB`.
+- Android launcher icon source: `assets/brand/DARRA_Icon_Transparent.png`.
+- Android native splash image source: `assets/brand/DARRA_Icon_Transparent.png`.
+- Animated Flutter splash uses the official DARRA icon and horizontal logo assets.
+- iOS launcher-icon generation is intentionally disabled in the current Windows development checkpoint because the current Flutter workspace does not contain the required iOS Runner asset structure.
+
+#### Verified
+
+- `dart format` completed successfully for the updated splash screen.
+- `flutter analyze` completed with no issues after the animated splash implementation.
+- Android launcher icon generation completed successfully.
+- Android native splash generation completed successfully.
+- Focused MOB-01 test passed: 1 / 1.
+- Complete Flutter regression suite passed: 101 / 101.
+- `git diff --check` reported no whitespace errors; only Windows LF-to-CRLF warnings were reported.
+- Existing Jam3ete automated regression coverage remains green after the shared branding changes.
+
+#### Pending Runtime QA
+
+- Final launcher-icon visual verification on a physical Android device.
+- Final Android native splash visual verification using a release APK.
+- Final animated Flutter splash visual verification on a physical Android device.
+- Final complete Jam3ete runtime QA using a release APK.
+- Real secure-session / JWT resolution for MOB-01 remains pending backend integration.
+
+#### Next Development Phase
+
+- The Jam3ete Flutter screen implementation remains complete at 13 / 13 screens.
+- Deferred APK / physical-device runtime QA does not block continued development.
+- The next active mobile development module is Rentals.
+- Shared router, shell, theme, navigation, and common-widget changes made during Rentals development must continue to be followed by Flutter analysis and the full regression suite.

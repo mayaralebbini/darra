@@ -1,0 +1,15 @@
+flutter_native_splash:
+  color: "#F8F9FB"
+  image: "assets/brand/DARRA_Icon_Transparent.png"
+
+  android: true
+  ios: false
+  web: false
+
+  android_gravity: center
+  fullscreen: false
+
+  android_12:
+    color: "#F8F9FB"
+    image: "assets/brand/DARRA_Icon_Transparent.png"
+    icon_background_color: "#F8F9FB"
