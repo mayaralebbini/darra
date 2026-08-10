@@ -17,6 +17,7 @@ import 'package:darra_app/features/auth/presentation/screens/register_screen.dar
 import 'package:darra_app/features/auth/presentation/screens/splash_screen.dart';
 import 'package:darra_app/features/home/presentation/screens/main_module_selection_screen.dart';
 import 'package:darra_app/features/legal/presentation/screens/terms_and_conditions_screen.dart';
+import 'package:darra_app/features/rentals/presentation/screens/rentals_home_screen.dart';
 import 'package:darra_app/shared/navigation/darra_app_shell.dart';
 import 'package:darra_app/shared/widgets/feature_placeholder_screen.dart';
 import 'package:flutter/material.dart';
@@ -212,17 +213,144 @@ final GoRouter appRouter = GoRouter(
                 ),
               ],
             ),
+
+            // ------------------------------------------------------------
+            // Rentals
+            // ------------------------------------------------------------
             GoRoute(
               path: AppRoutes.rentals,
               builder: (BuildContext context, GoRouterState state) {
-                return const _ShellPlaceholderScreen(
-                  icon: Icons.real_estate_agent_outlined,
-                  title: 'Rentals',
-                  message:
-                      'The Rentals Home screen will be '
-                      'implemented with its approved design.',
-                );
+                return const RentalsHomeScreen();
               },
+              routes: <RouteBase>[
+                // RNT-02
+                GoRoute(
+                  path: 'create',
+                  builder: (BuildContext context, GoRouterState state) {
+                    return const _ShellPlaceholderScreen(
+                      icon: Icons.add_home_work_outlined,
+                      title: 'Create Contract',
+                      message:
+                          'The Create / Edit Contract Profile screen '
+                          'is pending implementation.',
+                    );
+                  },
+                  routes: <RouteBase>[
+                    // RNT-03
+                    GoRoute(
+                      path: 'review',
+                      builder: (BuildContext context, GoRouterState state) {
+                        return const _ShellPlaceholderScreen(
+                          icon: Icons.fact_check_outlined,
+                          title: 'Review Contract',
+                          message:
+                              'The Contract Review screen is '
+                              'pending implementation.',
+                        );
+                      },
+                    ),
+
+                    // RNT-04
+                    GoRoute(
+                      path: 'success',
+                      builder: (BuildContext context, GoRouterState state) {
+                        return const _ShellPlaceholderScreen(
+                          icon: Icons.check_circle_outline_rounded,
+                          title: 'Contract Saved',
+                          message:
+                              'The Contract Saved and Share screen '
+                              'is pending implementation.',
+                        );
+                      },
+                    ),
+                  ],
+                ),
+
+                // RNT-05
+                GoRoute(
+                  path: 'verification-requests/:requestId',
+                  builder: (BuildContext context, GoRouterState state) {
+                    return const _ShellPlaceholderScreen(
+                      icon: Icons.person_search_outlined,
+                      title: 'Tenant Verification',
+                      message:
+                          'The Tenant Verification Request screen '
+                          'is pending implementation.',
+                    );
+                  },
+                ),
+
+                // RNT-07 and contract-specific child flows.
+                GoRoute(
+                  path: ':contractId',
+                  builder: (BuildContext context, GoRouterState state) {
+                    return const _ShellPlaceholderScreen(
+                      icon: Icons.description_outlined,
+                      title: 'Contract Details',
+                      message:
+                          'The Rental Contract Details screen '
+                          'is pending implementation.',
+                    );
+                  },
+                  routes: <RouteBase>[
+                    // RNT-06
+                    GoRoute(
+                      path: 'tenant-review',
+                      builder: (BuildContext context, GoRouterState state) {
+                        return const _ShellPlaceholderScreen(
+                          icon: Icons.fact_check_outlined,
+                          title: 'Review Contract',
+                          message:
+                              'The Tenant Contract Review screen '
+                              'is pending implementation.',
+                        );
+                      },
+                    ),
+
+                    GoRoute(
+                      path: 'termination',
+                      builder: (BuildContext context, GoRouterState state) {
+                        return const _ShellPlaceholderScreen(
+                          icon: Icons.info_outline_rounded,
+                          title: 'Contract Termination',
+                          message:
+                              'Choose a supported contract termination '
+                              'action from Contract Details.',
+                        );
+                      },
+                      routes: <RouteBase>[
+                        // RNT-08
+                        GoRoute(
+                          path: 'request',
+                          builder: (BuildContext context, GoRouterState state) {
+                            return const _ShellPlaceholderScreen(
+                              icon: Icons.cancel_outlined,
+                              title: 'Request Termination',
+                              message:
+                                  'The Request Contract Termination screen '
+                                  'is pending implementation.',
+                            );
+                          },
+                        ),
+
+                        // RNT-09
+                        GoRoute(
+                          path: ':requestId/review',
+                          builder: (BuildContext context, GoRouterState state) {
+                            return const _ShellPlaceholderScreen(
+                              icon: Icons.rule_outlined,
+                              title: 'Review Termination',
+                              message:
+                                  'The Review Contract Termination screen '
+                                  'is pending implementation.',
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
             ),
           ],
         ),

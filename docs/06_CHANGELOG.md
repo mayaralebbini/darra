@@ -784,3 +784,174 @@ Example versions:
 - Deferred APK / physical-device runtime QA does not block continued development.
 - The next active mobile development module is Rentals.
 - Shared router, shell, theme, navigation, and common-widget changes made during Rentals development must continue to be followed by Flutter analysis and the full regression suite.
+
+---
+
+### Rentals Routing and API Foundation - 2026-08-10
+
+#### Added
+
+- Added the approved Rentals route family under `/rentals`.
+- Added route helpers for:
+  - `/rentals`
+  - `/rentals/create`
+  - `/rentals/create/review`
+  - `/rentals/create/success`
+  - `/rentals/verification-requests/:requestId`
+  - `/rentals/:contractId`
+  - `/rentals/:contractId/tenant-review`
+  - `/rentals/:contractId/termination/request`
+  - `/rentals/:contractId/termination/:requestId/review`
+- Kept Rentals inside the existing Home shell branch instead of creating a new bottom-navigation destination.
+- Updated the shared DARRA application shell with Rentals-aware titles and fallback navigation.
+- Added the first approved Rentals API contract family to `05_API_CONTRACTS.md`.
+- Added backend-ready Rentals lifecycle statuses, contextual Landlord / Tenant roles, permissions, duplicate-protection rules, privacy rules, and transaction boundaries.
+- Added the approved Rentals API paths for RNT-01 through RNT-09.
+- Preserved unresolved business decisions as unresolved instead of inventing client behavior.
+
+#### Changed
+
+- Replaced the previous `/home/rentals` direction with the approved top-level `/rentals` route inside the existing Home branch.
+- Confirmed that the bottom-navigation Home destination remains Home and must not be renamed to Rentals.
+- Confirmed that Contract Code submission must not expose protected rental information before landlord verification.
+- Confirmed that the backend remains authoritative for rental status transitions, permissions, calculations, validation, concurrency, and persistence.
+
+#### Verified
+
+- `flutter analyze` completed with no issues.
+- Complete Flutter regression suite remained green at 101 / 101 tests.
+- Rentals routing and API foundation was committed in:
+  - `a765f91 feat: establish Rentals routing and API foundation`
+
+---
+
+### RNT-01 Rentals Home - 2026-08-10
+
+#### Added
+
+- Implemented RNT-01 Rentals Home at `/rentals`.
+- Replaced the previous Rentals placeholder with the real `RentalsHomeScreen`.
+- Added Rentals domain models for:
+  - Rental Home summary.
+  - Rental Home permissions.
+  - Rental Contract permissions.
+  - Rental Contract summary.
+  - Rental Contract role.
+  - Rental Contract lifecycle status.
+  - Needs Attention types and items.
+  - All / Landlord / Tenant home filters.
+- Added Contract Code domain models for:
+  - Submission request.
+  - Submission result.
+  - Pending / Approved / Rejected request status.
+  - Submission state.
+  - Typed failure states.
+  - Retryability rules.
+  - Idempotency-key reuse rules.
+- Added the temporary `RentalMockCatalog`.
+- Added backend-ready simulated rental records for Landlord and Tenant roles.
+- Added the `rentalHomeProvider` with:
+  - Replaceable loader abstraction.
+  - Shared in-memory store.
+  - Defensive response consistency validation.
+  - Typed Home failures.
+  - Summary count support.
+- Added the `rentalContractCodeProvider` with:
+  - Replaceable executor abstraction.
+  - Contract Code normalization.
+  - Empty-submission prevention.
+  - Duplicate-submit prevention while a request is processing.
+  - Retryable failure handling.
+  - Reuse of the same `Idempotency-Key` for the same unresolved retryable submission.
+  - Safe success state without contract preview data.
+- Added the `RentalContractCodeCard`.
+- Added the `RentalAttentionCard`.
+- Added the `RentalContractCard`.
+- Added the Rentals Home hero.
+- Added the Add New Contract action.
+- Added Contract Code entry and Continue action.
+- Added total-contract and Needs Attention summary cards.
+- Added the Needs Attention section.
+- Added the My Rentals section.
+- Added All, Landlord, and Tenant filtering.
+- Added role, status, property, other-party, monthly-rent, payment-cycle, start-date, and end-date presentation.
+- Added the safe `Not linked yet` state before tenant verification.
+- Added loading placeholders.
+- Added empty-state handling.
+- Added retryable Home error handling.
+- Added Contract Code success and failure feedback.
+- Added English-only training-mode messaging.
+- Added RNT-01 automated test coverage.
+
+#### Navigation
+
+- Connected Add New Contract to RNT-02.
+- Connected Tenant Verification actions to RNT-05.
+- Connected Tenant Contract Review actions to RNT-06.
+- Connected permitted Rental Contract cards to RNT-07.
+- Connected Termination Review actions to RNT-09.
+- Registered placeholder destinations for the approved RNT-02 through RNT-09 routes so current navigation does not fall through to Page Not Found.
+- Intentionally did not fabricate a Returned With Notes edit route before that route is formally approved.
+- Intentionally did not fabricate a Payment Issue route before the shared Wallet / Payments navigation is approved.
+
+#### Privacy and Business Rules
+
+- Contract Code submission creates a tenant-link verification request only.
+- Flutter does not submit a tenant user ID; the authenticated backend session identifies the tenant candidate.
+- Contract Code success does not reveal:
+  - Contract terms.
+  - Monthly rent.
+  - Property details.
+  - Payment schedule.
+  - Landlord private details.
+- The landlord must verify the tenant account before the tenant can review protected contract details.
+- Flutter does not invent the final Contract Code format.
+- Flutter only normalizes casing and prevents empty submission.
+- Payment frequency remains limited to the approved 1, 3, or 6 month values.
+- No partial payment, overpayment, payment splitting, interest, penalties, or late fees were introduced.
+- Backend-calculated permissions and lifecycle state remain authoritative.
+- Significant mutations remain subject to backend duplicate protection, idempotency, transaction integrity, and concurrency validation.
+
+#### API Boundaries
+
+- RNT-01 Home:
+  - `GET /api/rentals/contracts/me`
+- Contract Code link request:
+  - `POST /api/rentals/contracts/link-requests/by-code`
+- Contract Code submission uses:
+  - `Authorization: Bearer <token>`
+  - `Idempotency-Key: <unique-request-identifier>`
+- Real Dio / NestJS integration remains pending.
+
+#### Fixed During Verification
+
+- Replaced an unsupported Flutter icon used by the Termination Request attention card with a supported icon.
+- Corrected the RNT-01 widget-test override list to match the Riverpod version used by the project.
+- Corrected RNT-01 test expectations for the two intentional `Needs Attention` labels.
+- Corrected the Contract Code success-message test expectation.
+
+#### Verified
+
+- `dart format` completed successfully for all new Rentals source and test files.
+- `flutter analyze` completed with no issues.
+- RNT-01 focused tests passed: 11 / 11.
+- Complete Flutter regression suite passed: 112 / 112.
+- Existing Jam3ete, authentication, legal, and shared-navigation automated tests remained green.
+- No known automated-test regression remains after the RNT-01 implementation.
+
+#### Pending
+
+- Real NestJS API integration.
+- Real Dio repository implementation.
+- Release APK / physical Android device visual and runtime verification.
+- RNT-02 through RNT-09 implementation.
+- Final Returned With Notes edit-route decision.
+- Shared Wallet / Payment Issue navigation decision.
+
+#### Progress
+
+- Jam3ete implemented screens: 13 / 13 (100%).
+- Rentals implemented screens: 1 / 9 (11.1%).
+- Mobile implemented screens: 19 / 39 (48.7%).
+- Total core implemented screens: 19 / 46 (41.3%).
+- Next active screen: RNT-02 Create / Edit Contract Profile.

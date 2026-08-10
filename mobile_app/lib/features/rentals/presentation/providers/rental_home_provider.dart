@@ -1,0 +1,243 @@
+import 'package:darra_app/features/rentals/data/mock/rental_mock_catalog.dart';
+import 'package:darra_app/features/rentals/domain/models/rental_home_models.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+typedef RentalHomeLoader = Future<RentalHomeData> Function();
+
+final rentalHomeLoaderProvider = Provider<RentalHomeLoader>((ref) {
+  return _mockLoadRentalHome;
+});
+
+final rentalHomeStoreProvider =
+    NotifierProvider<RentalHomeStoreNotifier, RentalHomeData?>(
+      RentalHomeStoreNotifier.new,
+    );
+
+class RentalHomeStoreNotifier extends Notifier<RentalHomeData?> {
+  @override
+  RentalHomeData? build() {
+    return null;
+  }
+
+  void save(RentalHomeData data) {
+    _validateRentalHomeData(data);
+    state = data;
+  }
+
+  void clear() {
+    state = null;
+  }
+}
+
+final rentalHomeProvider = FutureProvider.autoDispose<RentalHomeData>((
+  ref,
+) async {
+  final RentalHomeData? storedData = ref.watch(rentalHomeStoreProvider);
+
+  if (storedData != null) {
+    _validateRentalHomeData(storedData);
+    return storedData;
+  }
+
+  final RentalHomeLoader loader = ref.watch(rentalHomeLoaderProvider);
+
+  try {
+    final RentalHomeData data = await loader();
+
+    _validateRentalHomeData(data);
+
+    return data;
+  } on RentalHomeFailure {
+    rethrow;
+  } catch (_) {
+    throw const RentalHomeFailure.unknown();
+  }
+}, retry: (int retryCount, Object error) => null);
+
+final rentalNeedsAttentionCountProvider = Provider<int>((ref) {
+  final AsyncValue<RentalHomeData> state = ref.watch(rentalHomeProvider);
+
+  return state.asData?.value.summary.needsAttentionCount ?? 0;
+});
+
+enum RentalHomeFailureType {
+  authenticationRequired,
+  forbidden,
+  inconsistentData,
+  unavailable,
+  network,
+  unknown,
+}
+
+class RentalHomeFailure implements Exception {
+  const RentalHomeFailure._(this.type);
+
+  const RentalHomeFailure.authenticationRequired()
+    : this._(RentalHomeFailureType.authenticationRequired);
+
+  const RentalHomeFailure.forbidden() : this._(RentalHomeFailureType.forbidden);
+
+  const RentalHomeFailure.inconsistentData()
+    : this._(RentalHomeFailureType.inconsistentData);
+
+  const RentalHomeFailure.unavailable()
+    : this._(RentalHomeFailureType.unavailable);
+
+  const RentalHomeFailure.network() : this._(RentalHomeFailureType.network);
+
+  const RentalHomeFailure.unknown() : this._(RentalHomeFailureType.unknown);
+
+  final RentalHomeFailureType type;
+
+  String get message {
+    return switch (type) {
+      RentalHomeFailureType.authenticationRequired =>
+        'Your session has expired. Please sign in again.',
+      RentalHomeFailureType.forbidden =>
+        'You are not allowed to access Rentals.',
+      RentalHomeFailureType.inconsistentData =>
+        'Rental information could not be displayed safely.',
+      RentalHomeFailureType.unavailable =>
+        'Rentals are temporarily unavailable. Please try again.',
+      RentalHomeFailureType.network =>
+        'Rental information could not be loaded. Check your connection.',
+      RentalHomeFailureType.unknown =>
+        'Something went wrong while loading your rentals.',
+    };
+  }
+
+  bool get isRetryable {
+    return switch (type) {
+      RentalHomeFailureType.unavailable ||
+      RentalHomeFailureType.network ||
+      RentalHomeFailureType.unknown => true,
+
+      RentalHomeFailureType.authenticationRequired ||
+      RentalHomeFailureType.forbidden ||
+      RentalHomeFailureType.inconsistentData => false,
+    };
+  }
+
+  @override
+  String toString() {
+    return 'RentalHomeFailure(type: $type)';
+  }
+}
+
+Future<RentalHomeData> _mockLoadRentalHome() async {
+  // Temporary simulated backend response.
+  //
+  // Replace with:
+  // RentalRepository.getCurrentUserRentals()
+  //
+  // Future endpoint:
+  // GET /api/rentals/contracts/me
+  await Future<void>.delayed(const Duration(milliseconds: 450));
+
+  return RentalMockCatalog.homeData(DateTime.now());
+}
+
+void _validateRentalHomeData(RentalHomeData data) {
+  if (data.summary.totalContracts < 0 || data.summary.needsAttentionCount < 0) {
+    throw const RentalHomeFailure.inconsistentData();
+  }
+
+  // The current RNT-01 contract returns the complete Home arrays.
+  // Pagination is not part of the approved contract.
+  if (data.summary.totalContracts != data.contracts.length) {
+    throw const RentalHomeFailure.inconsistentData();
+  }
+
+  if (data.summary.needsAttentionCount != data.needsAttention.length) {
+    throw const RentalHomeFailure.inconsistentData();
+  }
+
+  final Set<String> contractIds = <String>{};
+  final Set<String> displayIds = <String>{};
+  final Map<String, RentalContractSummary> contractsById =
+      <String, RentalContractSummary>{};
+
+  for (final RentalContractSummary contract in data.contracts) {
+    if (contract.contractId.trim().isEmpty ||
+        contract.displayId.trim().isEmpty ||
+        contract.contractName.trim().isEmpty ||
+        contract.propertyName.trim().isEmpty) {
+      throw const RentalHomeFailure.inconsistentData();
+    }
+
+    if (!contractIds.add(contract.contractId)) {
+      throw const RentalHomeFailure.inconsistentData();
+    }
+
+    if (!displayIds.add(contract.displayId)) {
+      throw const RentalHomeFailure.inconsistentData();
+    }
+
+    if (contract.monthlyRent <= 0) {
+      throw const RentalHomeFailure.inconsistentData();
+    }
+
+    if (!_isSupportedPaymentFrequency(contract.paymentFrequencyMonths)) {
+      throw const RentalHomeFailure.inconsistentData();
+    }
+
+    if (!contract.endDate.isAfter(contract.startDate)) {
+      throw const RentalHomeFailure.inconsistentData();
+    }
+
+    contractsById[contract.contractId] = contract;
+  }
+
+  for (final RentalNeedsAttentionItem item in data.needsAttention) {
+    if (item.contractId.trim().isEmpty || item.title.trim().isEmpty) {
+      throw const RentalHomeFailure.inconsistentData();
+    }
+
+    final RentalContractSummary? contract = contractsById[item.contractId];
+
+    if (contract == null) {
+      throw const RentalHomeFailure.inconsistentData();
+    }
+
+    switch (item.type) {
+      case RentalNeedsAttentionType.tenantVerification:
+        if (!_hasRequestId(item) ||
+            !contract.permissions.canReviewTenantVerification) {
+          throw const RentalHomeFailure.inconsistentData();
+        }
+
+      case RentalNeedsAttentionType.tenantContractReview:
+        if (!contract.permissions.canReviewContract) {
+          throw const RentalHomeFailure.inconsistentData();
+        }
+
+      case RentalNeedsAttentionType.returnedWithNotes:
+        if (!contract.permissions.canEdit) {
+          throw const RentalHomeFailure.inconsistentData();
+        }
+
+      case RentalNeedsAttentionType.paymentIssue:
+      // Payment-specific navigation and permissions belong to the
+      // shared Wallet / Payment Details scope.
+      //
+      // RNT-01 may display the backend-provided attention item, but
+      // this provider must not fabricate payment permissions.
+
+      case RentalNeedsAttentionType.terminationRequest:
+        if (!_hasRequestId(item) ||
+            !contract.permissions.canReviewTermination) {
+          throw const RentalHomeFailure.inconsistentData();
+        }
+    }
+  }
+}
+
+bool _isSupportedPaymentFrequency(int months) {
+  return months == 1 || months == 3 || months == 6;
+}
+
+bool _hasRequestId(RentalNeedsAttentionItem item) {
+  final String? requestId = item.requestId;
+
+  return requestId != null && requestId.trim().isNotEmpty;
+}

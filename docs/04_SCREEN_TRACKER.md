@@ -1,10 +1,10 @@
 # DARRA Screen Tracker
 
-- Last Updated: 2026-08-09
+- Last Updated: 2026-08-10
 - Total Mobile Screens: 39
 - Total Administration Screens: 7
 - Total Core Screens: 46
-- Current Screen Group: Group 2 - Jam3ete Core Experience
+- Current Screen Group: Group 3 - Rentals Mobile Module
 
 ---
 
@@ -93,7 +93,7 @@ Screens implemented using mock providers remain `API Pending` until NestJS integ
 
 | ID | Screen | Design | UI | Mock Data | API | Tested | Status |
 |---|---|---|---|---|---|---|---|
-| RNT-01 | Rentals Home | Pending | No | No | No | No | Not Started |
+| RNT-01 | Rentals Home | Approved | Yes | Mock Provider | Pending | Yes | API Pending |
 | RNT-02 | Create / Edit Contract Profile | Pending | No | No | No | No | Not Started |
 | RNT-03 | Review Contract | Pending | No | No | No | No | Not Started |
 | RNT-04 | Contract Saved and Share | Pending | No | No | No | No | Not Started |
@@ -134,14 +134,117 @@ They must not be implemented unless a new approved decision is added to the Deci
 
 # 6. Current Work Group
 
+- Group Name: Group 3 - Rentals Mobile Module
+- Status: RNT-01 Implemented; API Integration Pending
+- Start Date: 2026-08-10
+- Latest Verified Date: 2026-08-10
+- Implemented Rentals Screens: 1 / 9
+- Rentals Implementation Progress: 11.1%
+- Current Completed Implementation Screen: RNT-01 Rentals Home
+- Next Active Screen: RNT-02 Create / Edit Contract Profile
+- Jam3ete Implementation Status: 13 / 13 screens implemented (100%)
+
+## Implemented Rentals Screen
+
+- RNT-01 Rentals Home
+
+## Remaining Rentals Screens
+
+- RNT-02 Create / Edit Contract Profile
+- RNT-03 Review Contract
+- RNT-04 Contract Saved and Share
+- RNT-05 Tenant Verification Request
+- RNT-06 Tenant Contract Review
+- RNT-07 Contract Details
+- RNT-08 Request Contract Termination
+- RNT-09 Review Contract Termination
+
+---
+
+## Current Rentals Workflow
+
+~~~text
+Rentals Home
+    |
+    +-- Create Contract
+    |      |
+    |      +-- Review Contract
+    |             |
+    |             +-- Contract Saved and Share
+    |
+    +-- Submit Contract Code
+    |      |
+    |      +-- Landlord Tenant Verification
+    |             |
+    |             +-- Tenant Contract Review
+    |                    +-- Approve -> Contract Details
+    |                    +-- Return with Notes -> Reuse Create / Edit flow
+    |
+    +-- Existing Contract
+           |
+           +-- Contract Details
+                  |
+                  +-- Request Termination
+                         |
+                         +-- Other Party Review
+~~~
+
+Important current Rentals rules:
+
+- Contract Code submission creates a verification request only.
+- Contract details remain private until the landlord verifies the tenant account.
+- Flutter must not reveal rent, property details, schedule details, or landlord private details before verification.
+- Backend permissions and lifecycle state remain authoritative.
+- Payment frequency supports 1, 3, or 6 months.
+- Partial payment, overpayment, payment splitting, interest, penalties, and late fees are not supported.
+- Contract termination requires approval from the other party.
+- Duplicate significant submissions require client-side protection and backend idempotency.
+- Open business decisions must not be invented in Flutter behavior.
+
+---
+
+## Implemented RNT-01 Behavior
+
+- Provides the Rentals Home screen at `/rentals`.
+- Uses the shared DARRA application shell and bottom navigation.
+- Displays the Rentals hero and Add New Contract action.
+- Provides Contract Code entry for tenant-side linking requests.
+- Normalizes Contract Code casing without inventing the final backend code format.
+- Prevents empty Contract Code submission.
+- Prevents duplicate submission while a request is in progress.
+- Reuses the same `Idempotency-Key` when retrying the same unresolved retryable submission.
+- Displays privacy-safe Contract Code success feedback.
+- Does not display a protected contract preview before landlord verification.
+- Displays backend-ready total-contract and Needs Attention counts.
+- Displays Needs Attention items.
+- Displays My Rentals.
+- Supports All, Landlord, and Tenant filters.
+- Displays contract role, status, property, monthly rent, payment cycle, and contract period.
+- Displays a safe unlinked state when the other party is not yet verified.
+- Uses backend-ready contract permissions to decide whether a contract can be opened.
+- Navigates Tenant Verification actions to RNT-05.
+- Navigates Tenant Contract Review actions to RNT-06.
+- Navigates permitted contract cards to RNT-07.
+- Navigates Termination Review actions to RNT-09.
+- Does not fabricate a Returned With Notes edit route before that route is approved.
+- Does not fabricate Payment Issue navigation before the shared Wallet / Payments route is approved.
+- Supports loading, empty, retryable load error, Contract Code validation/error, success, and disabled-permission states.
+- Keeps all rental data simulated until NestJS integration.
+
+RNT-01 focused automated tests:
+
+- 11 / 11 passed.
+
+---
+
+## Previous Completed Work Group - Jam3ete
+
 - Group Name: Group 2 - Jam3ete Core Experience
-- Status: Jam3ete Screen Implementation Complete; API Integration Pending
-- Start Date: 2026-08-05
-- Latest Verified Date: 2026-08-09
+- Status: Screen Implementation Complete; API Integration Pending
 - Implemented Screens: 13 / 13
 - Jam3ete Implementation Progress: 100%
 
-## Implemented Screens
+Implemented Jam3ete screens:
 
 - ASC-01 Jam3ete Home
 - ASC-02 Public Jam3ete
@@ -157,46 +260,7 @@ They must not be implemented unless a new approved decision is added to the Deci
 - ASC-12 Invite Members
 - ASC-13 Association Invitations
 
-## Remaining Screen
-
-- None in the approved Jam3ete 13-screen mobile scope.
-
----
-
-## Current Jam3ete Workflow
-
-~~~text
-Jam3ete Home
-    |
-    +-- Public Jam3ete
-    +-- Join by Code
-    +-- Create Jam3ete
-    +-- Association Invitations
-    +-- Existing Jam3ete
-            |
-      Jam3ete Details
-            |
-      Jam3ete Management
-            +-- Members & Shares
-            +-- Receiving Schedule
-            +-- Join Requests
-            +-- Invite Members
-            +-- Jam3ete Details
-
-Owner-side invitation flow
-    |
-ASC-12 Invite Members
-    |
-Pending invitation sent
-    |
-Member-side invitation flow
-    |
-ASC-13 Association Invitations
-    +-- Accept -> membership + requested shares
-    |             -> no automatic receiving turn
-    +-- Decline -> no capacity change
-~~~
-
+Jam3ete remains API Pending until NestJS integration.
 
 ---
 
@@ -446,23 +510,61 @@ Approved member-side backend endpoints:
 - Decline without capacity modification.
 - Processed-invitation conflict handling.
 
+## Rentals Home
+
+- `GET /api/rentals/contracts/me`
+- `POST /api/rentals/contracts/link-requests/by-code`
+- Authenticated-user context.
+- Backend-authoritative summary counts.
+- Backend-authoritative contract permissions.
+- Backend-authoritative Needs Attention items.
+- Contract Code normalization and validation on the backend.
+- `Idempotency-Key` support for Contract Code submissions.
+- Duplicate-link-request protection.
+- Privacy-safe response before landlord verification.
+- No protected contract details in Contract Code submission success or error responses.
+- Stable authentication, invalid-code, unavailable-code, duplicate-request, rate-limit, network, and server failure handling.
+
+Additional RNT-02 through RNT-09 backend contracts are documented in `05_API_CONTRACTS.md` and remain implementation pending.
+
 The current Flutter implementation uses temporary Riverpod providers and mock responses until NestJS integration is completed.
 
 ---
 
 # 8. Verification
 
-Latest verification on 2026-08-09:
+Latest verification on 2026-08-10:
 
 - `flutter analyze`: No issues found.
 - ASC-11 Join Requests tests: 9 / 9 passed.
 - ASC-12 Invite Members tests: 9 / 9 passed.
 - ASC-13 Association Invitations tests: 11 / 11 passed.
 - ASC-01 focused regression tests after invitation synchronization: 2 / 2 passed.
-- Complete Flutter test suite: 101 / 101 passed.
-- No Android Emulator verification has been performed for the final complete Jam3ete group yet.
+- RNT-01 Rentals Home focused tests: 11 / 11 passed.
+- Complete Flutter test suite: 112 / 112 passed.
+- RNT-01 routing to RNT-05, RNT-06, RNT-07, and RNT-09 is covered by automated tests.
+- Contract Code duplicate-submit protection is covered by automated tests.
+- Contract Code retry idempotency-key reuse is covered by automated tests.
+- Final release APK / physical Android device runtime verification remains pending.
+- Real NestJS API integration remains pending.
 
----
+Latest verified commands:
+
+~~~text
+flutter test
+00:28 +112: All tests passed!
+
+flutter analyze
+Analyzing mobile_app...
+No issues found! (ran in 3.4s)
+~~~
+
+RNT-01 focused verification:
+
+~~~text
+flutter test ".\test\rentals_home_screen_test.dart"
+00:04 +11: All tests passed!
+~~~
 
 # 9. Deferred Authentication Screens
 
@@ -475,17 +577,33 @@ These screens remain deferred until the authentication backend and account-recov
 
 # 10. Next Screen
 
-## No Remaining Jam3ete Screen
+## RNT-02 - Create / Edit Contract Profile
 
-ASC-13 Association Invitations is implemented.
+RNT-01 Rentals Home is implemented.
 
-The approved Jam3ete screen group is now:
+Current Rentals group:
 
-- Implemented: 13 / 13
-- Screen implementation progress: 100%
-- API integration: Pending
-- Final Android Emulator verification: Pending
+- Implemented: 1 / 9
+- Rentals screen implementation progress: 11.1%
+- RNT-01 API integration: Pending
+- Full Flutter regression suite: 112 / 112 passed
+- Flutter analysis: No issues found
+- Final release APK / physical-device runtime verification: Pending
 
-The immediate next checkpoint is documentation synchronization, focused Git commit, and one complete Jam3ete Android Emulator verification.
+Next active screen:
 
-After that checkpoint, work may proceed to the next approved mobile group or backend foundation phase.
+**RNT-02 Create / Edit Contract Profile**
+
+Before implementation:
+
+- Review the approved RNT-02 Screen Details.
+- Review the supplied RNT-02 design.
+- Confirm Create versus Edit behavior.
+- Confirm draft-state ownership.
+- Confirm field validation boundaries.
+- Confirm transition to RNT-03 Review Contract.
+- Confirm how Returned With Notes reuses RNT-02 without inventing an unapproved route.
+- Preserve unresolved backend decisions as unresolved.
+- Keep contract lifecycle, authorization, calculations, and final validation backend-authoritative.
+
+RNT-02 implementation begins only after the documented RNT-01 source-control checkpoint is finalized.

@@ -1,12 +1,13 @@
-﻿# DARRA Project Status
+# DARRA Project Status
 
-- Last Updated: 2026-08-10 14:41 +03:00
+- Last Updated: 2026-08-10 22:03 +03:00
 - Project Location: D:\Development\Projects\darra
 - Current Branch: main
-- Overall Status: Jam3ete mobile implementation complete; DARRA mobile branding foundation implemented; Rentals preparation ready
-- Current Mobile Tests: 101 / 101 passed
+- Overall Status: Jam3ete mobile implementation complete; DARRA mobile branding foundation implemented; Rentals implementation active with RNT-01 complete
+- Current Mobile Tests: 112 / 112 passed
 - Flutter Analysis: No issues found
 - Current Jam3ete Progress: 13 / 13 screens implemented (100%)
+- Current Rentals Progress: 1 / 9 screens implemented (11.1%)
 - Jam3ete Runtime QA: Pending final APK / physical Android device verification
 - Current Backend Connection: Mock / API Pending
 
@@ -14,7 +15,7 @@
 
 ## 1. Current Phase
 
-Mobile Branding Foundation Finalization / Rentals Preparation
+Rentals Mobile Module Implementation
 
 The approved Jam3ete mobile screen implementation is complete.
 
@@ -26,14 +27,18 @@ Implemented:
 - Animated Flutter splash experience for MOB-01
 - Updated splash regression test
 - Complete Flutter regression verification
+- RNT-01 Rentals Home implementation
+- Rentals routing foundation for RNT-02 through RNT-09
 
 Current checkpoint:
 
 - Jam3ete screen implementation: 13 / 13
 - Jam3ete implementation progress: 100%
-- Mobile implemented screens: 18 / 39
-- Overall core implemented screens: 18 / 46
-- Full Flutter regression suite: 101 / 101 passed
+- Rentals implemented screens: 1 / 9
+- Rentals implementation progress: 11.1%
+- Mobile implemented screens: 19 / 39
+- Overall core implemented screens: 19 / 46
+- Full Flutter regression suite: 112 / 112 passed
 - Flutter static analysis: No issues found
 - Android launcher icon generation: Complete
 - Android native splash generation: Complete
@@ -50,21 +55,28 @@ Real NestJS API integration is not part of the current Flutter UI implementation
 
 ## 2. Current Objective
 
-Finalize the DARRA mobile branding source-control checkpoint, then begin the Rentals mobile module without reopening completed Jam3ete scope unless a defect is discovered.
+Finalize the RNT-01 Rentals Home source-control checkpoint, then begin RNT-02 Create / Edit Contract Profile without reopening completed Jam3ete scope unless a defect is discovered.
 
 Approved sequence:
 
-1. Finalize DARRA branding documentation.
-2. Review the final branding Git diff.
-3. Create a focused branding Git commit.
-4. Confirm the working tree is clean.
-5. Begin the Rentals mobile screen group.
-6. Continue running Flutter analysis and regression tests after shared-navigation, theme, router, or shell changes.
-7. Build a release APK when runtime QA time is available.
-8. Perform the final Jam3ete runtime test on a physical Android device.
-9. Record and fix any runtime-only Jam3ete issue discovered during APK verification.
+1. Record RNT-01 implementation and verification in project documentation.
+2. Review the complete RNT-01 Git diff.
+3. Run `git diff --check`.
+4. Finalize the focused RNT-01 source-control checkpoint.
+5. Confirm the working tree is clean.
+6. Begin RNT-02 Create / Edit Contract Profile.
+7. Continue running Flutter analysis and regression tests after shared-navigation, theme, router, shell, or Rentals-state changes.
+8. Build a release APK when runtime QA time is available.
+9. Perform final runtime verification on a physical Android device.
+10. Record and fix any runtime-only issue discovered during APK verification.
 
-The final Jam3ete APK test remains required before the Jam3ete module receives final runtime QA approval.
+Jam3ete runtime QA remains deferred until release-APK verification on a physical Android device.
+
+This deferred runtime verification does not block continued Rentals development.
+
+Screens using temporary mock providers remain API Pending until NestJS integration is completed.
+
+Real NestJS API integration is not part of the current Flutter UI implementation checkpoint.
 
 ## 3. Project Governance
 
@@ -184,6 +196,16 @@ ASC-11 / ASC-12 commit:
 ASC-13 implementation and documentation are committed in:
 
 `a1bee7e feat: complete ASC-13 association invitations`
+
+DARRA mobile branding foundation is committed in:
+
+`0f9af0d feat: complete DARRA mobile branding foundation`
+
+Rentals routing and API foundation is committed in:
+
+`a765f91 feat: establish Rentals routing and API foundation`
+
+RNT-01 implementation is verified and included in the current source-control checkpoint.
 Do not use destructive Git cleanup commands such as:
 
 `git clean -fd`
@@ -221,14 +243,31 @@ Temporarily deferred:
 - ASC-12 Invite Members
 - ASC-13 Association Invitations
 
+### Implemented Rentals Screens
+
+- RNT-01 Rentals Home
+
+Pending Rentals screens:
+
+- RNT-02 Create / Edit Contract Profile
+- RNT-03 Review Contract
+- RNT-04 Contract Saved and Share
+- RNT-05 Tenant Verification Request
+- RNT-06 Tenant Contract Review
+- RNT-07 Contract Details
+- RNT-08 Request Contract Termination
+- RNT-09 Review Contract Termination
+
 ### Progress
 
 - Implemented Jam3ete screens: 13 / 13
 - Jam3ete implementation progress: 100%
-- Implemented mobile screens: 18 / 39
-- Mobile implementation progress: 46.2%
-- Implemented core screens: 18 / 46
-- Overall core implementation progress: 39.1%
+- Implemented Rentals screens: 1 / 9
+- Rentals implementation progress: 11.1%
+- Implemented mobile screens: 19 / 39
+- Mobile implementation progress: 48.7%
+- Implemented core screens: 19 / 46
+- Overall core implementation progress: 41.3%
 
 Screens using temporary mock providers remain API Pending until NestJS integration is completed.
 
@@ -286,6 +325,49 @@ ASC-12 sends and manages owner-side invitations.
 ASC-13 handles the invited user's response.
 
 ASC-10 remains responsible for receiving-turn assignment after a successful acceptance.
+
+## 7A. Rentals Workflow Status
+
+Approved Rentals flow:
+
+~~~text
+Rentals Home
+    |
+    +-- Create Contract
+    |      |
+    |      +-- Review Contract
+    |             |
+    |             +-- Contract Saved and Share
+    |
+    +-- Submit Contract Code
+    |      |
+    |      +-- Landlord Tenant Verification
+    |             |
+    |             +-- Tenant Contract Review
+    |                    +-- Approve -> Contract Details
+    |                    +-- Return with Notes -> Reuse Create / Edit flow
+    |
+    +-- Existing Contract
+           |
+           +-- Contract Details
+                  |
+                  +-- Request Termination
+                         |
+                         +-- Other Party Review
+~~~
+
+Important Rentals rules:
+
+- Contract Code submission does not reveal protected contract details.
+- The landlord verifies the tenant account before the tenant can review contract details.
+- Tenant approval or return-with-notes is authoritative through the backend.
+- Payment frequency supports 1, 3, or 6 months.
+- Partial payment, overpayment, payment splitting, interest, penalties, and late fees are not supported.
+- Contract termination requires approval from the other party.
+- A termination request alone does not terminate the contract.
+- Backend-calculated permissions and lifecycle status remain authoritative.
+- Significant mutations require duplicate-submission protection and backend idempotency.
+- Open business decisions must not be invented in Flutter behavior.
 
 ## 8. Implemented Jam3ete Management Capabilities
 
@@ -558,9 +640,72 @@ Receiving turns remain unassigned until the Jam3ete owner configures them throug
 
 ASC-13 focused tests: 11 / 11 passed.
 
+## 12B. RNT-01 - Rentals Home
+
+Route:
+
+`/rentals`
+
+Status:
+
+Implemented and automated tests passed.
+
+Implemented:
+
+- Rentals hero and Create Contract action.
+- Contract Code entry.
+- Contract Code normalization without client-side invention of the final code format.
+- Contract Code submission state.
+- Duplicate-submit protection.
+- Idempotency-Key reuse for unresolved retryable submissions.
+- Privacy-safe Contract Code success response.
+- No protected contract preview before landlord verification.
+- Rental summary counts.
+- Needs Attention list.
+- My Rentals list.
+- All / Landlord / Tenant filters.
+- Contract role display.
+- Contract status display.
+- Other-party display with safe unlinked state.
+- Monthly rent display.
+- Payment-frequency display.
+- Start and end dates.
+- Backend-authoritative permissions.
+- Loading state.
+- Empty state.
+- Network / unavailable error state.
+- Contract Code validation and conflict feedback.
+- Navigation to RNT-05 Tenant Verification.
+- Navigation to RNT-06 Tenant Contract Review.
+- Navigation to RNT-07 Contract Details.
+- Navigation to RNT-09 Review Contract Termination.
+- Safe non-navigation for unresolved Returned With Notes edit routing.
+- Safe non-navigation for Payment Issue until the shared Wallet / Payments route is approved.
+- Training-mode notice.
+- English-only UI.
+
+RNT-01 backend-ready endpoints:
+
+- `GET /api/rentals/contracts/me`
+- `POST /api/rentals/contracts/link-requests/by-code`
+
+Important privacy rule:
+
+Submitting a Contract Code creates a landlord-verification request only.
+
+Flutter must not reveal contract terms, rent, property details, schedule details, or landlord private details before the landlord verifies the tenant account.
+
+Important idempotency rule:
+
+Retrying the same unresolved intentional Contract Code submission reuses the same `Idempotency-Key`.
+
+The backend remains responsible for authoritative duplicate protection and final mutation consistency.
+
+RNT-01 focused tests: 11 / 11 passed.
+
 ## 13. Current Flutter Data Architecture
 
-The current Jam3ete implementation uses temporary Riverpod providers and simulated backend-ready stores.
+The current Jam3ete and Rentals implementations use temporary Riverpod providers and simulated backend-ready stores.
 
 The mock architecture exists only to:
 
@@ -658,11 +803,29 @@ Acceptance must:
 
 Decline must not change Jam3ete share capacity.
 
+### Rentals Home
+
+- `GET /api/rentals/contracts/me`
+- `POST /api/rentals/contracts/link-requests/by-code`
+
+The Rentals Home response includes backend-authoritative summary counts, permissions, Needs Attention items, and contract summaries.
+
+Contract Code submission:
+
+- Uses authenticated-user context.
+- Does not submit a tenant user ID from Flutter.
+- Uses an `Idempotency-Key`.
+- Must not reveal protected contract details before landlord verification.
+- Must protect against duplicate requests.
+- Leaves unresolved Contract Code expiry, regeneration, maximum-attempt, and concurrent-different-user policies to the backend contract.
+
+Additional RNT-02 through RNT-09 endpoints are documented in `05_API_CONTRACTS.md` and remain backend implementation pending.
+
 ## 15. Quality Verification
 
 Latest verified date:
 
-2026-08-09
+2026-08-10
 
 Current results:
 
@@ -671,29 +834,30 @@ Current results:
 - ASC-12 Invite Members tests: 9 / 9 passed.
 - ASC-13 Association Invitations tests: 11 / 11 passed.
 - ASC-01 focused regression tests after invitation synchronization update: 2 / 2 passed.
-- Complete Flutter regression suite: 101 / 101 passed.
+- RNT-01 Rentals Home focused tests: 11 / 11 passed.
+- Complete Flutter regression suite: 112 / 112 passed.
 
 Latest commands:
 
 ~~~text
 flutter test
-00:39 +101: All tests passed!
+00:28 +112: All tests passed!
 
 flutter analyze
 Analyzing mobile_app...
-No issues found! (ran in 2.9s)
+No issues found! (ran in 3.4s)
 ~~~
 
-ASC-13 focused verification:
+RNT-01 focused verification:
 
 ~~~text
-flutter test ".\test\association_invitations_screen_test.dart"
-00:06 +11: All tests passed!
+flutter test ".\test\rentals_home_screen_test.dart"
+00:04 +11: All tests passed!
 ~~~
 
 The current implemented Flutter code has no known failing automated test.
 
-Final release APK / physical Android device runtime verification for the complete Jam3ete module remains pending.
+Final release APK / physical Android device runtime verification remains pending.
 
 ## 16. Backend Tools Status
 
@@ -713,19 +877,19 @@ Approved architecture:
 
 ~~~text
 Flutter Mobile
-      �
-      � REST / JSON
+      ?
+      ? REST / JSON
       ?
 NestJS Backend
-      �
+      ?
       ?
 Prisma ORM
-      �
+      ?
       ?
 PostgreSQL
 
 Next.js Administration Portal
-      �
+      ?
       +---- REST / JSON ----> NestJS Backend
 ~~~
 
@@ -736,54 +900,55 @@ Client applications never communicate directly with PostgreSQL.
 ## 17. Current Blockers
 
 No active technical blocker.
-ASC-13 implementation, automated testing, documentation, and focused Git commit are complete.
+
+Jam3ete implementation remains complete at 13 / 13 screens.
+
+RNT-01 Rentals Home implementation, routing, static analysis, focused automated testing, and full regression verification are complete.
 
 The complete Flutter regression suite is green:
 
-- Full Flutter tests: 101 / 101 passed.
+- Full Flutter tests: 112 / 112 passed.
 - Flutter static analysis: No issues found.
 
-The DARRA mobile branding foundation is now implemented:
-
-- Android launcher icon generated from the official DARRA icon asset.
-- Android native splash screen generated.
-- MOB-01 upgraded from the temporary static splash to the animated Flutter splash experience.
-- Splash regression testing updated and passed.
-
-Final visual runtime QA for the launcher icon, native splash, animated splash, and complete Jam3ete module remains pending on a physical Android device using a release APK.
+Final visual runtime QA for the launcher icon, native splash, animated splash, Jam3ete module, and current Rentals implementation remains pending on a physical Android device using a release APK.
 
 This runtime QA is intentionally deferred and does not block continued Flutter development.
 
-The next active development phase is the Rentals mobile module.
-
-Jam3ete remains closed for new implementation work unless a defect is discovered during regression testing or final APK runtime QA.
+The next active implementation screen is RNT-02 Create / Edit Contract Profile.
 
 Real NestJS API integration remains pending and will be handled in the backend integration phase.
 
 iOS compilation and simulator testing require macOS with Xcode and are not part of the current Windows development environment.
+
 ## 18. Next Development Phase
 
-### Rentals Mobile Module
+### Continue Rentals Mobile Module
 
-The approved Jam3ete mobile screen implementation is complete.
+Current Rentals status:
 
-Current Jam3ete status:
-
-- 13 / 13 approved screens implemented.
-- Jam3ete screen implementation: 100%.
-- Full Flutter regression suite: 101 / 101 passed.
+- RNT-01 Rentals Home: Implemented.
+- Rentals implemented screens: 1 / 9.
+- Rentals implementation progress: 11.1%.
+- RNT-01 focused tests: 11 / 11 passed.
+- Full Flutter regression suite: 112 / 112 passed.
 - Flutter static analysis: No issues found.
-- ASC-13 implementation and focused Git commit: Complete.
-- Final release APK / physical Android device runtime QA: Pending.
 - Real NestJS API integration: Pending.
+- Runtime APK / physical-device verification: Pending.
 
-The deferred Jam3ete runtime QA does not block continued Flutter development.
+The next active Rentals screen is:
 
-The next active development module is:
+**RNT-02 Create / Edit Contract Profile**
 
-**Rentals**
+Before implementing RNT-02:
 
-Before implementing the first Rentals screen, the Rentals screen scope, business workflow, navigation, shared components, mock-data architecture, and backend-ready boundaries must be reviewed against the approved project documentation.
+- Review its approved Screen Details.
+- Review the supplied design.
+- Confirm create-versus-edit behavior.
+- Confirm draft model and validation boundaries.
+- Confirm transition to RNT-03 Review Contract.
+- Confirm which returned-with-notes state reuses RNT-02.
+- Preserve unresolved business decisions as unresolved.
+- Keep backend calculations and lifecycle authority outside Flutter.
 
 Jam3ete should not be reopened for new scope while Rentals development is in progress unless:
 
@@ -792,41 +957,38 @@ Jam3ete should not be reopened for new scope while Rentals development is in pro
 - A defect is discovered during final APK / physical-device runtime QA.
 
 Shared changes to the router, application shell, navigation, theme, or common widgets must continue to be followed by Flutter analysis and regression testing.
+
 ## 19. Current Documentation Checkpoint
 
-The Jam3ete implementation documentation has been synchronized through ASC-13.
+The Jam3ete implementation documentation remains synchronized through ASC-13.
+
+The DARRA mobile branding foundation and Rentals routing/API foundation are committed.
+
+The current implementation checkpoint is RNT-01 Rentals Home.
 
 Current documented state:
 
 - ASC-01 through ASC-13 are implemented.
 - Jam3ete mobile screen implementation is 13 / 13 (100%).
-- ASC-13 implementation and documentation are committed.
-- Full Flutter regression suite is 101 / 101 passed.
+- RNT-01 Rentals Home is implemented.
+- Rentals mobile screen implementation is 1 / 9 (11.1%).
+- Mobile implemented screens are 19 / 39 (48.7%).
+- Overall core implemented screens are 19 / 46 (41.3%).
+- RNT-01 focused tests are 11 / 11 passed.
+- Full Flutter regression suite is 112 / 112 passed.
 - Flutter static analysis reports no issues.
-- Jam3ete screens remain API Pending until real NestJS integration is completed.
-
-The DARRA mobile branding foundation has now been added to the current source-control checkpoint:
-
-- Android launcher icon generated from the official DARRA icon asset.
-- Android native splash screen generated.
-- MOB-01 upgraded to the animated Flutter splash experience.
-- Splash widget test updated for the animated behavior.
-- Branding changes passed Flutter analysis.
-- Complete Flutter regression suite remains green at 101 / 101.
-
-Final visual verification of the launcher icon, native splash, animated splash, and complete Jam3ete flow will be performed later using a release APK on a physical Android device.
-
-This deferred runtime QA does not block Rentals development.
+- Jam3ete and Rentals screens remain API Pending until real NestJS integration is completed.
 
 Current documentation objective:
 
-1. Record the DARRA branding foundation changes.
-2. Review the final Git diff.
-3. Run `git diff --check`.
-4. Create a focused branding Git commit.
-5. Confirm the working tree is clean.
-6. Begin the Rentals mobile module.
-7. Perform the deferred Jam3ete APK / physical-device runtime QA when appropriate.
+1. Record RNT-01 implementation and verification.
+2. Update the Screen Tracker and Changelog.
+3. Review the final RNT-01 Git diff.
+4. Run `git diff --check`.
+5. Finalize the focused RNT-01 source-control checkpoint.
+6. Confirm the working tree is clean.
+7. Begin RNT-02 Create / Edit Contract Profile.
+8. Perform deferred APK / physical-device runtime QA when appropriate.
 
 ## 20. Working Rule
 
@@ -865,11 +1027,11 @@ NestJS remains the authoritative business layer when backend integration begins.
 
 ### Milestone
 
-ASC-13 Association Invitations + Complete Jam3ete Mobile Screen Implementation
+RNT-01 Rentals Home
 
 ### Verified Date
 
-2026-08-09
+2026-08-10
 
 ### Status
 
@@ -877,38 +1039,44 @@ Implementation Completed and Automated Tests Passed
 
 ### Verification
 
-- ASC-13 implementation complete.
-- ASC-13 tests: 11 / 11 passed.
-- ASC-01 focused regression tests: 2 / 2 passed.
-- Full Flutter regression suite: 101 / 101 passed.
+- RNT-01 domain models complete.
+- Rentals mock catalog complete.
+- Rental Home read provider complete.
+- Contract Code mutation provider complete.
+- Contract Code privacy behavior implemented.
+- Duplicate-submit protection implemented.
+- Retry idempotency-key reuse implemented.
+- Rentals Home widgets complete.
+- RNT-01 screen complete.
+- `/rentals` route integrated.
+- RNT-02 through RNT-09 approved route placeholders registered.
+- RNT-05 navigation verified.
+- RNT-06 navigation verified.
+- RNT-07 navigation verified.
+- RNT-09 navigation verified.
+- Unresolved Returned With Notes edit route is not fabricated.
+- Payment Issue navigation remains intentionally unresolved until the shared Wallet / Payments scope is approved.
+- RNT-01 tests: 11 / 11 passed.
+- Full Flutter regression suite: 112 / 112 passed.
 - Flutter analysis: No issues found.
-- ASC-13 route integrated.
-- Pending and History invitation states implemented.
-- Acceptance-time capacity validation implemented.
-- Successful acceptance creates simulated membership and assigns the requested shares.
-- Successful acceptance does not automatically assign receiving turns.
-- Decline preserves Jam3ete share capacity.
-- Expired and already-member states are handled defensively.
-- Jam3ete Home invitation state is synchronized.
-- ASC-03 relationship state is synchronized.
-- Approved ASC-13 member-side API contracts are documented.
-- Android Emulator final Jam3ete verification remains pending.
-- NestJS backend implementation remains pending.
-
-All 13 approved Jam3ete mobile screens are now implemented.
+- Real NestJS backend implementation remains pending.
+- Release APK / physical Android device runtime verification remains pending.
 
 ## 22. Current Screen Checkpoint
 
-- Current Completed Implementation Screen: ASC-13 Association Invitations
-- Next Jam3ete Screen: None
+- Current Completed Implementation Screen: RNT-01 Rentals Home
+- Next Rentals Screen: RNT-02 Create / Edit Contract Profile
 - Jam3ete Implemented Screens: 13 / 13
 - Jam3ete Screen Implementation: 100%
-- Mobile Implemented Screens: 18 / 39
-- Mobile Implementation: 46.2%
-- Total Core Implemented Screens: 18 / 46
-- Total Core Implementation: 39.1%
-- Full Flutter Tests: 101 / 101 passed
+- Rentals Implemented Screens: 1 / 9
+- Rentals Screen Implementation: 11.1%
+- Mobile Implemented Screens: 19 / 39
+- Mobile Implementation: 48.7%
+- Total Core Implemented Screens: 19 / 46
+- Total Core Implementation: 41.3%
+- RNT-01 Focused Tests: 11 / 11 passed
+- Full Flutter Tests: 112 / 112 passed
 - Flutter Analysis: No issues found
 - Current Backend Connection: Mock / API Pending
-- Android Emulator Final Jam3ete Verification: Pending
+- Physical Android Runtime Verification: Pending
 - Current Technical Blocker: None
