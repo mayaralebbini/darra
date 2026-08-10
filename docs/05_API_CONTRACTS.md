@@ -1,6 +1,6 @@
 # DARRA API Contracts
 
-- Last Updated: 2026-08-09
+- Last Updated: 2026-08-10
 - Status: Draft Contracts Approved for Current Mobile Scope
 - Backend: NestJS REST API
 - Consumers:
@@ -2849,7 +2849,1306 @@ Current Flutter received-invitation data and actions remain simulated until thes
 
 ## 6.4 Rentals
 
-Status: Not defined yet.
+Status: Draft contracts approved for the current RNT-01 through RNT-09 mobile scope. Backend implementation is pending.
+
+The Rentals module manages a closed rental relationship between a known landlord and a known tenant.
+
+It is not a public property marketplace, legal e-signature platform, real payment system, or production property-management product.
+
+All contracts, properties, schedules, payments, deductions, balances, and transactions are simulated training data.
+
+### Rentals Contract Principles
+
+- A valid JWT Bearer token is required for every Rentals endpoint in this section.
+- The authenticated user identity is authoritative; Flutter must not submit a landlord user ID for contract creation.
+- Landlord and tenant are contextual contract roles, not global account roles.
+- Only a contract landlord or linked tenant may access protected contract details.
+- A tenant must not see contract details merely by knowing or entering a Contract Code.
+- Contract Code entry creates a tenant-link verification request only.
+- The landlord must approve the username/account that used the Contract Code before the tenant can review the contract.
+- Landlord creation/save does not mean tenant approval.
+- Tenant approval is the final agreement action in the current approved mobile workflow.
+- A tenant may return the contract with notes; the landlord then edits and resubmits the latest revision.
+- Rental payment frequency supports only 1, 3, or 6 months.
+- Scheduled payment amount equals monthly rent multiplied by the payment-frequency month count.
+- The latest-payments area contains the latest six payment records, newest first. It does not mean the latest six calendar months.
+- Partial payment, overpayment, payment splitting, interest, penalties, and late fees are not supported.
+- Either linked party may request termination when the current contract state permits it.
+- A termination request does not end the contract by itself.
+- The other party must approve termination before the contract becomes `TERMINATED`.
+- Contract, revision, payment, transaction, note, and termination history must remain available after termination.
+- Mutations must validate the latest persisted state.
+- Create, resubmit, approve, reject, return, link, and termination mutations require backend duplicate-submission protection.
+- Flutter-side disabled buttons are defensive UX only and do not replace backend validation.
+
+### Supported Rental Contract Statuses
+
+The approved business baseline contains the following stable rental status values:
+
+- `DRAFT`
+- `WAITING_FOR_TENANT_VERIFICATION`
+- `TENANT_VERIFICATION_REJECTED`
+- `WAITING_FOR_TENANT_REVIEW`
+- `RETURNED_WITH_NOTES`
+- `APPROVED`
+- `READY_TO_START`
+- `ACTIVE`
+- `EXPIRED`
+- `TERMINATION_REQUESTED`
+- `TERMINATION_REJECTED`
+- `TERMINATED`
+- `CANCELLED`
+
+Flutter displays backend-provided statuses and must not create authoritative lifecycle transitions locally.
+
+The existence of a status value does not resolve an open lifecycle decision. In particular, automatic `APPROVED -> READY_TO_START -> ACTIVE`, expiry/renewal behavior, and pre-agreement cancellation behavior remain outside the current approved transition contract until formally decided.
+
+### Supported Contextual Contract Roles
+
+- `LANDLORD`
+- `TENANT`
+
+The same authenticated account may be `LANDLORD` for one contract and `TENANT` for another.
+
+---
+
+### RNT-01 Rentals Home
+
+#### Read Current User Rentals
+
+```http
+GET /api/rentals/contracts/me
+```
+
+Returns the authenticated user's connected rental contracts, role-aware summaries, and actions requiring attention.
+
+##### Successful Response
+
+```json
+{
+  "success": true,
+  "code": "RENTAL_HOME_LOADED",
+  "message": "Rental contracts loaded successfully.",
+  "data": {
+    "summary": {
+      "totalContracts": 3,
+      "needsAttentionCount": 2
+    },
+    "permissions": {
+      "canCreateContract": true,
+      "canSubmitContractCode": true
+    },
+    "needsAttention": [
+      {
+        "type": "TENANT_VERIFICATION",
+        "contractId": "rental-contract-001",
+        "requestId": "rental-link-request-001",
+        "title": "Tenant verification required",
+        "createdAt": "2026-08-10T09:20:00Z"
+      },
+      {
+        "type": "TENANT_CONTRACT_REVIEW",
+        "contractId": "rental-contract-002",
+        "requestId": null,
+        "title": "Contract review required",
+        "createdAt": "2026-08-10T08:10:00Z"
+      }
+    ],
+    "contracts": [
+      {
+        "contractId": "rental-contract-001",
+        "displayId": "RNT-1001",
+        "contractName": "Apartment 12 Rental",
+        "role": "LANDLORD",
+        "status": "WAITING_FOR_TENANT_VERIFICATION",
+        "propertyName": "Al Yasmeen Apartment",
+        "otherParty": null,
+        "monthlyRent": 450,
+        "paymentFrequencyMonths": 1,
+        "startDate": "2026-09-01",
+        "endDate": "2027-08-31",
+        "permissions": {
+          "canOpen": true,
+          "canEdit": false,
+          "canReviewTenantVerification": true,
+          "canReviewContract": false,
+          "canRequestTermination": false,
+          "canReviewTermination": false
+        }
+      }
+    ]
+  }
+}
+```
+
+##### Supported Needs-Attention Types
+
+- `TENANT_VERIFICATION`
+- `TENANT_CONTRACT_REVIEW`
+- `RETURNED_WITH_NOTES`
+- `PAYMENT_ISSUE`
+- `TERMINATION_REQUEST`
+
+The backend determines whether an item currently requires attention.
+
+Flutter may group or sort the returned items for presentation, but it must not fabricate a protected action.
+
+##### Read Rules
+
+- Only contracts connected to the authenticated user may be returned.
+- `role` is calculated from the authenticated user and the contract relationship.
+- `otherParty` is relative to the authenticated user.
+- Before a tenant is successfully linked, the landlord contract summary may return `otherParty: null`.
+- A contract must not expose another user's protected details through a home summary.
+- Counts and permissions are backend authoritative.
+- Empty contract lists are valid and must return `200 OK` with empty arrays.
+
+##### Expected Errors
+
+| HTTP Status | Stable Code | Meaning |
+|---|---|---|
+| `401 Unauthorized` | `AUTHENTICATION_REQUIRED` | Session is missing or expired |
+| `403 Forbidden` | `RENTALS_ACCESS_FORBIDDEN` | Account cannot access Rentals |
+| `503 Service Unavailable` | `RENTAL_HOME_UNAVAILABLE` | Temporary Rentals read failure |
+| `500 Internal Server Error` | Stable server code | Unexpected backend failure |
+
+---
+
+#### Submit Contract Code
+
+```http
+POST /api/rentals/contracts/link-requests/by-code
+```
+
+Creates a tenant-link verification request for the authenticated user.
+
+Entering a valid Contract Code does **not** reveal contract details and does **not** immediately link the tenant.
+
+##### Request Headers
+
+```http
+Authorization: Bearer <access-token>
+Idempotency-Key: <unique-request-identifier>
+Content-Type: application/json
+```
+
+##### Request Body
+
+```json
+{
+  "code": "RNT9K2"
+}
+```
+
+##### Rules
+
+- The backend validates and normalizes the submitted code.
+- The backend identifies the requesting tenant candidate from the authenticated session.
+- Flutter must not submit a target tenant user ID.
+- A valid code creates a verification request for the contract landlord.
+- The tenant candidate must not receive contract terms, rent, property details, landlord private details, or schedule information in the response.
+- The Contract Code becomes unusable after the correct tenant is successfully linked.
+- Contract Code expiry, maximum attempts, cancellation, regeneration, and behavior for concurrent requests from different users remain open business decisions.
+- The open concurrent-request decision must not be silently resolved by the Flutter mock implementation.
+- Retrying the same network submission with the same idempotency key must not create a duplicate request.
+
+##### Successful Response
+
+```http
+201 Created
+```
+
+```json
+{
+  "success": true,
+  "code": "RENTAL_LINK_REQUEST_CREATED",
+  "message": "Your verification request was sent to the landlord.",
+  "data": {
+    "requestId": "rental-link-request-001",
+    "status": "PENDING",
+    "submittedAt": "2026-08-10T09:20:00Z"
+  }
+}
+```
+
+##### Expected Errors
+
+| HTTP Status | Stable Code | Meaning |
+|---|---|---|
+| `400 Bad Request` | `INVALID_CONTRACT_CODE` | Missing or invalid code format |
+| `401 Unauthorized` | `AUTHENTICATION_REQUIRED` | Session missing or expired |
+| `404 Not Found` | `CONTRACT_CODE_NOT_FOUND` | Code does not resolve to an eligible contract |
+| `409 Conflict` | `CONTRACT_CODE_UNAVAILABLE` | Code can no longer be used |
+| `409 Conflict` | `DUPLICATE_RENTAL_LINK_REQUEST` | Same effective request already exists |
+| `429 Too Many Requests` | `CONTRACT_CODE_RATE_LIMITED` | Request limit reached where configured |
+| `500 Internal Server Error` | Stable server code | Request creation failed |
+
+No error response may reveal protected contract details.
+
+---
+
+### RNT-02 / RNT-03 Create, Review, and Resubmit Contract
+
+RNT-02 maintains the editable Flutter draft.
+
+RNT-03 is the explicit review/submit boundary.
+
+The initial contract creation request must be sent only after the landlord reaches RNT-03 and confirms the reviewed draft.
+
+#### Create Rental Contract
+
+```http
+POST /api/rentals/contracts
+```
+
+##### Request Headers
+
+```http
+Authorization: Bearer <access-token>
+Idempotency-Key: <unique-request-identifier>
+Content-Type: application/json
+```
+
+##### Request Body
+
+```json
+{
+  "contractName": "Apartment 12 Rental",
+  "startDate": "2026-09-01",
+  "endDate": "2027-08-31",
+  "monthlyRent": 450,
+  "paymentFrequencyMonths": 1,
+  "description": "Training rental contract.",
+  "terms": "Rent follows the simulated schedule shown in DARRA.",
+  "notes": "",
+  "upfront": {
+    "received": true,
+    "amount": 900
+  },
+  "property": {
+    "name": "Al Yasmeen Apartment",
+    "type": "APARTMENT",
+    "governorate": "Amman",
+    "cityArea": "Khalda",
+    "detailedAddress": "Training address only",
+    "buildingNumber": "12",
+    "floorNumber": "3",
+    "unitNumber": "12",
+    "rooms": 3,
+    "bathrooms": 2,
+    "approximateAreaSqM": 130,
+    "furnished": false,
+    "description": "Synthetic property used for the training project."
+  }
+}
+```
+
+##### Creation Request Rules
+
+- The authenticated user becomes the landlord.
+- A landlord ID must not be accepted from Flutter.
+- A tenant ID must not be submitted during creation.
+- The tenant is linked later through the Contract Code workflow.
+- `contractName` is required.
+- `startDate` and `endDate` are required.
+- `endDate` must be after `startDate`.
+- `monthlyRent` must be greater than zero.
+- `paymentFrequencyMonths` must be exactly `1`, `3`, or `6`.
+- Scheduled payment amount is calculated by the backend as `monthlyRent * paymentFrequencyMonths`.
+- Property information is part of the contract snapshot and must be persisted consistently with the revision.
+- When `upfront.received` is `false`, `upfront.amount` must be `0` or omitted.
+- When `upfront.received` is `true`, `upfront.amount` must be greater than zero.
+- The backend calculates full months covered by an upfront amount.
+- The business treatment of a non-zero upfront remainder remains an open decision.
+- The current contract does not define how a non-zero remainder changes the first deduction or later schedule.
+- Flutter mock data and automated happy-path examples should use exact-multiple upfront amounts until that decision is approved.
+- Flutter calculations are preview-only. The backend returns the authoritative schedule.
+- No request field may enable partial rent payment, overpayment, penalties, interest, or late fees.
+- Contract Code and shareable application link are generated by the backend.
+- Flutter must not generate a Contract Code.
+
+##### Successful Response
+
+```http
+201 Created
+```
+
+```json
+{
+  "success": true,
+  "code": "RENTAL_CONTRACT_CREATED",
+  "message": "Contract saved successfully.",
+  "data": {
+    "contractId": "rental-contract-001",
+    "displayId": "RNT-1001",
+    "contractName": "Apartment 12 Rental",
+    "status": "DRAFT",
+    "revisionNumber": 1,
+    "monthlyRent": 450,
+    "paymentFrequencyMonths": 1,
+    "scheduledPaymentAmount": 450,
+    "startDate": "2026-09-01",
+    "endDate": "2027-08-31",
+    "upfront": {
+      "received": true,
+      "amount": 900,
+      "fullMonthsCovered": 2,
+      "remainderAmount": 0,
+      "firstDeductionDate": "2026-11-01"
+    },
+    "schedule": [
+      {
+        "sequence": 1,
+        "periodStart": "2026-11-01",
+        "periodEnd": "2026-11-30",
+        "scheduledDate": "2026-11-01",
+        "amount": 450,
+        "status": "SCHEDULED"
+      }
+    ],
+    "share": {
+      "appLink": "https://example.invalid/rentals/join",
+      "contractCode": "RNT9K2",
+      "codeAvailable": true
+    },
+    "createdAt": "2026-08-10T10:00:00Z"
+  }
+}
+```
+
+`example.invalid` above is documentation-only and is not a production link.
+
+##### RNT-04 Share Rules
+
+- RNT-04 uses the successful create response.
+- `share.contractCode` is visible only to the landlord.
+- `share.appLink` and `share.contractCode` may be copied/shared by the landlord.
+- Contract Code knowledge alone must never reveal the contract.
+- The mobile application must not expose a regenerate/cancel-code action until those open business decisions are approved.
+- If `codeAvailable` is `false`, Flutter must disable code-copy actions.
+- RNT-04 must not submit the create request again when reopened from local success state.
+
+##### Expected Creation Errors
+
+| HTTP Status | Stable Code | Meaning |
+|---|---|---|
+| `400 Bad Request` | `INVALID_RENTAL_CONTRACT` | Invalid request structure or values |
+| `401 Unauthorized` | `AUTHENTICATION_REQUIRED` | Session missing or expired |
+| `403 Forbidden` | `RENTAL_CONTRACT_CREATION_FORBIDDEN` | User cannot create a contract |
+| `409 Conflict` | `RENTAL_CONTRACT_CREATION_CONFLICT` | Duplicate or conflicting creation |
+| `422 Unprocessable Entity` | `RENTAL_CONTRACT_VALIDATION_FAILED` | Business validation failed |
+| `500 Internal Server Error` | Stable server code | Contract creation failed |
+
+##### Creation Transaction
+
+Initial contract creation should atomically persist:
+
+1. Rental contract record.
+2. Landlord relationship.
+3. Initial property/contract revision snapshot.
+4. Authoritative schedule.
+5. Upfront coverage values supported by the approved rule set.
+6. Contract Code and share state.
+7. Audit information.
+
+A failed creation must not leave a partially created contract, orphan schedule, or usable orphan Contract Code.
+
+---
+
+#### Resubmit Returned Contract
+
+```http
+PATCH /api/rentals/contracts/:contractId/resubmit
+```
+
+Used when the tenant returned the current contract with notes and the landlord has reviewed a corrected revision in RNT-03.
+
+##### Request Headers
+
+```http
+Authorization: Bearer <access-token>
+Idempotency-Key: <unique-request-identifier>
+Content-Type: application/json
+```
+
+##### Request Body
+
+The editable contract/property/payment fields follow the same shape as initial creation and include the landlord's latest known revision:
+
+```json
+{
+  "expectedRevisionNumber": 2,
+  "contractName": "Apartment 12 Rental",
+  "startDate": "2026-09-01",
+  "endDate": "2027-08-31",
+  "monthlyRent": 450,
+  "paymentFrequencyMonths": 1,
+  "description": "Updated training rental contract.",
+  "terms": "Updated simulated rental terms.",
+  "notes": "Updated after tenant feedback.",
+  "upfront": {
+    "received": true,
+    "amount": 900
+  },
+  "property": {
+    "name": "Al Yasmeen Apartment",
+    "type": "APARTMENT",
+    "governorate": "Amman",
+    "cityArea": "Khalda",
+    "detailedAddress": "Training address only",
+    "buildingNumber": "12",
+    "floorNumber": "3",
+    "unitNumber": "12",
+    "rooms": 3,
+    "bathrooms": 2,
+    "approximateAreaSqM": 130,
+    "furnished": false,
+    "description": "Synthetic property used for the training project."
+  }
+}
+```
+
+##### Resubmit Rules
+
+- Only the contract landlord may resubmit.
+- The contract must currently be eligible for landlord revision.
+- `expectedRevisionNumber` must match the latest persisted revision.
+- The backend recalculates the complete authoritative schedule.
+- A successful resubmit creates a new revision; prior revisions and tenant notes remain historical.
+- The contract returns to `WAITING_FOR_TENANT_REVIEW`.
+- The linked tenant is notified through the future Notifications contract.
+- Which material field changes require renewed tenant approval after other lifecycle stages remains an open business decision.
+- The current resubmit endpoint is for the approved `RETURNED_WITH_NOTES -> WAITING_FOR_TENANT_REVIEW` workflow only.
+
+##### Successful Response
+
+```json
+{
+  "success": true,
+  "code": "RENTAL_CONTRACT_RESUBMITTED",
+  "message": "Contract updated and sent to the tenant for review.",
+  "data": {
+    "contractId": "rental-contract-001",
+    "status": "WAITING_FOR_TENANT_REVIEW",
+    "revisionNumber": 3,
+    "scheduledPaymentAmount": 450,
+    "updatedAt": "2026-08-10T11:00:00Z"
+  }
+}
+```
+
+##### Expected Resubmit Errors
+
+| HTTP Status | Stable Code | Meaning |
+|---|---|---|
+| `400 Bad Request` | `INVALID_RENTAL_CONTRACT_REVISION` | Invalid revised data |
+| `401 Unauthorized` | `AUTHENTICATION_REQUIRED` | Session missing or expired |
+| `403 Forbidden` | `RENTAL_CONTRACT_RESUBMIT_FORBIDDEN` | User is not the authorized landlord |
+| `404 Not Found` | `RENTAL_CONTRACT_NOT_FOUND` | Contract does not exist |
+| `409 Conflict` | `RENTAL_REVISION_CONFLICT` | Submitted revision is stale |
+| `409 Conflict` | `RENTAL_CONTRACT_STATE_CONFLICT` | Contract is no longer eligible for resubmit |
+| `422 Unprocessable Entity` | `RENTAL_CONTRACT_VALIDATION_FAILED` | Revised business data failed validation |
+| `500 Internal Server Error` | Stable server code | Resubmit failed |
+
+---
+
+### RNT-05 Tenant Verification Request
+
+#### Read Tenant Verification Request
+
+```http
+GET /api/rentals/link-requests/:requestId
+```
+
+Returns a safe contract summary and the account identity that used the Contract Code.
+
+##### Successful Response
+
+```json
+{
+  "success": true,
+  "code": "RENTAL_LINK_REQUEST_LOADED",
+  "message": "Tenant verification request loaded successfully.",
+  "data": {
+    "requestId": "rental-link-request-001",
+    "contractId": "rental-contract-001",
+    "contractDisplayId": "RNT-1001",
+    "contractName": "Apartment 12 Rental",
+    "propertyName": "Al Yasmeen Apartment",
+    "requester": {
+      "userId": "user-tenant-001",
+      "username": "tenant.demo",
+      "fullName": "Demo Tenant",
+      "initials": "DT"
+    },
+    "status": "PENDING",
+    "requestedAt": "2026-08-10T09:20:00Z",
+    "permissions": {
+      "canApprove": true,
+      "canReject": true
+    }
+  }
+}
+```
+
+##### Rules
+
+- Only the contract landlord may read the verification request.
+- The response includes only identity information required for the landlord's verification decision.
+- The tenant candidate still has no contract visibility at this stage.
+- Processed requests remain read-only where historical access is allowed.
+
+---
+
+#### Approve Tenant Verification
+
+```http
+PATCH /api/rentals/link-requests/:requestId/approve
+```
+
+No request body is required.
+
+##### Approval Rules
+
+The backend must atomically:
+
+1. Authenticate and authorize the contract landlord.
+2. Load the latest request state.
+3. Verify the request is still `PENDING`.
+4. Verify the contract is still eligible for tenant linking.
+5. Link the approved requester as the contract tenant.
+6. Mark the verification request `APPROVED`.
+7. Make the Contract Code unusable for successful linking.
+8. Move the contract to `WAITING_FOR_TENANT_REVIEW`.
+9. Create audit information.
+10. Create/queue the future in-app notification state.
+
+##### Successful Response
+
+```json
+{
+  "success": true,
+  "code": "RENTAL_TENANT_VERIFIED",
+  "message": "Tenant verified successfully.",
+  "data": {
+    "requestId": "rental-link-request-001",
+    "contractId": "rental-contract-001",
+    "requestStatus": "APPROVED",
+    "contractStatus": "WAITING_FOR_TENANT_REVIEW",
+    "tenant": {
+      "userId": "user-tenant-001",
+      "username": "tenant.demo",
+      "fullName": "Demo Tenant"
+    }
+  }
+}
+```
+
+---
+
+#### Reject Tenant Verification
+
+```http
+PATCH /api/rentals/link-requests/:requestId/reject
+```
+
+##### Request Body
+
+```json
+{
+  "reason": "This is not the intended tenant account."
+}
+```
+
+`reason` is optional in the current mobile scope.
+
+##### Rejection Rules
+
+- Only the landlord may reject.
+- Only a current `PENDING` request may be rejected.
+- Rejection does not link the requester.
+- The requester must not gain contract visibility.
+- The decision is auditable.
+- Code reuse/regeneration behavior after rejection remains part of the unresolved Contract Code policy and must not be silently implemented.
+
+##### Successful Response
+
+```json
+{
+  "success": true,
+  "code": "RENTAL_TENANT_VERIFICATION_REJECTED",
+  "message": "Tenant verification request rejected.",
+  "data": {
+    "requestId": "rental-link-request-001",
+    "contractId": "rental-contract-001",
+    "requestStatus": "REJECTED",
+    "contractStatus": "TENANT_VERIFICATION_REJECTED"
+  }
+}
+```
+
+##### Expected Verification Mutation Errors
+
+| HTTP Status | Stable Code | Meaning |
+|---|---|---|
+| `401 Unauthorized` | `AUTHENTICATION_REQUIRED` | Session missing or expired |
+| `403 Forbidden` | `RENTAL_LINK_REQUEST_DECISION_FORBIDDEN` | User is not the contract landlord |
+| `404 Not Found` | `RENTAL_LINK_REQUEST_NOT_FOUND` | Request does not exist |
+| `409 Conflict` | `RENTAL_LINK_REQUEST_ALREADY_PROCESSED` | Request is no longer pending |
+| `409 Conflict` | `RENTAL_LINK_REQUEST_STATE_CONFLICT` | Latest contract state blocks the decision |
+| `500 Internal Server Error` | Stable server code | Decision failed |
+
+---
+
+### RNT-06 Tenant Contract Review
+
+#### Read Tenant Review
+
+```http
+GET /api/rentals/contracts/:contractId/review
+```
+
+Returns the latest complete contract revision to the successfully verified linked tenant.
+
+##### Successful Response
+
+```json
+{
+  "success": true,
+  "code": "RENTAL_CONTRACT_REVIEW_LOADED",
+  "message": "Contract review loaded successfully.",
+  "data": {
+    "contractId": "rental-contract-001",
+    "displayId": "RNT-1001",
+    "status": "WAITING_FOR_TENANT_REVIEW",
+    "revisionNumber": 2,
+    "landlord": {
+      "userId": "user-landlord-001",
+      "fullName": "Demo Landlord"
+    },
+    "property": {
+      "name": "Al Yasmeen Apartment",
+      "type": "APARTMENT",
+      "governorate": "Amman",
+      "cityArea": "Khalda"
+    },
+    "startDate": "2026-09-01",
+    "endDate": "2027-08-31",
+    "monthlyRent": 450,
+    "paymentFrequencyMonths": 1,
+    "scheduledPaymentAmount": 450,
+    "upfront": {
+      "received": true,
+      "amount": 900,
+      "fullMonthsCovered": 2,
+      "remainderAmount": 0,
+      "firstDeductionDate": "2026-11-01"
+    },
+    "terms": "Updated simulated rental terms.",
+    "notes": "Updated after tenant feedback.",
+    "schedule": [],
+    "revisionHistory": [],
+    "permissions": {
+      "canApprove": true,
+      "canReturnWithNotes": true
+    }
+  }
+}
+```
+
+##### Review Rules
+
+- Only the verified linked tenant may access the tenant-review endpoint.
+- The latest revision must be returned.
+- A tenant candidate whose username has not been approved must receive no contract data.
+- Previously processed reviews are read-only.
+- The response must expose the revision number used for the tenant's decision.
+- Flutter must refresh if the backend reports that the displayed revision is outdated.
+
+---
+
+#### Approve Contract
+
+```http
+PATCH /api/rentals/contracts/:contractId/approve
+```
+
+##### Request Body
+
+```json
+{
+  "revisionNumber": 2
+}
+```
+
+##### Approval Rules
+
+- Only the linked tenant may approve.
+- The submitted `revisionNumber` must equal the latest persisted reviewable revision.
+- The contract must still be `WAITING_FOR_TENANT_REVIEW`.
+- Approval is final tenant approval for the current approved workflow.
+- The backend updates the contract to `APPROVED`.
+- The backend must not automatically implement the unresolved start-date activation policy merely because approval succeeded.
+- Schedule/history/audit state must remain consistent.
+- Duplicate approval must not create a second decision.
+
+##### Successful Response
+
+```json
+{
+  "success": true,
+  "code": "RENTAL_CONTRACT_APPROVED",
+  "message": "Contract approved successfully.",
+  "data": {
+    "contractId": "rental-contract-001",
+    "status": "APPROVED",
+    "revisionNumber": 2,
+    "approvedAt": "2026-08-10T12:00:00Z"
+  }
+}
+```
+
+---
+
+#### Return Contract with Notes
+
+```http
+PATCH /api/rentals/contracts/:contractId/return
+```
+
+##### Request Body
+
+```json
+{
+  "revisionNumber": 2,
+  "notes": "Please correct the property floor information."
+}
+```
+
+##### Return Rules
+
+- Only the linked tenant may return the current review.
+- `notes` is required and must contain meaningful text within configured limits.
+- The submitted revision must still be the latest reviewable revision.
+- A successful return moves the contract to `RETURNED_WITH_NOTES`.
+- The landlord may then edit RNT-02 and resubmit through RNT-03.
+- The returned notes and revision remain in history.
+
+##### Successful Response
+
+```json
+{
+  "success": true,
+  "code": "RENTAL_CONTRACT_RETURNED",
+  "message": "Contract returned to the landlord with notes.",
+  "data": {
+    "contractId": "rental-contract-001",
+    "status": "RETURNED_WITH_NOTES",
+    "revisionNumber": 2,
+    "returnedAt": "2026-08-10T12:10:00Z"
+  }
+}
+```
+
+##### Expected Tenant Review Errors
+
+| HTTP Status | Stable Code | Meaning |
+|---|---|---|
+| `400 Bad Request` | `INVALID_RENTAL_REVIEW_DECISION` | Invalid decision data or notes |
+| `401 Unauthorized` | `AUTHENTICATION_REQUIRED` | Session missing or expired |
+| `403 Forbidden` | `RENTAL_REVIEW_FORBIDDEN` | User is not the verified linked tenant |
+| `404 Not Found` | `RENTAL_CONTRACT_NOT_FOUND` | Contract does not exist |
+| `409 Conflict` | `RENTAL_REVIEW_ALREADY_PROCESSED` | Review is no longer pending |
+| `409 Conflict` | `RENTAL_REVISION_CONFLICT` | Tenant is acting on an outdated revision |
+| `409 Conflict` | `RENTAL_CONTRACT_STATE_CONFLICT` | Latest contract state blocks the action |
+| `500 Internal Server Error` | Stable server code | Review action failed |
+
+---
+
+### RNT-07 Contract Details
+
+#### Read Contract Details
+
+```http
+GET /api/rentals/contracts/:contractId
+```
+
+Returns the complete authorized contract relationship and backend-calculated current actions.
+
+##### Successful Response
+
+```json
+{
+  "success": true,
+  "code": "RENTAL_CONTRACT_LOADED",
+  "message": "Contract details loaded successfully.",
+  "data": {
+    "contractId": "rental-contract-001",
+    "displayId": "RNT-1001",
+    "contractName": "Apartment 12 Rental",
+    "role": "LANDLORD",
+    "status": "ACTIVE",
+    "revisionNumber": 2,
+    "landlord": {
+      "userId": "user-landlord-001",
+      "fullName": "Demo Landlord"
+    },
+    "tenant": {
+      "userId": "user-tenant-001",
+      "fullName": "Demo Tenant"
+    },
+    "property": {},
+    "startDate": "2026-09-01",
+    "endDate": "2027-08-31",
+    "monthlyRent": 450,
+    "paymentFrequencyMonths": 1,
+    "scheduledPaymentAmount": 450,
+    "upfront": {},
+    "schedule": [],
+    "termination": null,
+    "permissions": {
+      "canEdit": false,
+      "canRequestTermination": true,
+      "canReviewTermination": false
+    }
+  }
+}
+```
+
+##### Detail Rules
+
+- Only the linked landlord or linked tenant may view protected contract details.
+- Pre-agreement contract responses may omit payment and termination sections when they are not applicable.
+- Backend-calculated permissions determine allowed actions.
+- `TERMINATION_REQUESTED` does not mean unilateral termination; the contract remains effective according to the approved current state until the other party approves.
+- Terminated and expired contracts are historical read-only records.
+- Historical records must not be deleted by termination.
+
+---
+
+#### Read Latest Rental Payments
+
+```http
+GET /api/rentals/contracts/:contractId/payments?limit=6
+```
+
+The initial mobile contract uses `limit=6`.
+
+##### Successful Response
+
+```json
+{
+  "success": true,
+  "code": "RENTAL_PAYMENTS_LOADED",
+  "message": "Rental payment records loaded successfully.",
+  "data": {
+    "contractId": "rental-contract-001",
+    "payments": [
+      {
+        "paymentId": "rental-payment-006",
+        "sequence": 6,
+        "periodStart": "2027-04-01",
+        "periodEnd": "2027-04-30",
+        "scheduledDate": "2027-04-01",
+        "amount": 450,
+        "status": "PAID",
+        "transactionId": "transaction-006"
+      }
+    ]
+  }
+}
+```
+
+##### Supported Rental Payment Statuses
+
+- `SCHEDULED`
+- `PROCESSING`
+- `PAID`
+- `FAILED`
+- `RETRYING`
+- `OVERDUE`
+
+##### Payment Rules
+
+- Results are sorted newest first.
+- The latest section represents six payment records, not six calendar months.
+- No payment item may expose a partial-payment or overpayment action.
+- No penalty, late-fee, or interest fields are part of the approved rental contract.
+- Payment/transaction detail contracts belong to the shared Wallet and Transactions module and remain separately pending.
+
+---
+
+#### Read Contract History
+
+```http
+GET /api/rentals/contracts/:contractId/history
+```
+
+Returns an auditable timeline of contract changes that the current user is authorized to see.
+
+History may include:
+
+- Contract creation.
+- Tenant-link request and landlord decision.
+- Tenant review approval or return.
+- Contract revisions/resubmissions.
+- Status changes.
+- Termination requests and decisions.
+- Simulated payment-status references where appropriate.
+
+A history endpoint must not reveal security-sensitive audit metadata or another user's unrelated activity.
+
+##### Common Contract Read Errors
+
+| HTTP Status | Stable Code | Meaning |
+|---|---|---|
+| `401 Unauthorized` | `AUTHENTICATION_REQUIRED` | Session missing or expired |
+| `403 Forbidden` | `RENTAL_CONTRACT_FORBIDDEN` | User is not an authorized contract party |
+| `404 Not Found` | `RENTAL_CONTRACT_NOT_FOUND` | Contract does not exist |
+| `503 Service Unavailable` | `RENTAL_CONTRACT_UNAVAILABLE` | Temporary read failure |
+| `500 Internal Server Error` | Stable server code | Unexpected backend failure |
+
+---
+
+### RNT-08 Request Contract Termination
+
+```http
+POST /api/rentals/contracts/:contractId/termination-requests
+```
+
+Creates a mutual-termination request.
+
+##### Request Headers
+
+```http
+Authorization: Bearer <access-token>
+Idempotency-Key: <unique-request-identifier>
+Content-Type: application/json
+```
+
+##### Request Body
+
+```json
+{
+  "reason": "The parties want to end the simulated rental relationship early."
+}
+```
+
+##### Rules
+
+- Only the linked landlord or linked tenant may request termination.
+- The contract must be in an eligible state.
+- `reason` is required and must contain meaningful text within configured limits.
+- Only one effective pending termination request may exist for the contract.
+- The requester cannot unilaterally terminate the contract.
+- Creating the request does not stop future scheduled payments.
+- The contract remains active/effective according to its current approved behavior while the request is pending.
+- The backend records requester identity, contextual role, reason, and timestamp.
+- Effective-date behavior is applied only after the other party approves according to the backend rule active at that time.
+
+##### Successful Response
+
+```http
+201 Created
+```
+
+```json
+{
+  "success": true,
+  "code": "RENTAL_TERMINATION_REQUEST_CREATED",
+  "message": "Termination request sent. The contract remains active pending the other party's decision.",
+  "data": {
+    "requestId": "rental-termination-001",
+    "contractId": "rental-contract-001",
+    "status": "PENDING",
+    "contractStatus": "TERMINATION_REQUESTED",
+    "requestedByRole": "LANDLORD",
+    "requestedAt": "2026-08-10T13:00:00Z"
+  }
+}
+```
+
+##### Expected Errors
+
+| HTTP Status | Stable Code | Meaning |
+|---|---|---|
+| `400 Bad Request` | `INVALID_TERMINATION_REQUEST` | Missing or invalid reason |
+| `401 Unauthorized` | `AUTHENTICATION_REQUIRED` | Session missing or expired |
+| `403 Forbidden` | `RENTAL_TERMINATION_REQUEST_FORBIDDEN` | User cannot request termination |
+| `404 Not Found` | `RENTAL_CONTRACT_NOT_FOUND` | Contract does not exist |
+| `409 Conflict` | `RENTAL_TERMINATION_ALREADY_PENDING` | Pending request already exists |
+| `409 Conflict` | `RENTAL_TERMINATION_STATE_CONFLICT` | Contract is not currently eligible |
+| `500 Internal Server Error` | Stable server code | Request creation failed |
+
+---
+
+### RNT-09 Review Contract Termination
+
+#### Read Current Termination Request
+
+```http
+GET /api/rentals/contracts/:contractId/termination-request
+```
+
+Returns the current or latest termination request visible to an authorized contract party.
+
+##### Successful Response
+
+```json
+{
+  "success": true,
+  "code": "RENTAL_TERMINATION_REQUEST_LOADED",
+  "message": "Termination request loaded successfully.",
+  "data": {
+    "requestId": "rental-termination-001",
+    "contractId": "rental-contract-001",
+    "status": "PENDING",
+    "requester": {
+      "userId": "user-landlord-001",
+      "role": "LANDLORD",
+      "fullName": "Demo Landlord"
+    },
+    "reason": "The parties want to end the simulated rental relationship early.",
+    "requestedAt": "2026-08-10T13:00:00Z",
+    "decision": null,
+    "permissions": {
+      "canApprove": true,
+      "canReject": true
+    }
+  }
+}
+```
+
+The requester must receive `canApprove: false` and `canReject: false`.
+
+---
+
+#### Approve Termination
+
+```http
+PATCH /api/rental-termination-requests/:requestId/approve
+```
+
+No request body is required in the current mobile scope.
+
+##### Approval Rules
+
+The backend must atomically:
+
+1. Authenticate the current user.
+2. Load the latest termination request.
+3. Verify that the request is still `PENDING`.
+4. Verify that the current user is the linked non-requesting party.
+5. Verify the contract is still eligible for mutual termination.
+6. Mark the request `APPROVED`.
+7. Mark the contract `TERMINATED`.
+8. Store the effective termination date/time according to the approved backend rule.
+9. Stop only future scheduled rental payments after the effective termination point.
+10. Preserve prior payment, transaction, contract, revision, note, and termination history.
+11. Create audit information and future notification state.
+
+##### Successful Response
+
+```json
+{
+  "success": true,
+  "code": "RENTAL_TERMINATION_APPROVED",
+  "message": "Contract terminated by mutual approval.",
+  "data": {
+    "requestId": "rental-termination-001",
+    "contractId": "rental-contract-001",
+    "requestStatus": "APPROVED",
+    "contractStatus": "TERMINATED",
+    "effectiveAt": "2026-08-10T13:20:00Z"
+  }
+}
+```
+
+---
+
+#### Reject Termination
+
+```http
+PATCH /api/rental-termination-requests/:requestId/reject
+```
+
+##### Request Body
+
+```json
+{
+  "note": "I do not agree to terminate the contract."
+}
+```
+
+`note` is optional.
+
+##### Rejection Rules
+
+- Only the linked non-requesting party may reject.
+- Only a current `PENDING` request may be rejected.
+- The request becomes `REJECTED`.
+- The contract continues.
+- Rejection must not stop future payments.
+- Rejection history remains visible.
+- The backend may expose the business status `TERMINATION_REJECTED`; the client must not interpret that value as an inactive contract.
+
+##### Successful Response
+
+```json
+{
+  "success": true,
+  "code": "RENTAL_TERMINATION_REJECTED",
+  "message": "Termination request rejected. The contract remains active.",
+  "data": {
+    "requestId": "rental-termination-001",
+    "contractId": "rental-contract-001",
+    "requestStatus": "REJECTED",
+    "contractStatus": "TERMINATION_REJECTED",
+    "decidedAt": "2026-08-10T13:20:00Z"
+  }
+}
+```
+
+##### Expected Termination Decision Errors
+
+| HTTP Status | Stable Code | Meaning |
+|---|---|---|
+| `401 Unauthorized` | `AUTHENTICATION_REQUIRED` | Session missing or expired |
+| `403 Forbidden` | `RENTAL_TERMINATION_DECISION_FORBIDDEN` | User is requester or otherwise unauthorized |
+| `404 Not Found` | `RENTAL_TERMINATION_REQUEST_NOT_FOUND` | Request does not exist |
+| `409 Conflict` | `RENTAL_TERMINATION_ALREADY_DECIDED` | Request is no longer pending |
+| `409 Conflict` | `RENTAL_TERMINATION_STATE_CONFLICT` | Latest contract state blocks the decision |
+| `500 Internal Server Error` | Stable server code | Decision failed |
+
+---
+
+### Rentals Cross-Screen Consistency
+
+#### Contract Creation
+
+After successful RNT-03 initial submission:
+
+- The landlord receives one contract identifier and one authoritative revision.
+- RNT-04 displays the backend-generated share information.
+- RNT-01 includes the newly created landlord contract after refresh.
+- Tenant approval does not exist yet.
+- No tenant relationship is created by contract creation.
+
+#### Contract Code Submission
+
+After RNT-01 Contract Code submission:
+
+- A tenant-link verification request is created.
+- The tenant candidate still cannot access RNT-06 or protected RNT-07 data.
+- The landlord receives a Needs Attention item for RNT-05 when the backend exposes it.
+- No final tenant link exists until landlord approval.
+
+#### Landlord Verification Approval
+
+After RNT-05 approval:
+
+- The requester becomes the linked tenant.
+- The Contract Code becomes unusable for successful linking.
+- The contract moves to `WAITING_FOR_TENANT_REVIEW`.
+- The tenant may access RNT-06.
+- RNT-01 reflects the linked contextual parties and pending tenant review.
+
+#### Tenant Return with Notes
+
+After RNT-06 Return:
+
+- Contract status becomes `RETURNED_WITH_NOTES`.
+- Tenant notes and revision remain historical.
+- Landlord may edit RNT-02.
+- RNT-03 resubmits a new revision.
+- Tenant must review the latest revision again.
+
+#### Tenant Approval
+
+After RNT-06 Approve:
+
+- Contract status becomes `APPROVED`.
+- RNT-07 becomes the primary contract workspace.
+- The unresolved automatic activation rule must not be fabricated by Flutter.
+- Future simulated payment schedule behavior follows backend-authoritative status and date rules.
+
+#### Termination Request
+
+After RNT-08 submission:
+
+- The request becomes Pending.
+- The contract is not unilaterally terminated.
+- The other party receives the review action.
+- The requester cannot approve their own request.
+
+#### Termination Approval
+
+After RNT-09 approval:
+
+- Contract status becomes `TERMINATED`.
+- Future scheduled payments after the effective termination point stop.
+- Historical payments, transactions, notes, revisions, and termination events remain.
+
+#### Termination Rejection
+
+After RNT-09 rejection:
+
+- The request becomes `REJECTED`.
+- The contract continues.
+- Future payments are not stopped because of the rejected request.
+- The rejection remains in history.
+
+---
+
+### Rentals Open Decisions Preserved
+
+The following items are intentionally **not** resolved by this API contract:
+
+- Upfront amount remainder behavior when the amount is not an exact multiple of monthly rent.
+- Contract Code expiry.
+- Contract Code maximum attempts.
+- Contract Code cancellation.
+- Contract Code regeneration.
+- Different-user concurrent pending Contract Code requests.
+- Which material contract changes reset a tenant approval outside the approved Returned-with-Notes resubmission workflow.
+- Contract cancellation before final tenant approval.
+- Automatic `APPROVED -> READY_TO_START -> ACTIVE` transition behavior.
+- Contract expiry and renewal behavior.
+- Number and timing of simulated payment retries.
+- Contract PDF generation or attachments.
+- Formal legal meaning of in-app approval.
+
+Flutter, NestJS, Prisma, tests, and seed data must not silently convert these open decisions into permanent business rules.
+
+---
+
+### Rentals Audit, Concurrency, and Transaction Rules
+
+The backend must preserve audit events for:
+
+- Contract creation.
+- Contract revisions/resubmissions.
+- Contract Code/link-request creation where auditable.
+- Landlord tenant-verification approval/rejection.
+- Tenant approval/return with notes.
+- Contract lifecycle changes.
+- Termination request creation.
+- Termination approval/rejection.
+- Simulated payment-status changes through the future Wallet/Payments backend.
+
+Mutations must:
+
+- Revalidate object-level authorization from the authenticated user.
+- Revalidate the latest persisted contract/request/revision status.
+- Use idempotency keys or an equivalent server-side duplicate-request strategy where specified.
+- Return the authoritative resulting state.
+- Use database transactions when one business action updates multiple records.
+- Roll back the whole business action when a required persistence step fails.
+- Never leave a linked tenant without the matching verification decision.
+- Never mark a termination Approved without the corresponding terminated contract state.
+- Never delete historical records merely because a contract was terminated.
+
+Current Flutter Rentals behavior may use Riverpod mock providers and service/executor boundaries while the NestJS backend is pending, but mock state must conform to these contracts and must not become the final source of truth.
 
 ---
 
@@ -2871,7 +4170,9 @@ Status: Not defined yet.
 
 ---
 
-## 7. Current Approved Jam3ete API Summary
+## 7. Current Approved Mobile API Summary
+
+### 7.1 Jam3ete
 
 | Screen / Feature | Method | Endpoint | Contract |
 |---|---|---|---|
@@ -2897,6 +4198,28 @@ Status: Not defined yet.
 | ASC-13 Accept Invitation | PATCH | `/api/association-invitations/:invitationId/accept` | Approved |
 | ASC-13 Decline Invitation | PATCH | `/api/association-invitations/:invitationId/decline` | Approved |
 
+### 7.2 Rentals
+
+| Screen / Feature | Method | Endpoint | Contract |
+|---|---|---|---|
+| RNT-01 Rentals Home | GET | `/api/rentals/contracts/me` | Draft Approved |
+| RNT-01 Submit Contract Code | POST | `/api/rentals/contracts/link-requests/by-code` | Draft Approved |
+| RNT-02 / RNT-03 Create Contract | POST | `/api/rentals/contracts` | Draft Approved |
+| RNT-03 Resubmit Returned Contract | PATCH | `/api/rentals/contracts/:contractId/resubmit` | Draft Approved |
+| RNT-05 Tenant Verification | GET | `/api/rentals/link-requests/:requestId` | Draft Approved |
+| RNT-05 Approve Tenant | PATCH | `/api/rentals/link-requests/:requestId/approve` | Draft Approved |
+| RNT-05 Reject Tenant | PATCH | `/api/rentals/link-requests/:requestId/reject` | Draft Approved |
+| RNT-06 Tenant Contract Review | GET | `/api/rentals/contracts/:contractId/review` | Draft Approved |
+| RNT-06 Approve Contract | PATCH | `/api/rentals/contracts/:contractId/approve` | Draft Approved |
+| RNT-06 Return with Notes | PATCH | `/api/rentals/contracts/:contractId/return` | Draft Approved |
+| RNT-07 Contract Details | GET | `/api/rentals/contracts/:contractId` | Draft Approved |
+| RNT-07 Latest Six Payments | GET | `/api/rentals/contracts/:contractId/payments?limit=6` | Draft Approved |
+| RNT-07 Contract History | GET | `/api/rentals/contracts/:contractId/history` | Draft Approved |
+| RNT-08 Request Termination | POST | `/api/rentals/contracts/:contractId/termination-requests` | Draft Approved |
+| RNT-09 Read Termination Request | GET | `/api/rentals/contracts/:contractId/termination-request` | Draft Approved |
+| RNT-09 Approve Termination | PATCH | `/api/rental-termination-requests/:requestId/approve` | Draft Approved |
+| RNT-09 Reject Termination | PATCH | `/api/rental-termination-requests/:requestId/reject` | Draft Approved |
+
 ---
 
 ## 8. Current Backend Implementation Status
@@ -2905,7 +4228,7 @@ The API contracts above describe the approved application boundary.
 
 The NestJS backend has not yet been installed or implemented.
 
-Current Flutter behavior uses:
+Current Flutter Jam3ete behavior uses:
 
 - Riverpod providers.
 - Mock responses.
@@ -2916,6 +4239,10 @@ Current Flutter behavior uses:
 - Mock ASC-12 owner-side invitation state and mutations.
 - Mock ASC-13 received-invitation state and response mutations.
 - Client-side display calculations.
+
+The Rentals API boundary for RNT-01 through RNT-09 is now draft-approved in this document.
+
+Rentals Flutter screen implementation and Rentals backend implementation are still pending. When Rentals mock providers, models, and service/executor layers are added, they must conform to Section 6.4 rather than inventing temporary endpoint shapes or lifecycle rules.
 
 These are temporary training-development mechanisms only.
 

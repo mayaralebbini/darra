@@ -56,7 +56,6 @@ final GoRouter appRouter = GoRouter(
       path: AppRoutes.terms,
       builder: (BuildContext context, GoRouterState state) {
         final String section = state.uri.queryParameters['section'] ?? 'terms';
-
         final String source = state.uri.queryParameters['source'] ?? 'login';
 
         return TermsAndConditionsScreen(
@@ -82,20 +81,6 @@ final GoRouter appRouter = GoRouter(
               builder: (BuildContext context, GoRouterState state) {
                 return const MainModuleSelectionScreen();
               },
-              routes: <RouteBase>[
-                GoRoute(
-                  path: 'rentals',
-                  builder: (BuildContext context, GoRouterState state) {
-                    return const _ShellPlaceholderScreen(
-                      icon: Icons.real_estate_agent_outlined,
-                      title: 'Rentals',
-                      message:
-                          'The Rentals Home screen will be '
-                          'implemented with its approved design.',
-                    );
-                  },
-                ),
-              ],
             ),
             GoRoute(
               path: AppRoutes.associations,
@@ -226,6 +211,18 @@ final GoRouter appRouter = GoRouter(
                   ],
                 ),
               ],
+            ),
+            GoRoute(
+              path: AppRoutes.rentals,
+              builder: (BuildContext context, GoRouterState state) {
+                return const _ShellPlaceholderScreen(
+                  icon: Icons.real_estate_agent_outlined,
+                  title: 'Rentals',
+                  message:
+                      'The Rentals Home screen will be '
+                      'implemented with its approved design.',
+                );
+              },
             ),
           ],
         ),

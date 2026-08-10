@@ -79,6 +79,10 @@ class DarraAppShell extends ConsumerWidget {
       return const _ShellPageConfiguration(title: 'Home');
     }
 
+    // -----------------------------------------------------------------
+    // Jam3ete
+    // -----------------------------------------------------------------
+
     if (currentPath == AppRoutes.associations) {
       return const _ShellPageConfiguration(
         title: 'Jam3ete',
@@ -136,12 +140,97 @@ class DarraAppShell extends ConsumerWidget {
       );
     }
 
+    // -----------------------------------------------------------------
+    // Rentals
+    // -----------------------------------------------------------------
+
+    // RNT-01
     if (currentPath == AppRoutes.rentals) {
       return const _ShellPageConfiguration(
         title: 'Rentals',
         backFallbackRoute: AppRoutes.modules,
       );
     }
+
+    // RNT-02
+    if (currentPath == AppRoutes.rentalsCreate) {
+      return const _ShellPageConfiguration(
+        title: 'Create Contract',
+        backFallbackRoute: AppRoutes.rentals,
+      );
+    }
+
+    // RNT-03
+    if (currentPath == AppRoutes.rentalsCreateReview) {
+      return const _ShellPageConfiguration(
+        title: 'Review Contract',
+        backFallbackRoute: AppRoutes.rentalsCreate,
+      );
+    }
+
+    // RNT-04
+    if (currentPath == AppRoutes.rentalsCreateSuccess) {
+      return const _ShellPageConfiguration(
+        title: 'Contract Saved',
+        backFallbackRoute: AppRoutes.rentals,
+      );
+    }
+
+    // RNT-05
+    if (currentPath.startsWith('${AppRoutes.rentals}/verification-requests/')) {
+      return const _ShellPageConfiguration(
+        title: 'Tenant Verification',
+        backFallbackRoute: AppRoutes.rentals,
+      );
+    }
+
+    // RNT-06
+    if (currentPath.startsWith('${AppRoutes.rentals}/') &&
+        currentPath.endsWith('/tenant-review')) {
+      return const _ShellPageConfiguration(
+        title: 'Review Contract',
+        backFallbackRoute: AppRoutes.rentals,
+      );
+    }
+
+    // RNT-08
+    if (currentPath.startsWith('${AppRoutes.rentals}/') &&
+        currentPath.endsWith('/termination/request')) {
+      final String? contractId = _extractRentalContractId(currentPath);
+
+      return _ShellPageConfiguration(
+        title: 'Request Termination',
+        backFallbackRoute: contractId == null
+            ? AppRoutes.rentals
+            : AppRoutes.rentalDetails(contractId),
+      );
+    }
+
+    // RNT-09
+    if (currentPath.startsWith('${AppRoutes.rentals}/') &&
+        currentPath.contains('/termination/') &&
+        currentPath.endsWith('/review')) {
+      final String? contractId = _extractRentalContractId(currentPath);
+
+      return _ShellPageConfiguration(
+        title: 'Review Termination',
+        backFallbackRoute: contractId == null
+            ? AppRoutes.rentals
+            : AppRoutes.rentalDetails(contractId),
+      );
+    }
+
+    // RNT-07
+    if (currentPath.startsWith('${AppRoutes.rentals}/')) {
+      return const _ShellPageConfiguration(
+        title: 'Contract Details',
+        backFallbackRoute: AppRoutes.rentals,
+      );
+    }
+
+    // -----------------------------------------------------------------
+    // Main shell destinations
+    // -----------------------------------------------------------------
 
     return switch (selectedIndex) {
       0 => const _ShellPageConfiguration(title: 'Home'),
@@ -150,6 +239,24 @@ class DarraAppShell extends ConsumerWidget {
       3 => const _ShellPageConfiguration(title: 'Profile'),
       _ => const _ShellPageConfiguration(title: 'Home'),
     };
+  }
+
+  String? _extractRentalContractId(String currentPath) {
+    final List<String> segments = Uri.parse(currentPath).pathSegments;
+
+    if (segments.length < 2 || segments.first != 'rentals') {
+      return null;
+    }
+
+    final String contractId = segments[1].trim();
+
+    if (contractId.isEmpty ||
+        contractId == 'create' ||
+        contractId == 'verification-requests') {
+      return null;
+    }
+
+    return contractId;
   }
 }
 

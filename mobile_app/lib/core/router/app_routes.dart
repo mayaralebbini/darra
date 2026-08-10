@@ -15,15 +15,16 @@ abstract final class AppRoutes {
   // Temporary compatibility alias for previously implemented code.
   static const String jam3ete = associations;
 
-  static const String rentals = '/home/rentals';
-
   static const String associationsPublic = '/associations/public';
-
   static const String associationsJoinCode = '/associations/join-code';
-
   static const String associationsCreate = '/associations/create';
-
   static const String associationsInvitations = '/associations/invitations';
+
+  // Rentals module.
+  static const String rentals = '/rentals';
+  static const String rentalsCreate = '/rentals/create';
+  static const String rentalsCreateReview = '/rentals/create/review';
+  static const String rentalsCreateSuccess = '/rentals/create/success';
 
   static String associationDetails(String associationId) {
     return '/associations/$associationId';
@@ -57,5 +58,27 @@ abstract final class AppRoutes {
 
   static String associationJoinRequest(String requestId) {
     return '/associations/join-requests/$requestId';
+  }
+
+  static String rentalVerificationRequest(String requestId) {
+    return '/rentals/verification-requests/'
+        '${Uri.encodeComponent(requestId)}';
+  }
+
+  static String rentalDetails(String contractId) {
+    return '/rentals/${Uri.encodeComponent(contractId)}';
+  }
+
+  static String rentalTenantReview(String contractId) {
+    return '/rentals/${Uri.encodeComponent(contractId)}/tenant-review';
+  }
+
+  static String rentalTerminationRequest(String contractId) {
+    return '/rentals/${Uri.encodeComponent(contractId)}/termination/request';
+  }
+
+  static String rentalTerminationReview(String contractId, String requestId) {
+    return '/rentals/${Uri.encodeComponent(contractId)}/termination/'
+        '${Uri.encodeComponent(requestId)}/review';
   }
 }
