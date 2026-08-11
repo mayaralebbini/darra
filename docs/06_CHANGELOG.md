@@ -1120,3 +1120,205 @@ No issues found! (ran in 19.1s)
 RNT-03 must consume the validated RNT-02 draft and act as the review boundary before the final create or resubmit mutation.
 
 For Returned With Notes, the authoritative revision loaded by RNT-02 must remain attached to the draft and be used for concurrency-safe resubmission.
+
+---
+
+### RNT-03 Review Contract - 2026-08-11
+
+#### Added
+
+- Implemented RNT-03 Review Contract.
+- Replaced the Create Review placeholder at `/rentals/create/review` with the real `RentalContractReviewScreen`.
+- Replaced the Edit Review placeholder at `/rentals/:contractId/edit/review` with the same review screen in Returned With Notes mode.
+- Added dedicated rental contract submission domain models for:
+  - Initial contract creation requests.
+  - Returned With Notes resubmission requests.
+  - Successful creation results.
+  - Successful resubmission results.
+  - Typed submission failures.
+  - Stable backend failure-code mapping.
+- Added dedicated rental contract review models for:
+  - Immutable review snapshots.
+  - Contract and property review data.
+  - Payment preview values.
+  - Local schedule-preview rows.
+  - Create and edit-review context validation.
+- Added the `rentalContractSubmissionProvider`.
+- Added replaceable create and resubmit executor boundaries.
+- Added temporary simulated backend responses for the current training implementation.
+- Added explicit submission states for idle, submitting, success, and failure behavior.
+- Added duplicate-submit protection while a mutation is in progress.
+- Added `Idempotency-Key` handling for Create and Resubmit mutations.
+- Added reuse of the same idempotency key when retrying the same unresolved retryable submission.
+- Fixed the feedback-clearing edge case so the same unresolved retryable payload continues to reuse its original idempotency key after `clearFeedback()`.
+- Added generation of a new idempotency key when the submitted payload changes.
+- Added preservation of the validated RNT-02 draft while RNT-03 is reviewing or handling a failed submission.
+- Added safe missing-draft handling.
+- Added safe review-context mismatch handling.
+- Added read-only review presentation for:
+  - Contract information.
+  - Contract description.
+  - Terms.
+  - Landlord notes.
+  - Property information.
+  - Payment configuration.
+  - Upfront-payment information.
+  - Local payment schedule preview.
+- Added read-only Tenant Return Notes during the Returned With Notes workflow.
+- Added backend revision-number preservation for concurrency-safe resubmission.
+- Added a local schedule preview marked as `PREVIEW` so client-side rows are not represented as persisted backend schedule records.
+- Added month-end calendar-boundary protection so Flutter does not continue a clamped date into a potentially drifting local schedule.
+- Added matching temporary-mock protection that refuses to fabricate an authoritative schedule when month-end semantics are ambiguous.
+- Added an initially compact schedule preview with support for expanding the full local preview.
+- Added explicit remainder-warning behavior when an upfront amount does not map to exact whole-month coverage.
+- Added create submission through the approved boundary:
+  - `POST /api/rentals/contracts`
+- Added Returned With Notes resubmission through the approved boundary:
+  - `PATCH /api/rentals/contracts/:contractId/resubmit`
+- Added successful initial-creation navigation to RNT-04 Contract Saved and Share.
+- Added successful Returned With Notes resubmission navigation to RNT-07 Contract Details.
+- Added revision-conflict recovery that requires authoritative reload instead of silently overwriting newer backend state.
+- Added authentication, authorization, not-found, validation, unavailable, network, server, revision-conflict, state-conflict, and inconsistent-response handling.
+- Added navigation protection while a Create or Resubmit mutation is processing.
+- Added dedicated RNT-03 automated coverage.
+
+#### Changed
+
+- RNT-03 is now the explicit final review and submission boundary for both initial rental contract creation and Returned With Notes resubmission.
+- RNT-02 remains the editable draft screen and no longer owns final Create / Resubmit mutation behavior.
+- Initial contract creation is not sent before the landlord confirms the reviewed RNT-03 draft.
+- Edit Details returns to RNT-02 while preserving the current draft.
+- The Create call-to-action is `SAVE & GENERATE CODE`.
+- The Returned With Notes call-to-action is `RESUBMIT TO TENANT`.
+- Successful initial creation clears the editable draft only after a confirmed successful mutation.
+- Successful resubmission clears the editable draft only after a confirmed successful mutation.
+- Successful resubmission expects the backend-authoritative status `WAITING_FOR_TENANT_REVIEW`.
+- Client-side payment and schedule calculations remain preview-only.
+- Final schedule calculation, persistence, permissions, lifecycle transitions, revision validation, and business validation remain backend-authoritative.
+
+#### Business Rules Preserved
+
+- Landlord identity remains session-derived.
+- Tenant identity is not selected or exposed during initial contract creation.
+- Contract Code generation remains backend-authoritative.
+- Share-link generation remains backend-authoritative.
+- Flutter does not generate the authoritative persisted rental schedule.
+- Payment frequency remains limited to 1, 3, or 6 months.
+- Partial payment is not supported.
+- Overpayment is not supported.
+- Payment splitting is not supported.
+- Interest is not supported.
+- Penalties and late fees are not supported.
+- Security Deposit was not introduced.
+- Upfront-payment remainder allocation remains intentionally unresolved.
+- Contract Code expiry remains unresolved.
+- Contract Code regeneration remains unresolved.
+- Contract Code attempt limits remain unresolved.
+- Different-user concurrent Contract Code request behavior remains unresolved.
+- Automatic activation / renewal behavior remains unresolved.
+- Open business decisions were not converted into permanent Flutter rules.
+- All rental, payment, Contract Code, and share data remains simulated training data until real backend integration.
+
+#### API Contract Alignment
+
+- Confirmed RNT-03 initial creation uses:
+  - `POST /api/rentals/contracts`
+- Confirmed RNT-03 Returned With Notes resubmission uses:
+  - `PATCH /api/rentals/contracts/:contractId/resubmit`
+- Confirmed both significant mutations require:
+  - `Authorization: Bearer <token>`
+  - `Idempotency-Key: <unique-request-identifier>`
+- Confirmed `expectedRevisionNumber` is preserved from the authoritative RNT-02 edit load and sent during resubmission.
+- Confirmed the backend remains authoritative for:
+  - Contract identifiers.
+  - Display identifiers.
+  - Revision numbers.
+  - Contract lifecycle status.
+  - Contract Code generation.
+  - Share availability.
+  - Share links.
+  - Payment calculations.
+  - Authoritative schedule generation.
+  - Permissions.
+  - Validation.
+  - Persistence.
+  - Concurrency.
+  - Transaction integrity.
+- Removed the duplicate `RNT-02 / RNT-03 Create Contract` row from the Rentals API summary.
+- Updated the current backend implementation-status section to reflect that Flutter Rentals implementation is complete through RNT-03 while real NestJS / Dio integration remains pending.
+
+#### Documentation
+
+- Updated `03_PROJECT_STATUS.md` to the RNT-03 implementation checkpoint.
+- Updated `04_SCREEN_TRACKER.md` to mark RNT-03 as implemented and API Pending.
+- Updated `05_API_CONTRACTS.md` to synchronize RNT-03 implementation status and remove the duplicated Create Contract summary row.
+- Recorded RNT-04 Contract Saved and Share as the next active Rentals screen.
+- Preserved historical RNT-01 and RNT-02 changelog entries without rewriting previous checkpoint history.
+
+#### Fixed During Verification
+
+- Corrected RNT-03 automated-test expectations to match the final approved screen labels.
+- Updated widget-test navigation and scrolling so lower review sections are exercised reliably.
+- Confirmed the RNT-03 router integration for both Create Review and Edit Review routes.
+- Confirmed the Rentals regression suite remains green after introducing RNT-03.
+- Fixed the unresolved retry edge case where clearing visible feedback could otherwise lead to a new Idempotency-Key for the same request.
+- Fixed the month-end preview edge case where repeated calendar-month addition could drift after clamping a missing day in a shorter month.
+- Added focused regression coverage for both fixes and for mock-backend month-end refusal.
+
+#### Verified
+
+- RNT-03 focused automated tests: 19 / 19 passed.
+- Rentals regression suite: 43 / 43 passed.
+- Complete Flutter regression suite: 145 / 145 passed.
+- `flutter analyze`: No issues found.
+- `git diff --check` completed successfully for the updated Screen Tracker.
+- `git diff --check` completed successfully for the updated API Contracts file; only the expected Windows LF-to-CRLF warning was reported.
+- No known automated regression remains after the RNT-03 implementation.
+
+Latest verification:
+
+~~~text
+flutter analyze
+Analyzing mobile_app...
+No issues found! (ran in 27.9s)
+
+flutter test .\test\rental_contract_review_screen_test.dart
+00:17 +19: All tests passed!
+
+flutter test .\test\rentals_home_screen_test.dart .\test\rental_contract_form_screen_test.dart .\test\rental_contract_review_screen_test.dart
+00:30 +43: All tests passed!
+
+flutter test
+00:38 +145: All tests passed!
+~~~
+
+#### Progress
+
+- Jam3ete implemented screens: 13 / 13 (100%).
+- Rentals implemented screens: 3 / 9 (33.3%).
+- Mobile implemented screens: 21 / 39 (53.8%).
+- Total core implemented screens: 21 / 46 (45.7%).
+
+#### Pending
+
+- RNT-04 Contract Saved and Share.
+- RNT-05 Tenant Verification Request.
+- RNT-06 Tenant Contract Review.
+- RNT-07 Contract Details.
+- RNT-08 Request Contract Termination.
+- RNT-09 Review Contract Termination.
+- Real NestJS API integration.
+- Real Dio repository implementation.
+- Shared Wallet / Payment Issue navigation decision.
+- Release APK / physical Android device runtime verification.
+- Final RNT-03 Git source-control checkpoint.
+
+#### Next Development Checkpoint
+
+**RNT-04 Contract Saved and Share**
+
+RNT-04 must consume the successful initial-creation result already retained by the RNT-03 submission flow.
+
+RNT-04 must not submit a second `POST /api/rentals/contracts` request, generate a new Contract Code locally, fabricate a share link, or replace backend-authoritative creation values.
+
+Returned With Notes resubmission success does not use RNT-04; that workflow continues to RNT-07 Contract Details.

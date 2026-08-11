@@ -17,12 +17,13 @@ import 'package:darra_app/features/auth/presentation/screens/register_screen.dar
 import 'package:darra_app/features/auth/presentation/screens/splash_screen.dart';
 import 'package:darra_app/features/home/presentation/screens/main_module_selection_screen.dart';
 import 'package:darra_app/features/legal/presentation/screens/terms_and_conditions_screen.dart';
+import 'package:darra_app/features/rentals/presentation/screens/rental_contract_form_screen.dart';
+import 'package:darra_app/features/rentals/presentation/screens/rental_contract_review_screen.dart';
 import 'package:darra_app/features/rentals/presentation/screens/rentals_home_screen.dart';
 import 'package:darra_app/shared/navigation/darra_app_shell.dart';
 import 'package:darra_app/shared/widgets/feature_placeholder_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:darra_app/features/rentals/presentation/screens/rental_contract_form_screen.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: AppRoutes.splash,
@@ -224,28 +225,29 @@ final GoRouter appRouter = GoRouter(
                 return const RentalsHomeScreen();
               },
               routes: <RouteBase>[
-                // RNT-02
+                // --------------------------------------------------------
+                // RNT-02 - Create Contract
+                // --------------------------------------------------------
                 GoRoute(
                   path: 'create',
                   builder: (BuildContext context, GoRouterState state) {
                     return const RentalContractFormScreen();
                   },
                   routes: <RouteBase>[
-                    // RNT-03
+                    // ----------------------------------------------------
+                    // RNT-03 - Review Contract
+                    // /rentals/create/review
+                    // ----------------------------------------------------
                     GoRoute(
                       path: 'review',
                       builder: (BuildContext context, GoRouterState state) {
-                        return const _ShellPlaceholderScreen(
-                          icon: Icons.fact_check_outlined,
-                          title: 'Review Contract',
-                          message:
-                              'The Contract Review screen is '
-                              'pending implementation.',
-                        );
+                        return const RentalContractReviewScreen();
                       },
                     ),
 
-                    // RNT-04
+                    // ----------------------------------------------------
+                    // RNT-04 - Contract Saved and Share
+                    // ----------------------------------------------------
                     GoRoute(
                       path: 'success',
                       builder: (BuildContext context, GoRouterState state) {
@@ -261,7 +263,9 @@ final GoRouter appRouter = GoRouter(
                   ],
                 ),
 
-                // RNT-05
+                // --------------------------------------------------------
+                // RNT-05 - Tenant Verification Request
+                // --------------------------------------------------------
                 GoRoute(
                   path: 'verification-requests/:requestId',
                   builder: (BuildContext context, GoRouterState state) {
@@ -275,7 +279,9 @@ final GoRouter appRouter = GoRouter(
                   },
                 ),
 
-                // RNT-07 and contract-specific child flows.
+                // --------------------------------------------------------
+                // RNT-07 and contract-specific child flows
+                // --------------------------------------------------------
                 GoRoute(
                   path: ':contractId',
                   builder: (BuildContext context, GoRouterState state) {
@@ -288,7 +294,13 @@ final GoRouter appRouter = GoRouter(
                     );
                   },
                   routes: <RouteBase>[
-                    // RNT-02 Edit + RNT-03 Edit Review
+                    // ----------------------------------------------------
+                    // RNT-02 Edit
+                    // /rentals/:contractId/edit
+                    //
+                    // RNT-03 Edit Review
+                    // /rentals/:contractId/edit/review
+                    // ----------------------------------------------------
                     GoRoute(
                       path: 'edit',
                       builder: (BuildContext context, GoRouterState state) {
@@ -301,18 +313,20 @@ final GoRouter appRouter = GoRouter(
                         GoRoute(
                           path: 'review',
                           builder: (BuildContext context, GoRouterState state) {
-                            return const _ShellPlaceholderScreen(
-                              icon: Icons.fact_check_outlined,
-                              title: 'Review Contract Changes',
-                              message:
-                                  'The Contract Review screen is '
-                                  'pending implementation.',
+                            final String contractId =
+                                state.pathParameters['contractId'] ?? '';
+
+                            return RentalContractReviewScreen(
+                              contractId: contractId,
                             );
                           },
                         ),
                       ],
                     ),
-                    // RNT-06
+
+                    // ----------------------------------------------------
+                    // RNT-06 - Tenant Contract Review
+                    // ----------------------------------------------------
                     GoRoute(
                       path: 'tenant-review',
                       builder: (BuildContext context, GoRouterState state) {
@@ -326,6 +340,9 @@ final GoRouter appRouter = GoRouter(
                       },
                     ),
 
+                    // ----------------------------------------------------
+                    // Contract Termination Flow
+                    // ----------------------------------------------------
                     GoRoute(
                       path: 'termination',
                       builder: (BuildContext context, GoRouterState state) {
@@ -338,7 +355,9 @@ final GoRouter appRouter = GoRouter(
                         );
                       },
                       routes: <RouteBase>[
-                        // RNT-08
+                        // ------------------------------------------------
+                        // RNT-08 - Request Contract Termination
+                        // ------------------------------------------------
                         GoRoute(
                           path: 'request',
                           builder: (BuildContext context, GoRouterState state) {
@@ -352,7 +371,9 @@ final GoRouter appRouter = GoRouter(
                           },
                         ),
 
-                        // RNT-09
+                        // ------------------------------------------------
+                        // RNT-09 - Review Contract Termination
+                        // ------------------------------------------------
                         GoRoute(
                           path: ':requestId/review',
                           builder: (BuildContext context, GoRouterState state) {
@@ -373,6 +394,10 @@ final GoRouter appRouter = GoRouter(
             ),
           ],
         ),
+
+        // --------------------------------------------------------------
+        // Wallet
+        // --------------------------------------------------------------
         StatefulShellBranch(
           routes: <RouteBase>[
             GoRoute(
@@ -389,6 +414,10 @@ final GoRouter appRouter = GoRouter(
             ),
           ],
         ),
+
+        // --------------------------------------------------------------
+        // Alerts
+        // --------------------------------------------------------------
         StatefulShellBranch(
           routes: <RouteBase>[
             GoRoute(
@@ -405,6 +434,10 @@ final GoRouter appRouter = GoRouter(
             ),
           ],
         ),
+
+        // --------------------------------------------------------------
+        // Profile
+        // --------------------------------------------------------------
         StatefulShellBranch(
           routes: <RouteBase>[
             GoRoute(

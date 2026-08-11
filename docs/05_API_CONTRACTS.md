@@ -1,6 +1,6 @@
 # DARRA API Contracts
 
-- Last Updated: 2026-08-10
+- Last Updated: 2026-08-11
 - Status: Draft Contracts Approved for Current Mobile Scope
 - Backend: NestJS REST API
 - Consumers:
@@ -2849,7 +2849,7 @@ Current Flutter received-invitation data and actions remain simulated until thes
 
 ## 6.4 Rentals
 
-Status: Draft contracts approved for the current RNT-01 through RNT-09 mobile scope. Backend implementation is pending.
+Status: Draft contracts approved for the current RNT-01 through RNT-09 mobile scope. Flutter implementation is complete through RNT-03; real NestJS / Dio integration remains pending.
 
 The Rentals module manages a closed rental relationship between a known landlord and a known tenant.
 
@@ -4336,7 +4336,6 @@ Status: Not defined yet.
 | RNT-01 Rentals Home | GET | `/api/rentals/contracts/me` | Draft Approved |
 | RNT-01 Submit Contract Code | POST | `/api/rentals/contracts/link-requests/by-code` | Draft Approved |
 | RNT-02 / RNT-03 Create Contract | POST | `/api/rentals/contracts` | Draft Approved |
-| RNT-02 / RNT-03 Create Contract | POST | `/api/rentals/contracts` | Draft Approved |
 | RNT-03 Resubmit Returned Contract | PATCH | `/api/rentals/contracts/:contractId/resubmit` | Draft Approved |
 | RNT-05 Tenant Verification | GET | `/api/rentals/link-requests/:requestId` | Draft Approved |
 | RNT-05 Approve Tenant | PATCH | `/api/rentals/link-requests/:requestId/approve` | Draft Approved |
@@ -4372,9 +4371,44 @@ Current Flutter Jam3ete behavior uses:
 - Mock ASC-13 received-invitation state and response mutations.
 - Client-side display calculations.
 
-The Rentals API boundary for RNT-01 through RNT-09 is now draft-approved in this document.
+The Rentals API boundary for RNT-01 through RNT-09 is draft-approved in this document.
 
-Rentals Flutter screen implementation and Rentals backend implementation are still pending. When Rentals mock providers, models, and service/executor layers are added, they must conform to Section 6.4 rather than inventing temporary endpoint shapes or lifecycle rules.
+Current Flutter Rentals implementation status:
+
+- RNT-01 Rentals Home: Implemented using temporary Riverpod providers and mock responses; real NestJS / Dio integration is pending.
+- RNT-02 Create / Edit Contract Profile: Implemented using backend-ready draft, edit-load, validation, and mock-provider boundaries; real NestJS / Dio integration is pending.
+- RNT-03 Review Contract: Implemented as the explicit create / resubmit review boundary using temporary Riverpod mutation providers and simulated backend responses; real NestJS / Dio integration is pending.
+- RNT-04 through RNT-09: Flutter implementation pending.
+
+Current RNT-03 API alignment:
+
+- Initial creation uses `POST /api/rentals/contracts`.
+- Returned With Notes resubmission uses `PATCH /api/rentals/contracts/:contractId/resubmit`.
+- Create and resubmit mutations use an `Idempotency-Key`.
+- Retrying the same unresolved retryable submission must reuse the same idempotency key.
+- Clearing visible client feedback does not resolve the mutation; retrying the identical unresolved payload must still reuse that same idempotency key.
+- A changed submission payload must use a new idempotency key.
+- Flutter prevents duplicate submission while a mutation is in progress, but backend duplicate protection remains mandatory.
+- RNT-03 preserves the latest backend revision number and sends it as `expectedRevisionNumber` for resubmission.
+- Revision and lifecycle conflicts require authoritative reload rather than local conflict resolution.
+- Client-side payment and schedule calculations are preview-only and must not replace backend-authoritative values.
+- Local schedule rows are presentation previews only and are not persisted schedule records.
+- Flutter must not silently continue a locally clamped month-end date into later preview periods; ambiguous calendar-boundary cases must defer to backend confirmation.
+- Temporary mock responses must not fabricate authoritative schedules for calendar-boundary cases whose month-end semantics are not yet approved.
+- Flutter does not generate Contract Codes, share links, authoritative schedules, lifecycle transitions, or tenant relationships.
+- Successful initial creation passes the authoritative creation result forward to RNT-04; RNT-04 must not submit a second create request.
+- Successful Returned With Notes resubmission continues to RNT-07 and expects the backend result to return `WAITING_FOR_TENANT_REVIEW`.
+- Upfront-payment remainder behavior remains unresolved and must not be invented by Flutter, NestJS, Prisma, tests, or seed data.
+
+Latest verified Flutter checkpoint for RNT-03:
+
+- RNT-03 focused tests: 19 / 19 passed.
+- Rentals regression suite: 43 / 43 passed.
+- Complete Flutter regression suite: 145 / 145 passed.
+- Flutter static analysis: No issues found.
+- Physical Android release-APK runtime verification: Pending.
+- Real NestJS / Dio integration: Pending.
+- Next active Rentals screen: RNT-04 Contract Saved and Share.
 
 These are temporary training-development mechanisms only.
 

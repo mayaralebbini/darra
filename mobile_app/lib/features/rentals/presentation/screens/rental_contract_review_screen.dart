@@ -1,0 +1,1664 @@
+import 'package:darra_app/core/router/app_routes.dart';
+import 'package:darra_app/features/rentals/domain/models/rental_contract_draft.dart';
+import 'package:darra_app/features/rentals/domain/models/rental_contract_review_models.dart';
+import 'package:darra_app/features/rentals/domain/models/rental_contract_submission_models.dart';
+import 'package:darra_app/features/rentals/presentation/providers/rental_contract_draft_provider.dart';
+import 'package:darra_app/features/rentals/presentation/providers/rental_contract_submission_provider.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+class RentalContractReviewScreen extends ConsumerStatefulWidget {
+  const RentalContractReviewScreen({this.contractId, super.key});
+
+  /// Null = initial Create review.
+  ///
+  /// Non-null = Returned-With-Notes resubmission review.
+  final String? contractId;
+
+  bool get isEditMode {
+    return contractId != null && contractId!.trim().isNotEmpty;
+  }
+
+  @override
+  ConsumerState<RentalContractReviewScreen> createState() {
+    return _RentalContractReviewScreenState();
+  }
+}
+
+class _RentalContractReviewScreenState
+    extends ConsumerState<RentalContractReviewScreen> {
+  bool _showFullSchedule = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final RentalContractDraftState draftState = ref.watch(
+      rentalContractDraftProvider,
+    );
+
+    final RentalContractSubmissionState submissionState = ref.watch(
+      rentalContractSubmissionProvider,
+    );
+
+    final RentalContractDraft? draft = draftState.draft;
+
+    if (draft == null) {
+      return _MissingDraftView(
+        isEditMode: widget.isEditMode,
+        contractId: widget.contractId,
+        isSubmitting: submissionState.isSubmitting,
+        onBack: _returnToEditor,
+      );
+    }
+
+    final RentalContractReviewSnapshot snapshot =
+        RentalContractReviewSnapshot.fromDraft(draft);
+
+    final bool routeMatchesDraft = _routeMatchesDraft(draft);
+
+    if (!routeMatchesDraft) {
+      return _InvalidReviewContextView(
+        isEditMode: widget.isEditMode,
+        isSubmitting: submissionState.isSubmitting,
+        onBack: _returnToEditor,
+      );
+    }
+
+    return PopScope(
+      canPop: !submissionState.isSubmitting,
+      child: Scaffold(
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        body: SafeArea(
+          top: false,
+          child: Stack(
+            children: <Widget>[
+              CustomScrollView(
+                slivers: <Widget>[
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 132),
+                    sliver: SliverList(
+                      delegate: SliverChildListDelegate(<Widget>[
+                        _ReviewHeader(snapshot: snapshot),
+                        const SizedBox(height: 20),
+
+                        if (snapshot.hasTenantReturnContext) ...<Widget>[
+                          _TenantReturnCard(
+                            contextData: draft.latestTenantReturn!,
+                          ),
+                          const SizedBox(height: 16),
+                        ],
+
+                        if (!snapshot.canSubmit) ...<Widget>[
+                          _ValidationWarningCard(
+                            message:
+                                snapshot.firstValidationError ??
+                                'Review the contract details before continuing.',
+                          ),
+                          const SizedBox(height: 16),
+                        ],
+
+                        _ContractInfoCard(snapshot: snapshot),
+                        const SizedBox(height: 16),
+
+                        _ContractTextCard(
+                          title: 'Contract Description',
+                          icon: Icons.subject_rounded,
+                          value: draft.description,
+                          emptyText: 'No description provided.',
+                        ),
+                        const SizedBox(height: 16),
+
+                        _ContractTextCard(
+                          title: 'Terms',
+                          icon: Icons.gavel_rounded,
+                          value: draft.terms,
+                          emptyText: 'No additional terms provided.',
+                        ),
+                        const SizedBox(height: 16),
+
+                        _ContractTextCard(
+                          title: 'Landlord Notes',
+                          icon: Icons.sticky_note_2_outlined,
+                          value: draft.notes,
+                          emptyText: 'No landlord notes.',
+                        ),
+                        const SizedBox(height: 16),
+
+                        _PropertyCard(draft: draft),
+                        const SizedBox(height: 16),
+
+                        _PaymentConfigurationCard(snapshot: snapshot),
+                        const SizedBox(height: 16),
+
+                        _SchedulePreviewCard(
+                          snapshot: snapshot,
+                          showFullSchedule: _showFullSchedule,
+                          onToggleSchedule: () {
+                            setState(() {
+                              _showFullSchedule = !_showFullSchedule;
+                            });
+                          },
+                        ),
+
+                        if (submissionState.hasFailure) ...<Widget>[
+                          const SizedBox(height: 16),
+                          _SubmissionFailureCard(
+                            failure: submissionState.failure!,
+                            canRetry: submissionState.canRetry,
+                            requiresRefresh:
+                                submissionState.requiresAuthoritativeRefresh,
+                            onRetry: () {
+                              _submit(draft);
+                            },
+                            onRefresh: () {
+                              _reloadAuthoritativeEditData(draft);
+                            },
+                          ),
+                        ],
+
+                        const SizedBox(height: 18),
+
+                        _TrainingNotice(isResubmit: snapshot.isResubmitMode),
+                      ]),
+                    ),
+                  ),
+                ],
+              ),
+
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: _BottomActions(
+                  actionLabel: snapshot.mode.actionLabel,
+                  isSubmitting: submissionState.isSubmitting,
+                  canSubmit: snapshot.canSubmit,
+                  onEdit: _returnToEditor,
+                  onSubmit: () {
+                    _submit(draft);
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  bool _routeMatchesDraft(RentalContractDraft draft) {
+    if (widget.isEditMode) {
+      if (!draft.isEditMode) {
+        return false;
+      }
+
+      final String routeContractId = widget.contractId!.trim();
+      final String draftContractId = draft.contractId?.trim() ?? '';
+
+      return routeContractId == draftContractId;
+    }
+
+    return draft.isCreateMode;
+  }
+
+  Future<void> _submit(RentalContractDraft draft) async {
+    final RentalContractSubmissionState currentState = ref.read(
+      rentalContractSubmissionProvider,
+    );
+
+    if (currentState.isSubmitting) {
+      return;
+    }
+
+    final RentalContractReviewSnapshot snapshot =
+        RentalContractReviewSnapshot.fromDraft(draft);
+
+    if (!snapshot.canSubmit) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            snapshot.firstValidationError ??
+                'Review the contract details before continuing.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    if (snapshot.isCreateMode) {
+      final result = await ref
+          .read(rentalContractSubmissionProvider.notifier)
+          .create(draft);
+
+      if (!mounted || result == null) {
+        return;
+      }
+
+      // The create success result remains inside the submission provider
+      // for RNT-04 to consume. The local editable draft is no longer needed.
+      ref.read(rentalContractDraftProvider.notifier).clear();
+
+      context.go(AppRoutes.rentalsCreateSuccess);
+      return;
+    }
+
+    final result = await ref
+        .read(rentalContractSubmissionProvider.notifier)
+        .resubmit(draft);
+
+    if (!mounted || result == null) {
+      return;
+    }
+
+    final String contractId = result.contractId;
+
+    ref.read(rentalContractDraftProvider.notifier).clear();
+
+    context.go(AppRoutes.rentalDetails(contractId));
+  }
+
+  void _returnToEditor() {
+    final RentalContractSubmissionState submissionState = ref.read(
+      rentalContractSubmissionProvider,
+    );
+
+    if (submissionState.isSubmitting) {
+      return;
+    }
+
+    ref.read(rentalContractSubmissionProvider.notifier).clearFeedback();
+
+    if (context.canPop()) {
+      context.pop();
+      return;
+    }
+
+    if (widget.isEditMode) {
+      context.go(AppRoutes.rentalEdit(widget.contractId!.trim()));
+      return;
+    }
+
+    context.go(AppRoutes.rentalsCreate);
+  }
+
+  void _reloadAuthoritativeEditData(RentalContractDraft draft) {
+    final RentalContractSubmissionState submissionState = ref.read(
+      rentalContractSubmissionProvider,
+    );
+
+    if (submissionState.isSubmitting) {
+      return;
+    }
+
+    final String contractId =
+        draft.contractId?.trim() ?? widget.contractId?.trim() ?? '';
+
+    if (contractId.isEmpty) {
+      return;
+    }
+
+    ref.read(rentalContractSubmissionProvider.notifier).reset();
+    ref.read(rentalContractDraftProvider.notifier).clear();
+
+    context.go(AppRoutes.rentalEdit(contractId));
+  }
+}
+
+class _ReviewHeader extends StatelessWidget {
+  const _ReviewHeader({required this.snapshot});
+
+  final RentalContractReviewSnapshot snapshot;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          snapshot.isResubmitMode ? 'FINAL CHANGE REVIEW' : 'FINAL REVIEW',
+          style: Theme.of(context).textTheme.labelMedium?.copyWith(
+            color: colors.primary,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.8,
+          ),
+        ),
+        const SizedBox(height: 7),
+        Text(
+          snapshot.mode.supportingText,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: colors.onSurfaceVariant,
+            height: 1.45,
+          ),
+        ),
+        if (snapshot.isResubmitMode &&
+            snapshot.reviewedRevisionNumber != null) ...<Widget>[
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: colors.secondaryContainer,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(
+              'REVISION ${snapshot.reviewedRevisionNumber}',
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: colors.onSecondaryContainer,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.5,
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _TenantReturnCard extends StatelessWidget {
+  const _TenantReturnCard({required this.contextData});
+
+  final RentalTenantReturnContext contextData;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: colors.secondaryContainer.withValues(alpha: 0.55),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: colors.secondary.withValues(alpha: 0.25)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Icon(
+                Icons.rate_review_outlined,
+                color: colors.onSecondaryContainer,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Changes Requested by Tenant',
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: colors.onSecondaryContainer,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            contextData.notes.trim(),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: colors.onSecondaryContainer,
+              height: 1.45,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Returned on ${_formatDateTime(contextData.returnedAt)} '
+            '• Revision ${contextData.revisionNumber}',
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: colors.onSecondaryContainer.withValues(alpha: 0.8),
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ValidationWarningCard extends StatelessWidget {
+  const _ValidationWarningCard({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: colors.errorContainer,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Icon(Icons.error_outline_rounded, color: colors.onErrorContainer),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              message,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: colors.onErrorContainer,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ContractInfoCard extends StatelessWidget {
+  const _ContractInfoCard({required this.snapshot});
+
+  final RentalContractReviewSnapshot snapshot;
+
+  @override
+  Widget build(BuildContext context) {
+    final RentalContractDraft draft = snapshot.draft;
+
+    return _ReviewCard(
+      title: 'Contract Info',
+      icon: Icons.description_outlined,
+      child: Column(
+        children: <Widget>[
+          _TwoColumnInfo(
+            left: _InfoValue(
+              label: 'CONTRACT NAME',
+              value: draft.contractName.trim(),
+            ),
+            right: _InfoValue(
+              label: 'FREQUENCY',
+              value: _paymentFrequencyLabel(draft.paymentFrequency),
+            ),
+          ),
+          const SizedBox(height: 18),
+          _TwoColumnInfo(
+            left: _InfoValue(
+              label: 'MONTHLY RENT',
+              value: _formatJod(draft.monthlyRent ?? 0),
+              emphasize: true,
+            ),
+            right: _InfoValue(label: 'DURATION', value: snapshot.durationLabel),
+          ),
+          const SizedBox(height: 18),
+          const Divider(height: 1),
+          const SizedBox(height: 15),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              'VALIDITY PERIOD',
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.65,
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: <Widget>[
+              const Icon(Icons.calendar_today_outlined, size: 17),
+              const SizedBox(width: 8),
+              Text(
+                _formatDate(draft.startDate),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+              ),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 8),
+                child: Icon(Icons.arrow_forward_rounded, size: 18),
+              ),
+              Expanded(
+                child: Text(
+                  _formatDate(draft.endDate),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PropertyCard extends StatelessWidget {
+  const _PropertyCard({required this.draft});
+
+  final RentalContractDraft draft;
+
+  @override
+  Widget build(BuildContext context) {
+    return _ReviewCard(
+      title: 'Property',
+      icon: Icons.apartment_rounded,
+      child: Column(
+        children: <Widget>[
+          _SingleInfo(label: 'PROPERTY NAME', value: draft.propertyName),
+          const SizedBox(height: 16),
+          _TwoColumnInfo(
+            left: _InfoValue(
+              label: 'TYPE',
+              value: _propertyTypeLabel(draft.propertyType),
+            ),
+            right: _InfoValue(
+              label: 'FURNISHED',
+              value: draft.furnished ? 'Yes' : 'No',
+            ),
+          ),
+          const SizedBox(height: 16),
+          _TwoColumnInfo(
+            left: _InfoValue(label: 'GOVERNORATE', value: draft.governorate),
+            right: _InfoValue(label: 'CITY / AREA', value: draft.cityArea),
+          ),
+          const SizedBox(height: 16),
+          _SingleInfo(label: 'DETAILED ADDRESS', value: draft.detailedAddress),
+          const SizedBox(height: 16),
+          _ThreeColumnInfo(
+            first: _InfoValue(
+              label: 'BUILDING',
+              value: _optionalText(draft.buildingNumber),
+            ),
+            second: _InfoValue(
+              label: 'FLOOR',
+              value: _optionalText(draft.floorNumber),
+            ),
+            third: _InfoValue(
+              label: 'UNIT',
+              value: _optionalText(draft.unitNumber),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  child: _PropertyMetric(
+                    icon: Icons.bed_outlined,
+                    value: '${draft.rooms ?? 0}',
+                    label: 'Rooms',
+                  ),
+                ),
+                Expanded(
+                  child: _PropertyMetric(
+                    icon: Icons.bathtub_outlined,
+                    value: '${draft.bathrooms ?? 0}',
+                    label: 'Bathrooms',
+                  ),
+                ),
+                Expanded(
+                  child: _PropertyMetric(
+                    icon: Icons.straighten_rounded,
+                    value: _formatArea(draft.approximateAreaSqM),
+                    label: 'Sq M',
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (draft.propertyDescription.trim().isNotEmpty) ...<Widget>[
+            const SizedBox(height: 16),
+            _SingleInfo(
+              label: 'PROPERTY DESCRIPTION',
+              value: draft.propertyDescription,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _PaymentConfigurationCard extends StatelessWidget {
+  const _PaymentConfigurationCard({required this.snapshot});
+
+  final RentalContractReviewSnapshot snapshot;
+
+  @override
+  Widget build(BuildContext context) {
+    final RentalContractDraft draft = snapshot.draft;
+    final RentalPaymentPreview payment = snapshot.paymentPreview;
+
+    return _ReviewCard(
+      title: 'Payment Configuration',
+      icon: Icons.payments_outlined,
+      child: Column(
+        children: <Widget>[
+          _PaymentRow(
+            label: 'Monthly Rent',
+            value: _formatJod(draft.monthlyRent ?? 0),
+          ),
+          const SizedBox(height: 13),
+          _PaymentRow(
+            label: 'Payment Frequency',
+            value: _paymentFrequencyLabel(draft.paymentFrequency),
+          ),
+          const SizedBox(height: 13),
+          _PaymentRow(
+            label: 'Scheduled Payment',
+            value: _formatJod(payment.scheduledPaymentAmount),
+            emphasize: true,
+          ),
+          const SizedBox(height: 13),
+          const Divider(height: 1),
+          const SizedBox(height: 13),
+          _PaymentRow(
+            label: 'Upfront Received',
+            value: draft.upfrontReceived ? 'Yes' : 'No',
+          ),
+          const SizedBox(height: 13),
+          _PaymentRow(
+            label: 'Upfront Amount',
+            value: _formatJod(payment.upfrontAmount),
+          ),
+          const SizedBox(height: 13),
+          _PaymentRow(
+            label: 'Full Months Covered',
+            value: '${payment.fullMonthsCovered}',
+          ),
+          const SizedBox(height: 13),
+          _PaymentRow(
+            label: 'Remainder',
+            value: _formatJod(payment.remainderAmount),
+          ),
+          const SizedBox(height: 13),
+          _PaymentRow(
+            label: 'First Deduction Preview',
+            value: snapshot.firstDeductionDatePreview == null
+                ? 'Backend confirmation required'
+                : _formatDate(snapshot.firstDeductionDatePreview),
+          ),
+          if (payment.hasRemainder) ...<Widget>[
+            const SizedBox(height: 16),
+            _InlineWarning(
+              text:
+                  'The upfront amount contains a remainder. DARRA does not assume how that remainder changes the payment schedule.',
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _SchedulePreviewCard extends StatelessWidget {
+  const _SchedulePreviewCard({
+    required this.snapshot,
+    required this.showFullSchedule,
+    required this.onToggleSchedule,
+  });
+
+  final RentalContractReviewSnapshot snapshot;
+  final bool showFullSchedule;
+  final VoidCallback onToggleSchedule;
+
+  @override
+  Widget build(BuildContext context) {
+    final RentalSchedulePreview preview = snapshot.schedulePreview;
+
+    final List<RentalSchedulePreviewItem> visibleItems = showFullSchedule
+        ? preview.items
+        : preview.firstThreeItems;
+
+    return _ReviewCard(
+      title: 'Schedule Preview',
+      icon: Icons.calendar_month_outlined,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          if (preview.hasWarning) ...<Widget>[
+            _InlineWarning(text: preview.state.message),
+            if (preview.hasItems) const SizedBox(height: 16),
+          ] else ...<Widget>[
+            _PreviewNotice(text: preview.state.message),
+            const SizedBox(height: 16),
+          ],
+
+          if (!preview.hasItems)
+            _EmptyScheduleState(state: preview.state)
+          else ...<Widget>[
+            const _ScheduleHeader(),
+            const Divider(height: 1),
+            for (final RentalSchedulePreviewItem item in visibleItems)
+              _ScheduleRow(item: item),
+
+            if (preview.hasMoreThanThreeItems) ...<Widget>[
+              const SizedBox(height: 4),
+              SizedBox(
+                width: double.infinity,
+                child: TextButton.icon(
+                  onPressed: onToggleSchedule,
+                  icon: Icon(
+                    showFullSchedule
+                        ? Icons.expand_less_rounded
+                        : Icons.expand_more_rounded,
+                  ),
+                  label: Text(
+                    showFullSchedule
+                        ? 'SHOW FIRST 3 PAYMENTS'
+                        : 'VIEW FULL SCHEDULE '
+                              '(${preview.totalPayments} PAYMENTS)',
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _ScheduleHeader extends StatelessWidget {
+  const _ScheduleHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    final TextStyle? style = Theme.of(context).textTheme.labelSmall?.copyWith(
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+      fontWeight: FontWeight.w800,
+      letterSpacing: 0.55,
+    );
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 9),
+      child: Row(
+        children: <Widget>[
+          Expanded(flex: 4, child: Text('DATE', style: style)),
+          Expanded(flex: 3, child: Text('AMOUNT', style: style)),
+          Expanded(
+            flex: 3,
+            child: Text('STATUS', textAlign: TextAlign.right, style: style),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ScheduleRow extends StatelessWidget {
+  const _ScheduleRow({required this.item});
+
+  final RentalSchedulePreviewItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 13),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(
+            color: colors.outlineVariant.withValues(alpha: 0.55),
+          ),
+        ),
+      ),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            flex: 4,
+            child: Text(
+              _formatDate(item.scheduledDate),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+            ),
+          ),
+          Expanded(
+            flex: 3,
+            child: Text(
+              _formatJod(item.amount),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700),
+            ),
+          ),
+          Expanded(
+            flex: 3,
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                decoration: BoxDecoration(
+                  color: colors.primaryContainer.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  item.displayStatus,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: colors.primary,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 10,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EmptyScheduleState extends StatelessWidget {
+  const _EmptyScheduleState({required this.state});
+
+  final RentalSchedulePreviewState state;
+
+  @override
+  Widget build(BuildContext context) {
+    String title;
+
+    switch (state) {
+      case RentalSchedulePreviewState.upfrontCoversEntireContract:
+        title = 'No scheduled deductions in the local preview.';
+      case RentalSchedulePreviewState.unavailableUpfrontRemainder:
+        title = 'Schedule preview requires backend confirmation.';
+      case RentalSchedulePreviewState.unavailableInvalidDraft:
+        title = 'Schedule preview is unavailable.';
+      case RentalSchedulePreviewState.requiresBackendConfirmation:
+        title = 'Complete schedule requires backend confirmation.';
+      case RentalSchedulePreviewState.available:
+        title = 'No payment rows to preview.';
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 22),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        children: <Widget>[
+          Icon(
+            Icons.event_note_outlined,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+          const SizedBox(height: 9),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ContractTextCard extends StatelessWidget {
+  const _ContractTextCard({
+    required this.title,
+    required this.icon,
+    required this.value,
+    required this.emptyText,
+  });
+
+  final String title;
+  final IconData icon;
+  final String value;
+  final String emptyText;
+
+  @override
+  Widget build(BuildContext context) {
+    final String resolvedValue = value.trim().isEmpty
+        ? emptyText
+        : value.trim();
+
+    return _ReviewCard(
+      title: title,
+      icon: icon,
+      child: Text(
+        resolvedValue,
+        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+          color: value.trim().isEmpty
+              ? Theme.of(context).colorScheme.onSurfaceVariant
+              : Theme.of(context).colorScheme.onSurface,
+          height: 1.5,
+        ),
+      ),
+    );
+  }
+}
+
+class _SubmissionFailureCard extends StatelessWidget {
+  const _SubmissionFailureCard({
+    required this.failure,
+    required this.canRetry,
+    required this.requiresRefresh,
+    required this.onRetry,
+    required this.onRefresh,
+  });
+
+  final RentalContractSubmissionFailure failure;
+  final bool canRetry;
+  final bool requiresRefresh;
+  final VoidCallback onRetry;
+  final VoidCallback onRefresh;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: colors.errorContainer,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Icon(
+                requiresRefresh
+                    ? Icons.sync_problem_rounded
+                    : Icons.error_outline_rounded,
+                color: colors.onErrorContainer,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  requiresRefresh
+                      ? 'Contract Data Changed'
+                      : 'Submission Failed',
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: colors.onErrorContainer,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 9),
+          Text(
+            failure.message,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: colors.onErrorContainer,
+              height: 1.45,
+            ),
+          ),
+          if (failure.stableCode != null) ...<Widget>[
+            const SizedBox(height: 7),
+            Text(
+              failure.stableCode!,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: colors.onErrorContainer.withValues(alpha: 0.72),
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+          if (requiresRefresh || canRetry) ...<Widget>[
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: requiresRefresh ? onRefresh : onRetry,
+                icon: Icon(
+                  requiresRefresh
+                      ? Icons.refresh_rounded
+                      : Icons.replay_rounded,
+                ),
+                label: Text(requiresRefresh ? 'RELOAD CONTRACT' : 'TRY AGAIN'),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _TrainingNotice extends StatelessWidget {
+  const _TrainingNotice({required this.isResubmit});
+
+  final bool isResubmit;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Icon(
+          Icons.info_outline_rounded,
+          size: 19,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+        const SizedBox(width: 9),
+        Expanded(
+          child: Text(
+            isResubmit
+                ? 'This is a simulated training contract. Resubmission creates a new revision and sends it back to the tenant for review.'
+                : 'This is a simulated training contract. The Contract Code and authoritative payment schedule are generated by the backend after submission.',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              height: 1.45,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _BottomActions extends StatelessWidget {
+  const _BottomActions({
+    required this.actionLabel,
+    required this.isSubmitting,
+    required this.canSubmit,
+    required this.onEdit,
+    required this.onSubmit,
+  });
+
+  final String actionLabel;
+  final bool isSubmitting;
+  final bool canSubmit;
+  final VoidCallback onEdit;
+  final VoidCallback onSubmit;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
+
+    return Material(
+      elevation: 8,
+      color: colors.surface.withValues(alpha: 0.97),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 13, 20, 13),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: isSubmitting ? null : onEdit,
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(50),
+                  ),
+                  child: const Text('EDIT DETAILS'),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                flex: 2,
+                child: FilledButton(
+                  onPressed: isSubmitting || !canSubmit ? null : onSubmit,
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(50),
+                  ),
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 160),
+                    child: isSubmitting
+                        ? const Row(
+                            key: ValueKey<String>('submitting'),
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: <Widget>[
+                              SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.2,
+                                ),
+                              ),
+                              SizedBox(width: 10),
+                              Text('SUBMITTING...'),
+                            ],
+                          )
+                        : Row(
+                            key: const ValueKey<String>('idle'),
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: <Widget>[
+                              Flexible(
+                                child: Text(
+                                  actionLabel,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Icon(
+                                actionLabel.contains('GENERATE')
+                                    ? Icons.qr_code_2_rounded
+                                    : Icons.send_rounded,
+                                size: 19,
+                              ),
+                            ],
+                          ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MissingDraftView extends StatelessWidget {
+  const _MissingDraftView({
+    required this.isEditMode,
+    required this.contractId,
+    required this.isSubmitting,
+    required this.onBack,
+  });
+
+  final bool isEditMode;
+  final String? contractId;
+  final bool isSubmitting;
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Icon(
+                Icons.description_outlined,
+                size: 48,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Contract review is not available.',
+                textAlign: TextAlign.center,
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                isEditMode
+                    ? 'Reload the editable contract before reviewing the revised version.'
+                    : 'Complete the contract details before opening the final review.',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  height: 1.45,
+                ),
+              ),
+              const SizedBox(height: 20),
+              FilledButton(
+                onPressed: isSubmitting ? null : onBack,
+                child: Text(
+                  isEditMode ? 'RETURN TO CONTRACT' : 'CREATE CONTRACT',
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _InvalidReviewContextView extends StatelessWidget {
+  const _InvalidReviewContextView({
+    required this.isEditMode,
+    required this.isSubmitting,
+    required this.onBack,
+  });
+
+  final bool isEditMode;
+  final bool isSubmitting;
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Icon(
+                Icons.warning_amber_rounded,
+                size: 48,
+                color: Theme.of(context).colorScheme.error,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Review context changed.',
+                textAlign: TextAlign.center,
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'The current contract draft does not match this review route. Return to the contract editor before continuing.',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  height: 1.45,
+                ),
+              ),
+              const SizedBox(height: 20),
+              FilledButton(
+                onPressed: isSubmitting ? null : onBack,
+                child: Text(
+                  isEditMode ? 'RETURN TO EDITOR' : 'RETURN TO CONTRACT',
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ReviewCard extends StatelessWidget {
+  const _ReviewCard({
+    required this.title,
+    required this.icon,
+    required this.child,
+  });
+
+  final String title;
+  final IconData icon;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(17),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: colors.shadow.withValues(alpha: 0.045),
+            blurRadius: 13,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  title,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: colors.primary,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              Icon(icon, color: colors.primary.withValues(alpha: 0.65)),
+            ],
+          ),
+          const SizedBox(height: 17),
+          child,
+        ],
+      ),
+    );
+  }
+}
+
+class _TwoColumnInfo extends StatelessWidget {
+  const _TwoColumnInfo({required this.left, required this.right});
+
+  final _InfoValue left;
+  final _InfoValue right;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Expanded(child: _InfoBlock(info: left)),
+        const SizedBox(width: 16),
+        Expanded(child: _InfoBlock(info: right)),
+      ],
+    );
+  }
+}
+
+class _ThreeColumnInfo extends StatelessWidget {
+  const _ThreeColumnInfo({
+    required this.first,
+    required this.second,
+    required this.third,
+  });
+
+  final _InfoValue first;
+  final _InfoValue second;
+  final _InfoValue third;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Expanded(child: _InfoBlock(info: first)),
+        const SizedBox(width: 8),
+        Expanded(child: _InfoBlock(info: second)),
+        const SizedBox(width: 8),
+        Expanded(child: _InfoBlock(info: third)),
+      ],
+    );
+  }
+}
+
+class _SingleInfo extends StatelessWidget {
+  const _SingleInfo({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return _InfoBlock(
+      info: _InfoValue(label: label, value: value),
+    );
+  }
+}
+
+class _InfoValue {
+  const _InfoValue({
+    required this.label,
+    required this.value,
+    this.emphasize = false,
+  });
+
+  final String label;
+  final String value;
+  final bool emphasize;
+}
+
+class _InfoBlock extends StatelessWidget {
+  const _InfoBlock({required this.info});
+
+  final _InfoValue info;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          info.label,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            color: colors.onSurfaceVariant,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.6,
+          ),
+        ),
+        const SizedBox(height: 5),
+        Text(
+          info.value.trim().isEmpty ? 'Not provided' : info.value.trim(),
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: info.emphasize ? colors.primary : colors.onSurface,
+            fontWeight: info.emphasize ? FontWeight.w800 : FontWeight.w600,
+            height: 1.35,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PropertyMetric extends StatelessWidget {
+  const _PropertyMetric({
+    required this.icon,
+    required this.value,
+    required this.label,
+  });
+
+  final IconData icon;
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: <Widget>[
+        Icon(
+          icon,
+          size: 20,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+        const SizedBox(height: 5),
+        Text(
+          value,
+          style: Theme.of(
+            context,
+          ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w800),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          label,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PaymentRow extends StatelessWidget {
+  const _PaymentRow({
+    required this.label,
+    required this.value,
+    this.emphasize = false,
+  });
+
+  final String label;
+  final String value;
+  final bool emphasize;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Expanded(
+          child: Text(
+            label,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+          ),
+        ),
+        const SizedBox(width: 16),
+        Text(
+          value,
+          textAlign: TextAlign.right,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: emphasize ? colors.primary : colors.onSurface,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _InlineWarning extends StatelessWidget {
+  const _InlineWarning({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: colors.secondaryContainer.withValues(alpha: 0.5),
+        borderRadius: BorderRadius.circular(13),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Icon(
+            Icons.warning_amber_rounded,
+            size: 19,
+            color: colors.onSecondaryContainer,
+          ),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Text(
+              text,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: colors.onSecondaryContainer,
+                height: 1.4,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PreviewNotice extends StatelessWidget {
+  const _PreviewNotice({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: colors.primaryContainer.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(13),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Icon(Icons.info_outline_rounded, size: 18, color: colors.primary),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Text(
+              text,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: colors.onSurfaceVariant,
+                height: 1.4,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+String _paymentFrequencyLabel(RentalPaymentFrequency? frequency) {
+  if (frequency == null) {
+    return 'Not selected';
+  }
+
+  return switch (frequency) {
+    RentalPaymentFrequency.monthly => 'Monthly',
+    RentalPaymentFrequency.everyThreeMonths => 'Every 3 Months',
+    RentalPaymentFrequency.everySixMonths => 'Every 6 Months',
+  };
+}
+
+String _propertyTypeLabel(RentalPropertyType? type) {
+  if (type == null) {
+    return 'Not selected';
+  }
+
+  return switch (type) {
+    RentalPropertyType.apartment => 'Apartment',
+    RentalPropertyType.studio => 'Studio',
+    RentalPropertyType.house => 'House',
+    RentalPropertyType.villa => 'Villa',
+    RentalPropertyType.other => 'Other',
+  };
+}
+
+String _formatJod(double value) {
+  return '${value.toStringAsFixed(2)} JOD';
+}
+
+String _formatArea(double? value) {
+  if (value == null) {
+    return '0';
+  }
+
+  if (value == value.roundToDouble()) {
+    return value.toInt().toString();
+  }
+
+  return value.toStringAsFixed(1);
+}
+
+String _optionalText(String value) {
+  final String normalized = value.trim();
+  return normalized.isEmpty ? '—' : normalized;
+}
+
+String _formatDate(DateTime? date) {
+  if (date == null) {
+    return 'Not available';
+  }
+
+  const List<String> months = <String>[
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+
+  return '${months[date.month - 1]} '
+      '${date.day.toString().padLeft(2, '0')}, '
+      '${date.year}';
+}
+
+String _formatDateTime(DateTime date) {
+  return _formatDate(date);
+}
