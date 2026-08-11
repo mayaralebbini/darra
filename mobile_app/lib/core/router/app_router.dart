@@ -1,4 +1,5 @@
 import 'package:darra_app/core/router/app_routes.dart';
+
 import 'package:darra_app/features/associations/presentation/screens/association_invitations_screen.dart';
 import 'package:darra_app/features/associations/presentation/screens/create_jam3ete_screen.dart';
 import 'package:darra_app/features/associations/presentation/screens/invite_members_screen.dart';
@@ -12,16 +13,23 @@ import 'package:darra_app/features/associations/presentation/screens/members_and
 import 'package:darra_app/features/associations/presentation/screens/public_jam3ete_screen.dart';
 import 'package:darra_app/features/associations/presentation/screens/receiving_schedule_screen.dart';
 import 'package:darra_app/features/associations/presentation/screens/review_jam3ete_screen.dart';
+
 import 'package:darra_app/features/auth/presentation/screens/login_screen.dart';
 import 'package:darra_app/features/auth/presentation/screens/register_screen.dart';
 import 'package:darra_app/features/auth/presentation/screens/splash_screen.dart';
+
 import 'package:darra_app/features/home/presentation/screens/main_module_selection_screen.dart';
+
 import 'package:darra_app/features/legal/presentation/screens/terms_and_conditions_screen.dart';
+
 import 'package:darra_app/features/rentals/presentation/screens/rental_contract_form_screen.dart';
 import 'package:darra_app/features/rentals/presentation/screens/rental_contract_review_screen.dart';
+import 'package:darra_app/features/rentals/presentation/screens/rental_contract_saved_screen.dart';
 import 'package:darra_app/features/rentals/presentation/screens/rentals_home_screen.dart';
+
 import 'package:darra_app/shared/navigation/darra_app_shell.dart';
 import 'package:darra_app/shared/widgets/feature_placeholder_screen.dart';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -251,13 +259,7 @@ final GoRouter appRouter = GoRouter(
                     GoRoute(
                       path: 'success',
                       builder: (BuildContext context, GoRouterState state) {
-                        return const _ShellPlaceholderScreen(
-                          icon: Icons.check_circle_outline_rounded,
-                          title: 'Contract Saved',
-                          message:
-                              'The Contract Saved and Share screen '
-                              'is pending implementation.',
-                        );
+                        return const RentalContractSavedScreen();
                       },
                     ),
                   ],

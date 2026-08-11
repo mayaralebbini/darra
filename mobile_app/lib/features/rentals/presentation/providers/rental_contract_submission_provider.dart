@@ -163,7 +163,7 @@ class RentalContractSubmissionState {
 class RentalContractSubmissionNotifier
     extends Notifier<RentalContractSubmissionState> {
   _PendingRentalSubmission? _retrySubmission;
-
+  int _idempotencySequence = 0;
   @override
   RentalContractSubmissionState build() {
     return const RentalContractSubmissionState.idle();
@@ -389,12 +389,14 @@ class RentalContractSubmissionNotifier
   String _generateIdempotencyKey(RentalContractSubmissionMode mode) {
     final int timestamp = DateTime.now().microsecondsSinceEpoch;
 
+    _idempotencySequence += 1;
+
     final String prefix = switch (mode) {
       RentalContractSubmissionMode.create => 'rental-create',
       RentalContractSubmissionMode.resubmit => 'rental-resubmit',
     };
 
-    return '$prefix-$timestamp';
+    return '$prefix-$timestamp-$_idempotencySequence';
   }
 }
 

@@ -1,6 +1,6 @@
 # DARRA API Contracts
 
-- Last Updated: 2026-08-11
+- Last Updated: 2026-08-12
 - Status: Draft Contracts Approved for Current Mobile Scope
 - Backend: NestJS REST API
 - Consumers:
@@ -2849,7 +2849,7 @@ Current Flutter received-invitation data and actions remain simulated until thes
 
 ## 6.4 Rentals
 
-Status: Draft contracts approved for the current RNT-01 through RNT-09 mobile scope. Flutter implementation is complete through RNT-03; real NestJS / Dio integration remains pending.
+Status: Draft contracts approved for the current RNT-01 through RNT-09 mobile scope. Flutter implementation is complete through RNT-04; real NestJS / Dio integration remains pending.
 
 The Rentals module manages a closed rental relationship between a known landlord and a known tenant.
 
@@ -4336,6 +4336,7 @@ Status: Not defined yet.
 | RNT-01 Rentals Home | GET | `/api/rentals/contracts/me` | Draft Approved |
 | RNT-01 Submit Contract Code | POST | `/api/rentals/contracts/link-requests/by-code` | Draft Approved |
 | RNT-02 / RNT-03 Create Contract | POST | `/api/rentals/contracts` | Draft Approved |
+| RNT-04 Contract Saved and Share | N/A | Consumes successful `POST /api/rentals/contracts` response; no second mutation | Draft Approved |
 | RNT-03 Resubmit Returned Contract | PATCH | `/api/rentals/contracts/:contractId/resubmit` | Draft Approved |
 | RNT-05 Tenant Verification | GET | `/api/rentals/link-requests/:requestId` | Draft Approved |
 | RNT-05 Approve Tenant | PATCH | `/api/rentals/link-requests/:requestId/approve` | Draft Approved |
@@ -4378,7 +4379,8 @@ Current Flutter Rentals implementation status:
 - RNT-01 Rentals Home: Implemented using temporary Riverpod providers and mock responses; real NestJS / Dio integration is pending.
 - RNT-02 Create / Edit Contract Profile: Implemented using backend-ready draft, edit-load, validation, and mock-provider boundaries; real NestJS / Dio integration is pending.
 - RNT-03 Review Contract: Implemented as the explicit create / resubmit review boundary using temporary Riverpod mutation providers and simulated backend responses; real NestJS / Dio integration is pending.
-- RNT-04 through RNT-09: Flutter implementation pending.
+- RNT-04 Contract Saved and Share: Implemented as the successful initial-Create result-consumption and sharing screen using retained submission state plus replaceable clipboard/native-share executors; real NestJS / Dio integration is pending.
+- RNT-05 through RNT-09: Flutter implementation pending.
 
 Current RNT-03 API alignment:
 
@@ -4400,15 +4402,45 @@ Current RNT-03 API alignment:
 - Successful Returned With Notes resubmission continues to RNT-07 and expects the backend result to return `WAITING_FOR_TENANT_REVIEW`.
 - Upfront-payment remainder behavior remains unresolved and must not be invented by Flutter, NestJS, Prisma, tests, or seed data.
 
-Latest verified Flutter checkpoint for RNT-03:
+Current RNT-04 API alignment:
 
-- RNT-03 focused tests: 19 / 19 passed.
-- Rentals regression suite: 43 / 43 passed.
-- Complete Flutter regression suite: 145 / 145 passed.
+- RNT-04 consumes the successful `POST /api/rentals/contracts` response already retained by the RNT-03 submission flow.
+- RNT-04 does not issue a second `POST /api/rentals/contracts`.
+- RNT-04 does not generate, recalculate, or fabricate the authoritative `contractId`, `displayId`, `status`, `revisionNumber`, Contract Code, Contract Code availability, application link, upfront result, or persisted schedule.
+- `share.contractCode`, `share.appLink`, and `share.codeAvailable` remain backend-authoritative Create-response values.
+- Contract Code copy and application-link copy are local device actions and do not require another backend mutation.
+- Native sharing is a local device action and does not create a backend mutation.
+- When `share.codeAvailable` is `false`, Flutter disables Contract Code copying and does not invent regeneration behavior.
+- Direct access to RNT-04 without a retained successful Create result must recover safely and must not retry contract creation or fabricate share values.
+- System-back behavior from RNT-04 must not reopen the already-consumed RNT-03 Create flow.
+- RNT-04 may navigate to Rentals Home or to the existing RNT-07 route using the authoritative `contractId`; RNT-07 Flutter implementation remains pending.
+- RNT-04 does not directly create or open an RNT-05 verification request.
+- RNT-05 begins only after a tenant submits the Contract Code and the backend creates the tenant-link verification request.
+- Contract Code expiry, maximum attempts, cancellation, regeneration, and different-user concurrent pending-request behavior remain unresolved.
+- No legal or digital-signature behavior is introduced by RNT-04.
+
+Current client Idempotency-Key implementation hardening:
+
+- The API rule remains unchanged: retrying the same unresolved intentional mutation reuses the same `Idempotency-Key`, while a distinct intentional submission uses a new key.
+- The Flutter implementation now adds an in-memory sequence component when generating a new Create / Resubmit key so two distinct new submissions cannot accidentally receive the same key within the same test-clock microsecond.
+- The sequence component is a client implementation detail; it does not change the API header name, request schema, response schema, or backend idempotency responsibilities.
+- Reuse of the stored pending request still preserves the original key for the same unresolved retry.
+
+Latest verified Flutter checkpoint for RNT-04:
+
+- RNT-04 focused tests: 6 / 6 passed.
+- RNT-03 focused regression tests after Idempotency-Key hardening: 19 / 19 passed.
+- Complete Flutter regression suite: 151 / 151 passed.
 - Flutter static analysis: No issues found.
 - Physical Android release-APK runtime verification: Pending.
 - Real NestJS / Dio integration: Pending.
-- Next active Rentals screen: RNT-04 Contract Saved and Share.
+- Next active Rentals screen: RNT-05 Tenant Verification Request.
+
+Historical RNT-03 checkpoint retained for traceability:
+
+- RNT-03 focused tests: 19 / 19 passed.
+- Rentals regression suite after RNT-03: 43 / 43 passed.
+- Complete Flutter regression suite after RNT-03: 145 / 145 passed.
 
 These are temporary training-development mechanisms only.
 

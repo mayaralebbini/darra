@@ -1322,3 +1322,173 @@ RNT-04 must consume the successful initial-creation result already retained by t
 RNT-04 must not submit a second `POST /api/rentals/contracts` request, generate a new Contract Code locally, fabricate a share link, or replace backend-authoritative creation values.
 
 Returned With Notes resubmission success does not use RNT-04; that workflow continues to RNT-07 Contract Details.
+
+---
+
+### RNT-04 Contract Saved and Share - 2026-08-11
+
+#### Added
+
+- Implemented RNT-04 Contract Saved and Share.
+- Replaced the previous `/rentals/create/success` placeholder with the real `RentalContractSavedScreen`.
+- Added the `rentalContractShareProvider`.
+- Added replaceable clipboard and native-share executor boundaries for deterministic testing.
+- Added Contract Code copy support.
+- Added application-link copy support.
+- Added native platform sharing through `share_plus`.
+- Added successful copy feedback:
+  - `Contract Code copied.`
+  - `Application link copied.`
+- Added a contract summary containing the backend-returned:
+  - Contract name.
+  - Display ID.
+  - Lifecycle status.
+- Added the backend-returned Contract Code display.
+- Added the backend-returned application-link display.
+- Added the Contract Code unavailable state.
+- Added safe direct-entry recovery when no successful RNT-03 Create result is available locally.
+- Added controlled system-back behavior that returns to Rentals Home instead of reopening the successful Create / Review flow.
+- Added View Contract navigation using the authoritative `contractId`.
+- Added Go to Rentals Home navigation.
+- Added dedicated RNT-04 automated test coverage.
+
+#### Changed
+
+- RNT-04 now consumes the successful `RentalContractCreateResult` retained by the RNT-03 submission flow.
+- RNT-04 does not issue a second `POST /api/rentals/contracts` request.
+- RNT-04 does not recreate the RNT-02 contract draft.
+- RNT-04 does not generate a Contract Code in Flutter.
+- RNT-04 does not fabricate or replace the backend-returned application link.
+- RNT-04 does not recalculate or replace backend-authoritative creation values.
+- Successful initial contract creation remains a single mutation performed from RNT-03.
+- RNT-04 clears consumed transient creation/share state only when deliberately leaving the success screen.
+- RNT-04 keeps the shared DARRA application shell instead of recreating application-level navigation.
+- RNT-04 does not directly create or open RNT-05 Tenant Verification Request.
+- RNT-05 remains dependent on a tenant submitting the Contract Code and the backend creating a tenant-link verification request.
+- Updated the Rentals router to use the real RNT-04 implementation.
+- Updated the current Rentals implementation checkpoint from RNT-01 through RNT-03 to RNT-01 through RNT-04.
+
+#### Business Rules Preserved
+
+- Contract Code generation remains backend-authoritative.
+- Application-link generation remains backend-authoritative.
+- `contractId`, `displayId`, lifecycle status, revision number, Contract Code, Contract Code availability, upfront result, and authoritative schedule remain backend-authoritative.
+- Contract Code knowledge alone does not expose protected rental contract details.
+- The tenant must not see protected contract details until the landlord approves the username associated with the Contract Code request.
+- Sharing the Contract Code or application link does not mean the tenant has approved the contract.
+- RNT-04 does not introduce legal or digital-signature behavior.
+- Contract Code expiry remains unresolved.
+- Contract Code maximum attempts remain unresolved.
+- Contract Code cancellation remains unresolved.
+- Contract Code regeneration remains unresolved.
+- Different-user concurrent pending Contract Code request behavior remains unresolved.
+- Flutter must not convert these open decisions into permanent client-side rules.
+- All contract, payment, Contract Code, and sharing data remains simulated training data until real NestJS integration.
+
+#### API Contract Alignment
+
+- Confirmed RNT-04 consumes the successful response from:
+  - `POST /api/rentals/contracts`
+- Confirmed RNT-04 introduces no additional backend mutation for Contract Code copy, application-link copy, or native sharing.
+- Confirmed the successful Create response remains authoritative for:
+  - `contractId`
+  - `displayId`
+  - `contractName`
+  - `status`
+  - `revisionNumber`
+  - `monthlyRent`
+  - `paymentFrequencyMonths`
+  - `scheduledPaymentAmount`
+  - `startDate`
+  - `endDate`
+  - `upfront`
+  - `schedule`
+  - `share.appLink`
+  - `share.contractCode`
+  - `share.codeAvailable`
+  - `createdAt`
+- Confirmed RNT-04 does not retry contract creation when its retained success result is unavailable.
+- Confirmed Contract Code and application-link copy/share actions remain local device actions.
+- Confirmed RNT-05 begins later only after `POST /api/rentals/contracts/link-requests/by-code` successfully creates the backend tenant-link verification request.
+- Real NestJS / Dio integration remains pending.
+
+#### Idempotency Hardening
+
+- Fixed the new-request Idempotency-Key generation edge case discovered during full regression testing.
+- Added an in-memory sequence component to newly generated Rental Create / Resubmit idempotency keys.
+- Ensured two distinct intentional submissions receive distinct new keys even when the test clock produces the same microsecond timestamp.
+- Preserved the existing rule that retrying the same unresolved intentional request reuses its original pending Idempotency-Key.
+- Kept this change as a Flutter client implementation detail; the API header name, request schema, response schema, and backend idempotency responsibilities remain unchanged.
+
+#### Fixed During Verification
+
+- Fixed the RNT-04 test override declaration to match the Riverpod version used by the project.
+- Fixed off-screen widget-test taps for Copy Link and Share by scrolling the target actions into the test viewport before interaction.
+- Fixed the RNT-03 changed-payload Idempotency-Key regression that could produce the same generated key under the Flutter test clock.
+- Preserved unresolved retry behavior so the same pending request continues to reuse its original key.
+
+#### Verified
+
+- RNT-04 focused automated tests: 6 / 6 passed.
+- RNT-03 focused regression tests after Idempotency-Key hardening: 19 / 19 passed.
+- Complete Flutter regression suite: 151 / 151 passed.
+- `flutter analyze`: No issues found.
+- `git diff --check` reported no whitespace errors; only the expected Windows LF-to-CRLF warning was reported for `app_router.dart`.
+- No known automated regression remains after the RNT-04 implementation.
+- Real NestJS / Dio integration remains pending.
+- Release APK / physical Android device runtime verification remains pending.
+
+Latest verification:
+
+~~~text
+flutter analyze
+Analyzing mobile_app...
+No issues found! (ran in 8.0s)
+
+flutter test test\rental_contract_saved_screen_test.dart
+00:07 +6: All tests passed!
+
+flutter test test\rental_contract_review_screen_test.dart
+00:07 +19: All tests passed!
+
+flutter test
+01:02 +151: All tests passed!
+~~~
+
+#### Progress
+
+- Jam3ete implemented screens: 13 / 13 (100%).
+- Rentals implemented screens: 4 / 9 (44.4%).
+- Mobile implemented screens: 22 / 39 (56.4%).
+- Total core implemented screens: 22 / 46 (47.8%).
+
+#### Documentation
+
+- Updated `03_PROJECT_STATUS.md` to the RNT-04 implementation checkpoint.
+- Updated `04_SCREEN_TRACKER.md` to mark RNT-04 as implemented and API Pending.
+- Updated `05_API_CONTRACTS.md` to reflect Flutter implementation through RNT-04 while preserving the existing approved Rentals API contracts.
+- Added this RNT-04 changelog milestone without rewriting historical RNT-01, RNT-02, or RNT-03 checkpoint entries.
+- Preserved historical test counts and historical “Next Screen” statements inside older changelog entries as point-in-time project history.
+
+#### Pending
+
+- RNT-05 Tenant Verification Request.
+- RNT-06 Tenant Contract Review.
+- RNT-07 Contract Details.
+- RNT-08 Request Contract Termination.
+- RNT-09 Review Contract Termination.
+- Real NestJS API integration.
+- Real Dio repository implementation.
+- Shared Wallet / Payment Issue navigation decision.
+- Release APK / physical Android device runtime verification.
+- Final focused RNT-04 Git source-control checkpoint.
+
+#### Next Development Checkpoint
+
+**RNT-05 Tenant Verification Request**
+
+RNT-05 is the landlord-side first-stage tenant verification screen.
+
+It must operate only on a backend-created tenant-link verification request produced after a tenant submits the Contract Code.
+
+RNT-05 must not expose protected contract details to the tenant before landlord approval, and it must not introduce OTP, SMS, email, national-number, or government-identity verification outside the approved training scope.
