@@ -22,6 +22,7 @@ import 'package:darra_app/shared/navigation/darra_app_shell.dart';
 import 'package:darra_app/shared/widgets/feature_placeholder_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:darra_app/features/rentals/presentation/screens/rental_contract_form_screen.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: AppRoutes.splash,
@@ -227,13 +228,7 @@ final GoRouter appRouter = GoRouter(
                 GoRoute(
                   path: 'create',
                   builder: (BuildContext context, GoRouterState state) {
-                    return const _ShellPlaceholderScreen(
-                      icon: Icons.add_home_work_outlined,
-                      title: 'Create Contract',
-                      message:
-                          'The Create / Edit Contract Profile screen '
-                          'is pending implementation.',
-                    );
+                    return const RentalContractFormScreen();
                   },
                   routes: <RouteBase>[
                     // RNT-03
@@ -293,6 +288,30 @@ final GoRouter appRouter = GoRouter(
                     );
                   },
                   routes: <RouteBase>[
+                    // RNT-02 Edit + RNT-03 Edit Review
+                    GoRoute(
+                      path: 'edit',
+                      builder: (BuildContext context, GoRouterState state) {
+                        final String contractId =
+                            state.pathParameters['contractId'] ?? '';
+
+                        return RentalContractFormScreen(contractId: contractId);
+                      },
+                      routes: <RouteBase>[
+                        GoRoute(
+                          path: 'review',
+                          builder: (BuildContext context, GoRouterState state) {
+                            return const _ShellPlaceholderScreen(
+                              icon: Icons.fact_check_outlined,
+                              title: 'Review Contract Changes',
+                              message:
+                                  'The Contract Review screen is '
+                                  'pending implementation.',
+                            );
+                          },
+                        ),
+                      ],
+                    ),
                     // RNT-06
                     GoRoute(
                       path: 'tenant-review',

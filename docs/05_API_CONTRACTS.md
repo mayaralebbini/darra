@@ -3254,7 +3254,138 @@ Initial contract creation should atomically persist:
 A failed creation must not leave a partially created contract, orphan schedule, or usable orphan Contract Code.
 
 ---
+#### Load Contract for Landlord Edit
 
+```http
+GET /api/rentals/contracts/:contractId/edit
+```
+
+Used by RNT-02 when the landlord opens a contract that was returned by the tenant with notes.
+
+This endpoint is not used for initial contract creation.
+
+Create mode starts from a new client-side draft.
+
+Edit mode must load the latest authoritative editable revision from the backend before the landlord changes or resubmits the contract.
+
+##### Request Headers
+
+```http
+Authorization: Bearer <access-token>
+```
+
+##### Access Rules
+
+- Only the authenticated contract landlord may access this endpoint.
+- The contract must currently be eligible for landlord editing.
+- The approved edit workflow is currently limited to contracts in `RETURNED_WITH_NOTES`.
+- The backend returns the latest persisted revision only.
+- Flutter must not fabricate or merge an older revision with newer backend data.
+- The response must include the latest revision number required later by RNT-03 resubmission.
+- The latest tenant return notes must be returned as read-only context.
+- Historical tenant notes and older revisions remain preserved by the backend.
+- The tenant is not editable or replaceable through RNT-02.
+- Landlord identity is derived from the authenticated session and is not editable.
+- Contract lifecycle eligibility and edit permission remain backend-authoritative.
+
+##### Successful Response
+
+```http
+200 OK
+```
+
+```json
+{
+  "success": true,
+  "code": "RENTAL_CONTRACT_EDIT_LOADED",
+  "message": "Contract edit data loaded successfully.",
+  "data": {
+    "contractId": "rental-contract-001",
+    "displayId": "RNT-1001",
+    "status": "RETURNED_WITH_NOTES",
+    "revisionNumber": 2,
+    "contract": {
+      "contractName": "Apartment 12 Rental",
+      "startDate": "2026-09-01",
+      "endDate": "2027-08-31",
+      "monthlyRent": 450,
+      "paymentFrequencyMonths": 1,
+      "description": "Training rental contract.",
+      "terms": "Simulated rental terms.",
+      "notes": "Landlord contract notes.",
+      "upfront": {
+        "received": true,
+        "amount": 900
+      }
+    },
+    "property": {
+      "name": "Al Yasmeen Apartment",
+      "type": "APARTMENT",
+      "governorate": "Amman",
+      "cityArea": "Khalda",
+      "detailedAddress": "Training address only",
+      "buildingNumber": "12",
+      "floorNumber": "3",
+      "unitNumber": "12",
+      "rooms": 3,
+      "bathrooms": 2,
+      "approximateAreaSqM": 130,
+      "furnished": false,
+      "description": "Synthetic property used for the training project."
+    },
+    "calculatedPreview": {
+      "scheduledPaymentAmount": 450,
+      "fullMonthsCovered": 2,
+      "remainderAmount": 0
+    },
+    "latestTenantReturn": {
+      "revisionNumber": 2,
+      "notes": "Please correct the property floor information.",
+      "returnedAt": "2026-08-10T12:10:00Z"
+    },
+    "permissions": {
+      "canEdit": true
+    }
+  }
+}
+```
+
+##### Edit Data Rules
+
+- `revisionNumber` is the landlord's latest known backend revision and must be preserved in the RNT-02 draft.
+- RNT-03 sends that value as `expectedRevisionNumber` when resubmitting.
+- `latestTenantReturn.notes` is read-only and must never be copied automatically into the landlord's contract `notes` field.
+- Contract fields and property fields are prefilled from the latest authoritative revision.
+- `scheduledPaymentAmount`, `fullMonthsCovered`, and `remainderAmount` are backend-calculated preview values.
+- Flutter may calculate equivalent values for immediate form feedback, but backend values remain authoritative.
+- If the landlord changes Monthly Rent, Payment Frequency, Upfront Amount, or related fields, the final authoritative values are recalculated during resubmission.
+- The current approved payment frequencies remain `1`, `3`, and `6` months only.
+- No partial payment, overpayment, payment splitting, interest, penalties, or late-fee behavior may be introduced.
+- If the upfront amount does not map to an exact whole-month coverage value, Flutter must not invent how the remainder is applied.
+- The unresolved upfront-remainder policy remains backend/business-decision pending.
+
+##### Offline and Stale-Data Rule
+
+RNT-02 edit mode must not treat stale cached contract data as authoritative editable state.
+
+If the latest editable revision cannot be confirmed from the backend:
+
+- Flutter may show previously loaded information only as non-authoritative read-only context where appropriate.
+- Review / resubmit must remain unavailable until the latest editable revision is confirmed.
+- Flutter must refresh when the backend reports that the contract revision or lifecycle state has changed.
+
+##### Expected Edit Load Errors
+
+| HTTP Status | Stable Code | Meaning |
+|---|---|---|
+| `401 Unauthorized` | `AUTHENTICATION_REQUIRED` | Session missing or expired |
+| `403 Forbidden` | `RENTAL_CONTRACT_EDIT_FORBIDDEN` | User is not the contract landlord or cannot edit |
+| `404 Not Found` | `RENTAL_CONTRACT_NOT_FOUND` | Contract does not exist |
+| `409 Conflict` | `RENTAL_CONTRACT_EDIT_STATE_CONFLICT` | Contract is no longer in an editable returned state |
+| `503 Service Unavailable` | `RENTAL_CONTRACT_EDIT_UNAVAILABLE` | Latest editable revision cannot currently be loaded |
+| `500 Internal Server Error` | Stable server code | Unexpected backend failure |
+
+---
 #### Resubmit Returned Contract
 
 ```http
@@ -4204,6 +4335,7 @@ Status: Not defined yet.
 |---|---|---|---|
 | RNT-01 Rentals Home | GET | `/api/rentals/contracts/me` | Draft Approved |
 | RNT-01 Submit Contract Code | POST | `/api/rentals/contracts/link-requests/by-code` | Draft Approved |
+| RNT-02 / RNT-03 Create Contract | POST | `/api/rentals/contracts` | Draft Approved |
 | RNT-02 / RNT-03 Create Contract | POST | `/api/rentals/contracts` | Draft Approved |
 | RNT-03 Resubmit Returned Contract | PATCH | `/api/rentals/contracts/:contractId/resubmit` | Draft Approved |
 | RNT-05 Tenant Verification | GET | `/api/rentals/link-requests/:requestId` | Draft Approved |

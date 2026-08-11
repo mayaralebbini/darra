@@ -955,3 +955,168 @@ Example versions:
 - Mobile implemented screens: 19 / 39 (48.7%).
 - Total core implemented screens: 19 / 46 (41.3%).
 - Next active screen: RNT-02 Create / Edit Contract Profile.
+
+---
+
+### RNT-02 Create / Edit Contract Profile - 2026-08-11
+
+#### Added
+
+- Implemented RNT-02 Create / Edit Contract Profile.
+- Added Create mode at `/rentals/create`.
+- Added Edit mode at `/rentals/:contractId/edit`.
+- Added Create Review route at `/rentals/create/review`.
+- Added Edit Review route at `/rentals/:contractId/edit/review`.
+- Added the shared `RentalContractFormScreen` for both Create and Edit workflows.
+- Added backend-ready rental contract draft models.
+- Added Riverpod draft-state management.
+- Added create-draft preservation across RNT-02 → RNT-03 navigation.
+- Added unsaved-change detection and discard confirmation.
+- Added contract fields for:
+  - Contract name.
+  - Start date.
+  - End date.
+  - Monthly rent.
+  - Payment frequency.
+  - Contract description.
+  - Terms.
+  - Landlord notes.
+- Added property fields for:
+  - Property name.
+  - Property type.
+  - Governorate.
+  - City / Area.
+  - Detailed address.
+  - Building number.
+  - Floor number.
+  - Unit number.
+  - Rooms.
+  - Bathrooms.
+  - Approximate area.
+  - Furnished state.
+  - Property description.
+- Added the approved payment-frequency values:
+  - 1 month.
+  - 3 months.
+  - 6 months.
+- Added simulated upfront-payment capture.
+- Added scheduled-payment preview.
+- Added full-month upfront coverage calculation.
+- Added upfront-payment remainder detection.
+- Preserved unresolved remainder-allocation behavior instead of fabricating client-side business rules.
+- Added required-field validation before RNT-03.
+- Added backend-authoritative Returned With Notes edit loading.
+- Added read-only Tenant Return Notes.
+- Added backend revision-number preservation for later resubmission.
+- Added inconsistent/stale edit-data protection.
+- Added authentication, authorization, not-found, state-conflict, unavailable, network, server, and inconsistent-data handling.
+- Added explicit Retry behavior for retryable edit-load failures.
+- Added RNT-01 Returned With Notes navigation to RNT-02 Edit.
+- Added dedicated automated coverage for RNT-02.
+- Added dedicated automated coverage for RNT-01 → RNT-02 Returned With Notes navigation.
+
+#### API Contract
+
+- Added the RNT-02 edit-load contract:
+  - `GET /api/rentals/contracts/:contractId/edit`
+- The edit-load endpoint is landlord-only.
+- The editable workflow state is currently `RETURNED_WITH_NOTES`.
+- The response includes the latest persisted contract revision.
+- Tenant Return Notes remain read-only.
+- Landlord and tenant identities are not editable in RNT-02.
+- Backend permissions and revision validation remain authoritative.
+- Flutter may calculate payment previews for immediate display only.
+- Final calculations remain backend-authoritative.
+- Real NestJS / Dio integration remains pending.
+
+#### Changed
+
+- Replaced the RNT-02 create placeholder with the real contract form.
+- Added the formally approved Returned With Notes edit route:
+  - `/rentals/:contractId/edit`
+- Added the edit-review route:
+  - `/rentals/:contractId/edit/review`
+- Connected `RentalNeedsAttentionType.returnedWithNotes` to RNT-02 Edit.
+- Updated Rentals routing helpers for create and edit review flows.
+- Updated RNT-02 initialization to avoid modifying Riverpod state during the widget build lifecycle.
+- Simplified Edit-mode provider consumption to avoid duplicate provider subscriptions.
+- Disabled Riverpod automatic retry for RNT-02 edit loading because retry is explicitly controlled by the UI.
+- Kept the existing shared DARRA shell and bottom navigation unchanged.
+- Kept Rentals inside the Home shell branch.
+
+#### Business Rules Preserved
+
+- Landlord identity comes from the authenticated session.
+- Tenant selection does not occur in RNT-02.
+- Tenant Return Notes cannot be edited.
+- No partial payment is supported.
+- No overpayment is supported.
+- No payment splitting is supported.
+- No interest is supported.
+- No penalties or late fees are supported.
+- Upfront remainder allocation remains intentionally unresolved.
+- Contract lifecycle transitions remain backend-authoritative.
+- Permissions remain backend-authoritative.
+- Final validation remains backend-authoritative.
+- Persistence remains backend-authoritative.
+- Revision/concurrency checks remain backend-authoritative.
+- All rental and payment data remains simulated training data.
+
+#### Fixed During Verification
+
+- Fixed Riverpod provider mutation during `initState`.
+- Moved Create-mode draft initialization to a post-frame lifecycle-safe operation.
+- Removed duplicate Edit-provider watch/listen behavior.
+- Disabled unintended Riverpod automatic retries for edit-load failures.
+- Corrected the Returned With Notes navigation test to use the actual `CHANGES REQUESTED` attention label.
+- Removed a brittle test assertion against `GoRouter.routeInformationProvider`.
+- Preserved route verification through the resolved RNT-02 destination and contract ID instead.
+
+#### Verified
+
+- RNT-02 focused automated tests: 13 / 13 passed.
+- RNT-01 Returned With Notes → RNT-02 Edit navigation test: Passed.
+- Rentals regression suite: 25 / 25 passed.
+- Complete Flutter regression suite: 126 / 126 passed.
+- `flutter analyze`: No issues found.
+- No known automated regression remains after RNT-02 implementation.
+
+Latest verification:
+
+~~~text
+flutter test
+00:49 +126: All tests passed!
+
+flutter analyze
+Analyzing mobile_app...
+No issues found! (ran in 19.1s)
+~~~
+
+#### Progress
+
+- Jam3ete implemented screens: 13 / 13 (100%).
+- Rentals implemented screens: 2 / 9 (22.2%).
+- Mobile implemented screens: 20 / 39 (51.3%).
+- Total core implemented screens: 20 / 46 (43.5%).
+
+#### Pending
+
+- RNT-03 Review Contract.
+- RNT-04 Contract Saved and Share.
+- RNT-05 Tenant Verification Request.
+- RNT-06 Tenant Contract Review.
+- RNT-07 Contract Details.
+- RNT-08 Request Contract Termination.
+- RNT-09 Review Contract Termination.
+- Real NestJS API integration.
+- Real Dio repository implementation.
+- Shared Wallet / Payment Issue navigation decision.
+- Release APK / physical Android device runtime verification.
+
+#### Next Development Checkpoint
+
+**RNT-03 Review Contract**
+
+RNT-03 must consume the validated RNT-02 draft and act as the review boundary before the final create or resubmit mutation.
+
+For Returned With Notes, the authoritative revision loaded by RNT-02 must remain attached to the draft and be used for concurrency-safe resubmission.

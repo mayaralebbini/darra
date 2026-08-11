@@ -205,11 +205,9 @@ class _RentalsHomeScreenState extends ConsumerState<RentalsHomeScreen> {
         context.push(AppRoutes.rentalTenantReview(item.contractId));
       },
 
-      // RNT-02 will be reused for editing a returned contract.
-      // Its contract-specific edit route has not been approved yet,
-      // so RNT-01 must not fabricate one.
-      RentalNeedsAttentionType.returnedWithNotes => null,
-
+      RentalNeedsAttentionType.returnedWithNotes => () {
+        context.push(AppRoutes.rentalEdit(item.contractId));
+      },
       // Payment Details belongs to the shared Wallet / Payments scope.
       // Do not invent a Rentals-specific route here.
       RentalNeedsAttentionType.paymentIssue => null,

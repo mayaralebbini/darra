@@ -69,6 +69,14 @@ abstract final class AppRoutes {
     return '/rentals/${Uri.encodeComponent(contractId)}';
   }
 
+  static String rentalEdit(String contractId) {
+    return '/rentals/${Uri.encodeComponent(contractId)}/edit';
+  }
+
+  static String rentalEditReview(String contractId) {
+    return '/rentals/${Uri.encodeComponent(contractId)}/edit/review';
+  }
+
   static String rentalTenantReview(String contractId) {
     return '/rentals/${Uri.encodeComponent(contractId)}/tenant-review';
   }
