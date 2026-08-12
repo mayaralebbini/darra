@@ -26,6 +26,7 @@ import 'package:darra_app/features/rentals/presentation/screens/rental_contract_
 import 'package:darra_app/features/rentals/presentation/screens/rental_contract_review_screen.dart';
 import 'package:darra_app/features/rentals/presentation/screens/rental_contract_saved_screen.dart';
 import 'package:darra_app/features/rentals/presentation/screens/rentals_home_screen.dart';
+import 'package:darra_app/features/rentals/presentation/screens/rental_tenant_verification_screen.dart';
 
 import 'package:darra_app/shared/navigation/darra_app_shell.dart';
 import 'package:darra_app/shared/widgets/feature_placeholder_screen.dart';
@@ -271,13 +272,10 @@ final GoRouter appRouter = GoRouter(
                 GoRoute(
                   path: 'verification-requests/:requestId',
                   builder: (BuildContext context, GoRouterState state) {
-                    return const _ShellPlaceholderScreen(
-                      icon: Icons.person_search_outlined,
-                      title: 'Tenant Verification',
-                      message:
-                          'The Tenant Verification Request screen '
-                          'is pending implementation.',
-                    );
+                    final String requestId =
+                        state.pathParameters['requestId'] ?? '';
+
+                    return RentalTenantVerificationScreen(requestId: requestId);
                   },
                 ),
 

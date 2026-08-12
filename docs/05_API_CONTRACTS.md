@@ -2849,7 +2849,7 @@ Current Flutter received-invitation data and actions remain simulated until thes
 
 ## 6.4 Rentals
 
-Status: Draft contracts approved for the current RNT-01 through RNT-09 mobile scope. Flutter implementation is complete through RNT-04; real NestJS / Dio integration remains pending.
+Status: Draft contracts approved for the current RNT-01 through RNT-09 mobile scope. Flutter implementation is complete through RNT-05; real NestJS / Dio integration remains pending.
 
 The Rentals module manages a closed rental relationship between a known landlord and a known tenant.
 
@@ -3525,9 +3525,30 @@ Returns a safe contract summary and the account identity that used the Contract 
 ##### Rules
 
 - Only the contract landlord may read the verification request.
+- The backend must authorize both request ownership and access to the related contract.
 - The response includes only identity information required for the landlord's verification decision.
+- `requester.username` is the account identifier the landlord is approving or rejecting.
+- `requester.fullName` and `requester.initials` are safe display fields only and do not represent government or national-identity verification.
+- The RNT-05 response does not require or expose a real profile photo, `Verified ID`, national number, OTP state, SMS state, or email-verification state.
 - The tenant candidate still has no contract visibility at this stage.
+- The Contract Code value is not required in the RNT-05 response and must not be fabricated by Flutter.
+- The safe contract context is limited to the fields defined in this response, including `contractId`, `contractDisplayId`, `contractName`, and `propertyName`.
+- `requestedAt` is backend-authoritative.
+- `permissions.canApprove` and `permissions.canReject` are backend-authoritative.
+- A processed request must not return actionable decision permissions.
 - Processed requests remain read-only where historical access is allowed.
+
+##### Expected Read Errors
+
+| HTTP Status | Stable Code | Meaning |
+|---|---|---|
+| `401 Unauthorized` | `AUTHENTICATION_REQUIRED` | Session is missing or expired |
+| `403 Forbidden` | `RENTAL_LINK_REQUEST_FORBIDDEN` | User is not authorized to read this verification request |
+| `404 Not Found` | `RENTAL_LINK_REQUEST_NOT_FOUND` | Verification request does not exist |
+| `503 Service Unavailable` | `RENTAL_LINK_REQUEST_UNAVAILABLE` | Verification request cannot currently be loaded |
+| `500 Internal Server Error` | Stable server code | Unexpected verification-request read failure |
+
+Read failures must not expose requester or contract information when authorization has not been established.
 
 ---
 
@@ -3538,6 +3559,10 @@ PATCH /api/rentals/link-requests/:requestId/approve
 ```
 
 No request body is required.
+
+The landlord approves the persisted requester account associated with the verification request.
+
+Flutter must not submit a tenant user ID, username, identity claim, or replacement requester value in the approval request.
 
 ##### Approval Rules
 
@@ -3597,6 +3622,10 @@ PATCH /api/rentals/link-requests/:requestId/reject
 
 - Only the landlord may reject.
 - Only a current `PENDING` request may be rejected.
+- `reason` is optional.
+- If `reason` is supplied, the backend should normalize surrounding whitespace and apply the approved general text-safety rules.
+- No RNT-05-specific maximum reason length is approved in this contract.
+- Flutter must not invent a maximum length that is not documented here.
 - Rejection does not link the requester.
 - The requester must not gain contract visibility.
 - The decision is auditable.
@@ -3627,7 +3656,14 @@ PATCH /api/rentals/link-requests/:requestId/reject
 | `404 Not Found` | `RENTAL_LINK_REQUEST_NOT_FOUND` | Request does not exist |
 | `409 Conflict` | `RENTAL_LINK_REQUEST_ALREADY_PROCESSED` | Request is no longer pending |
 | `409 Conflict` | `RENTAL_LINK_REQUEST_STATE_CONFLICT` | Latest contract state blocks the decision |
+| `503 Service Unavailable` | `RENTAL_LINK_REQUEST_DECISION_UNAVAILABLE` | Decision service is temporarily unavailable |
 | `500 Internal Server Error` | Stable server code | Decision failed |
+
+After `RENTAL_LINK_REQUEST_ALREADY_PROCESSED` or `RENTAL_LINK_REQUEST_STATE_CONFLICT`, Flutter must reload `GET /api/rentals/link-requests/:requestId` and render the latest authoritative request state instead of guessing which decision won.
+
+Flutter must prevent a second local Approve / Reject action while one decision mutation is in progress.
+
+No RNT-05-specific `Idempotency-Key` header is introduced by the current approved contract. Backend latest-state validation, transaction boundaries, and processed-request conflict protection remain mandatory.
 
 ---
 
@@ -4339,8 +4375,8 @@ Status: Not defined yet.
 | RNT-04 Contract Saved and Share | N/A | Consumes successful `POST /api/rentals/contracts` response; no second mutation | Draft Approved |
 | RNT-03 Resubmit Returned Contract | PATCH | `/api/rentals/contracts/:contractId/resubmit` | Draft Approved |
 | RNT-05 Tenant Verification | GET | `/api/rentals/link-requests/:requestId` | Draft Approved |
-| RNT-05 Approve Tenant | PATCH | `/api/rentals/link-requests/:requestId/approve` | Draft Approved |
-| RNT-05 Reject Tenant | PATCH | `/api/rentals/link-requests/:requestId/reject` | Draft Approved |
+| RNT-05 Approve Username | PATCH | `/api/rentals/link-requests/:requestId/approve` | Draft Approved |
+| RNT-05 Reject Username | PATCH | `/api/rentals/link-requests/:requestId/reject` | Draft Approved |
 | RNT-06 Tenant Contract Review | GET | `/api/rentals/contracts/:contractId/review` | Draft Approved |
 | RNT-06 Approve Contract | PATCH | `/api/rentals/contracts/:contractId/approve` | Draft Approved |
 | RNT-06 Return with Notes | PATCH | `/api/rentals/contracts/:contractId/return` | Draft Approved |
@@ -4380,7 +4416,8 @@ Current Flutter Rentals implementation status:
 - RNT-02 Create / Edit Contract Profile: Implemented using backend-ready draft, edit-load, validation, and mock-provider boundaries; real NestJS / Dio integration is pending.
 - RNT-03 Review Contract: Implemented as the explicit create / resubmit review boundary using temporary Riverpod mutation providers and simulated backend responses; real NestJS / Dio integration is pending.
 - RNT-04 Contract Saved and Share: Implemented as the successful initial-Create result-consumption and sharing screen using retained submission state plus replaceable clipboard/native-share executors; real NestJS / Dio integration is pending.
-- RNT-05 through RNT-09: Flutter implementation pending.
+- RNT-05 Tenant Verification Request: Implemented using dedicated tenant-verification domain models, a Riverpod provider boundary, temporary mock store, replaceable load / approve / reject executors, authoritative conflict reload, privacy-safe rendering, and automated tests; real NestJS / Dio integration is pending.
+- RNT-06 through RNT-09: Flutter implementation pending.
 
 Current RNT-03 API alignment:
 
@@ -4419,6 +4456,31 @@ Current RNT-04 API alignment:
 - Contract Code expiry, maximum attempts, cancellation, regeneration, and different-user concurrent pending-request behavior remain unresolved.
 - No legal or digital-signature behavior is introduced by RNT-04.
 
+Current RNT-05 API alignment:
+
+- RNT-05 loads `/rentals/verification-requests/:requestId` from the authoritative route parameter and maps it to `GET /api/rentals/link-requests/:requestId`.
+- Flutter does not use a fixed verification-request identifier outside the current training mock data.
+- The implemented RNT-05 model matches the approved safe response fields: `requestId`, contract identifiers/summary, requester identity display fields, `status`, `requestedAt`, and decision permissions.
+- Flutter does not add Contract Code, Verified ID, real-photo, OTP, SMS, email-verification, national-number, or government-identity fields to the RNT-05 API model.
+- Flutter treats the requester username as the account being approved or rejected; landlord approval is not represented as final tenant contract approval.
+- Approve uses the existing `PATCH /api/rentals/link-requests/:requestId/approve` boundary with no request body.
+- Reject uses the existing `PATCH /api/rentals/link-requests/:requestId/reject` boundary and forwards an optional normalized reason.
+- The current Flutter implementation does not invent an RNT-05-specific rejection-reason maximum length.
+- While a decision mutation is in progress, Flutter blocks duplicate Approve / Reject actions.
+- A successful Approve result must return request status `APPROVED` and contract status `WAITING_FOR_TENANT_REVIEW`.
+- A successful Reject result must return request status `REJECTED` and contract status `TENANT_VERIFICATION_REJECTED`.
+- Flutter validates decision responses against the current `requestId` and `contractId` before applying the local successful state.
+- `RENTAL_LINK_REQUEST_ALREADY_PROCESSED` and `RENTAL_LINK_REQUEST_STATE_CONFLICT` require authoritative reload through the RNT-05 GET endpoint.
+- Authorization, authentication, and not-found failures remove protected requester/contract data from the visible RNT-05 state.
+- Temporary unavailable failures expose explicit user Retry behavior.
+- Processed Approved / Rejected requests are rendered read-only and do not expose another decision action.
+- RNT-05 `OPEN CONTRACT` uses the authoritative `contractId` and routes to the existing RNT-07 route.
+- RNT-05 Back returns to Rentals Home.
+- RNT-05 does not navigate the landlord directly to RNT-06; successful approval only makes the tenant eligible for the later tenant-review flow.
+- RNT-04 does not directly create or open RNT-05.
+- No RNT-05-specific `Idempotency-Key` contract was invented; backend latest-state validation and conflict protection remain authoritative.
+- Contract Code expiry, maximum attempts, cancellation, regeneration, and concurrent pending-request policy remain unresolved.
+
 Current client Idempotency-Key implementation hardening:
 
 - The API rule remains unchanged: retrying the same unresolved intentional mutation reuses the same `Idempotency-Key`, while a distinct intentional submission uses a new key.
@@ -4426,15 +4488,24 @@ Current client Idempotency-Key implementation hardening:
 - The sequence component is a client implementation detail; it does not change the API header name, request schema, response schema, or backend idempotency responsibilities.
 - Reuse of the stored pending request still preserves the original key for the same unresolved retry.
 
-Latest verified Flutter checkpoint for RNT-04:
+Latest verified Flutter checkpoint for RNT-05:
 
-- RNT-04 focused tests: 6 / 6 passed.
-- RNT-03 focused regression tests after Idempotency-Key hardening: 19 / 19 passed.
-- Complete Flutter regression suite: 151 / 151 passed.
+- RNT-05 provider tests: 5 / 5 passed.
+- RNT-05 screen widget tests: 8 / 8 passed.
+- RNT-05 focused total: 13 / 13 passed.
+- RNT-01 Rentals Home integration tests: 11 / 11 passed.
+- RNT-01 -> RNT-05 navigation passes the verification `requestId` through the approved route.
+- Complete Flutter regression suite: 164 / 164 passed.
 - Flutter static analysis: No issues found.
 - Physical Android release-APK runtime verification: Pending.
 - Real NestJS / Dio integration: Pending.
-- Next active Rentals screen: RNT-05 Tenant Verification Request.
+- Next active Rentals screen: RNT-06 Tenant Contract Review.
+
+Historical RNT-04 checkpoint retained for traceability:
+
+- RNT-04 focused tests: 6 / 6 passed.
+- RNT-03 focused regression tests after Idempotency-Key hardening: 19 / 19 passed.
+- Complete Flutter regression suite after RNT-04: 151 / 151 passed.
 
 Historical RNT-03 checkpoint retained for traceability:
 
