@@ -9,6 +9,7 @@ import 'package:darra_app/features/rentals/presentation/providers/rental_home_pr
 import 'package:darra_app/features/rentals/presentation/screens/rentals_home_screen.dart';
 import 'package:darra_app/features/rentals/presentation/widgets/rental_attention_card.dart';
 import 'package:darra_app/features/rentals/presentation/widgets/rental_contract_card.dart';
+import 'package:darra_app/features/rentals/presentation/screens/rental_tenant_contract_review_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -394,9 +395,13 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    expect(find.text('TEST RNT-06'), findsOneWidget);
+    expect(find.text('Contract Review'), findsOneWidget);
 
-    expect(find.text('rental-contract-002'), findsOneWidget);
+    expect(find.text('Pending Tenant Review'), findsOneWidget);
+
+    expect(find.text('Dabouq Home Rental'), findsOneWidget);
+
+    expect(find.text('Lina Haddad'), findsOneWidget);
   });
 
   testWidgets('RNT-01 Contract card opens RNT-07 route when permitted', (
@@ -515,9 +520,8 @@ GoRouter _buildTestRouter() {
               GoRoute(
                 path: 'tenant-review',
                 builder: (BuildContext context, GoRouterState state) {
-                  return _TestRouteScreen(
-                    title: 'TEST RNT-06',
-                    values: <String>[state.pathParameters['contractId']!],
+                  return RentalTenantContractReviewScreen(
+                    contractId: state.pathParameters['contractId'] ?? '',
                   );
                 },
               ),

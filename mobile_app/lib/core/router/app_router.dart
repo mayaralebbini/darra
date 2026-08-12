@@ -27,6 +27,7 @@ import 'package:darra_app/features/rentals/presentation/screens/rental_contract_
 import 'package:darra_app/features/rentals/presentation/screens/rental_contract_saved_screen.dart';
 import 'package:darra_app/features/rentals/presentation/screens/rentals_home_screen.dart';
 import 'package:darra_app/features/rentals/presentation/screens/rental_tenant_verification_screen.dart';
+import 'package:darra_app/features/rentals/presentation/screens/rental_tenant_contract_review_screen.dart';
 
 import 'package:darra_app/shared/navigation/darra_app_shell.dart';
 import 'package:darra_app/shared/widgets/feature_placeholder_screen.dart';
@@ -326,16 +327,16 @@ final GoRouter appRouter = GoRouter(
 
                     // ----------------------------------------------------
                     // RNT-06 - Tenant Contract Review
+                    // /rentals/:contractId/tenant-review
                     // ----------------------------------------------------
                     GoRoute(
                       path: 'tenant-review',
                       builder: (BuildContext context, GoRouterState state) {
-                        return const _ShellPlaceholderScreen(
-                          icon: Icons.fact_check_outlined,
-                          title: 'Review Contract',
-                          message:
-                              'The Tenant Contract Review screen '
-                              'is pending implementation.',
+                        final String contractId =
+                            state.pathParameters['contractId'] ?? '';
+
+                        return RentalTenantContractReviewScreen(
+                          contractId: contractId,
                         );
                       },
                     ),

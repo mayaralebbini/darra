@@ -3667,7 +3667,14 @@ No RNT-05-specific `Idempotency-Key` header is introduced by the current approve
 
 ---
 
+
 ### RNT-06 Tenant Contract Review
+
+RNT-06 is the verified linked tenant's authoritative review surface.
+
+The tenant reaches this screen only after the landlord has approved the tenant-link username in RNT-05 and the contract has moved to `WAITING_FOR_TENANT_REVIEW`.
+
+RNT-06 must render the latest backend-authoritative contract revision. Flutter must not rebuild the contract from an editable landlord draft and must not recalculate the persisted payment schedule.
 
 #### Read Tenant Review
 
@@ -3675,7 +3682,7 @@ No RNT-05-specific `Idempotency-Key` header is introduced by the current approve
 GET /api/rentals/contracts/:contractId/review
 ```
 
-Returns the latest complete contract revision to the successfully verified linked tenant.
+Returns the latest complete reviewable contract revision to the successfully verified linked tenant.
 
 ##### Successful Response
 
@@ -3687,18 +3694,14 @@ Returns the latest complete contract revision to the successfully verified linke
   "data": {
     "contractId": "rental-contract-001",
     "displayId": "RNT-1001",
+    "contractName": "Apartment 12 Rental",
     "status": "WAITING_FOR_TENANT_REVIEW",
     "revisionNumber": 2,
     "landlord": {
       "userId": "user-landlord-001",
       "fullName": "Demo Landlord"
     },
-    "property": {
-      "name": "Al Yasmeen Apartment",
-      "type": "APARTMENT",
-      "governorate": "Amman",
-      "cityArea": "Khalda"
-    },
+    "description": "Updated training rental contract.",
     "startDate": "2026-09-01",
     "endDate": "2027-08-31",
     "monthlyRent": 450,
@@ -3713,8 +3716,40 @@ Returns the latest complete contract revision to the successfully verified linke
     },
     "terms": "Updated simulated rental terms.",
     "notes": "Updated after tenant feedback.",
-    "schedule": [],
-    "revisionHistory": [],
+    "property": {
+      "name": "Al Yasmeen Apartment",
+      "type": "APARTMENT",
+      "governorate": "Amman",
+      "cityArea": "Khalda",
+      "detailedAddress": "Training address only",
+      "buildingNumber": "12",
+      "floorNumber": "3",
+      "unitNumber": "12",
+      "rooms": 3,
+      "bathrooms": 2,
+      "approximateAreaSqM": 130,
+      "furnished": false,
+      "description": "Synthetic property used for the training project."
+    },
+    "schedule": [
+      {
+        "sequence": 1,
+        "periodStart": "2026-11-01",
+        "periodEnd": "2026-11-30",
+        "scheduledDate": "2026-11-01",
+        "amount": 450,
+        "status": "SCHEDULED"
+      }
+    ],
+    "revisionHistory": [
+      {
+        "revisionNumber": 1,
+        "submittedAt": "2026-08-10T10:00:00Z",
+        "tenantDecision": "RETURNED_WITH_NOTES",
+        "tenantNotes": "Please correct the property floor information.",
+        "decidedAt": "2026-08-10T12:10:00Z"
+      }
+    ],
     "permissions": {
       "canApprove": true,
       "canReturnWithNotes": true
@@ -3723,14 +3758,108 @@ Returns the latest complete contract revision to the successfully verified linke
 }
 ```
 
-##### Review Rules
+##### Returned Review Fields
+
+- `contractId`: Internal contract identifier.
+- `displayId`: Backend-generated user-facing contract identifier.
+- `contractName`: Contract display name created by the landlord.
+- `status`: Current backend-authoritative contract lifecycle status.
+- `revisionNumber`: Latest persisted revision currently displayed to the tenant.
+- `landlord`: Safe landlord display identity for this contract relationship.
+- `description`: Latest contract description from the current revision.
+- `startDate`: Current revision start date.
+- `endDate`: Current revision end date.
+- `monthlyRent`: Current revision simulated monthly rent.
+- `paymentFrequencyMonths`: Backend-authoritative frequency. Supported values remain `1`, `3`, or `6`.
+- `scheduledPaymentAmount`: Backend-calculated scheduled amount for the configured frequency.
+- `upfront`: Backend-authoritative upfront and coverage result.
+- `terms`: Latest contract terms.
+- `notes`: Latest landlord contract notes. This field is not the tenant's Return-With-Notes message.
+- `property`: Complete latest property snapshot belonging to this revision.
+- `schedule`: Persisted backend-authoritative simulated payment schedule for this revision.
+- `revisionHistory`: Prior revision decision summaries visible to the linked tenant.
+- `permissions`: Backend-calculated actions for the current authenticated tenant and latest persisted state.
+
+##### Property Rules
+
+- The tenant must be able to review the same material property information included in the landlord's latest submitted revision.
+- The RNT-06 property snapshot therefore includes:
+  - `name`
+  - `type`
+  - `governorate`
+  - `cityArea`
+  - `detailedAddress`
+  - `buildingNumber`
+  - `floorNumber`
+  - `unitNumber`
+  - `rooms`
+  - `bathrooms`
+  - `approximateAreaSqM`
+  - `furnished`
+  - `description`
+- Property images are not part of the approved RNT-06 contract.
+- `PREMIUM UNIT`, security-deposit data, grace-period data, legal-ID verification, and other designer-only fields must not be fabricated by Flutter or NestJS.
+
+##### Schedule Rules
+
+- `schedule` is authoritative persisted backend data.
+- RNT-06 must not reuse the RNT-03 local `RentalSchedulePreview` calculation as the source of truth.
+- Flutter may collapse the schedule visually, for example by showing the first three rows with a `VIEW FULL SCHEDULE` action.
+- Collapsing or expanding schedule rows is presentation-only.
+- Flutter must not modify the returned dates, amounts, sequence values, or statuses.
+- A non-zero upfront remainder remains subject to the preserved open business decision.
+- RNT-06 must display the backend result and must not invent a remainder-distribution policy.
+
+##### Revision History Schema
+
+Each `revisionHistory` item contains:
+
+| Field | Type | Description |
+|---|---|---|
+| `revisionNumber` | Integer | Prior persisted contract revision |
+| `submittedAt` | String | Timestamp when that revision was submitted to the tenant |
+| `tenantDecision` | String | Tenant decision for that prior revision |
+| `tenantNotes` | String or Null | Tenant Return-With-Notes text when applicable |
+| `decidedAt` | String or Null | Timestamp when the tenant processed that revision |
+
+Supported `tenantDecision` values for revision-history items:
+
+- `APPROVED`
+- `RETURNED_WITH_NOTES`
+
+`revisionHistory` contains prior revisions only and is ordered newest prior revision first.
+
+The currently displayed revision is represented by top-level `revisionNumber` and is not duplicated inside `revisionHistory`.
+
+The backend must preserve historical revisions and tenant notes.
+
+Flutter must not fabricate revision history from locally cached drafts.
+
+##### Review Access and State Rules
 
 - Only the verified linked tenant may access the tenant-review endpoint.
-- The latest revision must be returned.
-- A tenant candidate whose username has not been approved must receive no contract data.
-- Previously processed reviews are read-only.
-- The response must expose the revision number used for the tenant's decision.
-- Flutter must refresh if the backend reports that the displayed revision is outdated.
+- The latest persisted revision must be returned.
+- A tenant candidate whose username has not been approved in RNT-05 must receive no contract data.
+- Contract Code knowledge alone never grants RNT-06 access.
+- The authenticated tenant must be authorized against the contract relationship on every request.
+- A current `WAITING_FOR_TENANT_REVIEW` response may expose tenant decision permissions.
+- Previously processed reviews may remain readable where history access is allowed, but must be read-only.
+- For processed states, `permissions.canApprove` and `permissions.canReturnWithNotes` must be `false`.
+- The response revision number is the revision the tenant must send back when approving or returning the contract.
+- Flutter must not use an older cached revision for a decision after an authoritative refresh reports a newer revision.
+- If structurally inconsistent protected data is returned, Flutter must not continue with Approve or Return actions.
+
+##### Expected Read Errors
+
+| HTTP Status | Stable Code | Meaning |
+|---|---|---|
+| `401 Unauthorized` | `AUTHENTICATION_REQUIRED` | Session missing or expired |
+| `403 Forbidden` | `RENTAL_REVIEW_FORBIDDEN` | User is not the verified linked tenant |
+| `404 Not Found` | `RENTAL_CONTRACT_NOT_FOUND` | Contract does not exist |
+| `503 Service Unavailable` | `RENTAL_REVIEW_UNAVAILABLE` | Latest review data cannot currently be loaded |
+| `500 Internal Server Error` | Stable server code | Unexpected tenant-review read failure |
+
+Authorization and not-found failures must not expose protected contract, property, schedule, landlord, or revision-history data.
 
 ---
 
@@ -3750,14 +3879,16 @@ PATCH /api/rentals/contracts/:contractId/approve
 
 ##### Approval Rules
 
-- Only the linked tenant may approve.
+- Only the verified linked tenant may approve.
 - The submitted `revisionNumber` must equal the latest persisted reviewable revision.
 - The contract must still be `WAITING_FOR_TENANT_REVIEW`.
+- Approval applies only to the revision identified by `revisionNumber`.
 - Approval is final tenant approval for the current approved workflow.
 - The backend updates the contract to `APPROVED`.
 - The backend must not automatically implement the unresolved start-date activation policy merely because approval succeeded.
-- Schedule/history/audit state must remain consistent.
-- Duplicate approval must not create a second decision.
+- Schedule, revision history, contract history, and audit state must remain consistent.
+- Duplicate approval must not create a second tenant decision.
+- Flutter must block a second local Approve / Return action while a tenant-review decision mutation is already in progress.
 
 ##### Successful Response
 
@@ -3774,6 +3905,16 @@ PATCH /api/rentals/contracts/:contractId/approve
   }
 }
 ```
+
+##### Successful Mobile Behavior
+
+After a successful approval:
+
+- RNT-06 becomes processed/read-only.
+- The current contract status becomes `APPROVED`.
+- RNT-07 becomes the primary contract workspace.
+- Flutter must not locally convert `APPROVED` to `READY_TO_START` or `ACTIVE`.
+- RNT-01 must reflect the latest authoritative contract state after refresh or temporary synchronized mock handling.
 
 ---
 
@@ -3794,12 +3935,20 @@ PATCH /api/rentals/contracts/:contractId/return
 
 ##### Return Rules
 
-- Only the linked tenant may return the current review.
-- `notes` is required and must contain meaningful text within configured limits.
-- The submitted revision must still be the latest reviewable revision.
+- Only the verified linked tenant may return the current review.
+- `notes` is required.
+- `notes` must contain meaningful non-whitespace text.
+- The backend applies the approved general text normalization and safety rules.
+- No RNT-06-specific maximum note length is approved in this contract.
+- Flutter must not invent a fixed maximum length that is not documented.
+- The submitted `revisionNumber` must still be the latest reviewable revision.
+- The contract must still be `WAITING_FOR_TENANT_REVIEW`.
 - A successful return moves the contract to `RETURNED_WITH_NOTES`.
+- The returned note is associated with the specific revision that the tenant reviewed.
 - The landlord may then edit RNT-02 and resubmit through RNT-03.
-- The returned notes and revision remain in history.
+- The returned notes and revision remain historical.
+- A later landlord resubmission creates a newer revision and requires the tenant to review the latest revision again.
+- Flutter must block a second local Approve / Return action while a tenant-review decision mutation is already in progress.
 
 ##### Successful Response
 
@@ -3817,18 +3966,59 @@ PATCH /api/rentals/contracts/:contractId/return
 }
 ```
 
-##### Expected Tenant Review Errors
+##### Successful Mobile Behavior
+
+After a successful return:
+
+- RNT-06 becomes processed/read-only for that revision.
+- The current contract status becomes `RETURNED_WITH_NOTES`.
+- The tenant is returned to Rentals Home.
+- The landlord receives the Returned-With-Notes workflow through RNT-01 / RNT-02.
+- RNT-03 must resubmit a new revision before the tenant receives another actionable RNT-06 review.
+
+---
+
+#### Tenant Review Conflict and Failure Handling
+
+##### Expected Tenant Review Mutation Errors
 
 | HTTP Status | Stable Code | Meaning |
 |---|---|---|
-| `400 Bad Request` | `INVALID_RENTAL_REVIEW_DECISION` | Invalid decision data or notes |
+| `400 Bad Request` | `INVALID_RENTAL_REVIEW_DECISION` | Invalid decision data or Return-With-Notes text |
 | `401 Unauthorized` | `AUTHENTICATION_REQUIRED` | Session missing or expired |
 | `403 Forbidden` | `RENTAL_REVIEW_FORBIDDEN` | User is not the verified linked tenant |
 | `404 Not Found` | `RENTAL_CONTRACT_NOT_FOUND` | Contract does not exist |
 | `409 Conflict` | `RENTAL_REVIEW_ALREADY_PROCESSED` | Review is no longer pending |
 | `409 Conflict` | `RENTAL_REVISION_CONFLICT` | Tenant is acting on an outdated revision |
 | `409 Conflict` | `RENTAL_CONTRACT_STATE_CONFLICT` | Latest contract state blocks the action |
+| `503 Service Unavailable` | `RENTAL_REVIEW_DECISION_UNAVAILABLE` | Tenant-review decision service is temporarily unavailable |
 | `500 Internal Server Error` | Stable server code | Review action failed |
+
+After:
+
+- `RENTAL_REVIEW_ALREADY_PROCESSED`
+- `RENTAL_REVISION_CONFLICT`
+- `RENTAL_CONTRACT_STATE_CONFLICT`
+
+Flutter must reload:
+
+```http
+GET /api/rentals/contracts/:contractId/review
+```
+
+and replace the displayed tenant-review state with the latest authoritative response.
+
+For `RENTAL_REVISION_CONFLICT`, the mobile user message is:
+
+```text
+A newer contract revision is available. Review the latest version.
+```
+
+Flutter must not guess whether another decision succeeded and must not continue to display stale action permissions after a conflict.
+
+No RNT-06-specific `Idempotency-Key` header is introduced by the current approved contract.
+
+Backend latest-state validation, revision matching, transaction boundaries, audit state, and processed-review conflict protection remain mandatory.
 
 ---
 

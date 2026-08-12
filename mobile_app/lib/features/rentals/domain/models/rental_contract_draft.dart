@@ -1,88 +1,9 @@
+import 'rental_contract_types.dart';
 import 'rental_home_models.dart';
 
+export 'rental_contract_types.dart';
+
 enum RentalContractDraftMode { create, edit }
-
-enum RentalPropertyType { apartment, studio, house, villa, other }
-
-extension RentalPropertyTypeX on RentalPropertyType {
-  String get apiValue {
-    switch (this) {
-      case RentalPropertyType.apartment:
-        return 'APARTMENT';
-      case RentalPropertyType.studio:
-        return 'STUDIO';
-      case RentalPropertyType.house:
-        return 'HOUSE';
-      case RentalPropertyType.villa:
-        return 'VILLA';
-      case RentalPropertyType.other:
-        return 'OTHER';
-    }
-  }
-
-  String get label {
-    switch (this) {
-      case RentalPropertyType.apartment:
-        return 'Apartment';
-      case RentalPropertyType.studio:
-        return 'Studio';
-      case RentalPropertyType.house:
-        return 'House';
-      case RentalPropertyType.villa:
-        return 'Villa';
-      case RentalPropertyType.other:
-        return 'Other';
-    }
-  }
-}
-
-enum RentalPaymentFrequency {
-  monthly(1),
-  everyThreeMonths(3),
-  everySixMonths(6);
-
-  const RentalPaymentFrequency(this.months);
-
-  final int months;
-
-  String get apiValue => months.toString();
-
-  String get label {
-    switch (this) {
-      case RentalPaymentFrequency.monthly:
-        return 'Every month';
-      case RentalPaymentFrequency.everyThreeMonths:
-        return 'Every 3 months';
-      case RentalPaymentFrequency.everySixMonths:
-        return 'Every 6 months';
-    }
-  }
-
-  String get shortLabel {
-    switch (this) {
-      case RentalPaymentFrequency.monthly:
-        return '1 Month';
-      case RentalPaymentFrequency.everyThreeMonths:
-        return '3 Months';
-      case RentalPaymentFrequency.everySixMonths:
-        return '6 Months';
-    }
-  }
-
-  static RentalPaymentFrequency? fromMonths(int? months) {
-    if (months == null) {
-      return null;
-    }
-
-    for (final frequency in RentalPaymentFrequency.values) {
-      if (frequency.months == months) {
-        return frequency;
-      }
-    }
-
-    return null;
-  }
-}
 
 class RentalTenantReturnContext {
   const RentalTenantReturnContext({

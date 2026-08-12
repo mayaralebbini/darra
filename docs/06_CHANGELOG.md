@@ -1801,3 +1801,326 @@ After real backend integration:
 - RNT-05 mutations must return backend-authoritative results.
 - RNT-01 must refresh from `GET /api/rentals/contracts/me`.
 - Flutter must not become the permanent source of truth for cross-screen rental lifecycle state.
+
+---
+
+### RNT-06 Tenant Contract Review - 2026-08-12
+
+#### Added
+
+- Implemented RNT-06 Tenant Contract Review.
+- Replaced the previous `/rentals/:contractId/tenant-review` placeholder with the real `RentalTenantContractReviewScreen`.
+- Added the shared `rental_contract_types.dart` domain file.
+- Extracted shared `RentalPropertyType` and `RentalPaymentFrequency` types for reuse outside the editable RNT-02 draft.
+- Kept `rental_contract_draft.dart` compatibility by re-exporting the shared rental types.
+- Added backend-ready mapping helpers for shared rental property and payment-frequency values.
+- Added the dedicated `rental_tenant_contract_review_models.dart` domain model file.
+- Added tenant-review domain models for:
+  - Landlord identity.
+  - Complete property snapshot.
+  - Upfront-payment result.
+  - Authoritative payment-schedule rows.
+  - Prior revision-history items.
+  - Review permissions.
+  - Approve result.
+  - Return With Notes result.
+  - Typed failure states.
+- Added typed RNT-06 failure handling for:
+  - Invalid decision.
+  - Authentication required.
+  - Permission denied.
+  - Not found.
+  - Network failure.
+  - Temporary unavailable.
+  - Already processed.
+  - Revision conflict.
+  - Contract state conflict.
+  - Inconsistent response.
+  - Server failure.
+  - Unexpected failure.
+- Added explicit `AUTHENTICATION_REQUIRED` handling with the message:
+  - `Your session has expired. Please sign in again.`
+- Added protected-data hiding for authentication, authorization, and not-found failures.
+- Added the `rentalTenantContractReviewProvider`.
+- Added replaceable tenant-review loader, Approve executor, and Return With Notes executor boundaries.
+- Added a temporary in-memory tenant-review mock store for the current training implementation.
+- Added backend-style mock tenant-review data for `rental-contract-002`.
+- Added latest-review loading using the authoritative route `contractId`.
+- Added validation that the loaded review matches the requested contract.
+- Added validation for:
+  - Positive revision numbers.
+  - Supported review lifecycle states.
+  - Landlord identity.
+  - Contract dates.
+  - Monthly rent and scheduled-payment values.
+  - Property data.
+  - Upfront-payment data.
+  - Authoritative schedule structure.
+  - Revision-history structure.
+  - Processed-state permissions.
+- Added the full RNT-06 tenant-review interface.
+- Added `Pending Tenant Review` presentation for actionable reviews.
+- Added the current authoritative revision display.
+- Added landlord identity presentation.
+- Added complete contract information presentation.
+- Added complete property snapshot presentation.
+- Added simulated payment configuration.
+- Added upfront-payment result presentation.
+- Added backend-authoritative payment-schedule presentation.
+- Added first-three schedule-row presentation with `VIEW FULL SCHEDULE`.
+- Added Terms & Notes.
+- Added prior revision history.
+- Added the `APPROVE CONTRACT` action.
+- Added the exact approval confirmation:
+  - `Approve this contract and its simulated payment schedule?`
+- Added the `RETURN WITH NOTES` action.
+- Added required non-whitespace Return With Notes input.
+- Added Return With Notes whitespace normalization before mutation submission.
+- Added Approved processed read-only state.
+- Added Returned With Notes processed read-only state.
+- Added `OPEN CONTRACT` behavior for the Approved read-only state.
+- Added duplicate-decision protection while an Approve or Return mutation is in progress.
+- Added authoritative reload behavior after:
+  - Already-processed review responses.
+  - Revision conflicts.
+  - Contract lifecycle/state conflicts.
+- Added the exact revision-conflict feedback:
+  - `A newer contract revision is available. Review the latest version.`
+- Added full-screen authentication, authorization, not-found, and unavailable/error states.
+- Added `Session Required` presentation for expired authentication.
+- Added Retry only for retryable failures where appropriate.
+- Added training-mode simulated-data notice.
+- Added dedicated RNT-06 provider tests.
+- Added dedicated RNT-06 widget tests.
+
+#### Changed
+
+- RNT-06 now consumes a dedicated backend-authoritative tenant-review model instead of reusing the editable landlord draft.
+- RNT-06 does not treat the RNT-03 local schedule preview as persisted schedule truth.
+- The RNT-06 schedule is now represented as backend-authoritative returned data.
+- RNT-06 uses the exact displayed `revisionNumber` for tenant Approve and Return With Notes decisions.
+- Successful Approve changes the local displayed review to `APPROVED` and read-only.
+- Successful Approve navigates to RNT-07 Contract Details using the authoritative `contractId`.
+- Successful Return With Notes changes the local displayed review to `RETURNED_WITH_NOTES` and read-only.
+- Successful Return With Notes returns the tenant to RNT-01 Rentals Home.
+- A tenant cannot decide the same displayed review again after it becomes processed.
+- A later landlord resubmission must produce a newer authoritative revision before the tenant can review and decide again.
+- RNT-01 Contract Review navigation now opens the real RNT-06 screen.
+- Updated the current Rentals implementation checkpoint from RNT-01 through RNT-05 to RNT-01 through RNT-06.
+- RNT-07 Contract Details is now the next active Rentals screen.
+
+#### Designer-Screen Corrections Preserved
+
+- Kept the approved screen title `Contract Review`.
+- Kept RNT-06 inside the shared DARRA application shell.
+- Removed the unapproved property-photo dependency.
+- Removed the unapproved `PREMIUM UNIT` field.
+- Removed the unapproved Security Deposit field.
+- Removed the unapproved Grace Period field.
+- Preserved Upfront Payment as simulated review information.
+- Preserved full-month coverage, remainder, and first-deduction information from the authoritative response.
+- Preserved Terms & Notes.
+- Preserved Revision History.
+- Preserved landlord identity.
+- Preserved English-only UI.
+- Preserved the training-mode notice.
+- Did not introduce legal-signature or digital-signature framing.
+
+#### Business Rules Preserved
+
+- RNT-06 is tenant-side and requires the authenticated tenant account linked through the authoritative RNT-05 approval workflow.
+- Contract Code knowledge alone does not grant access to protected contract review data.
+- RNT-05 username approval does not approve the rental contract on the tenant's behalf.
+- The tenant independently decides the latest reviewable contract revision in RNT-06.
+- Approve applies only to the exact latest revision being reviewed.
+- Return With Notes applies only to the exact latest revision being reviewed.
+- Return With Notes text is required and must contain non-whitespace content.
+- No Flutter-only maximum note length was invented.
+- Flutter does not independently change persisted contract lifecycle state.
+- Flutter does not locally promote `APPROVED` to `READY_TO_START` or `ACTIVE`.
+- Automatic activation behavior remains unresolved.
+- Upfront-payment remainder allocation remains unresolved.
+- Contract Code expiry remains unresolved.
+- Contract Code maximum attempts remain unresolved.
+- Contract Code cancellation remains unresolved.
+- Contract Code regeneration remains unresolved.
+- Different-user concurrent pending Contract Code request behavior remains unresolved.
+- Partial payment remains unsupported.
+- Overpayment remains unsupported.
+- Payment splitting remains unsupported.
+- Interest remains unsupported.
+- Penalties and late fees remain unsupported.
+- All rental, tenant-linking, schedule, payment, and financial data remains simulated training data until real backend integration.
+
+#### API Contract Alignment
+
+- Confirmed RNT-06 read uses:
+  - `GET /api/rentals/contracts/:contractId/review`
+- Confirmed RNT-06 approval uses:
+  - `PATCH /api/rentals/contracts/:contractId/approve`
+- Confirmed RNT-06 return uses:
+  - `PATCH /api/rentals/contracts/:contractId/return`
+- Confirmed Approve submits:
+  - `revisionNumber`
+- Confirmed Return With Notes submits:
+  - `revisionNumber`
+  - `notes`
+- Confirmed the backend-authoritative RNT-06 read surface includes:
+  - Contract identifier.
+  - Display identifier.
+  - Contract name.
+  - Lifecycle status.
+  - Revision number.
+  - Landlord identity.
+  - Contract description.
+  - Start and end dates.
+  - Monthly rent.
+  - Payment frequency.
+  - Scheduled-payment amount.
+  - Upfront-payment result.
+  - Terms.
+  - Landlord notes.
+  - Complete property snapshot.
+  - Authoritative payment schedule.
+  - Prior revision history.
+  - Current tenant decision permissions.
+- Confirmed `RENTAL_REVIEW_ALREADY_PROCESSED` requires authoritative reload.
+- Confirmed `RENTAL_REVISION_CONFLICT` requires authoritative reload.
+- Confirmed `RENTAL_CONTRACT_STATE_CONFLICT` requires authoritative reload.
+- Confirmed `AUTHENTICATION_REQUIRED` hides protected review data.
+- Confirmed Flutter does not add a new RNT-06-specific `Idempotency-Key` contract where the approved API contract does not define one.
+- Confirmed local duplicate-decision prevention does not replace backend revision, latest-state, transaction, authorization, persistence, or audit validation.
+- Real NestJS / Dio integration remains pending.
+
+#### Navigation and Cross-Screen Integration
+
+- Preserved RNT-01 Rentals Home as the tenant-side entry point for a Tenant Contract Review Needs Attention item.
+- Confirmed the temporary RNT-01 mock opens RNT-06 for `rental-contract-002`.
+- RNT-06 Back behavior returns through the existing Rentals navigation context.
+- Successful Approve opens RNT-07 Contract Details using the authoritative `contractId`.
+- Successful Return With Notes navigates to RNT-01 Rentals Home.
+- Preserved the landlord revision workflow:
+  - RNT-02 Edit.
+  - RNT-03 Review / Resubmit.
+  - Backend creates a newer reviewable revision.
+  - Tenant later reviews the newest revision again through RNT-06.
+- RNT-06 does not route a Returned With Notes tenant directly into the landlord edit flow.
+
+#### RNT-01 Temporary State Synchronization
+
+- Added `synchronizeTenantContractReviewDecision(...)` to the temporary Rental Home store.
+- Successful RNT-06 approval updates the current tenant-side temporary RNT-01 contract status to `APPROVED`.
+- Successful RNT-06 Return With Notes updates the current tenant-side temporary RNT-01 contract status to `RETURNED_WITH_NOTES`.
+- Processed RNT-06 decisions disable `canReviewContract`.
+- Processed RNT-06 decisions remove the completed Tenant Contract Review Needs Attention item.
+- RNT-01 `needsAttentionCount` is recalculated after the completed review attention item is removed.
+- Authoritative processed-state reload after conflict also synchronizes the current tenant-side RNT-01 store.
+- Returning With Notes does not fabricate landlord edit permission in the tenant's local store.
+- Returning With Notes does not fabricate landlord-only Returned With Notes attention in the tenant's local store.
+- The landlord's separate Home state remains backend-authoritative and must be obtained from the landlord's own authoritative backend response after real integration.
+
+#### Conflict, Authentication, and Privacy Hardening
+
+- Added authoritative reload after already-processed review decisions.
+- Added authoritative reload of the newer revision after a revision conflict.
+- Added authoritative reload after a contract lifecycle/state conflict.
+- Prevented Flutter from guessing which revision or decision state won a stale concurrent request.
+- Added the exact stale-revision user feedback:
+  - `A newer contract revision is available. Review the latest version.`
+- Added `AUTHENTICATION_REQUIRED` as a dedicated failure type.
+- Added the expired-session message:
+  - `Your session has expired. Please sign in again.`
+- Added `Session Required` full-screen presentation.
+- Expired-session state hides protected review data.
+- Expired-session state does not expose a normal Retry action.
+- Permission-denied state hides protected review data.
+- Not-found state hides protected review data.
+- Retryable unavailable / network / server failures preserve explicit Retry behavior where appropriate.
+- Prevented duplicate Approve / Return actions while one decision is already in progress.
+- Kept processed reviews read-only.
+
+#### Shared Rental Model Hardening
+
+- Extracted `RentalPropertyType` from the RNT-02 draft model into `rental_contract_types.dart`.
+- Extracted `RentalPaymentFrequency` from the RNT-02 draft model into `rental_contract_types.dart`.
+- Re-exported the shared rental types from `rental_contract_draft.dart` to preserve existing imports and compatibility.
+- Kept existing RNT-02 and RNT-03 behavior unchanged after the extraction.
+- Added backend-ready shared-value mapping without creating duplicate enum definitions.
+
+#### Documentation
+
+- Updated `03_PROJECT_STATUS.md` to the RNT-06 implementation checkpoint.
+- Updated `04_SCREEN_TRACKER.md` to mark RNT-06 as implemented and `API Pending`.
+- Updated `05_API_CONTRACTS.md` with the approved RNT-06 read, Approve, Return, revision, conflict, authentication, and authoritative-schedule boundaries.
+- Added this RNT-06 changelog milestone without rewriting historical RNT-01 through RNT-05 checkpoint entries.
+- Preserved historical test counts and historical Next Screen statements inside older changelog entries as point-in-time project history.
+- Recorded RNT-07 Contract Details as the next active Rentals screen.
+
+#### Verified
+
+- RNT-06 provider tests: 9 / 9 passed.
+- RNT-06 screen widget tests: 9 / 9 passed.
+- RNT-06 focused provider + screen tests: 18 / 18 passed.
+- RNT-01 / RNT-05 Provider / RNT-06 focused cross-regression tests: 34 / 34 passed.
+- Complete Flutter regression suite: 182 / 182 passed.
+- `flutter analyze`: No issues found.
+- `git diff --check`: No whitespace errors.
+- Windows LF-to-CRLF working-copy warnings remain informational only.
+- No known automated regression remains after the RNT-06 implementation.
+- Real NestJS / Dio integration remains pending.
+- Release APK / physical Android device runtime verification remains pending.
+
+Latest verification:
+
+~~~text
+flutter test test/rental_tenant_contract_review_provider_test.dart
+00:04 +9: All tests passed!
+
+flutter test test/rental_tenant_contract_review_screen_test.dart
+00:06 +9: All tests passed!
+
+flutter test test/rental_tenant_contract_review_provider_test.dart test/rental_tenant_contract_review_screen_test.dart
+00:05 +18: All tests passed!
+
+flutter test test/rentals_home_screen_test.dart test/rental_tenant_verification_provider_test.dart test/rental_tenant_contract_review_provider_test.dart test/rental_tenant_contract_review_screen_test.dart
+00:10 +34: All tests passed!
+
+flutter test
+00:44 +182: All tests passed!
+
+flutter analyze
+Analyzing mobile_app...
+No issues found! (ran in 12.4s)
+~~~
+
+#### Progress
+
+- Jam3ete implemented screens: 13 / 13 (100%).
+- Rentals implemented screens: 6 / 9 (66.7%).
+- Mobile implemented screens: 24 / 39 (61.5%).
+- Total core implemented screens: 24 / 46 (52.2%).
+
+#### Pending
+
+- RNT-07 Contract Details.
+- RNT-08 Request Contract Termination.
+- RNT-09 Review Contract Termination.
+- Real NestJS API integration.
+- Real Dio repository implementation.
+- Shared Wallet / Payment Issue navigation decision.
+- Release APK / physical Android device runtime verification.
+- Final focused RNT-06 Git source-control checkpoint.
+
+#### Next Development Checkpoint
+
+**RNT-07 Contract Details**
+
+RNT-07 is the backend-authoritative contract workspace for an authenticated landlord or tenant who has object-level access to the rental contract.
+
+RNT-07 must preserve backend-authoritative contract status, revision, contextual role, permissions, payment/schedule data, and termination eligibility.
+
+The `APPROVED` result produced by RNT-06 must remain `APPROVED` unless the backend returns a newer lifecycle state.
+
+RNT-07 must preserve RNT-08 and RNT-09 as the dedicated termination workflow rather than inventing a direct termination path.
+
+Upfront-payment remainder behavior, automatic activation/renewal behavior, and unresolved Contract Code lifecycle rules must remain unresolved until separately approved.

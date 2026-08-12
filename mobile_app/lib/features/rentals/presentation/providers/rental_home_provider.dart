@@ -116,6 +116,95 @@ class RentalHomeStoreNotifier extends Notifier<RentalHomeData?> {
     return true;
   }
 
+  bool synchronizeTenantContractReviewDecision({
+    required String contractId,
+    required RentalContractStatus contractStatus,
+  }) {
+    final String normalizedContractId = contractId.trim();
+
+    if (normalizedContractId.isEmpty) {
+      return false;
+    }
+
+    if (contractStatus != RentalContractStatus.approved &&
+        contractStatus != RentalContractStatus.returnedWithNotes) {
+      return false;
+    }
+
+    final RentalHomeData sourceData =
+        state ?? RentalMockCatalog.homeData(DateTime.now());
+
+    final int contractIndex = sourceData.contracts.indexWhere(
+      (RentalContractSummary contract) =>
+          contract.contractId.trim() == normalizedContractId,
+    );
+
+    if (contractIndex < 0) {
+      return false;
+    }
+
+    final RentalContractSummary currentContract =
+        sourceData.contracts[contractIndex];
+
+    final RentalContractSummary updatedContract = RentalContractSummary(
+      contractId: currentContract.contractId,
+      displayId: currentContract.displayId,
+      contractName: currentContract.contractName,
+      role: currentContract.role,
+      status: contractStatus,
+      propertyName: currentContract.propertyName,
+      otherPartyName: currentContract.otherPartyName,
+      monthlyRent: currentContract.monthlyRent,
+      paymentFrequencyMonths: currentContract.paymentFrequencyMonths,
+      startDate: currentContract.startDate,
+      endDate: currentContract.endDate,
+      permissions: RentalContractPermissions(
+        canOpen: currentContract.permissions.canOpen,
+        canEdit: currentContract.permissions.canEdit,
+        canReviewTenantVerification:
+            currentContract.permissions.canReviewTenantVerification,
+        canReviewContract: false,
+        canRequestTermination:
+            currentContract.permissions.canRequestTermination,
+        canReviewTermination: currentContract.permissions.canReviewTermination,
+      ),
+    );
+
+    final List<RentalContractSummary> updatedContracts =
+        List<RentalContractSummary>.of(sourceData.contracts);
+
+    updatedContracts[contractIndex] = updatedContract;
+
+    final List<RentalNeedsAttentionItem> updatedNeedsAttention = sourceData
+        .needsAttention
+        .where((RentalNeedsAttentionItem item) {
+          final bool isProcessedTenantReview =
+              item.type == RentalNeedsAttentionType.tenantContractReview &&
+              item.contractId.trim() == normalizedContractId;
+
+          return !isProcessedTenantReview;
+        })
+        .toList(growable: false);
+
+    final RentalHomeData updatedData = RentalHomeData(
+      summary: RentalHomeSummary(
+        totalContracts: updatedContracts.length,
+        needsAttentionCount: updatedNeedsAttention.length,
+      ),
+      permissions: sourceData.permissions,
+      needsAttention: List<RentalNeedsAttentionItem>.unmodifiable(
+        updatedNeedsAttention,
+      ),
+      contracts: List<RentalContractSummary>.unmodifiable(updatedContracts),
+    );
+
+    _validateRentalHomeData(updatedData);
+
+    state = updatedData;
+
+    return true;
+  }
+
   void clear() {
     state = null;
   }
