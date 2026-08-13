@@ -28,6 +28,7 @@ import 'package:darra_app/features/rentals/presentation/screens/rental_contract_
 import 'package:darra_app/features/rentals/presentation/screens/rentals_home_screen.dart';
 import 'package:darra_app/features/rentals/presentation/screens/rental_tenant_verification_screen.dart';
 import 'package:darra_app/features/rentals/presentation/screens/rental_tenant_contract_review_screen.dart';
+import 'package:darra_app/features/rentals/presentation/screens/rental_contract_details_screen.dart';
 
 import 'package:darra_app/shared/navigation/darra_app_shell.dart';
 import 'package:darra_app/shared/widgets/feature_placeholder_screen.dart';
@@ -286,13 +287,10 @@ final GoRouter appRouter = GoRouter(
                 GoRoute(
                   path: ':contractId',
                   builder: (BuildContext context, GoRouterState state) {
-                    return const _ShellPlaceholderScreen(
-                      icon: Icons.description_outlined,
-                      title: 'Contract Details',
-                      message:
-                          'The Rental Contract Details screen '
-                          'is pending implementation.',
-                    );
+                    final String contractId =
+                        state.pathParameters['contractId'] ?? '';
+
+                    return RentalContractDetailsScreen(contractId: contractId);
                   },
                   routes: <RouteBase>[
                     // ----------------------------------------------------
