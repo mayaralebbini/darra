@@ -2205,24 +2205,26 @@ Implementation Completed and Automated Tests Passed
 
 ## 22. Current Screen Checkpoint
 
-- Current Completed Implementation Screen: RNT-07 Contract Details
-- Next Rentals Screen: RNT-08 Request Contract Termination
+- Current Completed Implementation Screen: RNT-08 Request Contract Termination
+- Next Rentals Screen: RNT-09 Review Contract Termination
 - Jam3ete Implemented Screens: 13 / 13
 - Jam3ete Screen Implementation: 100%
-- Rentals Implemented Screens: 7 / 9
-- Rentals Screen Implementation: 77.8%
-- Mobile Implemented Screens: 25 / 39
-- Mobile Implementation: 64.1%
-- Total Core Implemented Screens: 25 / 46
-- Total Core Implementation: 54.3%
-- RNT-07 Provider Tests: 14 / 14 passed
-- RNT-07 Screen Tests: 13 / 13 passed
-- RNT-07 Focused Provider + Screen Tests: 27 / 27 passed
-- Full Flutter Tests: 209 / 209 passed
+- Rentals Implemented Screens: 8 / 9
+- Rentals Screen Implementation: 88.9%
+- Mobile Implemented Screens: 26 / 39
+- Mobile Implementation: 66.7%
+- Total Core Implemented Screens: 26 / 46
+- Total Core Implementation: 56.5%
+- RNT-08 Provider Tests: 13 / 13 passed
+- RNT-08 Screen Tests: 7 / 7 passed
+- RNT-08 Real Router Regression Tests: 2 / 2 passed
+- RNT-08 Focused Tests: 22 / 22 passed
+- Full Flutter Tests: 231 / 231 passed
 - Flutter Analysis: No issues found
-- `git diff --check`: No whitespace errors; Windows LF/CRLF working-copy warnings only
 - Current Backend Connection: Mock / API Pending
 - Physical Android Runtime Verification: Pending
+
+
 - Current Technical Blocker: None
 
 Current Rentals status:
@@ -2234,10 +2236,14 @@ Current Rentals status:
 - RNT-05 Tenant Verification Request: Implemented.
 - RNT-06 Tenant Contract Review: Implemented.
 - RNT-07 Contract Details: Implemented.
-- Rentals implemented screens: 7 / 9.
-- Rentals implementation progress: 77.8%.
-- RNT-07 focused provider + screen tests: 27 / 27 passed.
-- Full Flutter regression suite: 209 / 209 passed.
+- RNT-08 Request Contract Termination: Implemented.
+- Rentals implemented screens: 8 / 9.
+- Rentals implementation progress: 88.9%.
+- RNT-08 provider-focused tests: 13 / 13 passed.
+- RNT-08 screen-focused tests: 7 / 7 passed.
+- RNT-08 real-router regression tests: 2 / 2 passed.
+- RNT-08 focused provider + screen + router tests: 22 / 22 passed.
+- Full Flutter regression suite: 231 / 231 passed.
 - Flutter static analysis: No issues found.
 - Real NestJS API integration: Pending.
 - Runtime APK / physical-device verification: Pending.
@@ -2292,6 +2298,60 @@ Implemented behavior:
 - Real NestJS API integration: Pending.
 - Release APK / physical Android runtime verification: Pending.
 
+
+### RNT-08 Implementation Checkpoint
+
+RNT-08 Request Contract Termination is implemented as the dedicated termination-request workflow entered from RNT-07 only when backend-authoritative permissions allow the current user to create a new request.
+
+Implemented behavior:
+
+- Uses `/rentals/:contractId/termination/request`.
+- Replaces the former RNT-08 placeholder route with the real Request Contract Termination screen.
+- Loads the authoritative contract context using the route `contractId`.
+- Displays the contract name, display ID, current user role, contract status, and other party when available.
+- Uses backend-authoritative `canRequestTermination` and pending-termination state.
+- Prevents creation when an authoritative pending termination request already exists.
+- Requires a meaningful non-whitespace termination reason.
+- Normalizes the reason before submission.
+- Requires explicit confirmation before sending the request.
+- Prevents duplicate in-flight submissions.
+- Uses an `Idempotency-Key` for the termination-request mutation.
+- Reuses the same Idempotency-Key when retrying the same unresolved intentional request.
+- Generates a new Idempotency-Key when the user deliberately submits a different reason.
+- Creates a Pending termination request only.
+- Treats `TERMINATION_REQUESTED` as a pending contract state, not as a terminated contract.
+- Does not allow the requester to review their own request.
+- Leaves the other party's Approve / Reject decision to RNT-09.
+- Synchronizes the current user's temporary Rentals state after successful mock submission.
+- Does not fabricate a Needs Attention item for the other party inside the requester's local mock state.
+- Handles authentication, authorization, not-found, validation, already-pending, state-conflict, network, unavailable, server, and inconsistent-response failures.
+- Supports safe retry for retryable submission failures.
+- Returns to RNT-07 Contract Details after successful request creation.
+- Warns before discarding an entered but unsent reason.
+- Keeps the workflow explicitly training-only and simulated.
+- Does not introduce automatic termination, auto-approval, timeout, cancellation, effective-date, fee, penalty, settlement, legal-signature, or digital-signature behavior.
+- Keeps all final lifecycle and permission decisions backend-authoritative.
+
+RNT-08 backend-ready mutation boundary:
+
+- `POST /api/rentals/contracts/:contractId/termination-requests`
+- Authenticated JWT context determines the requesting user.
+- Request body contains the normalized termination `reason`.
+- The request uses `Idempotency-Key`.
+- Successful creation returns a termination `requestId`, `PENDING` request status, `TERMINATION_REQUESTED` contract status, requester role, and request timestamp.
+- Real NestJS / Dio integration remains pending.
+
+### RNT-08 Verification
+
+- RNT-08 provider-focused automated tests: 13 / 13 passed.
+- RNT-08 screen widget tests: 7 / 7 passed.
+- Real Rentals router regression tests: 2 / 2 passed.
+- RNT-08 focused provider + screen + router regression: 22 / 22 passed.
+- Complete Flutter regression suite: 231 / 231 passed.
+- Flutter static analysis: No issues found.
+- Real NestJS / Dio integration: Pending.
+- Release APK / physical Android runtime verification: Pending.
+
 The next active Rentals screen is:
 
-**RNT-08 Request Contract Termination**
+**RNT-09 Review Contract Termination**

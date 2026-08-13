@@ -29,6 +29,7 @@ import 'package:darra_app/features/rentals/presentation/screens/rentals_home_scr
 import 'package:darra_app/features/rentals/presentation/screens/rental_tenant_verification_screen.dart';
 import 'package:darra_app/features/rentals/presentation/screens/rental_tenant_contract_review_screen.dart';
 import 'package:darra_app/features/rentals/presentation/screens/rental_contract_details_screen.dart';
+import 'package:darra_app/features/rentals/presentation/screens/rental_contract_termination_request_screen.dart';
 
 import 'package:darra_app/shared/navigation/darra_app_shell.dart';
 import 'package:darra_app/shared/widgets/feature_placeholder_screen.dart';
@@ -360,16 +361,14 @@ final GoRouter appRouter = GoRouter(
                         GoRoute(
                           path: 'request',
                           builder: (BuildContext context, GoRouterState state) {
-                            return const _ShellPlaceholderScreen(
-                              icon: Icons.cancel_outlined,
-                              title: 'Request Termination',
-                              message:
-                                  'The Request Contract Termination screen '
-                                  'is pending implementation.',
+                            final String contractId =
+                                state.pathParameters['contractId'] ?? '';
+
+                            return RentalContractTerminationRequestScreen(
+                              contractId: contractId,
                             );
                           },
                         ),
-
                         // ------------------------------------------------
                         // RNT-09 - Review Contract Termination
                         // ------------------------------------------------

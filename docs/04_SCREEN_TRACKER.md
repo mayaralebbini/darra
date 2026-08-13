@@ -100,7 +100,7 @@ Screens implemented using mock providers remain `API Pending` until NestJS integ
 | RNT-05 | Tenant Verification Request | Approved | Yes | Mock Provider | Pending | Yes | API Pending |
 | RNT-06 | Tenant Contract Review | Approved | Yes | Mock Provider | Pending | Yes | API Pending |
 | RNT-07 | Contract Details | Approved | Yes | Mock Provider | Pending | Yes | API Pending |
-| RNT-08 | Request Contract Termination | Pending | No | No | No | No | Not Started |
+| RNT-08 | Request Contract Termination | Approved | Yes | Mock Provider | Pending | Yes | API Pending |
 | RNT-09 | Review Contract Termination | Pending | No | No | No | No | Not Started |
 
 ---
@@ -133,20 +133,18 @@ They must not be implemented unless a new approved decision is added to the Deci
 ---
 
 # 6. Current Work Group
-
 - Group Name: Group 3 - Rentals Mobile Module
-- Status: RNT-01 through RNT-07 Implemented; API Integration Pending
+- Status: RNT-01 through RNT-08 Implemented; API Integration Pending
 - Start Date: 2026-08-10
 - Latest Verified Date: 2026-08-13
-- Implemented Rentals Screens: 7 / 9
-- Rentals Implementation Progress: 77.8%
-- Current Completed Implementation Screen: RNT-07 Contract Details
-- Next Active Screen: RNT-08 Request Contract Termination
+- Implemented Rentals Screens: 8 / 9
+- Rentals Implementation Progress: 88.9%
+- Current Completed Implementation Screen: RNT-08 Request Contract Termination
+- Next Active Screen: RNT-09 Review Contract Termination
 - Jam3ete Implementation Status: 13 / 13 screens implemented (100%)
-- Mobile Implemented Screens: 25 / 39
-- Mobile Implementation Progress: 64.1%
-- Total Core Implemented Screens: 25 / 46
-- Total Core Implementation Progress: 54.3%
+- Mobile Implemented Screens: 26 / 39
+- Mobile Implementation Progress: 66.7%
+
 
 ## Implemented Rentals Screens
 
@@ -157,9 +155,10 @@ They must not be implemented unless a new approved decision is added to the Deci
 - RNT-05 Tenant Verification Request
 - RNT-06 Tenant Contract Review
 - RNT-07 Contract Details
+- RNT-08 Request Contract Termination
+
 
 ## Remaining Rentals Screens
-- RNT-08 Request Contract Termination
 - RNT-09 Review Contract Termination
 
 ---
@@ -1148,10 +1147,13 @@ RNT-04 must not generate replacement Contract Code or share-link values locally.
 - Payment and history section failures may remain independent only when access to the protected contract is still valid.
 - MOB-11 Payment Details and MOB-10 Transaction Details remain shared-screen API/integration dependencies and are not invented inside RNT-07. No RNT-07-specific payment-detail mutation, PDF export, or termination mutation endpoint is introduced.
 
-Additional RNT-08 through RNT-09 backend contracts are documented in `05_API_CONTRACTS.md` and remain Flutter implementation pending.
+The RNT-08 backend contract is implemented through a temporary replaceable Flutter provider boundary; real NestJS / Dio integration remains pending.
 
-RNT-01 through RNT-07 Flutter implementation is complete, while real NestJS / Dio integration remains pending.
+The RNT-09 backend contract remains Flutter implementation pending.
 
+
+
+RNT-01 through RNT-08 Flutter implementation is complete, while real NestJS / Dio integration remains pending.
 RNT-03 models the approved Create and Resubmit API boundaries through temporary Riverpod mutation providers and simulated backend responses.
 
 RNT-04 consumes the successful Create result through temporary Riverpod state and uses replaceable clipboard and native-sharing executors.
@@ -1161,6 +1163,8 @@ RNT-05 uses dedicated tenant-verification models, a Riverpod provider boundary, 
 RNT-06 uses dedicated tenant-review models, a Riverpod provider boundary, and a temporary mock store with replaceable load / approve / return executors.
 
 RNT-07 uses dedicated contract-details models, independent Riverpod loaders for Contract Details / Latest Payments / Contract History, and a temporary mock store that consumes the current Rentals Home snapshot for mock-only cross-screen lifecycle consistency.
+
+RNT-08 uses dedicated termination-request models, a backend-ready Riverpod context loader and mutation executor, retry-safe Idempotency-Key handling, temporary mock submission behavior, requester-side Rentals Home synchronization, and protected failure handling.
 
 The current Flutter implementation continues to use temporary Riverpod providers and mock responses until NestJS integration is completed.
 
@@ -1188,7 +1192,11 @@ Latest verification on 2026-08-13:
 - RNT-07 Contract Details provider tests: 14 / 14 passed.
 - RNT-07 Contract Details screen tests: 13 / 13 passed.
 - RNT-07 focused provider + screen total: 27 / 27 passed.
-- Complete Flutter regression suite: 209 / 209 passed.
+- RNT-08 Request Contract Termination provider tests: 13 / 13 passed.
+- RNT-08 Request Contract Termination screen tests: 7 / 7 passed.
+- Real Rentals router regression tests: 2 / 2 passed.
+- RNT-08 focused provider + screen + router total: 22 / 22 passed.
+- Complete Flutter regression suite: 231 / 231 passed.
 - RNT-01 routing to RNT-05, RNT-06, RNT-07, and RNT-09 remains covered by automated tests.
 - RNT-02 Create and Edit navigation into RNT-03 remains covered by automated tests.
 - RNT-03 Create submission behavior remains covered by automated tests.
@@ -1248,6 +1256,18 @@ Latest verification on 2026-08-13:
 - RNT-07 RNT-08 and RNT-09 action routing is covered by automated tests.
 - RNT-07 terminated historical read-only behavior is covered by automated tests.
 - RNT-07 router integration replaces only the former `/rentals/:contractId` placeholder while preserving existing child routes.
+- RNT-08 loads the termination-request context using the authoritative `contractId`.
+- RNT-08 enforces backend-authoritative `canRequestTermination` and existing-pending-request state.
+- RNT-08 requires a meaningful non-whitespace reason and normalizes it before submission.
+- RNT-08 requires confirmation before creating the request.
+- RNT-08 prevents duplicate in-flight termination-request submissions.
+- RNT-08 creates a new Idempotency-Key for a distinct intentional submission and reuses the same key for retrying the same unresolved request.
+- RNT-08 success keeps the request `PENDING` and the contract `TERMINATION_REQUESTED`; it does not mark the contract terminated.
+- RNT-08 synchronizes only the current requester's local Rentals state and does not fabricate the other party's Needs Attention state.
+- RNT-08 handles protected authentication, authorization, and not-found failures without exposing contract data.
+- RNT-08 handles already-pending and state-conflict outcomes without fabricating lifecycle truth.
+- RNT-08 successful submission returns to RNT-07 Contract Details.
+- The real app router opens the implemented RNT-08 screen at `/rentals/:contractId/termination/request`.
 - Contract Code duplicate-submit protection from RNT-01 remains covered by automated tests.
 - Contract Code retry Idempotency-Key reuse from RNT-01 remains covered by automated tests.
 - Final release APK / physical Android device runtime verification remains pending.
@@ -1256,18 +1276,17 @@ Latest verification on 2026-08-13:
 Latest verified commands:
 
 ~~~text
-flutter test test/rental_contract_details_provider_test.dart test/rental_contract_details_screen_test.dart
-01:26 +27: All tests passed!
+flutter test test\rental_contract_termination_provider_test.dart test\rental_contract_termination_request_screen_test.dart test\app_router_rentals_test.dart
+00:05 +22: All tests passed!
 
 flutter analyze
 Analyzing mobile_app...
-No issues found! (ran in 71.6s)
+No issues found!
 
 flutter test
-00:52 +209: All tests passed!
+00:43 +231: All tests passed!
 
 git diff --check
-# Windows LF/CRLF working-copy warnings were informational only.
 # No whitespace errors were reported.
 ~~~
 
@@ -1294,16 +1313,16 @@ Complete Flutter regression after RNT-03:
 These screens remain deferred until the authentication backend and account-recovery workflow are reviewed.
 
 ---
-# 10. Next Screen
+# 10. Latest Implemented Rentals Screen
 
 ## RNT-08 - Request Contract Termination
 
-RNT-01 Rentals Home, RNT-02 Create / Edit Contract Profile, RNT-03 Review Contract, RNT-04 Contract Saved and Share, RNT-05 Tenant Verification Request, RNT-06 Tenant Contract Review, and RNT-07 Contract Details are implemented.
+RNT-01 Rentals Home, RNT-02 Create / Edit Contract Profile, RNT-03 Review Contract, RNT-04 Contract Saved and Share, RNT-05 Tenant Verification Request, RNT-06 Tenant Contract Review, RNT-07 Contract Details, and RNT-08 Request Contract Termination are implemented.
 
 Current Rentals group:
 
-- Implemented: 7 / 9
-- Rentals screen implementation progress: 77.8%
+- Implemented: 8 / 9
+- Rentals screen implementation progress: 88.9%
 - RNT-01 API integration: Pending
 - RNT-02 API integration: Pending
 - RNT-03 API integration: Pending
@@ -1311,21 +1330,27 @@ Current Rentals group:
 - RNT-05 API integration: Pending
 - RNT-06 API integration: Pending
 - RNT-07 API integration: Pending
-- RNT-07 Provider tests: 14 / 14 passed
-- RNT-07 Screen tests: 13 / 13 passed
-- RNT-07 focused total: 27 / 27 passed
-- Full Flutter regression suite: 209 / 209 passed
+- RNT-08 API integration: Pending
+- RNT-08 Provider tests: 13 / 13 passed
+- RNT-08 Screen tests: 7 / 7 passed
+- Real Rentals router regression tests: 2 / 2 passed
+- RNT-08 focused total: 22 / 22 passed
+- Full Flutter regression suite: 231 / 231 passed
 - Flutter analysis: No issues found
-- `git diff --check`: No whitespace errors; Windows LF/CRLF working-copy warnings only
+- `git diff --check`: No whitespace errors
 - Final release APK / physical-device runtime verification: Pending
 
 Next active screen:
 
-**RNT-08 Request Contract Termination**
+**RNT-09 Review Contract Termination**
 
-RNT-08 is the dedicated termination-request screen entered from RNT-07 only when the backend-authoritative contract permissions allow the current user to request termination.
+RNT-08 is the implemented dedicated termination-request screen entered from RNT-07 only when backend-authoritative contract permissions allow the current user to request termination.
 
-The approved sequence reaches RNT-08 from the implemented RNT-07 workspace:
+Implemented route:
+
+- `/rentals/:contractId/termination/request`
+
+Implemented sequence:
 
 ~~~text
 RNT-07 Contract Details
@@ -1343,31 +1368,52 @@ Pending Termination Request
                 +-- Other Party -> RNT-09 Review Contract Termination
 ~~~
 
-RNT-08 must preserve these established decisions:
+Implemented RNT-08 behavior:
 
-- The current user may enter RNT-08 only when backend-returned `canRequestTermination` is true.
-- A new request must not be allowed when an authoritative pending termination request already exists.
-- A termination request alone does not terminate the rental contract.
-- The requester cannot review their own pending termination request.
-- RNT-09 remains the other-party approval / rejection boundary.
-- Contract status, termination eligibility, pending-request state, requester identity, permissions, and final mutation result remain backend-authoritative.
-- RNT-07 remains the read-heavy contract workspace; RNT-08 owns the request mutation.
-- RNT-08 must not invent an automatic termination, auto-approval, timeout, cancellation, or rejection policy.
-- Contract termination requires the other party's approval.
-- Partial payment, overpayment, payment splitting, interest, penalties, and late fees remain unsupported.
-- Unresolved upfront-payment remainder, automatic activation / renewal, and Contract Code lifecycle policies remain unchanged.
-- Deferred MOB-10 / MOB-11 integration remains a separate shared-screen dependency and must not be folded into RNT-08.
-- No legal-signature or digital-signature behavior may be introduced unless separately approved.
-- All rental and financial information remains simulated until real NestJS integration.
+- Loads the contract context using the authoritative route `contractId`.
+- Displays the contract name, display ID, current user role, lifecycle status, and other party when available.
+- Allows entry only when backend-authoritative `canRequestTermination` permits a new request.
+- Blocks a new request when an authoritative pending termination request already exists.
+- Requires a meaningful non-whitespace termination reason.
+- Normalizes the termination reason before submission.
+- Requires explicit confirmation before sending the request.
+- Prevents duplicate in-flight submissions.
+- Uses `Idempotency-Key` for the termination-request mutation.
+- Reuses the same Idempotency-Key when retrying the same unresolved intentional request.
+- Generates a new Idempotency-Key when the user deliberately submits a different reason.
+- Treats successful creation as a `PENDING` termination request and `TERMINATION_REQUESTED` contract state.
+- Does not treat request creation as contract termination.
+- Synchronizes the current requester's temporary Rentals state after successful mock submission.
+- Does not fabricate the other party's Needs Attention state on the requester's device.
+- Handles validation, authentication, authorization, not-found, already-pending, state-conflict, unavailable, network, server, unknown, and inconsistent-response states.
+- Supports explicit retry only for retryable submission failures.
+- Returns to RNT-07 Contract Details after successful request creation.
+- Warns before discarding an entered but unsent termination reason.
+- Keeps the requester from reviewing their own pending termination request.
+- Keeps RNT-09 as the other party's approval / rejection boundary.
+- Keeps status, eligibility, pending-request state, permissions, requester identity, and final lifecycle transitions backend-authoritative.
+- Does not invent automatic termination, auto-approval, timeout, cancellation, effective date, fee, penalty, settlement, legal-signature, or digital-signature behavior.
+- Keeps all rental and financial information simulated until real NestJS integration.
 
-Before RNT-08 implementation:
+RNT-08 backend-ready mutation boundary:
 
-- Review the approved RNT-08 detailed screen specification and supplied design.
-- Review the existing `/rentals/:contractId/termination/request` placeholder route.
-- Review the approved RNT-08 API mutation contract in `05_API_CONTRACTS.md`.
-- Confirm the required request fields and any approved reason / notes rules from the business specification before implementation.
-- Preserve backend-authoritative eligibility and duplicate-pending-request validation.
-- Preserve protected-data handling for authentication, authorization, and not-found failures.
-- Preserve conflict handling when the contract or termination state changes before submission.
-- Keep RNT-09 as the separate other-party decision workflow.
-- Implement domain models, Riverpod mutation boundary, screen states, routing, automated tests, and full regression verification before updating the checkpoint.
+- `POST /api/rentals/contracts/:contractId/termination-requests`
+- Authenticated JWT context determines the requesting user.
+- Request body contains the normalized `reason`.
+- The request uses `Idempotency-Key`.
+- Successful creation returns a termination `requestId`, `PENDING` request status, `TERMINATION_REQUESTED` contract status, requester role, and request timestamp.
+- Real NestJS / Dio integration remains pending.
+
+RNT-08 automated verification:
+
+- Provider tests: 13 / 13 passed.
+- Screen widget tests: 7 / 7 passed.
+- Real Rentals router regression tests: 2 / 2 passed.
+- Focused RNT-08 provider + screen + router total: 22 / 22 passed.
+- Complete Flutter regression suite: 231 / 231 passed.
+- Flutter static analysis: No issues found.
+- `git diff --check`: No whitespace errors.
+- Release APK / physical Android runtime verification: Pending.
+- Real NestJS / Dio integration: Pending.
+
+RNT-09 remains the next active Rentals screen and is responsible for the other party's termination-review decision.
