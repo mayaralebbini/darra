@@ -1,6 +1,6 @@
 # DARRA API Contracts
 
-- Last Updated: 2026-08-12
+- Last Updated: 2026-08-13
 - Status: Draft Contracts Approved for Current Mobile Scope
 - Backend: NestJS REST API
 - Consumers:
@@ -2849,7 +2849,7 @@ Current Flutter received-invitation data and actions remain simulated until thes
 
 ## 6.4 Rentals
 
-Status: Draft contracts approved for the current RNT-01 through RNT-09 mobile scope. Flutter implementation is complete through RNT-05; real NestJS / Dio integration remains pending.
+Status: Draft contracts approved for the current RNT-01 through RNT-09 mobile scope. Flutter implementation is complete through RNT-07; real NestJS / Dio integration remains pending.
 
 The Rentals module manages a closed rental relationship between a known landlord and a known tenant.
 
@@ -2872,6 +2872,9 @@ All contracts, properties, schedules, payments, deductions, balances, and transa
 - Rental payment frequency supports only 1, 3, or 6 months.
 - Scheduled payment amount equals monthly rent multiplied by the payment-frequency month count.
 - The latest-payments area contains the latest six payment records, newest first. It does not mean the latest six calendar months.
+- Every Latest Payments row must expose the backend-authoritative payment number/reference, covered period, due date, amount, status, and mock payment date/time when available.
+- The user-facing payment number/reference is distinct from the internal `paymentId`; Flutter must not manufacture it from `sequence`.
+- The rental payment status contract distinguishes a future scheduled item from an item whose due date has arrived, and distinguishes `DUE` from `OVERDUE`.
 - Partial payment, overpayment, payment splitting, interest, penalties, and late fees are not supported.
 - Either linked party may request termination when the current contract state permits it.
 - A termination request does not end the contract by itself.
@@ -4080,6 +4083,8 @@ Returns the complete authorized contract relationship and backend-calculated cur
 - `TERMINATION_REQUESTED` does not mean unilateral termination; the contract remains effective according to the approved current state until the other party approves.
 - Terminated and expired contracts are historical read-only records.
 - Historical records must not be deleted by termination.
+- Contract Details, Latest Payments, and Contract History are independent read boundaries so a safe supplemental Payments or History failure does not discard successfully authorized main contract data.
+- Authentication, authorization, or not-found failures from any protected RNT-07 boundary must hide protected contract data rather than leaving stale protected content visible.
 
 ---
 
@@ -4090,6 +4095,13 @@ GET /api/rentals/contracts/:contractId/payments?limit=6
 ```
 
 The initial mobile contract uses `limit=6`.
+
+This boundary supports PAY-010 through PAY-013 from the approved business baseline:
+
+- Latest means payment records, not calendar months.
+- The rule applies equally to 1-, 3-, and 6-month rental payment frequencies.
+- Records are returned newest first.
+- Every returned row contains the payment number/reference, covered period, due date, amount, status, and mock payment date/time when available.
 
 ##### Successful Response
 
@@ -4103,35 +4115,72 @@ The initial mobile contract uses `limit=6`.
     "payments": [
       {
         "paymentId": "rental-payment-006",
+        "paymentNumber": "RNT-1001-P006",
         "sequence": 6,
         "periodStart": "2027-04-01",
         "periodEnd": "2027-04-30",
         "scheduledDate": "2027-04-01",
         "amount": 450,
         "status": "PAID",
-        "transactionId": "transaction-006"
+        "transactionId": "transaction-006",
+        "paidAt": "2027-04-01T10:30:00Z"
       }
     ]
   }
 }
 ```
 
+##### Returned Payment Fields
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `paymentId` | String | Yes | Internal backend payment-record identifier. Used for object identity and future MOB-11 navigation. |
+| `paymentNumber` | String | Yes | Backend-authoritative user-facing simulated payment number/reference. It is not derived by Flutter from `paymentId` or `sequence`. |
+| `sequence` | Integer | Yes | Positive schedule/order position for the persisted payment record. |
+| `periodStart` | ISO Date | Yes | Start of the rental period covered by this payment record. |
+| `periodEnd` | ISO Date | Yes | End of the rental period covered by this payment record. Must not precede `periodStart`. |
+| `scheduledDate` | ISO Date | Yes | Backend-authoritative due date for the payment. |
+| `amount` | Number | Yes | Fixed positive simulated amount for this payment record. |
+| `status` | String | Yes | Backend-authoritative rental payment status from the approved status catalogue below. |
+| `transactionId` | String or Null | No | Related simulated transaction identifier when one exists. Preserved for future MOB-10 navigation. |
+| `paidAt` | ISO Date-Time or Null | No | Backend-authoritative successful mock payment timestamp when available. It must never be fabricated from `scheduledDate`. |
+
 ##### Supported Rental Payment Statuses
 
-- `SCHEDULED`
-- `PROCESSING`
-- `PAID`
-- `FAILED`
-- `RETRYING`
-- `OVERDUE`
+| API Value | Business Meaning |
+|---|---|
+| `SCHEDULED` | The business-baseline `Upcoming` state: the payment is scheduled for a future due date. |
+| `DUE` | The scheduled due date has arrived and the payment has not yet completed. |
+| `PROCESSING` | A simulated payment attempt is being processed. |
+| `PAID` | The simulated payment completed successfully. |
+| `FAILED` | The simulated payment attempt did not complete successfully. |
+| `RETRYING` | A new simulated payment attempt is in progress. |
+| `OVERDUE` | The due date passed without successful completion; no fee is added. |
+
+`SCHEDULED` is the API wire value used for the business concept named `Upcoming`.
+The API does not introduce a second `UPCOMING` wire value.
 
 ##### Payment Rules
 
-- Results are sorted newest first.
-- The latest section represents six payment records, not six calendar months.
-- No payment item may expose a partial-payment or overpayment action.
-- No penalty, late-fee, or interest fields are part of the approved rental contract.
-- Payment/transaction detail contracts belong to the shared Wallet and Transactions module and remain separately pending.
+- The response contains at most six records for the initial RNT-07 request.
+- Results are returned newest first.
+- The latest section represents payment records, not calendar months.
+- The same latest-six rule applies to 1-, 3-, and 6-month payment frequencies.
+- `paymentId` and `paymentNumber` serve different purposes and must not be substituted for one another.
+- `paymentNumber` must be non-empty and backend-authoritative.
+- `sequence` must be a positive integer.
+- `amount` must be positive.
+- `periodEnd` must be on or after `periodStart`.
+- `paidAt` is optional and, for the current initial contract, may be present only when `status` is `PAID`.
+- Flutter must not infer or manufacture `paidAt` from the due/scheduled date.
+- `DUE` is distinct from `OVERDUE`.
+- `OVERDUE` never changes the scheduled amount and never adds a penalty, fee, or interest.
+- No payment item may expose partial-payment, overpayment, payment-splitting, penalty, late-fee, or interest actions.
+- `transactionId` remains null when no related simulated transaction exists.
+- RNT-07 retains `paymentId` for the approved future navigation to MOB-11 Payment Details.
+- RNT-07 retains `transactionId` for the approved future navigation to MOB-10 Transaction Details when a related transaction exists.
+- MOB-11 and MOB-10 are shared-screen integration dependencies and are not implemented as substitute routes inside RNT-07.
+- RNT-07 does not define the final shared `GET /api/payments/:paymentId` or `GET /api/transactions/:transactionId` response contracts; those contracts belong to the shared Payments / Wallet scope and remain pending until those screens are implemented.
 
 ---
 
@@ -4607,7 +4656,10 @@ Current Flutter Rentals implementation status:
 - RNT-03 Review Contract: Implemented as the explicit create / resubmit review boundary using temporary Riverpod mutation providers and simulated backend responses; real NestJS / Dio integration is pending.
 - RNT-04 Contract Saved and Share: Implemented as the successful initial-Create result-consumption and sharing screen using retained submission state plus replaceable clipboard/native-share executors; real NestJS / Dio integration is pending.
 - RNT-05 Tenant Verification Request: Implemented using dedicated tenant-verification domain models, a Riverpod provider boundary, temporary mock store, replaceable load / approve / reject executors, authoritative conflict reload, privacy-safe rendering, and automated tests; real NestJS / Dio integration is pending.
-- RNT-06 through RNT-09: Flutter implementation pending.
+- RNT-06 Tenant Contract Review: Implemented using dedicated tenant-review domain models, replaceable read / approve / return boundaries, exact revision-safe decisions, authoritative conflict reload, processed read-only states, protected-data handling, and automated tests; real NestJS / Dio integration is pending.
+- RNT-07 Contract Details: Implemented using dedicated contract-details domain models plus independent Contract Details, Latest Payments, and Contract History Riverpod read boundaries; PAY-013 fields, permission-driven actions, termination-entry routing, protected-data handling, and automated tests are implemented; real NestJS / Dio integration is pending.
+- RNT-08 Request Contract Termination: Flutter implementation pending.
+- RNT-09 Review Contract Termination: Flutter implementation pending.
 
 Current RNT-03 API alignment:
 
@@ -4640,7 +4692,7 @@ Current RNT-04 API alignment:
 - When `share.codeAvailable` is `false`, Flutter disables Contract Code copying and does not invent regeneration behavior.
 - Direct access to RNT-04 without a retained successful Create result must recover safely and must not retry contract creation or fabricate share values.
 - System-back behavior from RNT-04 must not reopen the already-consumed RNT-03 Create flow.
-- RNT-04 may navigate to Rentals Home or to the existing RNT-07 route using the authoritative `contractId`; RNT-07 Flutter implementation remains pending.
+- RNT-04 may navigate to Rentals Home or to the implemented RNT-07 Contract Details screen using the authoritative `contractId`.
 - RNT-04 does not directly create or open an RNT-05 verification request.
 - RNT-05 begins only after a tenant submits the Contract Code and the backend creates the tenant-link verification request.
 - Contract Code expiry, maximum attempts, cancellation, regeneration, and different-user concurrent pending-request behavior remain unresolved.
@@ -4664,12 +4716,46 @@ Current RNT-05 API alignment:
 - Authorization, authentication, and not-found failures remove protected requester/contract data from the visible RNT-05 state.
 - Temporary unavailable failures expose explicit user Retry behavior.
 - Processed Approved / Rejected requests are rendered read-only and do not expose another decision action.
-- RNT-05 `OPEN CONTRACT` uses the authoritative `contractId` and routes to the existing RNT-07 route.
+- RNT-05 `OPEN CONTRACT` uses the authoritative `contractId` and routes to the implemented RNT-07 Contract Details screen.
 - RNT-05 Back returns to Rentals Home.
 - RNT-05 does not navigate the landlord directly to RNT-06; successful approval only makes the tenant eligible for the later tenant-review flow.
 - RNT-04 does not directly create or open RNT-05.
 - No RNT-05-specific `Idempotency-Key` contract was invented; backend latest-state validation and conflict protection remain authoritative.
 - Contract Code expiry, maximum attempts, cancellation, regeneration, and concurrent pending-request policy remain unresolved.
+
+Current RNT-06 API alignment:
+
+- RNT-06 loads the latest reviewable contract revision through `GET /api/rentals/contracts/:contractId/review`.
+- Only the successfully verified linked tenant may receive protected RNT-06 contract-review data.
+- Approve uses `PATCH /api/rentals/contracts/:contractId/approve` and submits the exact displayed `revisionNumber`.
+- Return With Notes uses `PATCH /api/rentals/contracts/:contractId/return` and submits the exact displayed `revisionNumber` plus normalized meaningful notes.
+- Successful tenant approval returns `APPROVED`; Flutter does not promote it locally to `READY_TO_START` or `ACTIVE`.
+- Successful Return With Notes returns `RETURNED_WITH_NOTES` and returns the workflow to landlord edit/resubmit before the tenant reviews a newer revision.
+- Already-processed, revision-conflict, and lifecycle/state-conflict results require an authoritative RNT-06 reload.
+- Authentication, authorization, and not-found failures hide protected contract-review data.
+- No RNT-06-specific `Idempotency-Key` contract is introduced; backend latest-state validation, revision matching, transaction boundaries, and duplicate-decision protection remain mandatory.
+
+Current RNT-07 API alignment:
+
+- RNT-07 uses the authoritative route `/rentals/:contractId`.
+- Main contract data uses `GET /api/rentals/contracts/:contractId`.
+- Latest Payments uses `GET /api/rentals/contracts/:contractId/payments?limit=6`.
+- Contract History uses `GET /api/rentals/contracts/:contractId/history`.
+- The three RNT-07 read boundaries remain independently replaceable and independently retryable when the failure can safely remain section-scoped.
+- Protected authentication, authorization, and not-found failures hide contract data.
+- The main response remains authoritative for role, lifecycle status, revision, party relationship, contract/property data, persisted payment configuration, full schedule, termination summary, and permissions.
+- Flutter preserves `APPROVED` exactly as returned and does not implement the still-open automatic activation rule.
+- Pre-agreement contracts do not receive fabricated persisted payment records or persisted schedule truth.
+- Latest Payments means at most six payment records, newest first, regardless of 1-, 3-, or 6-month frequency.
+- Each Latest Payments record includes the backend-authoritative `paymentNumber`, covered period, due date, amount, status, and optional `paidAt` when available.
+- `paymentNumber` is the user-facing backend value required by the approved Payment Details workflow and is distinct from internal `paymentId` and schedule `sequence`.
+- Current rental payment wire statuses are `SCHEDULED`, `DUE`, `PROCESSING`, `PAID`, `FAILED`, `RETRYING`, and `OVERDUE`.
+- `SCHEDULED` maps to the business-baseline `Upcoming` concept; `DUE` means the due date has arrived; `OVERDUE` means the due date passed without success and without any fee.
+- `paidAt` is never manufactured from `scheduledDate`; under the current initial contract it is accepted only for `PAID` records when available.
+- RNT-07 retains `paymentId` and optional `transactionId` for the approved future MOB-11 / MOB-10 navigation.
+- MOB-11 Payment Details and MOB-10 Transaction Details remain deferred shared-screen integration dependencies. RNT-07 does not invent substitute routes or final shared endpoint schemas.
+- RNT-07 does not define a PDF schedule-export endpoint or a termination mutation endpoint.
+- RNT-08 and RNT-09 remain the dedicated mutual-termination mutation workflow.
 
 Current client Idempotency-Key implementation hardening:
 
@@ -4678,7 +4764,7 @@ Current client Idempotency-Key implementation hardening:
 - The sequence component is a client implementation detail; it does not change the API header name, request schema, response schema, or backend idempotency responsibilities.
 - Reuse of the stored pending request still preserves the original key for the same unresolved retry.
 
-Latest verified Flutter checkpoint for RNT-05:
+Historical verified Flutter checkpoint for RNT-05 retained for traceability:
 
 - RNT-05 provider tests: 5 / 5 passed.
 - RNT-05 screen widget tests: 8 / 8 passed.
@@ -4689,7 +4775,22 @@ Latest verified Flutter checkpoint for RNT-05:
 - Flutter static analysis: No issues found.
 - Physical Android release-APK runtime verification: Pending.
 - Real NestJS / Dio integration: Pending.
-- Next active Rentals screen: RNT-06 Tenant Contract Review.
+- Next active Rentals screen at that historical checkpoint: RNT-06 Tenant Contract Review.
+
+Latest verified Flutter checkpoint for RNT-07:
+
+- RNT-07 provider-focused tests: 14 / 14 passed.
+- RNT-07 screen widget tests: 13 / 13 passed.
+- RNT-07 focused provider + screen total: 27 / 27 passed.
+- Complete Flutter regression suite: 209 / 209 passed.
+- Flutter static analysis: No issues found.
+- Verified `flutter analyze` result: `No issues found! (ran in 71.6s)`.
+- Verified complete `flutter test` result: `00:52 +209: All tests passed!`.
+- Verified focused RNT-07 result: `01:26 +27: All tests passed!`.
+- `git diff --check`: No whitespace errors were reported for the verified RNT-07 checkpoint; only informational Windows LF-to-CRLF working-copy warnings were produced.
+- Physical Android release-APK runtime verification: Pending.
+- Real NestJS / Dio integration: Pending.
+- Next active Rentals screen: RNT-08 Request Contract Termination.
 
 Historical RNT-04 checkpoint retained for traceability:
 

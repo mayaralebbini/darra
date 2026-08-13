@@ -2124,3 +2124,222 @@ The `APPROVED` result produced by RNT-06 must remain `APPROVED` unless the backe
 RNT-07 must preserve RNT-08 and RNT-09 as the dedicated termination workflow rather than inventing a direct termination path.
 
 Upfront-payment remainder behavior, automatic activation/renewal behavior, and unresolved Contract Code lifecycle rules must remain unresolved until separately approved.
+
+---
+
+### RNT-07 Contract Details - 2026-08-13
+
+#### Added
+
+- Implemented RNT-07 Contract Details at `/rentals/:contractId`.
+- Replaced the former Contract Details placeholder with the real `RentalContractDetailsScreen`.
+- Added `rental_contract_details_models.dart`.
+- Added `rental_contract_details_provider.dart`.
+- Added `rental_contract_details_screen.dart`.
+- Added three independent backend-ready read boundaries:
+  - `GET /api/rentals/contracts/:contractId`
+  - `GET /api/rentals/contracts/:contractId/payments?limit=6`
+  - `GET /api/rentals/contracts/:contractId/history`
+- Added separate Riverpod loading boundaries for Contract Details, Latest Payments, and Contract History.
+- Added backend-authoritative contract identity, display ID, contextual role, lifecycle status, revision, parties, contract information, property information, payment configuration, schedule, history, termination summary, and action permissions.
+- Added Latest 6 Payments as the latest six payment records, newest first.
+- Added PAY-013 row presentation:
+  - Backend-authoritative payment number/reference.
+  - Covered period.
+  - Due date.
+  - Amount.
+  - Status.
+  - Mock payment date/time when available.
+- Added distinct `paymentId` and user-facing `paymentNumber` handling.
+- Added optional backend-authoritative `paidAt`.
+- Added `DUE` as a rental payment state.
+- Preserved `SCHEDULED` as the API wire representation of the business-baseline `Upcoming` concept.
+- Supported payment states:
+  - `SCHEDULED`
+  - `DUE`
+  - `PROCESSING`
+  - `PAID`
+  - `FAILED`
+  - `RETRYING`
+  - `OVERDUE`
+- Added the Latest Payments empty state:
+  - `No payment records are available yet.`
+- Added the backend-authoritative Full Payment Schedule.
+- Added compact first-three-row schedule presentation with same-screen expansion.
+- Added Terms & Notes.
+- Added Review & Contract History.
+- Added independent retryable failure handling for Payments and History when protected contract access remains valid.
+- Added protected full-screen handling for authentication, authorization, and not-found failures.
+- Added protected supplemental-failure escalation so stale protected data is not left visible.
+- Added backend-permission-driven Edit, Request Termination, and Review Termination actions.
+- Added requester self-review prevention for pending termination requests.
+- Added duplicate termination-request action prevention while a pending request exists.
+- Added historical read-only presentation for Terminated and Expired contracts.
+- Added dedicated RNT-07 provider tests.
+- Added dedicated RNT-07 widget tests.
+
+#### Changed
+
+- RNT-07 now uses its own contract-details projection rather than the RNT-06 tenant-review model.
+- Preserved `APPROVED` exactly as returned; Flutter does not locally promote it to `READY_TO_START` or `ACTIVE`.
+- Prevented fabricated persisted payment data before agreement.
+- Clarified that Latest Payments is record-based, not month-based.
+- Preserved the same latest-six rule for 1-, 3-, and 6-month payment frequencies.
+- Preserved the Full Payment Schedule as backend-authoritative data; Flutter does not recalculate it.
+- Kept RNT-07 read-heavy; termination mutations remain in RNT-08 / RNT-09.
+- Advanced the Rentals implementation checkpoint from RNT-01 through RNT-06 to RNT-01 through RNT-07.
+- Recorded RNT-08 Request Contract Termination as the next active Rentals screen.
+
+#### PAY-013 and Payment Contract Alignment
+
+- Confirmed Latest Payments means the latest six payment records, not the latest six calendar months.
+- Confirmed records are newest first.
+- Confirmed PAY-013 requires payment number/reference, covered period, due date, amount, status, and mock payment date/time when available.
+- Confirmed `paymentNumber` is backend-authoritative and user-facing.
+- Confirmed `paymentNumber` is distinct from internal `paymentId` and from schedule `sequence`.
+- Confirmed `paidAt` is optional and must never be fabricated from `scheduledDate`.
+- Confirmed the current initial contract allows `paidAt` only for `PAID` records when available.
+- Confirmed `DUE` is distinct from `OVERDUE`.
+- Confirmed `OVERDUE` adds no fee, penalty, or interest.
+- Confirmed `paymentId` is retained for future MOB-11 Payment Details navigation.
+- Confirmed optional `transactionId` is retained for future MOB-10 Transaction Details navigation.
+
+#### Shared-Screen Dependency Clarification
+
+- MOB-11 Payment Details remains an approved shared-screen workflow destination.
+- MOB-10 Transaction Details remains an approved shared-screen workflow destination for related transactions.
+- Both remain deferred until those shared screens are implemented.
+- RNT-07 does not invent substitute routes or final shared endpoint contracts.
+- No PDF schedule-export endpoint or action was introduced.
+
+#### Business Rules Preserved
+
+- Only an authorized contract landlord or linked tenant may access protected RNT-07 data.
+- Backend role, lifecycle status, revision, party relationship, permissions, payment data, schedule data, history, and termination eligibility remain authoritative.
+- Automatic `APPROVED -> READY_TO_START -> ACTIVE` behavior remains unresolved.
+- Upfront-payment remainder behavior remains unresolved.
+- Contract Code expiry, attempts, cancellation, regeneration, and different-user concurrent pending requests remain unresolved.
+- Contract expiry and renewal remain unresolved.
+- Simulated payment retry count/timing remains unresolved.
+- Contract PDF generation and attachments remain unresolved.
+- Formal legal meaning of in-app approval remains unresolved.
+- Partial payment, overpayment, payment splitting, interest, penalties, and late fees remain unsupported.
+- All rental and financial information remains simulated training data until real backend integration.
+
+#### API Contract Alignment
+
+- Confirmed RNT-07 main read:
+  - `GET /api/rentals/contracts/:contractId`
+- Confirmed RNT-07 Latest Payments:
+  - `GET /api/rentals/contracts/:contractId/payments?limit=6`
+- Confirmed RNT-07 Contract History:
+  - `GET /api/rentals/contracts/:contractId/history`
+- Confirmed Latest Payments fields include:
+  - `paymentId`
+  - `paymentNumber`
+  - `sequence`
+  - `periodStart`
+  - `periodEnd`
+  - `scheduledDate`
+  - `amount`
+  - `status`
+  - Optional `transactionId`
+  - Optional `paidAt`
+- Confirmed supported wire statuses:
+  - `SCHEDULED`
+  - `DUE`
+  - `PROCESSING`
+  - `PAID`
+  - `FAILED`
+  - `RETRYING`
+  - `OVERDUE`
+- Confirmed RNT-07 does not define termination mutations.
+- Confirmed RNT-08 and RNT-09 API contracts remain preserved.
+- Real NestJS / Dio integration remains pending.
+
+#### Validation and Failure Hardening
+
+- Added route `contractId` validation.
+- Added contract identity, role, lifecycle, revision, party, payment, schedule, permission, and termination consistency validation.
+- Added Latest Payments maximum-six validation.
+- Added newest-first validation.
+- Added non-empty unique `paymentId` validation.
+- Added non-empty `paymentNumber` validation.
+- Added positive `sequence` and `amount` validation.
+- Added covered-period consistency validation.
+- Added blank `transactionId` rejection when a transaction identifier is present.
+- Added rejection of `paidAt` on non-`PAID` records.
+- Added acceptance of optional `paidAt` for `PAID` records.
+- Added explicit `DUE` mapping and presentation.
+- Added verification that `DUE` does not fabricate a paid timestamp.
+- Added section-scoped Retry behavior for safe Payments and History failures.
+
+#### Navigation and Cross-Screen Integration
+
+- RNT-04 View Contract opens RNT-07 using the authoritative `contractId`.
+- RNT-05 Open Contract opens RNT-07 using the authoritative `contractId`.
+- Successful RNT-06 Approve opens RNT-07 using the authoritative `contractId`.
+- RNT-07 Edit remains backend-permission-driven and reuses the approved RNT-02 edit route.
+- RNT-07 Request Termination opens RNT-08 only when `canRequestTermination` is true and no pending request exists.
+- RNT-07 Review Termination opens RNT-09 only when `canReviewTermination` is true for the other party's pending request.
+- The termination requester cannot review their own pending request.
+- A pending termination request does not mean the contract is terminated.
+- MOB-10 and MOB-11 remain deferred shared-screen integrations.
+
+#### Documentation
+
+- Updated `03_PROJECT_STATUS.md` through the RNT-07 checkpoint.
+- Updated `04_SCREEN_TRACKER.md` to mark RNT-07 implemented and `API Pending`.
+- Updated `05_API_CONTRACTS.md` for PAY-013, `paymentNumber`, optional `paidAt`, `DUE`, and deferred MOB-10 / MOB-11 integration.
+- Preserved historical RNT-01 through RNT-06 changelog entries as point-in-time history.
+- Preserved all unresolved Rentals business decisions.
+- Recorded RNT-08 as the next active Rentals screen.
+
+#### Verified
+
+- RNT-07 provider-focused tests: 14 / 14 passed.
+- RNT-07 screen widget tests: 13 / 13 passed.
+- RNT-07 focused provider + screen tests: 27 / 27 passed.
+- Complete Flutter regression suite: 209 / 209 passed.
+- `flutter analyze`: No issues found.
+- Focused RNT-07 result: `01:26 +27: All tests passed!`
+- Full regression result: `00:52 +209: All tests passed!`
+- Static analysis result: `No issues found! (ran in 71.6s)`
+- `git diff --check` reported no whitespace errors for the audited checkpoint.
+- Windows LF-to-CRLF warnings remain informational only where reported.
+- Real NestJS / Dio integration remains pending.
+- Release APK / physical Android runtime verification remains pending.
+
+#### Progress
+
+- Jam3ete implemented screens: 13 / 13 (100%).
+- Rentals implemented screens: 7 / 9 (77.8%).
+- Mobile implemented screens: 25 / 39 (64.1%).
+- Total core implemented screens: 25 / 46 (54.3%).
+
+#### Pending
+
+- RNT-08 Request Contract Termination.
+- RNT-09 Review Contract Termination.
+- MOB-10 Transaction Details shared-screen integration.
+- MOB-11 Payment Details shared-screen integration.
+- Real NestJS API implementation.
+- Real Dio repository implementation.
+- Release APK / physical Android runtime verification.
+- Final focused RNT-07 Git source-control checkpoint.
+
+#### Next Development Checkpoint
+
+**RNT-08 Request Contract Termination**
+
+RNT-08 is the dedicated termination-request screen entered from RNT-07 only when backend-authoritative permissions allow it.
+
+Creating a termination request does not terminate the contract by itself.
+
+Only one effective pending termination request may exist for the contract.
+
+The requester must not review their own pending request.
+
+RNT-09 remains the other party's dedicated termination-review boundary.
+
+RNT-08 must not invent automatic termination, auto-approval, timeout, cancellation, fee, penalty, or financial-settlement behavior that is not explicitly approved.
