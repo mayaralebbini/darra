@@ -2847,3 +2847,306 @@ The next implementation phase must be selected from the remaining approved core 
 
 - The RNT-09 implementation and documentation are ready for final staged-diff review.
 - The focused RNT-09 Git commit remains pending until the updated documentation is copied into the project and staged verification is completed.
+
+---
+
+### MOB-08 Unified Wallet - 2026-08-15
+
+#### Added
+
+- Implemented MOB-08 Unified Wallet at `/wallet`.
+- Replaced the previous Unified Wallet placeholder with the real `UnifiedWalletScreen`.
+- Added `wallet_models.dart`.
+- Added `wallet_provider.dart`.
+- Added `unified_wallet_screen.dart`.
+- Added dedicated Wallet domain models for:
+  - Lifetime wallet summary.
+  - Current-month wallet summary.
+  - Wallet permissions.
+  - Wallet transaction records.
+  - Wallet transaction direction.
+  - Wallet transaction module.
+  - Wallet transaction type.
+  - Unified Wallet response data.
+  - Typed Wallet failure states.
+- Added a replaceable `walletLoaderProvider` boundary for later Dio / NestJS integration.
+- Added the read-only `unifiedWalletProvider`.
+- Disabled Riverpod automatic retry for the Wallet provider so retry remains explicit and user-triggered.
+- Added backend-ready response validation for:
+  - JOD currency.
+  - Lifetime total reconciliation.
+  - Valid current-month year / month data.
+  - Finite reconciled Total Balance.
+  - Non-negative credited, deducted, and current-month summary amounts.
+  - Positive transaction amounts.
+  - Valid transaction identity.
+  - Unique transaction IDs.
+  - Newest-first transaction ordering.
+  - Maximum five recent MOB-08 transaction records.
+- Added the Unified Wallet Total Balance card.
+- Added lifetime `Total Added`.
+- Added lifetime `Total Deducted`.
+- Added dynamic current-month presentation.
+- Added current-month `Rental Received`.
+- Added current-month `Rental Paid`.
+- Added current-month `Jam3ete Payouts`.
+- Added current-month `Jam3ete Contributions`.
+- Added latest-five Recent Activity.
+- Added source display information for each Wallet transaction.
+- Preserved backend-ready `transactionId` for MOB-10 Transaction Details.
+- Preserved optional backend-ready `paymentId` for MOB-11 Payment Details.
+- Added loading state.
+- Added empty Recent Activity state.
+- Added retryable network / availability failure state.
+- Added authentication-required protected state.
+- Added explicit Retry.
+- Added pull-to-refresh.
+- Added the simulated-wallet / training-mode notice.
+- Added permission-driven `Manage Mock Card` navigation.
+- Added `SEE ALL` navigation to the approved MOB-09 route.
+- Added transaction-row navigation to MOB-10 or MOB-11 according to the record identity available.
+
+#### Navigation
+
+- Registered MOB-08 Unified Wallet:
+  - `/wallet`
+- Registered the approved future shared Wallet routes:
+  - MOB-09 All Transactions: `/wallet/transactions`
+  - MOB-10 Transaction Details: `/wallet/transactions/:transactionId`
+  - MOB-11 Payment Details: `/wallet/payments/:paymentId`
+  - MOB-16 Manage Mock Payment Card: `/wallet/card`
+- Updated the shared DARRA shell with Wallet-aware page titles and back-navigation fallbacks.
+- Preserved the existing application bottom navigation:
+  - Home.
+  - Wallet.
+  - Alerts.
+  - Profile.
+- Kept Wallet as the existing main navigation destination rather than creating a duplicate Wallet-specific shell.
+- MOB-09, MOB-10, MOB-11, and MOB-16 remain pending screens.
+- Their current route registration is a navigation boundary only and does not mark those screens implemented.
+
+#### Changed
+
+- Replaced the designer title `Wallet Dashboard` with the approved user-facing name `Unified Wallet`.
+- Removed the duplicate Wallet-specific header from the design direction and reused `DarraAppShell`.
+- Removed the designer `+` Add Money / top-up action.
+- Removed Bank Top-up behavior.
+- Removed the `Secured Account` production-style claim.
+- Replaced lifetime user-facing `Total Credited` wording with `Total Added`.
+- Preserved `Total Deducted`.
+- Replaced the hardcoded `OCT 2023` month with dynamic current-month data.
+- Replaced abbreviated / inconsistent Jam3ete labels with the approved user-facing `Jam3ete` terminology.
+- Replaced unsupported deposit-style activity with approved Rentals / Jam3ete simulated ledger activity.
+- Kept MOB-08 read-only.
+- Kept Wallet totals authoritative at the provider/backend boundary rather than deriving them from other feature providers.
+- Flutter validates:
+  - `totalBalance = totalCredited - totalDeducted`
+  but does not become the source of truth for the Wallet total.
+- Preserved the current training-only JOD financial model.
+- Preserved the rule that all balances and transactions remain simulated.
+
+#### Wallet Transaction Types
+
+The MOB-08 implementation supports the approved simulated transaction types:
+
+- `RENTAL_RECEIVED`
+- `RENTAL_PAID`
+- `JAM3ETE_PAYOUT`
+- `JAM3ETE_CONTRIBUTION`
+
+Direction behavior:
+
+- `RENTAL_RECEIVED` -> Credit.
+- `RENTAL_PAID` -> Debit.
+- `JAM3ETE_PAYOUT` -> Credit.
+- `JAM3ETE_CONTRIBUTION` -> Debit.
+
+No Bank Top-up transaction type was introduced.
+
+No Security Deposit transaction type was introduced.
+
+#### Business Rules Preserved
+
+- Unified Wallet is training-only.
+- All Wallet balances and transactions are synthetic or simulated.
+- No real money is stored.
+- No real money is transferred.
+- No real wallet funding is supported.
+- No bank top-up is supported.
+- No banking integration is supported.
+- MOB-08 does not collect or store real payment-card credentials.
+- Detailed training-only Mock Payment Card fields and behavior remain pending until MOB-16 is reviewed.
+- MOB-08 does not create or mutate Wallet transactions.
+- Wallet totals are authoritative at the backend/provider boundary.
+- Flutter does not calculate the authoritative Wallet balance from Jam3ete and Rentals providers.
+- Jam3ete and Rentals feed the same conceptual unified simulated ledger.
+- Recent activity is newest first.
+- MOB-08 displays at most the latest five records.
+- Transaction identity remains stable for later detail-screen navigation.
+- Authentication and authorization failures must not expose protected Wallet data.
+- Retryable read failures use explicit user-triggered retry.
+- Open MOB-09, MOB-10, MOB-11, and MOB-16 behavior is not invented prematurely.
+
+#### API Contract Alignment
+
+- Added the MOB-08 Unified Wallet read contract:
+  - `GET /api/wallet`
+- Added the MOB-08 recent unified transaction read contract:
+  - `GET /api/transactions?limit=5`
+- Confirmed the Wallet summary includes:
+  - `currencyCode`
+  - Lifetime `totalBalance`
+  - Lifetime `totalCredited`
+  - Lifetime `totalDeducted`
+  - Current-month Rental Received
+  - Current-month Rental Paid
+  - Current-month Jam3ete Payouts
+  - Current-month Jam3ete Contributions
+  - `canManageMockCard`
+- Confirmed recent transaction records preserve:
+  - `transactionId`
+  - Optional `paymentId`
+  - Transaction type
+  - Title
+  - Source object ID
+  - Source display name
+  - Positive absolute amount
+  - Authoritative transaction timestamp
+- Confirmed `transactionId` is the future MOB-10 navigation identity.
+- Confirmed `paymentId`, when available, is the future MOB-11 navigation identity.
+- Preserved the RNT-07 `paymentId` / `transactionId` shared-screen identity model.
+- Confirmed the final MOB-10 detail response contract remains pending:
+  - `GET /api/transactions/:transactionId`
+- Confirmed the final MOB-11 detail response contract remains pending:
+  - `GET /api/payments/:paymentId`
+- Confirmed MOB-16 mock-card backend behavior remains pending.
+- Real NestJS / Dio integration remains pending.
+
+#### Provider and Failure Handling
+
+- Added typed Wallet failures for:
+  - Authentication required.
+  - Forbidden access.
+  - Temporary unavailable.
+  - Network failure.
+  - Inconsistent response.
+  - Server failure.
+  - Unknown failure.
+- Authentication-required failure hides protected Wallet data and does not expose normal retry.
+- Retryable infrastructure failures expose explicit Retry.
+- Provider automatic retry remains disabled.
+- Inconsistent successful data is rejected before rendering.
+- Duplicate transaction IDs are rejected as inconsistent.
+- Incorrect newest-first ordering is rejected as inconsistent.
+- More than five recent records are rejected by the MOB-08 boundary.
+- Invalid transaction identity is rejected as inconsistent.
+- Unreconciled lifetime totals are rejected as inconsistent.
+
+#### Fixed During Verification
+
+- Fixed the initial Wallet provider test timeout caused by Riverpod automatic retries by explicitly disabling automatic retry for `unifiedWalletProvider`.
+- Fixed the Wallet screen test helper for the project's Riverpod override syntax.
+- Fixed the monthly-summary card layout failure caused by using `Spacer` inside an unbounded vertical `SingleChildScrollView` context.
+- Replaced the problematic monthly-card flex layout with bounded intrinsic content spacing.
+- Fixed real Wallet router tests leaking the temporary `homeSummaryProvider` delay by overriding the unrelated Home summary provider with immediate deterministic test data.
+- Preserved production `homeSummaryProvider` behavior; the router-test override is test-only.
+- Confirmed the five Wallet routes resolve through the real app router instead of falling through to Page Not Found.
+
+#### Automated Verification
+
+- Wallet provider tests: 9 / 9 passed.
+- Unified Wallet screen widget tests: 6 / 6 passed.
+- Real Wallet router regression tests: 5 / 5 passed.
+- MOB-08 focused automated coverage added: 20 tests.
+- Complete Flutter regression suite: 271 / 271 passed.
+- `flutter analyze`: No issues found.
+- `git diff --check`: No whitespace errors.
+- The Windows LF-to-CRLF warning for `mobile_app/lib/core/router/app_routes.dart` is informational only.
+
+Latest verified commands:
+
+~~~text
+flutter test test\wallet_provider_test.dart
+00:02 +9: All tests passed!
+
+flutter test test\unified_wallet_screen_test.dart
+00:06 +6: All tests passed!
+
+flutter test test\app_router_wallet_test.dart
+00:06 +5: All tests passed!
+
+flutter analyze
+Analyzing mobile_app...
+No issues found! (ran in 25.4s)
+
+flutter test
+01:20 +271: All tests passed!
+
+git diff --check
+# No whitespace errors were reported.
+# An informational LF-to-CRLF warning was reported for:
+# mobile_app/lib/core/router/app_routes.dart
+~~~
+
+#### Documentation
+
+- Updated `03_PROJECT_STATUS.md` for the MOB-08 implementation checkpoint.
+- Updated `04_SCREEN_TRACKER.md` to mark MOB-08 implemented and `API Pending`.
+- Updated `05_API_CONTRACTS.md` with the MOB-08 Wallet summary and recent-transaction contracts.
+- Added this MOB-08 changelog milestone without rewriting historical Jam3ete or Rentals checkpoints.
+- Preserved historical progress percentages, historical test counts, and historical Next Screen statements as point-in-time records.
+- Preserved the complete RNT-09 / Rentals milestone history.
+- Recorded the previous RNT-09 focused implementation commit as complete:
+  - `fe7fe18 feat(rentals): implement RNT-09 termination review`
+
+#### Progress
+
+- Jam3ete implemented screens: 13 / 13 (100%).
+- Rentals implemented screens: 9 / 9 (100%).
+- Mobile implemented screens: 28 / 39 (71.8%).
+- Total core implemented screens: 28 / 46 (60.9%).
+- Current shared/account completed implementation screen: MOB-08 Unified Wallet.
+- Next active mobile screen: MOB-09 All Transactions.
+
+#### Pending
+
+- MOB-09 All Transactions.
+- MOB-10 Transaction Details.
+- MOB-11 Payment Details.
+- MOB-12 Notifications.
+- MOB-13 Favorites.
+- MOB-14 Profile.
+- MOB-15 Edit Profile.
+- MOB-16 Manage Mock Payment Card.
+- MOB-17 Settings.
+- MOB-04 Forgot Password.
+- MOB-05 Reset Password.
+- Real NestJS API implementation.
+- Real Dio repository implementation.
+- Administration Portal implementation.
+- Release APK / physical Android runtime verification.
+- Final focused MOB-08 documentation/source-control checkpoint.
+
+#### Next Development Checkpoint
+
+**MOB-09 All Transactions**
+
+MOB-09 must extend the approved Unified Wallet transaction history without changing MOB-08's established rules.
+
+MOB-09 must preserve:
+
+- The simulated/training-only Wallet model.
+- Backend-authoritative transaction identity.
+- `transactionId` navigation to MOB-10.
+- Optional `paymentId` navigation to MOB-11.
+- Jam3ete / Rentals source identity.
+- No Bank Top-up.
+- No Add Money.
+- No real money transfer.
+- No real banking integration.
+- No real card storage.
+- Backend-authoritative Wallet totals.
+- Protected authentication / authorization behavior.
+- Explicit retry where appropriate.
+
+The detailed MOB-09 paging, filtering, grouping, and API query contract must be reviewed with the MOB-09 design before implementation and must not be inferred solely from MOB-08's `limit=5` recent-activity contract.

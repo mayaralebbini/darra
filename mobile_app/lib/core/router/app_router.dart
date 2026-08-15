@@ -32,6 +32,8 @@ import 'package:darra_app/features/rentals/presentation/screens/rental_contract_
 import 'package:darra_app/features/rentals/presentation/screens/rental_contract_termination_request_screen.dart';
 import 'package:darra_app/features/rentals/presentation/screens/rental_contract_termination_review_screen.dart';
 
+import 'package:darra_app/features/wallet/presentation/screens/unified_wallet_screen.dart';
+
 import 'package:darra_app/shared/navigation/darra_app_shell.dart';
 import 'package:darra_app/shared/widgets/feature_placeholder_screen.dart';
 
@@ -402,15 +404,62 @@ final GoRouter appRouter = GoRouter(
         // --------------------------------------------------------------
         StatefulShellBranch(
           routes: <RouteBase>[
+            // MOB-08
             GoRoute(
               path: AppRoutes.wallet,
               builder: (BuildContext context, GoRouterState state) {
+                return const UnifiedWalletScreen();
+              },
+            ),
+
+            // MOB-09
+            GoRoute(
+              path: AppRoutes.walletTransactions,
+              builder: (BuildContext context, GoRouterState state) {
                 return const _ShellPlaceholderScreen(
-                  icon: Icons.account_balance_wallet_outlined,
-                  title: 'Wallet',
+                  icon: Icons.receipt_long_outlined,
+                  title: 'All Transactions',
                   message:
-                      'The Unified Wallet screen is pending '
-                      'implementation.',
+                      'The All Transactions screen is pending implementation.',
+                );
+              },
+            ),
+
+            // MOB-10
+            GoRoute(
+              path: AppRoutes.walletTransactionDetailsPattern,
+              builder: (BuildContext context, GoRouterState state) {
+                return const _ShellPlaceholderScreen(
+                  icon: Icons.receipt_long_outlined,
+                  title: 'Transaction Details',
+                  message:
+                      'The Transaction Details screen is pending implementation.',
+                );
+              },
+            ),
+
+            // MOB-11
+            GoRoute(
+              path: AppRoutes.walletPaymentDetailsPattern,
+              builder: (BuildContext context, GoRouterState state) {
+                return const _ShellPlaceholderScreen(
+                  icon: Icons.payments_outlined,
+                  title: 'Payment Details',
+                  message:
+                      'The Payment Details screen is pending implementation.',
+                );
+              },
+            ),
+
+            // MOB-16
+            GoRoute(
+              path: AppRoutes.walletCard,
+              builder: (BuildContext context, GoRouterState state) {
+                return const _ShellPlaceholderScreen(
+                  icon: Icons.credit_card_outlined,
+                  title: 'Mock Payment Card',
+                  message:
+                      'The Mock Payment Card screen is pending implementation.',
                 );
               },
             ),

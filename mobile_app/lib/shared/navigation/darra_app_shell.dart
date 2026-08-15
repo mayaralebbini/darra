@@ -229,12 +229,53 @@ class DarraAppShell extends ConsumerWidget {
     }
 
     // -----------------------------------------------------------------
+    // Wallet
+    // -----------------------------------------------------------------
+
+    // MOB-08
+    if (currentPath == AppRoutes.wallet) {
+      return const _ShellPageConfiguration(title: 'Unified Wallet');
+    }
+
+    // MOB-09
+    if (currentPath == AppRoutes.walletTransactions) {
+      return const _ShellPageConfiguration(
+        title: 'All Transactions',
+        backFallbackRoute: AppRoutes.wallet,
+      );
+    }
+
+    // MOB-10
+    if (currentPath.startsWith('${AppRoutes.walletTransactions}/')) {
+      return const _ShellPageConfiguration(
+        title: 'Transaction Details',
+        backFallbackRoute: AppRoutes.walletTransactions,
+      );
+    }
+
+    // MOB-11
+    if (currentPath.startsWith('${AppRoutes.wallet}/payments/')) {
+      return const _ShellPageConfiguration(
+        title: 'Payment Details',
+        backFallbackRoute: AppRoutes.wallet,
+      );
+    }
+
+    // MOB-16
+    if (currentPath == AppRoutes.walletCard) {
+      return const _ShellPageConfiguration(
+        title: 'Mock Payment Card',
+        backFallbackRoute: AppRoutes.wallet,
+      );
+    }
+
+    // -----------------------------------------------------------------
     // Main shell destinations
     // -----------------------------------------------------------------
 
     return switch (selectedIndex) {
       0 => const _ShellPageConfiguration(title: 'Home'),
-      1 => const _ShellPageConfiguration(title: 'Wallet'),
+      1 => const _ShellPageConfiguration(title: 'Unified Wallet'),
       2 => const _ShellPageConfiguration(title: 'Alerts'),
       3 => const _ShellPageConfiguration(title: 'Profile'),
       _ => const _ShellPageConfiguration(title: 'Home'),

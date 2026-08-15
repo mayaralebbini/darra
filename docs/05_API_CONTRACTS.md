@@ -1,6 +1,6 @@
 # DARRA API Contracts
 
-- Last Updated: 2026-08-15
+- Last Updated: 2026-08-15 22:23 +03:00
 - Status: Draft Contracts Approved for Current Mobile Scope
 - Backend: NestJS REST API
 - Consumers:
@@ -4754,9 +4754,394 @@ Current Flutter Rentals behavior may use Riverpod mock providers and service/exe
 
 ## 6.5 Wallet and Transactions
 
-Status: Not defined yet.
+Status: Draft contract approved for MOB-08 Unified Wallet. Flutter implementation is complete for MOB-08 using temporary mock/provider boundaries. Real NestJS / Dio integration remains pending.
+
+The Unified Wallet is a read-only simulated ledger summary shared by Jam3ete and Rentals.
+
+It is not a bank account, stored-value wallet, money-transfer service, top-up service, real payment processor, or real card-management platform.
+
+All balances, payments, deductions, additions, and transaction records in the current training project are synthetic or simulated.
+
+### Wallet Contract Principles
+
+- A valid JWT Bearer token is required for every protected Wallet endpoint in this section.
+- The authenticated user identity is authoritative.
+- The backend/provider boundary supplies authoritative wallet totals.
+- Flutter must not derive the authoritative wallet balance by aggregating independent Jam3ete or Rentals providers.
+- Flutter may validate returned wallet consistency before rendering.
+- The current training currency is `JOD`.
+- `totalBalance` must reconcile with `totalCredited - totalDeducted`.
+- Monetary summary values must be finite.
+- `totalCredited` and `totalDeducted` must not be negative.
+- Current-month summary amounts must not be negative.
+- Recent transaction records are returned newest first.
+- Transaction identifiers must be unique in the returned collection.
+- Transaction amounts are represented as positive absolute values.
+- Credit/debit meaning is derived from the transaction type.
+- No real money is stored, deposited, withdrawn, transferred, or settled.
+- No bank top-up endpoint exists in the current approved scope.
+- No real banking integration exists.
+- No real card credentials are stored.
+- MOB-08 does not introduce real payment-card credential collection or storage. Detailed training-only mock-card fields and behavior remain pending until MOB-16 is reviewed.
+- MOB-08 is read-only; it does not create or mutate wallet transactions.
+- Flutter uses explicit user-triggered Retry for retryable Wallet read failures; the MOB-08 provider does not automatically retry failed reads behind the user's action.
+
+### Supported Wallet Transaction Types
+
+The approved MOB-08 transaction type catalogue is:
+
+- `RENTAL_RECEIVED`
+- `RENTAL_PAID`
+- `JAM3ETE_PAYOUT`
+- `JAM3ETE_CONTRIBUTION`
+
+Type semantics:
+
+| API Value | Module | Direction | User Meaning |
+|---|---|---|---|
+| `RENTAL_RECEIVED` | Rentals | Credit | Simulated rental amount received |
+| `RENTAL_PAID` | Rentals | Debit | Simulated rental amount paid |
+| `JAM3ETE_PAYOUT` | Jam3ete | Credit | Simulated Jam3ete payout received |
+| `JAM3ETE_CONTRIBUTION` | Jam3ete | Debit | Simulated Jam3ete contribution paid |
+
+Flutter may derive presentation labels, module, direction, and signed display values from the returned transaction type.
+
+The backend remains authoritative for the persisted transaction type and amount.
 
 ---
+
+### MOB-08 Read Unified Wallet Summary
+
+```http
+GET /api/wallet
+```
+
+Returns the authoritative simulated summary required by MOB-08 Unified Wallet.
+
+#### Authentication and Authorization
+
+- A valid JWT Bearer token is required.
+- The backend identifies the wallet owner from the authenticated session.
+- Flutter must not submit a target user ID.
+- The endpoint must return only the authenticated user's authorized simulated wallet summary.
+- Authentication or authorization failure must not expose protected balances or wallet activity.
+
+#### Successful Response
+
+```http
+200 OK
+```
+
+```json
+{
+  "success": true,
+  "code": "WALLET_SUMMARY_RETRIEVED",
+  "message": "Wallet summary retrieved successfully.",
+  "data": {
+    "currencyCode": "JOD",
+    "lifetime": {
+      "totalBalance": 1240.00,
+      "totalCredited": 4740.00,
+      "totalDeducted": 3500.00
+    },
+    "currentMonth": {
+      "year": 2026,
+      "month": 8,
+      "rentalReceived": 1200.00,
+      "rentalPaid": 450.00,
+      "jam3etePayouts": 1000.00,
+      "jam3eteContributions": 100.00
+    },
+    "permissions": {
+      "canManageMockCard": true
+    }
+  }
+}
+```
+
+#### Returned Summary Fields
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `currencyCode` | String | Yes | Current training currency. Must be `JOD` for the approved MOB-08 scope. |
+| `lifetime.totalBalance` | Number | Yes | Backend-authoritative net simulated balance. |
+| `lifetime.totalCredited` | Number | Yes | Lifetime simulated amount added/credited. |
+| `lifetime.totalDeducted` | Number | Yes | Lifetime simulated amount deducted/debited. |
+| `currentMonth.year` | Integer | Yes | Gregorian year represented by the monthly summary. |
+| `currentMonth.month` | Integer | Yes | Gregorian month number `1..12`. |
+| `currentMonth.rentalReceived` | Number | Yes | Simulated rental credits during the represented month. |
+| `currentMonth.rentalPaid` | Number | Yes | Simulated rental debits during the represented month. |
+| `currentMonth.jam3etePayouts` | Number | Yes | Simulated Jam3ete payouts during the represented month. |
+| `currentMonth.jam3eteContributions` | Number | Yes | Simulated Jam3ete contributions during the represented month. |
+| `permissions.canManageMockCard` | Boolean | Yes | Whether MOB-08 may expose navigation to the future MOB-16 mock-card screen. |
+
+#### Summary Consistency Rules
+
+The following must be true:
+
+```text
+currencyCode = JOD
+totalCredited >= 0
+totalDeducted >= 0
+totalBalance = totalCredited - totalDeducted
+1 <= currentMonth.month <= 12
+currentMonth summary amounts >= 0
+```
+
+MOB-08 does not add a separate sign constraint to `totalBalance` beyond requiring it to be finite and reconciled. Any later business rule that restricts negative simulated balances must be approved and documented separately.
+
+Flutter must not replace the returned authoritative balance with a locally calculated sum from another module.
+
+The monthly summary is dynamic.
+
+The API must not hardcode a presentation month such as `OCT 2023`.
+
+#### Permission Rule
+
+`permissions.canManageMockCard` controls only whether the current user may navigate toward the future training-only MOB-16 mock-card management surface.
+
+It does not imply:
+
+- Real card ownership.
+- Real card issuance.
+- Bank-account ownership.
+- Real payment processing.
+- Real card funding.
+- Any specific mock-card credential behavior; the detailed MOB-16 training-only contract remains pending.
+
+The detailed MOB-16 API contract remains pending until MOB-16 is implemented.
+
+#### Expected Summary Read Errors
+
+| HTTP Status | Stable Code | Meaning |
+|---|---|---|
+| `401 Unauthorized` | `AUTHENTICATION_REQUIRED` | Session missing or expired |
+| `403 Forbidden` | `WALLET_ACCESS_FORBIDDEN` | User cannot access the wallet |
+| `503 Service Unavailable` | `WALLET_UNAVAILABLE` | Wallet summary cannot currently be loaded |
+| `500 Internal Server Error` | Stable server code | Unexpected wallet-summary failure |
+
+A structurally inconsistent successful response is treated by Flutter as an `inconsistentResponse` client failure and must not be rendered as authoritative wallet data.
+
+---
+
+### MOB-08 Read Recent Wallet Transactions
+
+```http
+GET /api/transactions?limit=5
+```
+
+Returns the latest unified simulated wallet transactions displayed by MOB-08.
+
+#### Authentication and Authorization
+
+- A valid JWT Bearer token is required.
+- The backend identifies the current user from the authenticated session.
+- Only transactions visible to the authenticated user may be returned.
+- Flutter must not submit a target user ID.
+- Protected transaction data must not remain visible after authentication or authorization failure.
+
+#### Query Parameters
+
+| Parameter | Type | Required | MOB-08 Value | Description |
+|---|---|---|---|---|
+| `limit` | Integer | Yes for MOB-08 | `5` | Maximum number of recent transaction records requested by MOB-08. |
+
+MOB-08 requests exactly five records through `limit=5`.
+
+Any broader pagination, filtering, or maximum-limit policy remains pending MOB-09 and backend review. MOB-09 behavior must not be inferred from the MOB-08 `limit=5` read before MOB-09 is implemented and documented.
+
+#### Successful Response
+
+```http
+200 OK
+```
+
+```json
+{
+  "success": true,
+  "code": "WALLET_TRANSACTIONS_RETRIEVED",
+  "message": "Wallet transactions retrieved successfully.",
+  "data": {
+    "transactions": [
+      {
+        "transactionId": "wallet-transaction-005",
+        "paymentId": "rental-payment-005",
+        "type": "RENTAL_PAID",
+        "title": "Rent payment",
+        "sourceObjectId": "rental-contract-002",
+        "sourceDisplayName": "Um Uthaina House",
+        "amount": 450.00,
+        "occurredAt": "2026-08-15T15:00:00+03:00"
+      },
+      {
+        "transactionId": "wallet-transaction-004",
+        "paymentId": null,
+        "type": "JAM3ETE_PAYOUT",
+        "title": "Jam3ete payout",
+        "sourceObjectId": "association-001",
+        "sourceDisplayName": "Family Circle",
+        "amount": 1000.00,
+        "occurredAt": "2026-08-14T10:00:00+03:00"
+      }
+    ]
+  }
+}
+```
+
+#### Returned Transaction Fields
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `transactionId` | String | Yes | Unique backend-authoritative simulated transaction identifier. Used by future MOB-10. |
+| `paymentId` | String or Null | No | Related simulated payment identifier when the transaction is associated with a payment. Used by future MOB-11. |
+| `type` | String | Yes | One approved Wallet transaction type. |
+| `title` | String | Yes | Safe user-facing transaction title. |
+| `sourceObjectId` | String | Yes | Identifier of the originating Jam3ete or Rental object. |
+| `sourceDisplayName` | String | Yes | Safe display name for the originating object. |
+| `amount` | Number | Yes | Positive absolute simulated transaction amount. |
+| `occurredAt` | ISO Date-Time | Yes | Backend-authoritative transaction timestamp. |
+
+#### Transaction Collection Rules
+
+- MOB-08 accepts at most five recent transaction records.
+- Results must be ordered newest first by authoritative transaction time.
+- `transactionId` must be non-empty.
+- Transaction IDs must be unique in the returned collection.
+- `amount` must be finite and greater than zero.
+- `sourceObjectId` must be non-empty.
+- `sourceDisplayName` must be non-empty.
+- `title` must be non-empty.
+- `type` must be one of the approved values in this section.
+- `paymentId` is optional.
+- A missing `paymentId` does not invalidate a transaction.
+- Flutter must not manufacture a `paymentId`.
+- Flutter must not manufacture a `transactionId`.
+- `occurredAt` must not be fabricated from another business date.
+- The current mobile presentation derives whether an amount is added or deducted from `type`.
+- No Bank Top-up transaction type exists in the approved MOB-08 catalogue.
+- No Security Deposit transaction type exists in the approved MOB-08 catalogue.
+
+#### Navigation Identity
+
+MOB-08 preserves identifiers required by later shared screens:
+
+- `transactionId` -> MOB-10 Transaction Details.
+- `paymentId`, when present -> MOB-11 Payment Details.
+- `sourceObjectId` -> originating Jam3ete or Rentals domain object where a later approved screen requires source navigation.
+
+Current approved mobile routes:
+
+```text
+MOB-08  /wallet
+MOB-09  /wallet/transactions
+MOB-10  /wallet/transactions/:transactionId
+MOB-11  /wallet/payments/:paymentId
+MOB-16  /wallet/card
+```
+
+At the MOB-08 checkpoint:
+
+- MOB-08 is implemented.
+- MOB-09, MOB-10, MOB-11, and MOB-16 remain pending screens.
+- Their routes may exist as approved navigation placeholders so current flows do not fall through to Page Not Found.
+- Placeholder registration does not mean those screens or their detailed API contracts are implemented.
+
+#### Expected Transaction Read Errors
+
+| HTTP Status | Stable Code | Meaning |
+|---|---|---|
+| `400 Bad Request` | `INVALID_TRANSACTION_QUERY` | Invalid query parameter |
+| `401 Unauthorized` | `AUTHENTICATION_REQUIRED` | Session missing or expired |
+| `403 Forbidden` | `WALLET_TRANSACTIONS_FORBIDDEN` | User cannot access wallet transactions |
+| `503 Service Unavailable` | `WALLET_TRANSACTIONS_UNAVAILABLE` | Recent transactions cannot currently be loaded |
+| `500 Internal Server Error` | Stable server code | Unexpected transaction read failure |
+
+A structurally invalid or internally inconsistent success payload must not be presented as authoritative activity.
+
+---
+
+### MOB-08 Flutter Alignment
+
+The current Flutter implementation uses:
+
+- `wallet_models.dart` for the MOB-08 Wallet domain projection.
+- `wallet_provider.dart` for a replaceable loader/provider boundary.
+- `unified_wallet_screen.dart` for the MOB-08 presentation.
+- Explicit response validation before successful rendering.
+- Manual retry through provider invalidation.
+- Pull-to-refresh.
+- Protected authentication-required rendering.
+- Retryable network/unavailable rendering.
+- Empty recent-activity rendering.
+- Shared `DarraAppShell` integration.
+
+The temporary mock implementation currently models:
+
+- JOD wallet summary.
+- Lifetime balance, credited, and deducted totals.
+- Current-month Rental Received.
+- Current-month Rental Paid.
+- Current-month Jam3ete Payouts.
+- Current-month Jam3ete Contributions.
+- Up to five newest-first recent records.
+- Payment identity where applicable.
+- Transaction identity for every recent record.
+
+The mock transport is temporary only.
+
+It must be replaceable by Dio / NestJS without moving backend-authoritative business rules into the Flutter screen.
+
+---
+
+### MOB-08 Failure Mapping
+
+The current Flutter Wallet boundary recognizes these logical failure categories:
+
+- `authenticationRequired`
+- `forbidden`
+- `unavailable`
+- `network`
+- `inconsistentResponse`
+- `server`
+- `unknown`
+
+Rules:
+
+- Authentication and authorization failures hide protected Wallet data.
+- Authentication-required failures are not presented as ordinary retryable network errors.
+- Retryable infrastructure/read failures may expose explicit Retry.
+- MOB-08 does not automatically retry failed reads through Riverpod.
+- A structurally inconsistent response is rejected before rendering.
+- Retry does not create or mutate financial data because MOB-08 uses read-only endpoints.
+
+---
+
+### Wallet / Rentals Shared Payment Identity
+
+RNT-07 already preserves:
+
+- `paymentId` for future MOB-11 Payment Details.
+- `transactionId` for future MOB-10 Transaction Details when a related transaction exists.
+
+MOB-08 now preserves the same shared identifiers in its unified Wallet transaction projection.
+
+This creates one consistent shared navigation identity across Rentals and Wallet without inventing duplicate detail identifiers.
+
+The following detailed contracts remain intentionally pending:
+
+```http
+GET /api/transactions/:transactionId
+GET /api/payments/:paymentId
+```
+
+They belong to MOB-10 and MOB-11 respectively and must be defined when those screens are implemented.
+
+The MOB-08 `GET /api/transactions?limit=5` collection contract does not define the final MOB-10 detail payload.
+
+No MOB-16 Mock Payment Card backend contract is defined at the MOB-08 checkpoint.
+
+---
+
 
 ## 6.6 Notifications
 
@@ -4821,6 +5206,21 @@ Status: Not defined yet.
 | RNT-09 Approve Termination | PATCH | `/api/rental-termination-requests/:requestId/approve` | Draft Approved |
 | RNT-09 Reject Termination | PATCH | `/api/rental-termination-requests/:requestId/reject` | Draft Approved |
 
+### 7.3 Wallet
+
+| Screen / Feature | Method | Endpoint | Contract |
+|---|---|---|---|
+| MOB-08 Unified Wallet Summary | GET | `/api/wallet` | Draft Approved |
+| MOB-08 Recent Transactions | GET | `/api/transactions?limit=5` | Draft Approved |
+| MOB-09 All Transactions | TBD | Pending MOB-09 implementation | Not Defined Yet |
+| MOB-10 Transaction Details | GET | `/api/transactions/:transactionId` | Path Reserved; Response Contract Pending MOB-10 |
+| MOB-11 Payment Details | GET | `/api/payments/:paymentId` | Path Reserved; Response Contract Pending MOB-11 |
+| MOB-16 Manage Mock Payment Card | TBD | Pending MOB-16 implementation | Not Defined Yet |
+
+Only the MOB-08 read contracts are approved at this checkpoint.
+
+Reserved future detail paths document the existing cross-screen identity requirement; they must not be implemented until their screen contracts are reviewed and approved.
+
 ---
 
 ## 8. Current Backend Implementation Status
@@ -4842,6 +5242,15 @@ Current Flutter Jam3ete behavior uses:
 - Client-side display calculations.
 
 The Rentals API boundary for RNT-01 through RNT-09 is draft-approved in this document.
+
+Current Flutter Wallet implementation status:
+
+- MOB-08 Unified Wallet: Implemented using dedicated Wallet domain models, a replaceable `walletLoaderProvider`, a read-only `unifiedWalletProvider`, explicit response validation, protected failure handling, pull-to-refresh, manual Retry, shared-shell integration, and automated tests; real NestJS / Dio integration is pending.
+- MOB-08 uses the approved `GET /api/wallet` and `GET /api/transactions?limit=5` backend-ready read boundaries.
+- Flutter validates JOD currency, lifetime-total reconciliation, valid current-month data, transaction identity, positive transaction amounts, unique transaction IDs, newest-first ordering, and the MOB-08 maximum of five recent records.
+- Riverpod automatic retry is disabled for the MOB-08 provider so retry remains explicit and user-triggered.
+- MOB-08 does not implement real money transfer, Bank Top-up, Add Money, Security Deposit, real banking integration, or real payment-card storage.
+- MOB-09, MOB-10, MOB-11, and MOB-16 remain pending implementations even though approved navigation routes are registered.
 
 Current Flutter Rentals implementation status:
 
@@ -5055,7 +5464,7 @@ Historical verified Flutter checkpoint for RNT-08:
 - Real NestJS / Dio integration: Pending.
 - Next active Rentals screen at that historical checkpoint: RNT-09 Review Contract Termination.
 
-Latest verified Flutter checkpoint for RNT-09:
+Historical verified Flutter checkpoint for RNT-09:
 
 - RNT-09 provider-focused tests: 11 / 11 passed.
 - RNT-09 screen widget tests: 8 / 8 passed.
@@ -5075,6 +5484,29 @@ Latest verified Flutter checkpoint for RNT-09:
 - Physical Android release-APK runtime verification: Pending.
 - Real NestJS / Dio integration: Pending.
 - No remaining screen exists in the approved 9-screen Rentals mobile scope.
+
+Latest verified Flutter checkpoint for MOB-08:
+
+- MOB-08 Wallet provider tests: 9 / 9 passed.
+- MOB-08 Unified Wallet screen widget tests: 6 / 6 passed.
+- Wallet real-router regression tests: 5 / 5 passed.
+- Complete Flutter regression suite: 271 / 271 passed.
+- Flutter static analysis: No issues found.
+- Verified Wallet provider result: `00:02 +9: All tests passed!`.
+- Verified Unified Wallet screen result: `00:06 +6: All tests passed!`.
+- Verified Wallet router result: `00:06 +5: All tests passed!`.
+- Verified complete `flutter analyze` result: `No issues found! (ran in 25.4s)`.
+- Verified complete `flutter test` result: `01:20 +271: All tests passed!`.
+- `git diff --check`: No whitespace errors were reported; the Windows LF-to-CRLF warning for `mobile_app/lib/core/router/app_routes.dart` is informational only.
+- MOB-08 route `/wallet` opens the real implemented Unified Wallet screen inside the shared DARRA application shell.
+- `/wallet/transactions`, `/wallet/transactions/:transactionId`, `/wallet/payments/:paymentId`, and `/wallet/card` resolve to the approved pending-screen navigation boundaries instead of Page Not Found.
+- Provider behavior covers authoritative-summary validation, newest-first/unique transaction validation, protected authentication behavior, retryable network failure preservation, and rejection of inconsistent responses.
+- Screen behavior covers the approved dashboard, current-month summary, recent activity, empty state, loading state, retryable error state, authentication-required state, manual Retry, pull-to-refresh, and training-only wallet notice.
+- Mobile implemented screen count: 28 / 39 (71.8%).
+- Total core implemented screen count: 28 / 46 (60.9%).
+- Physical Android release-APK runtime verification: Pending.
+- Real NestJS / Dio integration: Pending.
+- Next active mobile screen: MOB-09 All Transactions.
 
 Historical RNT-04 checkpoint retained for traceability:
 

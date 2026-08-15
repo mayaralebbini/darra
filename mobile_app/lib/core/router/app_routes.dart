@@ -6,9 +6,25 @@ abstract final class AppRoutes {
   static const String terms = '/terms';
 
   static const String modules = '/home';
+
   static const String wallet = '/wallet';
+  static const String walletTransactions = '/wallet/transactions';
+  static const String walletCard = '/wallet/card';
+static const String walletTransactionDetailsPattern =
+    '/wallet/transactions/:transactionId';
+
+static const String walletPaymentDetailsPattern =
+    '/wallet/payments/:paymentId';
   static const String alerts = '/alerts';
   static const String profile = '/profile';
+
+  static String walletTransactionDetails(String transactionId) {
+    return '/wallet/transactions/$transactionId';
+  }
+
+  static String walletPaymentDetails(String paymentId) {
+    return '/wallet/payments/$paymentId';
+  }
 
   static const String associations = '/associations';
 

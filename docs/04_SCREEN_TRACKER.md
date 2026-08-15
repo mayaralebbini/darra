@@ -1,10 +1,10 @@
 # DARRA Screen Tracker
 
-- Last Updated: 2026-08-15
+- Last Updated: 2026-08-15 22:20 +03:00
 - Total Mobile Screens: 39
 - Total Administration Screens: 7
 - Total Core Screens: 46
-- Current Screen Group: Group 3 - Rentals Mobile Module
+- Current Screen Group: Group 4 - Shared / Account Mobile Screens — Wallet & Payments
 
 ---
 
@@ -56,7 +56,7 @@ Screens implemented using mock providers remain `API Pending` until NestJS integ
 | MOB-05 | Reset Password | Pending | No | No | No | No | Not Started |
 | MOB-06 | Terms and Conditions | Approved | Yes | Temporary | Pending | Yes | API Pending |
 | MOB-07 | Main Module Selection | Approved | Yes | Temporary | Pending | Yes | API Pending |
-| MOB-08 | Unified Wallet | Pending | No | No | No | No | Not Started |
+| MOB-08 | Unified Wallet | Approved | Yes | Mock Provider | Pending | Yes | API Pending |
 | MOB-09 | All Transactions | Pending | No | No | No | No | Not Started |
 | MOB-10 | Transaction Details | Pending | No | No | No | No | Not Started |
 | MOB-11 | Payment Details | Pending | No | No | No | No | Not Started |
@@ -133,26 +133,113 @@ They must not be implemented unless a new approved decision is added to the Deci
 ---
 
 # 6. Current Work Group
-- Group Name: Group 3 - Rentals Mobile Module
-- Status: RNT-01 through RNT-09 Implemented; Rentals UI Scope Complete; API Integration Pending
-- Start Date: 2026-08-10
+
+- Group Name: Group 4 - Shared / Account Mobile Screens — Wallet & Payments
+- Status: MOB-08 Unified Wallet Implemented and Verified; API Integration Pending
+- Start Date: 2026-08-15
 - Latest Verified Date: 2026-08-15
-- Implemented Rentals Screens: 9 / 9
-- Rentals Implementation Progress: 100%
-- Current Completed Implementation Screen: RNT-09 Review Contract Termination
-- Next Active Rentals Screen: None - approved Rentals mobile screen scope is implemented
+- Current Completed Implementation Screen: MOB-08 Unified Wallet
+- Next Active Mobile Screen: MOB-09 All Transactions
 - Jam3ete Implementation Status: 13 / 13 screens implemented (100%)
-- Mobile Implemented Screens: 27 / 39
-- Mobile Implementation Progress: 69.2%
-- Total Core Implemented Screens: 27 / 46
-- Total Core Implementation Progress: 58.7%
-- Current Real Rentals Router Regression Tests: 3 / 3 passed
-- Current Full Flutter Regression Suite: 251 / 251 passed
+- Rentals Implementation Status: 9 / 9 screens implemented (100%)
+- Mobile Implemented Screens: 28 / 39
+- Mobile Implementation Progress: 71.8%
+- Total Core Implemented Screens: 28 / 46
+- Total Core Implementation Progress: 60.9%
+- MOB-08 Wallet Provider Tests: 9 / 9 passed
+- MOB-08 Unified Wallet Screen Tests: 6 / 6 passed
+- Wallet Router Regression Tests: 5 / 5 passed
+- Current Full Flutter Regression Suite: 271 / 271 passed
 - Flutter Static Analysis: No issues found
 - Real NestJS / Dio Integration: Pending
 - Release APK / Physical Android Runtime Verification: Pending
 
-## Implemented Rentals Screens
+## Implemented MOB-08 Behavior
+
+MOB-08 Unified Wallet is the read-only shared simulated wallet dashboard for Jam3ete and Rentals financial activity.
+
+Route:
+
+- `/wallet`
+
+Implemented behavior:
+
+- Reuses the shared `DarraAppShell`; no duplicate Wallet-specific application header or bottom navigation is introduced.
+- Keeps the existing shared bottom navigation model with Wallet as the active destination.
+- Displays the authoritative simulated Total Balance.
+- Displays lifetime `Total Added`.
+- Displays lifetime `Total Deducted`.
+- Displays a dynamic current-month summary rather than a hardcoded calendar month.
+- Displays current-month `Rental Received`.
+- Displays current-month `Rental Paid`.
+- Displays current-month `Jam3ete Payouts`.
+- Displays current-month `Jam3ete Contributions`.
+- Displays the latest five wallet transactions, newest first.
+- Preserves `transactionId` for MOB-10 Transaction Details navigation.
+- Preserves optional `paymentId` for MOB-11 Payment Details navigation.
+- Uses source identity so wallet rows remain traceable to their Jam3ete or Rentals origin.
+- Supports loading state.
+- Supports zero / empty wallet activity state.
+- Supports retryable network / availability failure states.
+- Supports authentication-required protected state without exposing wallet data.
+- Uses explicit user-triggered Retry rather than hidden automatic Riverpod retries.
+- Supports pull-to-refresh.
+- Displays a clear training / simulated-wallet notice.
+- Exposes `Manage Mock Card` only through the approved mock-card permission boundary.
+- Does not provide Add Money or Bank Top-up.
+- Does not claim that the account is a secured bank account.
+- Does not introduce Security Deposit behavior.
+- Does not store or transfer real money.
+- Does not introduce real banking integration.
+- Does not store real payment-card credentials.
+- Keeps all wallet, payment, balance, and transaction data synthetic or simulated.
+
+Wallet consistency rules:
+
+- The provider/backend boundary supplies authoritative wallet totals.
+- Flutter does not calculate the authoritative wallet balance by aggregating independent Jam3ete or Rentals providers.
+- Flutter validates response consistency before rendering.
+- `totalBalance = totalCredited - totalDeducted`.
+- Recent transaction identifiers must be unique.
+- Recent activity must be newest first.
+- MOB-08 accepts at most five recent transaction records.
+- Current training currency is `JOD`.
+
+Approved / registered shared Wallet routes:
+
+- MOB-08 Unified Wallet: `/wallet`
+- MOB-09 All Transactions: `/wallet/transactions`
+- MOB-10 Transaction Details: `/wallet/transactions/:transactionId`
+- MOB-11 Payment Details: `/wallet/payments/:paymentId`
+- MOB-16 Manage Mock Payment Card: `/wallet/card`
+
+MOB-09, MOB-10, MOB-11, and MOB-16 are registered navigation boundaries only and remain pending implementation.
+
+MOB-08 backend-ready read boundaries:
+
+- `GET /api/wallet`
+- `GET /api/transactions?limit=5`
+
+MOB-08 automated verification:
+
+- Wallet provider tests: 9 / 9 passed.
+- Unified Wallet screen tests: 6 / 6 passed.
+- Wallet router regression tests: 5 / 5 passed.
+- Complete Flutter regression after MOB-08: 271 / 271 passed.
+- Flutter static analysis: No issues found.
+- `git diff --check`: No whitespace errors; the Windows LF/CRLF warning for `app_routes.dart` is informational only.
+- Real NestJS / Dio integration: Pending.
+- Release APK / physical Android runtime verification: Pending.
+
+## Previous Completed Work Group - Rentals
+
+- Group Name: Group 3 - Rentals Mobile Module
+- Status: RNT-01 through RNT-09 Implemented; Rentals UI Scope Complete; API Integration Pending
+- Implemented Rentals Screens: 9 / 9
+- Rentals Implementation Progress: 100%
+- Final Rentals Implementation Screen: RNT-09 Review Contract Termination
+
+Implemented Rentals screens:
 
 - RNT-01 Rentals Home
 - RNT-02 Create / Edit Contract Profile
@@ -164,13 +251,13 @@ They must not be implemented unless a new approved decision is added to the Deci
 - RNT-08 Request Contract Termination
 - RNT-09 Review Contract Termination
 
-## Remaining Rentals Screens
+Remaining Rentals screens:
 
 None in the approved 9-screen Rentals mobile scope.
 
 ---
 
-## Current Rentals Workflow
+## Completed Rentals Workflow
 
 ~~~text
 Rentals Home
@@ -1131,6 +1218,27 @@ Approved member-side backend endpoints:
 - Decline without capacity modification.
 - Processed-invitation conflict handling.
 
+## Unified Wallet (MOB-08)
+
+- `GET /api/wallet`
+- `GET /api/transactions?limit=5`
+- Authenticated-user context.
+- Backend-authoritative wallet totals.
+- Current training currency `JOD`.
+- Lifetime total balance, total credited, and total deducted values.
+- Current-month Rental Received, Rental Paid, Jam3ete Payouts, and Jam3ete Contributions.
+- Recent transactions ordered newest first.
+- At most five recent records for MOB-08.
+- Unique authoritative `transactionId` per wallet record.
+- Optional `paymentId` when a wallet activity row is associated with a payment record.
+- Source identity for the originating Jam3ete or Rentals object.
+- Backend/provider response must reconcile `totalBalance = totalCredited - totalDeducted`.
+- Flutter validates response consistency but does not derive authoritative wallet totals from other feature providers.
+- Authentication and authorization failures must not expose protected wallet data.
+- No real money transfer, bank top-up, banking integration, or real card-storage behavior.
+
+MOB-08 currently uses a replaceable mock loader/provider boundary. Real NestJS / Dio integration remains pending.
+
 ## Rentals Home
 
 - `GET /api/rentals/contracts/me`
@@ -1287,6 +1395,9 @@ Backend persistence, permissions, revisions, lifecycle transitions, Contract Cod
 Latest verification on 2026-08-15:
 
 - `flutter analyze`: No issues found.
+- MOB-08 Wallet provider tests: 9 / 9 passed.
+- MOB-08 Unified Wallet screen tests: 6 / 6 passed.
+- Wallet router regression tests: 5 / 5 passed.
 - RNT-01 Rentals Home focused tests: 11 / 11 passed.
 - RNT-02 Create / Edit Contract Profile focused tests: 13 / 13 passed.
 - RNT-03 Review Contract focused tests: 19 / 19 passed.
@@ -1310,7 +1421,7 @@ Latest verification on 2026-08-15:
 - RNT-09 Review Contract Termination screen tests: 8 / 8 passed.
 - RNT-09 focused provider + screen total: 19 / 19 passed.
 - Current real Rentals router regression tests: 3 / 3 passed.
-- Complete Flutter regression suite: 251 / 251 passed.
+- Complete Flutter regression suite: 271 / 271 passed.
 - RNT-01 routing to RNT-05, RNT-06, RNT-07, and RNT-09 remains covered by automated tests.
 - RNT-02 Create and Edit navigation into RNT-03 remains covered by automated tests.
 - RNT-03 Create submission behavior remains covered by automated tests.
@@ -1392,21 +1503,25 @@ Latest verification on 2026-08-15:
 Latest verified commands:
 
 ~~~text
-flutter test test\rental_contract_termination_review_screen_test.dart
-00:04 +8: All tests passed!
+flutter test test\wallet_provider_test.dart
+00:02 +9: All tests passed!
 
-flutter test test\app_router_rentals_test.dart
-00:07 +3: All tests passed!
+flutter test test\unified_wallet_screen_test.dart
+00:06 +6: All tests passed!
+
+flutter test test\app_router_wallet_test.dart
+00:06 +5: All tests passed!
 
 flutter analyze
 Analyzing mobile_app...
-No issues found! (ran in 13.9s)
+No issues found! (ran in 25.4s)
 
 flutter test
-00:51 +251: All tests passed!
+01:20 +271: All tests passed!
 
 git diff --check
 # No whitespace errors were reported.
+# The LF -> CRLF warning for mobile_app/lib/core/router/app_routes.dart is informational only.
 ~~~
 
 Historical RNT-03 checkpoint verification:
@@ -1432,9 +1547,79 @@ Complete Flutter regression after RNT-03:
 These screens remain deferred until the authentication backend and account-recovery workflow are reviewed.
 
 ---
-# 10. Latest Implemented Rentals Screen
+# 10. Latest Implemented Shared / Account Screen
 
-## RNT-09 - Review Contract Termination
+## MOB-08 - Unified Wallet
+
+Status:
+
+- Design: Approved.
+- UI: Implemented.
+- Mock provider boundary: Implemented.
+- API integration: Pending.
+- Automated tests: Passed.
+- Route: `/wallet`.
+
+Current implementation:
+
+- Read-only simulated Unified Wallet dashboard.
+- Total Balance.
+- Total Added.
+- Total Deducted.
+- Dynamic current-month wallet summary.
+- Rental Received.
+- Rental Paid.
+- Jam3ete Payouts.
+- Jam3ete Contributions.
+- Latest five transactions, newest first.
+- Empty state.
+- Loading state.
+- Retryable error state.
+- Protected authentication-required state.
+- Explicit Retry.
+- Pull-to-refresh.
+- Training-only wallet notice.
+- Shared DARRA shell integration.
+- Navigation boundary to MOB-09 All Transactions.
+- Navigation boundary to MOB-10 Transaction Details.
+- Navigation boundary to MOB-11 Payment Details.
+- Navigation boundary to MOB-16 Manage Mock Payment Card.
+
+Registered routes:
+
+- `/wallet`
+- `/wallet/transactions`
+- `/wallet/transactions/:transactionId`
+- `/wallet/payments/:paymentId`
+- `/wallet/card`
+
+Only MOB-08 is implemented at this checkpoint. MOB-09, MOB-10, MOB-11, and MOB-16 remain pending screens and currently use registered placeholder destinations so approved navigation does not fall through to Page Not Found.
+
+Backend-ready MOB-08 reads:
+
+- `GET /api/wallet`
+- `GET /api/transactions?limit=5`
+
+Current MOB-08 verification:
+
+- Wallet provider tests: 9 / 9 passed.
+- Unified Wallet screen tests: 6 / 6 passed.
+- Wallet router regression tests: 5 / 5 passed.
+- Complete Flutter regression suite: 271 / 271 passed.
+- Flutter static analysis: No issues found.
+- `git diff --check`: No whitespace errors.
+- Real NestJS / Dio integration: Pending.
+- Release APK / physical Android runtime verification: Pending.
+
+Current implementation progress:
+
+- Jam3ete: 13 / 13 (100%).
+- Rentals: 9 / 9 (100%).
+- Mobile implemented screens: 28 / 39 (71.8%).
+- Total core implemented screens: 28 / 46 (60.9%).
+- Next active mobile screen: MOB-09 All Transactions.
+
+## Previous Completed Rentals Milestone - RNT-09 Review Contract Termination
 
 RNT-01 through RNT-09 are implemented for the approved Rentals mobile screen scope.
 
@@ -1563,3 +1748,9 @@ Screen implementation progress:
 The Rentals screens remain `API Pending` until real NestJS / Dio integration is completed.
 
 Final physical Android runtime verification also remains pending.
+
+## Current Next Screen
+
+MOB-09 All Transactions is the next active shared/account mobile implementation screen.
+
+MOB-09 will extend the Unified Wallet transaction history while preserving the MOB-08 wallet identity, simulated-data, backend-authoritative totals, and shared navigation decisions already established.
