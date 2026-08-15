@@ -30,6 +30,7 @@ import 'package:darra_app/features/rentals/presentation/screens/rental_tenant_ve
 import 'package:darra_app/features/rentals/presentation/screens/rental_tenant_contract_review_screen.dart';
 import 'package:darra_app/features/rentals/presentation/screens/rental_contract_details_screen.dart';
 import 'package:darra_app/features/rentals/presentation/screens/rental_contract_termination_request_screen.dart';
+import 'package:darra_app/features/rentals/presentation/screens/rental_contract_termination_review_screen.dart';
 
 import 'package:darra_app/shared/navigation/darra_app_shell.dart';
 import 'package:darra_app/shared/widgets/feature_placeholder_screen.dart';
@@ -375,12 +376,15 @@ final GoRouter appRouter = GoRouter(
                         GoRoute(
                           path: ':requestId/review',
                           builder: (BuildContext context, GoRouterState state) {
-                            return const _ShellPlaceholderScreen(
-                              icon: Icons.rule_outlined,
-                              title: 'Review Termination',
-                              message:
-                                  'The Review Contract Termination screen '
-                                  'is pending implementation.',
+                            final String contractId =
+                                state.pathParameters['contractId'] ?? '';
+
+                            final String requestId =
+                                state.pathParameters['requestId'] ?? '';
+
+                            return RentalContractTerminationReviewScreen(
+                              contractId: contractId,
+                              requestId: requestId,
                             );
                           },
                         ),
