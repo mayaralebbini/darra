@@ -2,7 +2,14 @@ import 'package:darra_app/core/router/app_router.dart';
 import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/home/domain/models/home_summary.dart';
 import 'package:darra_app/features/home/presentation/providers/home_summary_provider.dart';
+import 'package:darra_app/features/wallet/domain/models/wallet_models.dart';
+import 'package:darra_app/features/wallet/domain/models/wallet_transactions_models.dart';
+import 'package:darra_app/features/wallet/domain/models/wallet_transaction_details_models.dart';
+import 'package:darra_app/features/wallet/presentation/providers/wallet_transactions_provider.dart';
+import 'package:darra_app/features/wallet/presentation/providers/wallet_transaction_details_provider.dart';
 import 'package:darra_app/features/wallet/presentation/screens/unified_wallet_screen.dart';
+import 'package:darra_app/features/wallet/presentation/screens/wallet_transactions_screen.dart';
+import 'package:darra_app/features/wallet/presentation/screens/wallet_transaction_details_screen.dart';
 import 'package:darra_app/shared/navigation/darra_app_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,7 +24,6 @@ void main() {
     await _pumpRouter(tester);
 
     expect(find.byType(DarraAppShell), findsOneWidget);
-
     expect(find.byType(UnifiedWalletScreen), findsOneWidget);
 
     expect(
@@ -28,7 +34,7 @@ void main() {
     expect(find.text('Page Not Found'), findsNothing);
   });
 
-  testWidgets('real app router opens MOB-09 All Transactions route', (
+  testWidgets('real app router opens MOB-09 All Transactions screen', (
     WidgetTester tester,
   ) async {
     appRouter.go(AppRoutes.walletTransactions);
@@ -36,31 +42,37 @@ void main() {
     await _pumpRouter(tester);
 
     expect(find.byType(DarraAppShell), findsOneWidget);
+    expect(find.byType(WalletTransactionsScreen), findsOneWidget);
 
     expect(find.text('All Transactions'), findsWidgets);
+    expect(find.text('Filter Transactions'), findsOneWidget);
+    expect(find.text('All Modules'), findsOneWidget);
 
     expect(
       find.text('The All Transactions screen is pending implementation.'),
-      findsOneWidget,
+      findsNothing,
     );
 
     expect(find.text('Page Not Found'), findsNothing);
   });
 
-  testWidgets('real app router opens MOB-10 Transaction Details route', (
+  testWidgets('real app router opens MOB-10 Transaction Details screen', (
     WidgetTester tester,
   ) async {
-    appRouter.go(AppRoutes.walletTransactionDetails('wallet-transaction-001'));
+    appRouter.go(AppRoutes.walletTransactionDetails('wallet-transaction-1001'));
 
     await _pumpRouter(tester);
 
     expect(find.byType(DarraAppShell), findsOneWidget);
+    expect(find.byType(WalletTransactionDetailsScreen), findsOneWidget);
 
     expect(find.text('Transaction Details'), findsWidgets);
+    expect(find.text('Rental Received'), findsWidgets);
+    expect(find.text('+1,200.00 JOD'), findsOneWidget);
 
     expect(
       find.text('The Transaction Details screen is pending implementation.'),
-      findsOneWidget,
+      findsNothing,
     );
 
     expect(find.text('Page Not Found'), findsNothing);
@@ -115,6 +127,64 @@ Future<void> _pumpRouter(WidgetTester tester) async {
             activeJam3eteCycles: 2,
             rentalPaymentsDueSoon: 1,
             unreadNotifications: 3,
+          );
+        }),
+        walletTransactionFilterOptionsLoaderProvider.overrideWithValue(
+          () async => const WalletTransactionFilterOptions(
+            jam3eteSources: <WalletTransactionSourceOption>[
+              WalletTransactionSourceOption(
+                sourceObjectId: 'association-001',
+                module: WalletTransactionModule.jam3ete,
+                displayName: 'Family Circle',
+              ),
+            ],
+            rentalSources: <WalletTransactionSourceOption>[
+              WalletTransactionSourceOption(
+                sourceObjectId: 'rental-contract-001',
+                module: WalletTransactionModule.rentals,
+                displayName: 'Dabouq Apartment',
+              ),
+            ],
+          ),
+        ),
+        walletTransactionsPageLoaderProvider.overrideWithValue((
+          WalletTransactionsQuery query,
+        ) async {
+          return WalletTransactionsPage(
+            transactions: <WalletTransactionRecord>[
+              WalletTransactionRecord(
+                transactionId: 'wallet-transaction-1001',
+                paymentId: 'wallet-payment-2001',
+                type: WalletTransactionType.rentalReceived,
+                status: WalletTransactionStatus.completed,
+                title: 'Rental Received',
+                sourceObjectId: 'rental-contract-001',
+                sourceDisplayName: 'Dabouq Apartment',
+                canOpenSource: true,
+                amount: 1200,
+                occurredAt: DateTime(2026, 8, 16, 18),
+              ),
+            ],
+            hasMore: false,
+          );
+        }),
+        walletTransactionDetailsLoaderProvider.overrideWithValue((
+          String transactionId,
+        ) async {
+          return WalletTransactionDetails(
+            transaction: WalletTransactionRecord(
+              transactionId: transactionId,
+              paymentId: 'wallet-payment-2001',
+              type: WalletTransactionType.rentalReceived,
+              status: WalletTransactionStatus.completed,
+              title: 'Rental Received',
+              sourceObjectId: 'rental-contract-001',
+              sourceDisplayName: 'Dabouq Apartment',
+              canOpenSource: true,
+              amount: 1200,
+              occurredAt: DateTime(2026, 8, 16, 18, 30),
+            ),
+            currencyCode: 'JOD',
           );
         }),
       ],

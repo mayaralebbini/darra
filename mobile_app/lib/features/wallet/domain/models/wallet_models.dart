@@ -81,6 +81,26 @@ extension WalletTransactionTypeX on WalletTransactionType {
   }
 }
 
+enum WalletTransactionStatus { completed, pending, failed }
+
+extension WalletTransactionStatusX on WalletTransactionStatus {
+  String get apiValue {
+    return switch (this) {
+      WalletTransactionStatus.completed => 'COMPLETED',
+      WalletTransactionStatus.pending => 'PENDING',
+      WalletTransactionStatus.failed => 'FAILED',
+    };
+  }
+
+  String get displayLabel {
+    return switch (this) {
+      WalletTransactionStatus.completed => 'Completed',
+      WalletTransactionStatus.pending => 'Pending',
+      WalletTransactionStatus.failed => 'Failed',
+    };
+  }
+}
+
 class WalletPermissions {
   const WalletPermissions({required this.canManageMockCard});
 
@@ -183,6 +203,8 @@ class WalletTransactionRecord {
     required this.amount,
     required this.occurredAt,
     this.paymentId,
+    this.status = WalletTransactionStatus.completed,
+    this.canOpenSource = false,
   });
 
   /// Backend-authoritative transaction identifier.
@@ -198,6 +220,14 @@ class WalletTransactionRecord {
 
   final WalletTransactionType type;
 
+  /// Backend-authoritative transaction lifecycle state used by MOB-09 and
+  /// later transaction-detail presentation.
+  ///
+  /// MOB-08 does not need to render this value, but preserving it in the
+  /// shared record keeps the Wallet transaction model consistent across
+  /// MOB-08, MOB-09, and MOB-10.
+  final WalletTransactionStatus status;
+
   /// Short user-facing transaction title.
   final String title;
 
@@ -207,6 +237,12 @@ class WalletTransactionRecord {
   /// User-facing source name, for example a rental contract name
   /// or Jam3ete name.
   final String sourceDisplayName;
+
+  /// Backend-authoritative source-navigation permission.
+  ///
+  /// Flutter must not infer source access only from [module] or from the
+  /// presence of [sourceObjectId].
+  final bool canOpenSource;
 
   /// Absolute monetary amount.
   ///
@@ -231,6 +267,10 @@ class WalletTransactionRecord {
 
   bool get canOpenPaymentDetails {
     return paymentId?.trim().isNotEmpty ?? false;
+  }
+
+  bool get canOpenSourceDetails {
+    return canOpenSource && sourceObjectId.trim().isNotEmpty;
   }
 
   bool get hasValidIdentity {

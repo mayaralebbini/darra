@@ -33,6 +33,8 @@ import 'package:darra_app/features/rentals/presentation/screens/rental_contract_
 import 'package:darra_app/features/rentals/presentation/screens/rental_contract_termination_review_screen.dart';
 
 import 'package:darra_app/features/wallet/presentation/screens/unified_wallet_screen.dart';
+import 'package:darra_app/features/wallet/presentation/screens/wallet_transactions_screen.dart';
+import 'package:darra_app/features/wallet/presentation/screens/wallet_transaction_details_screen.dart';
 
 import 'package:darra_app/shared/navigation/darra_app_shell.dart';
 import 'package:darra_app/shared/widgets/feature_placeholder_screen.dart';
@@ -416,12 +418,7 @@ final GoRouter appRouter = GoRouter(
             GoRoute(
               path: AppRoutes.walletTransactions,
               builder: (BuildContext context, GoRouterState state) {
-                return const _ShellPlaceholderScreen(
-                  icon: Icons.receipt_long_outlined,
-                  title: 'All Transactions',
-                  message:
-                      'The All Transactions screen is pending implementation.',
-                );
+                return const WalletTransactionsScreen();
               },
             ),
 
@@ -429,11 +426,11 @@ final GoRouter appRouter = GoRouter(
             GoRoute(
               path: AppRoutes.walletTransactionDetailsPattern,
               builder: (BuildContext context, GoRouterState state) {
-                return const _ShellPlaceholderScreen(
-                  icon: Icons.receipt_long_outlined,
-                  title: 'Transaction Details',
-                  message:
-                      'The Transaction Details screen is pending implementation.',
+                final String transactionId =
+                    state.pathParameters['transactionId'] ?? '';
+
+                return WalletTransactionDetailsScreen(
+                  transactionId: transactionId,
                 );
               },
             ),

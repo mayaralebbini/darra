@@ -1,6 +1,6 @@
 # DARRA Screen Tracker
 
-- Last Updated: 2026-08-15 22:20 +03:00
+- Last Updated: 2026-08-16 23:18 +03:00
 - Total Mobile Screens: 39
 - Total Administration Screens: 7
 - Total Core Screens: 46
@@ -57,8 +57,8 @@ Screens implemented using mock providers remain `API Pending` until NestJS integ
 | MOB-06 | Terms and Conditions | Approved | Yes | Temporary | Pending | Yes | API Pending |
 | MOB-07 | Main Module Selection | Approved | Yes | Temporary | Pending | Yes | API Pending |
 | MOB-08 | Unified Wallet | Approved | Yes | Mock Provider | Pending | Yes | API Pending |
-| MOB-09 | All Transactions | Pending | No | No | No | No | Not Started |
-| MOB-10 | Transaction Details | Pending | No | No | No | No | Not Started |
+| MOB-09 | All Transactions | Approved | Yes | Mock Provider | Pending | Yes | API Pending |
+| MOB-10 | Transaction Details | Approved | Yes | Mock Provider | Pending | Yes | API Pending |
 | MOB-11 | Payment Details | Pending | No | No | No | No | Not Started |
 | MOB-12 | Notifications | Pending | No | No | No | No | Not Started |
 | MOB-13 | Favorites | Pending | No | No | No | No | Not Started |
@@ -135,21 +135,25 @@ They must not be implemented unless a new approved decision is added to the Deci
 # 6. Current Work Group
 
 - Group Name: Group 4 - Shared / Account Mobile Screens — Wallet & Payments
-- Status: MOB-08 Unified Wallet Implemented and Verified; API Integration Pending
+- Status: MOB-08 through MOB-10 Implemented and Verified; API Integration Pending
 - Start Date: 2026-08-15
-- Latest Verified Date: 2026-08-15
-- Current Completed Implementation Screen: MOB-08 Unified Wallet
-- Next Active Mobile Screen: MOB-09 All Transactions
+- Latest Verified Date: 2026-08-16
+- Current Completed Implementation Screen: MOB-10 Transaction Details
+- Next Active Mobile Screen: MOB-11 Payment Details
 - Jam3ete Implementation Status: 13 / 13 screens implemented (100%)
 - Rentals Implementation Status: 9 / 9 screens implemented (100%)
-- Mobile Implemented Screens: 28 / 39
-- Mobile Implementation Progress: 71.8%
-- Total Core Implemented Screens: 28 / 46
-- Total Core Implementation Progress: 60.9%
+- Mobile Implemented Screens: 30 / 39
+- Mobile Implementation Progress: 76.9%
+- Total Core Implemented Screens: 30 / 46
+- Total Core Implementation Progress: 65.2%
 - MOB-08 Wallet Provider Tests: 9 / 9 passed
 - MOB-08 Unified Wallet Screen Tests: 6 / 6 passed
+- MOB-09 All Transactions Provider Tests: 7 / 7 passed
+- MOB-09 All Transactions Screen Tests: 5 / 5 passed
+- MOB-10 Transaction Details Provider Tests: 8 / 8 passed
+- MOB-10 Transaction Details Screen Tests: 7 / 7 passed
 - Wallet Router Regression Tests: 5 / 5 passed
-- Current Full Flutter Regression Suite: 271 / 271 passed
+- Current Full Flutter Regression Suite: 298 / 298 passed
 - Flutter Static Analysis: No issues found
 - Real NestJS / Dio Integration: Pending
 - Release APK / Physical Android Runtime Verification: Pending
@@ -213,7 +217,7 @@ Approved / registered shared Wallet routes:
 - MOB-11 Payment Details: `/wallet/payments/:paymentId`
 - MOB-16 Manage Mock Payment Card: `/wallet/card`
 
-MOB-09, MOB-10, MOB-11, and MOB-16 are registered navigation boundaries only and remain pending implementation.
+MOB-09 All Transactions and MOB-10 Transaction Details are implemented. MOB-11 Payment Details and MOB-16 Manage Mock Payment Card remain registered pending destinations.
 
 MOB-08 backend-ready read boundaries:
 
@@ -230,6 +234,158 @@ MOB-08 automated verification:
 - `git diff --check`: No whitespace errors; the Windows LF/CRLF warning for `app_routes.dart` is informational only.
 - Real NestJS / Dio integration: Pending.
 - Release APK / physical Android runtime verification: Pending.
+
+
+## Implemented MOB-09 Behavior
+
+MOB-09 All Transactions is the complete unified simulated wallet-history screen across Jam3ete and Rentals.
+
+Route:
+
+- `/wallet/transactions`
+
+Implemented behavior:
+
+- Reuses the shared `DarraAppShell`; no duplicate application header or bottom navigation is introduced.
+- Loads the authenticated user's unified transaction history through a replaceable backend-ready provider boundary.
+- Displays transaction records newest first.
+- Groups visible transactions by transaction date using dynamic Today / Yesterday / formatted-date labels.
+- Preserves transaction title, source module, source display name, amount, direction, status, timestamp, transaction identity, optional payment identity, and source-object identity.
+- Supports the approved transaction types:
+  - `RENTAL_RECEIVED`
+  - `RENTAL_PAID`
+  - `JAM3ETE_PAYOUT`
+  - `JAM3ETE_CONTRIBUTION`
+- Uses `Added` / `Deducted` as the user-facing direction language while preserving `CREDIT` / `DEBIT` at the API boundary.
+- Supports transaction statuses:
+  - `COMPLETED`
+  - `PENDING`
+  - `FAILED`
+- Provides module filtering for All Modules, Rentals, and Jam3ete.
+- Provides direction filtering for All Directions, Added, and Deducted.
+- Provides status filtering for All Statuses, Completed, Pending, and Failed.
+- Provides date-range filtering.
+- Validates that the From date is not after the To date.
+- Shows a conditional source filter:
+  - Jam3ete selection when the Jam3ete module is active.
+  - Rental Contract selection when the Rentals module is active.
+- Clears an incompatible source filter automatically when the selected module changes.
+- Provides `CLEAR ALL` and an active-filter count.
+- Uses explicit 20-record cursor pagination for MOB-09.
+- Provides explicit `LOAD MORE`.
+- Keeps existing loaded rows visible when loading a later page fails.
+- Provides an inline retry boundary for pagination failures.
+- Supports pull-to-refresh using the current filters.
+- Preserves current filter state during refresh and navigation lifetime.
+- Uses a stable page-storage key so normal back navigation can preserve list scroll state while the screen remains in the shell branch.
+- Supports loading, zero-history, filtered-empty, retryable error, authentication-required, forbidden, and inconsistent-response states.
+- Hides protected transaction data for authentication / authorization failures.
+- Disables Riverpod automatic retry; retry remains explicit and user-triggered.
+- Navigates a payment-backed transaction to MOB-11 using authoritative `paymentId`.
+- Navigates a non-payment transaction to MOB-10 using authoritative `transactionId`.
+- Supports source-object navigation only when backend-authoritative `canOpenSource` allows it.
+- Keeps a historical transaction visible even when its source object is no longer openable.
+- Uses `Jam3ete` as the user-facing module name; no `Jam'iya` / `Jam'iyat` wording is introduced.
+- Does not introduce Bank Top-up, Add Money, Security Deposit, repair/maintenance wallet types, or other unsupported transaction categories.
+- Displays a training notice explaining that wallet activity is simulated.
+
+Backend-ready MOB-09 read boundary:
+
+- `GET /api/transactions`
+
+Approved query capabilities for the MOB-09 boundary:
+
+- `module`
+- `direction`
+- `status`
+- `sourceObjectId`
+- `from`
+- `to`
+- `cursor`
+- `limit=20`
+
+The backend remains authoritative for object-level authorization, filter application, ordering, cursor validity, source permissions, transaction identity, payment identity, status, amount, and occurrence timestamp.
+
+MOB-09 automated verification:
+
+- Provider tests: 7 / 7 passed.
+- Screen widget tests: 5 / 5 passed.
+- Real Wallet router suite includes the implemented MOB-09 route.
+- Focused MOB-09 provider + screen + Wallet router checkpoint: 17 / 17 passed.
+- Full Flutter regression remains green at the combined MOB-09 / MOB-10 checkpoint.
+- Real NestJS / Dio integration: Pending.
+
+## Implemented MOB-10 Behavior
+
+MOB-10 Transaction Details is the protected read-only detail screen for one authoritative unified-wallet transaction.
+
+Route:
+
+- `/wallet/transactions/:transactionId`
+
+Implemented behavior:
+
+- Reuses the shared `DarraAppShell`; no duplicate transaction header or bottom navigation is introduced.
+- Loads the transaction using the authoritative route `transactionId`.
+- Trims and validates the route identifier before loading.
+- Requires the backend-returned `transactionId` to match the requested identifier.
+- Rejects inconsistent currency or transaction identity before exposing the response.
+- Uses current training currency `JOD`.
+- Reuses the shared `WalletTransactionRecord` rather than creating conflicting transaction semantics.
+- Displays `Added` or `Deducted` from the authoritative transaction type/direction model.
+- Displays signed presentation using an absolute positive stored amount.
+- Displays transaction title.
+- Displays transaction status with text and icon.
+- Displays transaction type.
+- Displays date and time.
+- Displays source module as `Jam3ete` or `Rentals`.
+- Displays the historical source display name.
+- Opens the source object only when backend-authoritative `canOpenSource` is true.
+- Keeps the source name visible with an unavailable explanation when source details cannot be opened.
+- Displays optional Related Payment information only when authoritative `paymentId` is present.
+- Opens MOB-11 through `/wallet/payments/:paymentId` when a related payment exists.
+- Displays the backend-authoritative Transaction ID without inventing a client reference format.
+- Supports copying the Transaction ID.
+- Uses exact success feedback: `Transaction ID copied.`
+- Provides `BACK TO WALLET`.
+- Supports loading skeleton.
+- Supports 401 authentication-required state with Sign In.
+- Supports 403 forbidden state without protected transaction-data exposure.
+- Supports 404 not-found state.
+- Supports network, unavailable, server, unknown, and inconsistent-response handling.
+- Retry is explicit for retryable read failures.
+- Riverpod automatic retry is disabled.
+- Does not display the unapproved design-only `Amman Branch Processing` / map context.
+- Does not provide `Download PDF Receipt`.
+- Does not represent the screen as financial proof.
+- Displays the exact training disclaimer: `This is a simulated transaction and is not financial proof.`
+
+Backend-ready MOB-10 read boundary:
+
+- `GET /api/transactions/:transactionId`
+
+The backend remains authoritative for:
+
+- Authentication.
+- Object ownership and authorization.
+- Transaction existence.
+- Transaction identity.
+- Transaction type and status.
+- Amount and currency.
+- Occurrence timestamp.
+- Source identity and source-open permission.
+- Optional related-payment identity.
+
+MOB-10 automated verification:
+
+- Provider tests: 8 / 8 passed.
+- Screen widget tests: 7 / 7 passed.
+- Real Wallet router regression confirms `/wallet/transactions/:transactionId` opens the implemented MOB-10 screen.
+- Focused MOB-10 provider + screen + Wallet router checkpoint: 20 / 20 passed.
+- Full Flutter regression at the combined MOB-09 / MOB-10 checkpoint: 298 / 298 passed.
+- Flutter static analysis: No issues found.
+- `git diff --check`: No whitespace errors.
+- Real NestJS / Dio integration: Pending.
 
 ## Previous Completed Work Group - Rentals
 
@@ -299,7 +455,7 @@ Important current Rentals rules:
 - RNT-07 latest payments means the latest six payment records, newest first, not the latest six months.
 - RNT-07 Latest Payments rows satisfy PAY-013 by displaying payment number, covered period, due date, amount, status, and mock payment date/time when available.
 - RNT-07 supports `SCHEDULED`, `DUE`, `PROCESSING`, `PAID`, `FAILED`, `RETRYING`, and `OVERDUE` payment states.
-- MOB-11 Payment Details and MOB-10 Transaction Details remain approved workflow destinations but are deferred shared-screen integrations until those screens are implemented.
+- MOB-10 Transaction Details is now implemented as the shared transaction-detail destination. MOB-11 Payment Details remains the pending shared payment-detail integration.
 - RNT-07 does not fabricate persisted payment records before agreement.
 - RNT-07 payment and history sections may fail independently when protected access remains valid.
 - Authentication, authorization, and not-found failures hide protected RNT-07 contract data.
@@ -819,7 +975,7 @@ Implemented behavior:
   - `RETRYING`
   - `OVERDUE`
 - Displays `No payment records are available yet.` when no persisted payment rows exist.
-- Keeps MOB-11 Payment Details and MOB-10 Transaction Details as required deferred shared-screen integrations; RNT-07 does not invent substitute routes or shared-screen APIs before those screens are implemented.
+- Keeps MOB-10 Transaction Details as the implemented shared transaction-detail destination and MOB-11 Payment Details as the remaining pending payment-detail integration; RNT-07 does not invent substitute shared-screen APIs.
 - Displays the backend-authoritative payment schedule.
 - Shows the first three schedule rows initially and supports expanding the full returned schedule without recalculating it.
 - Does not introduce a calendar-month grid as the persisted schedule representation.
@@ -852,7 +1008,7 @@ Important RNT-07 rules:
 - The latest-payments list is record-based, not month-based.
 - PAY-013 fields are required for each Latest Payments row: payment number, covered period, due date, amount, status, and mock payment date when available.
 - `DUE` represents a scheduled due date that has arrived; it is distinct from `OVERDUE`.
-- MOB-11 / MOB-10 navigation remains a deferred cross-screen dependency rather than removed scope.
+- MOB-10 transaction navigation is now an implemented shared-screen dependency; MOB-11 payment navigation remains pending.
 - Section-scoped payment/history failures must not expose protected data.
 - Termination actions are entry points only; RNT-08 / RNT-09 remain responsible for the dedicated termination workflow.
 - Open business decisions remain open and are not converted into permanent Flutter behavior.
@@ -1239,6 +1395,49 @@ Approved member-side backend endpoints:
 
 MOB-08 currently uses a replaceable mock loader/provider boundary. Real NestJS / Dio integration remains pending.
 
+
+## All Transactions (MOB-09)
+
+- `GET /api/transactions`
+- Authenticated-user context.
+- Object-level authorization for the returned unified ledger records.
+- Newest-first ordering.
+- Cursor pagination.
+- MOB-09 page size: `limit=20`.
+- Optional module filter.
+- Optional credit / debit direction filter.
+- Optional transaction-status filter.
+- Optional source-object filter.
+- Optional inclusive date-range filter.
+- Stable authoritative `transactionId`.
+- Optional authoritative `paymentId`.
+- Authoritative source module, source identifier, source display name, and `canOpenSource`.
+- Absolute positive amount with direction represented separately.
+- Supported transaction statuses: `COMPLETED`, `PENDING`, `FAILED`.
+- Cursor validity, duplicate prevention, ordering, and final filter semantics remain backend-authoritative.
+- Authentication / authorization failures must not expose transaction history.
+
+MOB-09 currently uses replaceable mock filter-options and page-loader boundaries. Real NestJS / Dio integration remains pending.
+
+## Transaction Details (MOB-10)
+
+- `GET /api/transactions/:transactionId`
+- Authenticated-user context.
+- Object-level transaction authorization.
+- Requested and returned transaction identity must match.
+- Backend-authoritative transaction type, status, amount, currency, and occurrence timestamp.
+- Current training currency: `JOD`.
+- Backend-authoritative source identity and source-open permission.
+- Optional related `paymentId`.
+- 401 authentication-required handling.
+- 403 forbidden handling without protected-data exposure.
+- 404 transaction-not-found handling.
+- Network / server / unavailable failures support explicit user retry.
+- No receipt-PDF endpoint is introduced by MOB-10.
+- No processing-branch or location field is required by MOB-10.
+
+MOB-10 currently uses a replaceable mock details-loader boundary. Real NestJS / Dio integration remains pending.
+
 ## Rentals Home
 
 - `GET /api/rentals/contracts/me`
@@ -1338,13 +1537,13 @@ RNT-04 must not generate replacement Contract Code or share-link values locally.
 - Backend-authoritative payment records and ordering.
 - Latest Payments limited to at most six records, newest first.
 - Backend-authoritative user-facing payment number, covered period, due date, amount, status, and optional mock payment timestamp for PAY-013.
-- Related transaction identifier retained when available for future MOB-10 integration.
+- Related transaction identifier is retained for the implemented MOB-10 transaction-detail integration.
 - Backend-authoritative persisted schedule data.
 - Backend-authoritative review / lifecycle history.
 - Backend-authoritative termination summary and eligibility.
 - Protected authentication, authorization, and not-found failures must not expose contract data.
 - Payment and history section failures may remain independent only when access to the protected contract is still valid.
-- MOB-11 Payment Details and MOB-10 Transaction Details remain shared-screen API/integration dependencies and are not invented inside RNT-07. No RNT-07-specific payment-detail mutation, PDF export, or termination mutation endpoint is introduced.
+- MOB-10 Transaction Details is now implemented as the shared transaction-detail boundary. MOB-11 Payment Details remains a pending shared-screen dependency. No RNT-07-specific payment-detail mutation, PDF export, or termination mutation endpoint is introduced.
 
 The RNT-08 backend contract is implemented through a temporary replaceable Flutter provider boundary; real NestJS / Dio integration remains pending.
 
@@ -1392,11 +1591,17 @@ Backend persistence, permissions, revisions, lifecycle transitions, Contract Cod
 
 # 8. Verification
 
-Latest verification on 2026-08-15:
+Latest verification on 2026-08-16:
 
 - `flutter analyze`: No issues found.
 - MOB-08 Wallet provider tests: 9 / 9 passed.
 - MOB-08 Unified Wallet screen tests: 6 / 6 passed.
+- MOB-09 All Transactions provider tests: 7 / 7 passed.
+- MOB-09 All Transactions screen tests: 5 / 5 passed.
+- MOB-09 focused provider + screen + Wallet router checkpoint: 17 / 17 passed.
+- MOB-10 Transaction Details provider tests: 8 / 8 passed.
+- MOB-10 Transaction Details screen tests: 7 / 7 passed.
+- MOB-10 focused provider + screen + Wallet router checkpoint: 20 / 20 passed.
 - Wallet router regression tests: 5 / 5 passed.
 - RNT-01 Rentals Home focused tests: 11 / 11 passed.
 - RNT-02 Create / Edit Contract Profile focused tests: 13 / 13 passed.
@@ -1421,7 +1626,7 @@ Latest verification on 2026-08-15:
 - RNT-09 Review Contract Termination screen tests: 8 / 8 passed.
 - RNT-09 focused provider + screen total: 19 / 19 passed.
 - Current real Rentals router regression tests: 3 / 3 passed.
-- Complete Flutter regression suite: 271 / 271 passed.
+- Complete Flutter regression suite: 298 / 298 passed.
 - RNT-01 routing to RNT-05, RNT-06, RNT-07, and RNT-09 remains covered by automated tests.
 - RNT-02 Create and Edit navigation into RNT-03 remains covered by automated tests.
 - RNT-03 Create submission behavior remains covered by automated tests.
@@ -1503,25 +1708,21 @@ Latest verification on 2026-08-15:
 Latest verified commands:
 
 ~~~text
-flutter test test\wallet_provider_test.dart
-00:02 +9: All tests passed!
+flutter test test\wallet_transactions_provider_test.dart test\wallet_transactions_screen_test.dart test\app_router_wallet_test.dart
+00:11 +17: All tests passed!
 
-flutter test test\unified_wallet_screen_test.dart
-00:06 +6: All tests passed!
-
-flutter test test\app_router_wallet_test.dart
-00:06 +5: All tests passed!
+flutter test test\wallet_transaction_details_provider_test.dart test\wallet_transaction_details_screen_test.dart test\app_router_wallet_test.dart
+00:12 +20: All tests passed!
 
 flutter analyze
 Analyzing mobile_app...
-No issues found! (ran in 25.4s)
+No issues found! (ran in 7.4s)
 
 flutter test
-01:20 +271: All tests passed!
+01:15 +298: All tests passed!
 
 git diff --check
 # No whitespace errors were reported.
-# The LF -> CRLF warning for mobile_app/lib/core/router/app_routes.dart is informational only.
 ~~~
 
 Historical RNT-03 checkpoint verification:
@@ -1547,9 +1748,9 @@ Complete Flutter regression after RNT-03:
 These screens remain deferred until the authentication backend and account-recovery workflow are reviewed.
 
 ---
-# 10. Latest Implemented Shared / Account Screen
+# 10. Latest Implemented Shared / Account Screens
 
-## MOB-08 - Unified Wallet
+## MOB-09 - All Transactions
 
 Status:
 
@@ -1558,66 +1759,88 @@ Status:
 - Mock provider boundary: Implemented.
 - API integration: Pending.
 - Automated tests: Passed.
-- Route: `/wallet`.
+- Route: `/wallet/transactions`.
 
 Current implementation:
 
-- Read-only simulated Unified Wallet dashboard.
-- Total Balance.
-- Total Added.
-- Total Deducted.
-- Dynamic current-month wallet summary.
-- Rental Received.
-- Rental Paid.
-- Jam3ete Payouts.
-- Jam3ete Contributions.
-- Latest five transactions, newest first.
-- Empty state.
-- Loading state.
-- Retryable error state.
-- Protected authentication-required state.
-- Explicit Retry.
-- Pull-to-refresh.
-- Training-only wallet notice.
-- Shared DARRA shell integration.
-- Navigation boundary to MOB-09 All Transactions.
-- Navigation boundary to MOB-10 Transaction Details.
-- Navigation boundary to MOB-11 Payment Details.
-- Navigation boundary to MOB-16 Manage Mock Payment Card.
+- Unified Jam3ete + Rentals transaction history.
+- Newest-first date grouping.
+- Module, Direction, Status, Date Range, and conditional source filters.
+- Clear All.
+- 20-record cursor pagination.
+- Load More and pagination retry.
+- Pull-to-refresh with current filters.
+- Loading, empty, filtered-empty, retryable, protected, and inconsistent-response states.
+- Transaction status badges.
+- Payment-backed row navigation to MOB-11.
+- Non-payment row navigation to MOB-10.
+- Backend-authoritative source navigation permission.
+- Training-only simulated ledger notice.
+- No unsupported wallet transaction categories.
 
-Registered routes:
+Backend-ready read:
 
-- `/wallet`
-- `/wallet/transactions`
-- `/wallet/transactions/:transactionId`
-- `/wallet/payments/:paymentId`
-- `/wallet/card`
+- `GET /api/transactions`
 
-Only MOB-08 is implemented at this checkpoint. MOB-09, MOB-10, MOB-11, and MOB-16 remain pending screens and currently use registered placeholder destinations so approved navigation does not fall through to Page Not Found.
+Current MOB-09 verification:
 
-Backend-ready MOB-08 reads:
+- Provider tests: 7 / 7 passed.
+- Screen tests: 5 / 5 passed.
+- Focused provider + screen + Wallet router checkpoint: 17 / 17 passed.
+- Real NestJS / Dio integration: Pending.
 
-- `GET /api/wallet`
-- `GET /api/transactions?limit=5`
+## MOB-10 - Transaction Details
 
-Current MOB-08 verification:
+Status:
 
-- Wallet provider tests: 9 / 9 passed.
-- Unified Wallet screen tests: 6 / 6 passed.
-- Wallet router regression tests: 5 / 5 passed.
-- Complete Flutter regression suite: 271 / 271 passed.
+- Design: Approved.
+- UI: Implemented.
+- Mock provider boundary: Implemented.
+- API integration: Pending.
+- Automated tests: Passed.
+- Route: `/wallet/transactions/:transactionId`.
+
+Current implementation:
+
+- Protected transaction-detail load by authoritative `transactionId`.
+- Requested / returned transaction identity validation.
+- Added / Deducted direction presentation.
+- JOD amount presentation.
+- Completed / Pending / Failed status.
+- Transaction type.
+- Date and time.
+- Jam3ete / Rentals source module.
+- Related source display and permission-aware navigation.
+- Optional related payment and MOB-11 navigation.
+- Transaction ID copy.
+- Loading skeleton.
+- Authentication-required, forbidden, not-found, retryable, and inconsistent-response states.
+- Back to Wallet.
+- Exact simulated-transaction financial-proof disclaimer.
+- No location / branch-processing content.
+- No PDF receipt action.
+
+Backend-ready read:
+
+- `GET /api/transactions/:transactionId`
+
+Current MOB-10 verification:
+
+- Provider tests: 8 / 8 passed.
+- Screen tests: 7 / 7 passed.
+- Focused provider + screen + Wallet router checkpoint: 20 / 20 passed.
+- Full Flutter regression suite: 298 / 298 passed.
 - Flutter static analysis: No issues found.
 - `git diff --check`: No whitespace errors.
 - Real NestJS / Dio integration: Pending.
-- Release APK / physical Android runtime verification: Pending.
 
 Current implementation progress:
 
 - Jam3ete: 13 / 13 (100%).
 - Rentals: 9 / 9 (100%).
-- Mobile implemented screens: 28 / 39 (71.8%).
-- Total core implemented screens: 28 / 46 (60.9%).
-- Next active mobile screen: MOB-09 All Transactions.
+- Mobile implemented screens: 30 / 39 (76.9%).
+- Total core implemented screens: 30 / 46 (65.2%).
+- Next active mobile screen: MOB-11 Payment Details.
 
 ## Previous Completed Rentals Milestone - RNT-09 Review Contract Termination
 
@@ -1751,6 +1974,6 @@ Final physical Android runtime verification also remains pending.
 
 ## Current Next Screen
 
-MOB-09 All Transactions is the next active shared/account mobile implementation screen.
+MOB-11 Payment Details is the next active shared/account mobile implementation screen.
 
-MOB-09 will extend the Unified Wallet transaction history while preserving the MOB-08 wallet identity, simulated-data, backend-authoritative totals, and shared navigation decisions already established.
+MOB-11 will consume the authoritative `paymentId` already preserved by RNT-07, MOB-08, MOB-09, and MOB-10. It must remain training-only, backend-authoritative, and consistent with the existing shared Wallet / Payments navigation and failure-handling architecture.
