@@ -93,6 +93,26 @@ class DarraProfileSummary {
 
     return true;
   }
+
+  DarraProfileSummary copyWith({
+    String? fullName,
+    String? username,
+    int? jam3eteCount,
+    int? rentalContractsCount,
+    double? walletBalance,
+    DarraProfilePermissions? permissions,
+  }) {
+    return DarraProfileSummary(
+      userId: userId,
+      fullName: fullName ?? this.fullName,
+      username: username ?? this.username,
+      jam3eteCount: jam3eteCount ?? this.jam3eteCount,
+      rentalContractsCount: rentalContractsCount ?? this.rentalContractsCount,
+      walletBalance: walletBalance ?? this.walletBalance,
+      currencyCode: currencyCode,
+      permissions: permissions ?? this.permissions,
+    );
+  }
 }
 
 class DarraProfileFailure implements Exception {

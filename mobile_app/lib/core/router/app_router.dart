@@ -24,6 +24,7 @@ import 'package:darra_app/features/legal/presentation/screens/terms_and_conditio
 
 import 'package:darra_app/features/notifications/presentation/screens/notifications_screen.dart';
 
+import 'package:darra_app/features/profile/presentation/screens/edit_profile_screen.dart';
 import 'package:darra_app/features/profile/presentation/screens/profile_screen.dart';
 
 import 'package:darra_app/features/rentals/presentation/screens/rental_contract_form_screen.dart';
@@ -497,12 +498,7 @@ final GoRouter appRouter = GoRouter(
                 GoRoute(
                   path: 'edit',
                   builder: (BuildContext context, GoRouterState state) {
-                    return const _ShellPlaceholderScreen(
-                      icon: Icons.manage_accounts_outlined,
-                      title: 'Edit Profile',
-                      message:
-                          'The Edit Profile screen is pending implementation.',
-                    );
+                    return const EditProfileScreen();
                   },
                 ),
 

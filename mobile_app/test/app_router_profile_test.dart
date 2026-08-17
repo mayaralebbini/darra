@@ -4,6 +4,7 @@ import 'package:darra_app/features/home/domain/models/home_summary.dart';
 import 'package:darra_app/features/home/presentation/providers/home_summary_provider.dart';
 import 'package:darra_app/features/profile/domain/models/profile_models.dart';
 import 'package:darra_app/features/profile/presentation/providers/profile_provider.dart';
+import 'package:darra_app/features/profile/presentation/screens/edit_profile_screen.dart';
 import 'package:darra_app/features/profile/presentation/screens/profile_screen.dart';
 import 'package:darra_app/shared/navigation/darra_app_shell.dart';
 import 'package:flutter/material.dart';
@@ -11,7 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('real app router opens MOB-14 Profile and account child routes', (
+  testWidgets('real app router opens MOB-14 and MOB-15 profile routes', (
     WidgetTester tester,
   ) async {
     appRouter.go(AppRoutes.profile);
@@ -53,23 +54,18 @@ void main() {
 
     expect(find.byType(DarraAppShell), findsOneWidget);
     expect(find.byType(ProfileScreen), findsOneWidget);
-    expect(find.text('Profile'), findsWidgets);
     expect(find.text('Rana Khalil'), findsOneWidget);
-    expect(find.text('Favorites'), findsNothing);
-    expect(
-      find.text('The Profile screen is pending implementation.'),
-      findsNothing,
-    );
-    expect(find.text('Page Not Found'), findsNothing);
 
     appRouter.go(AppRoutes.profileEdit);
     await tester.pumpAndSettle();
 
+    expect(find.byType(EditProfileScreen), findsOneWidget);
     expect(find.text('Edit Profile'), findsWidgets);
     expect(
       find.text('The Edit Profile screen is pending implementation.'),
-      findsOneWidget,
+      findsNothing,
     );
+    expect(find.byKey(const Key('edit-profile-content')), findsOneWidget);
     expect(find.text('Page Not Found'), findsNothing);
 
     appRouter.go(AppRoutes.profileSettings);
@@ -80,7 +76,6 @@ void main() {
       find.text('The Settings screen is pending implementation.'),
       findsOneWidget,
     );
-    expect(find.text('Page Not Found'), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();

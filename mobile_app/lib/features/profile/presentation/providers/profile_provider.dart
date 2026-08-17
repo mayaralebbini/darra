@@ -4,8 +4,15 @@ import '../../domain/models/profile_models.dart';
 
 typedef ProfileLoader = Future<DarraProfileSummary> Function();
 
+final profileSimulationStoreProvider = Provider<ProfileSimulationStore>((ref) {
+  return ProfileSimulationStore.seeded();
+});
+
 final profileLoaderProvider = Provider<ProfileLoader>((ref) {
-  return _loadMockProfile;
+  final ProfileSimulationStore store = ref.watch(
+    profileSimulationStoreProvider,
+  );
+  return store.load;
 });
 
 final profileProvider =
@@ -30,6 +37,26 @@ class ProfileController extends AsyncNotifier<DarraProfileSummary> {
     }
   }
 
+  void setAuthoritativeProfile(DarraProfileSummary profile) {
+    if (!profile.isConsistent) {
+      state = AsyncError<DarraProfileSummary>(
+        DarraProfileFailure.inconsistentResponse(),
+        StackTrace.current,
+      );
+      return;
+    }
+
+    state = AsyncData<DarraProfileSummary>(profile);
+  }
+
+  void setProtectedFailure(DarraProfileFailure failure) {
+    if (!failure.shouldHideProtectedData) {
+      return;
+    }
+
+    state = AsyncError<DarraProfileSummary>(failure, StackTrace.current);
+  }
+
   Future<DarraProfileSummary> _load() async {
     final ProfileLoader loader = ref.read(profileLoaderProvider);
 
@@ -49,21 +76,36 @@ class ProfileController extends AsyncNotifier<DarraProfileSummary> {
   }
 }
 
-Future<DarraProfileSummary> _loadMockProfile() async {
-  await Future<void>.delayed(const Duration(milliseconds: 260));
+class ProfileSimulationStore {
+  ProfileSimulationStore._(this._profile);
 
-  return const DarraProfileSummary(
-    userId: 'user-001',
-    fullName: 'Rana Khalil',
-    username: 'ranakh',
-    jam3eteCount: 3,
-    rentalContractsCount: 1,
-    walletBalance: 1200,
-    currencyCode: 'JOD',
-    permissions: DarraProfilePermissions(
-      canEditProfile: true,
-      canManageMockCard: true,
-      canOpenSettings: true,
-    ),
-  );
+  factory ProfileSimulationStore.seeded() {
+    return ProfileSimulationStore._(
+      const DarraProfileSummary(
+        userId: 'user-001',
+        fullName: 'Rana Khalil',
+        username: 'ranakh',
+        jam3eteCount: 3,
+        rentalContractsCount: 1,
+        walletBalance: 1200,
+        currencyCode: 'JOD',
+        permissions: DarraProfilePermissions(
+          canEditProfile: true,
+          canManageMockCard: true,
+          canOpenSettings: true,
+        ),
+      ),
+    );
+  }
+
+  DarraProfileSummary _profile;
+
+  Future<DarraProfileSummary> load() async {
+    await Future<void>.delayed(const Duration(milliseconds: 260));
+    return _profile;
+  }
+
+  Future<void> replace(DarraProfileSummary profile) async {
+    _profile = profile;
+  }
 }
