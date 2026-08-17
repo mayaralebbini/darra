@@ -3589,3 +3589,423 @@ MOB-11 must continue to preserve:
 - No real banking integration.
 - No real card credential storage.
 - No fabricated PDF receipt or financial-proof behavior unless separately approved.
+---
+
+### MOB-11 Payment Details - 2026-08-17
+
+#### Added
+
+- Implemented MOB-11 Payment Details at `/wallet/payments/:paymentId`.
+- Replaced the previous Payment Details placeholder with the real `WalletPaymentDetailsScreen`.
+- Added `wallet_payment_details_models.dart`.
+- Added `wallet_payment_details_provider.dart`.
+- Added `wallet_payment_details_screen.dart`.
+- Added dedicated payment-detail domain models for:
+  - Payment source module.
+  - Payment source identity and display information.
+  - Rental covered-period context.
+  - Jam3ete cycle/share context.
+  - Payment lifecycle status.
+  - Payment timeline events.
+  - Payment detail response.
+  - Typed Payment Details failures.
+- Added a replaceable backend-ready payment-details loader by `paymentId`.
+- Added strict requested-ID / returned-ID consistency validation.
+- Added JOD-only currency validation for the current training scope.
+- Added supported simulated payment statuses:
+  - `SCHEDULED`
+  - `DUE`
+  - `PROCESSING`
+  - `PAID`
+  - `FAILED`
+  - `RETRYING`
+  - `OVERDUE`
+- Added Payment Number as the backend-authoritative user-facing payment reference.
+- Preserved `paymentId` as the internal route/object identity.
+- Added payment amount presentation.
+- Added payment status presentation.
+- Added Due Date.
+- Added Rental covered-period presentation.
+- Added Jam3ete cycle/share presentation.
+- Added source-module and source-display presentation.
+- Added backend-authoritative source-open permission handling.
+- Added optional `paidAt`.
+- Added optional related `transactionId`.
+- Added navigation from MOB-11 to the implemented MOB-10 Transaction Details screen when a related transaction exists.
+- Added navigation from MOB-11 to the related Rentals or Jam3ete source only when backend-authoritative source permission allows it.
+- Added Payment ID copy support.
+- Added payment lifecycle timeline presentation.
+- Added loading state.
+- Added authentication-required state.
+- Added forbidden state.
+- Added not-found state.
+- Added network failure state.
+- Added temporary-unavailable state.
+- Added server failure state.
+- Added inconsistent-response state.
+- Added unknown failure state.
+- Added explicit Retry only for retryable read failures.
+- Added protected-data hiding for authentication, authorization, and not-found failures.
+- Added the training notice:
+  - `No real money was processed. This payment record is for training only.`
+- Added dedicated MOB-11 provider tests.
+- Added dedicated MOB-11 screen tests.
+- Added MOB-10 / MOB-11 integration tests.
+
+#### Changed
+
+- MOB-11 is now the implemented shared payment-detail destination for both Rentals and Wallet flows.
+- RNT-07 payment records now have a real shared Payment Details destination.
+- MOB-09 payment-backed transaction rows now have a real Payment Details destination.
+- MOB-10 related-payment navigation now opens the real MOB-11 screen.
+- MOB-11 related-transaction navigation opens MOB-10.
+- Hardened the temporary MOB-10 mock loader so RNT-07 transaction identities remain resolvable during mock-only development.
+- Kept MOB-11 read-only.
+- Disabled automatic Riverpod retry so payment-detail retry remains explicit and user-triggered.
+- Kept Payment Number distinct from internal `paymentId`.
+- Kept the payment timeline backend-authoritative for the final API design.
+- Allowed the current temporary Flutter mock to synthesize deterministic timeline values only as training fixture data.
+- Preserved the existing shared DARRA application shell instead of introducing a Payment-specific shell.
+
+#### API Contract Alignment
+
+- Finalized the MOB-11 read boundary:
+  - `GET /api/payments/:paymentId`
+- Confirmed the backend identifies the current user from JWT authentication.
+- Confirmed knowing a valid `paymentId` does not grant object access.
+- Confirmed the returned `paymentId` must match the requested path identifier.
+- Confirmed the backend remains authoritative for:
+  - Payment ownership.
+  - Payment identity.
+  - Payment Number.
+  - Source module.
+  - Source object identity.
+  - Source-open permission.
+  - Amount.
+  - Currency.
+  - Payment status.
+  - Due date.
+  - Rental covered period.
+  - Jam3ete cycle/share coverage.
+  - Optional `paidAt`.
+  - Optional related `transactionId`.
+  - Payment timeline events and timestamps.
+- Confirmed MOB-11 does not introduce a payment mutation.
+- Confirmed MOB-11 does not introduce a PDF receipt endpoint.
+- Real NestJS / Dio integration remains pending.
+
+#### Business and Training Rules Preserved
+
+- MOB-11 is training-only.
+- No real money is processed.
+- No `PAY NOW` action is introduced.
+- No client-side payment retry mutation is introduced.
+- No partial payment is supported.
+- No overpayment is supported.
+- No payment splitting is supported.
+- No interest is supported.
+- No penalties are supported.
+- No late fees are supported.
+- No real bank integration is supported.
+- No real card number, CVV/CVC, PIN, or bank-account credential is collected or displayed.
+- No financial-proof PDF receipt is produced.
+- Flutter validates response consistency but does not become the authoritative payment lifecycle engine.
+
+#### Verified
+
+- MOB-11 provider tests: 9 / 9 passed.
+- MOB-11 screen widget tests: 10 / 10 passed.
+- MOB-11 Payment / Transaction integration tests: 2 / 2 passed.
+- MOB-11 focused Wallet regression: 41 / 41 passed.
+- MOB-11 remained green in the later complete 340-test Flutter regression checkpoint.
+- `flutter analyze`: No issues found.
+- Real NestJS / Dio integration remains pending.
+- Release APK / physical Android runtime verification remains pending.
+
+---
+
+### MOB-12 Notifications - 2026-08-17
+
+#### Added
+
+- Implemented MOB-12 Notifications at `/notifications`.
+- Replaced the previous Alerts placeholder route with the real `NotificationsScreen`.
+- Added `notification_models.dart`.
+- Added `notification_unread_count_provider.dart`.
+- Added `notifications_provider.dart`.
+- Added `notifications_screen.dart`.
+- Added dedicated notification domain models for:
+  - Notification modules.
+  - Notification types.
+  - Notification filters.
+  - Typed notification targets.
+  - Notification records.
+  - Cursor-page results.
+  - Read-one result.
+  - Read-all result.
+  - Typed Notifications failures.
+- Added supported notification modules:
+  - `JAM3ETE`
+  - `RENTALS`
+  - `WALLET`
+  - `SYSTEM`
+- Added visible MOB-12 filters:
+  - All
+  - Jam3ete
+  - Rentals
+  - Wallet
+- Added a shared unread-count provider used by:
+  - MOB-12.
+  - Shared application header badge.
+  - Shared bottom-navigation badge.
+- Added initial unread-count synchronization from the Home summary.
+- Added backend-ready authoritative unread-count synchronization from Notifications responses.
+- Added dynamic date grouping:
+  - Today.
+  - Yesterday.
+  - Formatted calendar date.
+- Added read / unread presentation.
+- Added unread indicators.
+- Added pull-to-refresh.
+- Added cursor-ready pagination.
+- Added the fixed initial page size of 20.
+- Added explicit `LOAD MORE`.
+- Added preservation of already loaded rows when pagination fails.
+- Added `Mark all read`.
+- Added Mark One Read when an unread notification is opened.
+- Added optimistic read-state updates.
+- Added rollback when a read mutation fails.
+- Added backend-authoritative successful `readAt`.
+- Added backend-authoritative successful global `unreadCount`.
+- Added serialized read mutations to avoid refresh/filter/pagination races.
+- Added the exact Mark All success feedback:
+  - `All notifications marked as read.`
+- Added the approved empty state:
+  - `You have no notifications.`
+- Added loading placeholders.
+- Added authentication-required state.
+- Added forbidden state.
+- Added network failure handling.
+- Added temporary-unavailable handling.
+- Added server failure handling.
+- Added inconsistent-response handling.
+- Added unknown failure handling.
+- Added typed notification target navigation.
+- Added unavailable-target handling:
+  - `This notification target is no longer available.`
+- Added target mappings for:
+  - Jam3ete Details.
+  - Jam3ete Invitations.
+  - Jam3ete Join Request.
+  - Rental Details.
+  - Rental Verification Request.
+  - Rental Tenant Review.
+  - Rental Termination Review.
+  - MOB-11 Payment Details.
+  - MOB-10 Transaction Details.
+- Added dedicated MOB-12 provider tests.
+- Added dedicated MOB-12 screen tests.
+- Added a real `/notifications` app-router test.
+
+#### Changed
+
+- Renamed the user-facing shared navigation destination from `Alerts` to `Notifications`.
+- Preserved `AppRoutes.alerts` only as a temporary internal compatibility alias to `AppRoutes.notifications`.
+- Kept Notifications as shared-shell branch index 2.
+- Updated Main Module Selection navigation regression expectations from `Alerts` to `Notifications`.
+- Reused `DarraAppShell`; no Notifications-specific application shell was introduced.
+- Reused the shared bottom navigation.
+- Replaced all designer `Jam'iya` wording with the approved `Jam3ete` terminology.
+- Removed the designer's direct `Accept` action from notification rows.
+- Preserved the rule that a notification opens the owning business workflow instead of performing the business decision directly.
+- Removed designer-only confetti behavior.
+- Kept notification targets typed instead of accepting arbitrary Flutter route strings from the backend.
+- Kept target availability backend-authoritative.
+- Kept destination authorization independent from notification authorization.
+- Disabled Riverpod automatic retry so Notifications retry behavior remains explicit and user-controlled.
+
+#### API Contract Alignment
+
+- Finalized the MOB-12 read boundary:
+  - `GET /api/notifications`
+- Finalized Mark One Read:
+  - `PATCH /api/notifications/:notificationId/read`
+- Finalized Mark All Read:
+  - `PATCH /api/notifications/read-all`
+- Confirmed MOB-12 uses:
+  - Optional module filtering.
+  - `limit=20`.
+  - Opaque cursor pagination.
+  - Newest-first ordering.
+  - Global backend-authoritative unread count.
+- Confirmed read-one and read-all success responses return authoritative:
+  - `readAt`
+  - `unreadCount`
+- Confirmed Mark All Read is user-scoped, not filter-scoped.
+- Confirmed typed target metadata is returned instead of a raw Flutter route.
+- Confirmed target availability remains backend-authoritative.
+- Confirmed the target destination must independently authorize access.
+- Confirmed a notification does not replace the target business workflow.
+- Confirmed authentication / authorization failures must not expose protected notification content.
+- Real NestJS / Dio integration remains pending.
+
+#### Business, Privacy, and Navigation Rules Preserved
+
+- Notifications are authenticated-user data.
+- Knowing a notification ID does not grant access.
+- Knowing a target object ID does not grant access to the target object.
+- Notification read state is distinct from the target business lifecycle state.
+- An Association Invitation notification does not accept the invitation.
+- A Rental Termination notification does not approve or reject termination.
+- A Payment notification does not create or settle a payment.
+- A Transaction notification does not mutate transaction status.
+- Notification records and referenced financial data remain simulated training data.
+- No SMS, email, push-service, or external notification provider is introduced by MOB-12.
+- No direct financial action is introduced.
+- No designer confetti is introduced.
+
+#### Fixed During Verification
+
+- Corrected the Notifications screen-test helper to match the Riverpod override syntax supported by the project version.
+- Replaced the old `List<Override>` test-helper pattern that caused static-analysis failure.
+- Updated `DarraBottomNavigation` from `Alerts` to `Notifications`.
+- Updated the older Main Module Selection regression test from `Alerts` to `Notifications`.
+- Confirmed the old user-facing Alerts placeholder no longer appears in the real router.
+- Preserved `AppRoutes.alerts` only as a compatibility alias.
+
+#### Verified
+
+- MOB-12 provider tests: 11 / 11 passed.
+- MOB-12 screen widget tests: 9 / 9 passed.
+- MOB-12 real router test: 1 / 1 passed.
+- MOB-12 focused provider + screen + protected-data + router verification: 27 / 27 passed.
+- Main Module Selection navigation regression: 2 / 2 passed.
+- Complete Flutter regression suite: 346 / 346 passed.
+- `flutter analyze`: No issues found.
+- Verified complete static-analysis result:
+  - `No issues found! (ran in 16.6s)`
+- Verified complete Flutter test result:
+  - `01:24 +346: All tests passed!`
+- `git diff --check`: No whitespace errors.
+- Windows LF-to-CRLF warnings for `app_routes.dart` and `darra_bottom_navigation.dart` are informational only.
+- Real NestJS / Dio integration remains pending.
+- Release APK / physical Android runtime verification remains pending.
+
+---
+
+### Documentation and Regression Checkpoint - MOB-11 / MOB-12 - 2026-08-17
+
+#### Changed
+
+- Synchronized `03_PROJECT_STATUS.md` through the MOB-11 / MOB-12 implementation checkpoint.
+- Synchronized `04_SCREEN_TRACKER.md` to mark MOB-11 and MOB-12 implemented and `API Pending`.
+- Synchronized `05_API_CONTRACTS.md` with:
+  - MOB-11 Payment Details.
+  - Shared Wallet / Rentals payment identity.
+  - Payment Number vs internal `paymentId`.
+  - MOB-11 status, coverage, source, related-transaction, and timeline rules.
+  - MOB-12 notification list.
+  - MOB-12 cursor pagination.
+  - Global unread-count semantics.
+  - Mark One Read.
+  - Mark All Read.
+  - Typed notification targets.
+  - Notification / target authorization separation.
+- Updated `06_CHANGELOG.md` with the MOB-11 and MOB-12 implementation milestones.
+- Preserved all older changelog entries as point-in-time historical records.
+- Preserved historical progress percentages, historical test totals, and historical Next Screen statements.
+- Recorded the previous MOB-09 / MOB-10 source-control checkpoint as complete:
+  - `6fe5bf9 feat(wallet): implement MOB-09 and MOB-10`
+- Recorded Jam3ete implementation as 13 / 13 (100%).
+- Recorded Rentals implementation as 9 / 9 (100%).
+- Recorded Shared / Account implementation as 10 / 17 screens.
+- Recorded Mobile implementation as 32 / 39 (82.1%).
+- Recorded total Core implementation as 32 / 46 (69.6%).
+- Recorded MOB-13 Favorites as the next active mobile screen.
+
+#### Current Shared / Account Status
+
+Implemented:
+
+- MOB-08 Unified Wallet.
+- MOB-09 All Transactions.
+- MOB-10 Transaction Details.
+- MOB-11 Payment Details.
+- MOB-12 Notifications.
+
+Pending:
+
+- MOB-13 Favorites.
+- MOB-14 Profile.
+- MOB-15 Edit Profile.
+- MOB-16 Manage Mock Payment Card.
+- MOB-17 Settings.
+- MOB-04 Forgot Password.
+- MOB-05 Reset Password.
+
+Current approved shared routes include:
+
+```text
+MOB-08  /wallet
+MOB-09  /wallet/transactions
+MOB-10  /wallet/transactions/:transactionId
+MOB-11  /wallet/payments/:paymentId
+MOB-12  /notifications
+MOB-16  /wallet/card
+```
+
+`AppRoutes.alerts` remains a temporary compatibility alias to `/notifications` only.
+
+The approved user-facing navigation label is `Notifications`.
+
+#### Verified
+
+- MOB-11 provider tests: 9 / 9 passed.
+- MOB-11 screen tests: 10 / 10 passed.
+- MOB-11 Payment / Transaction integration tests: 2 / 2 passed.
+- MOB-11 focused Wallet regression: 41 / 41 passed.
+- MOB-12 provider tests: 11 / 11 passed.
+- MOB-12 screen tests: 9 / 9 passed.
+- MOB-12 real router test: 1 / 1 passed.
+- MOB-12 protected-data hardening tests: 6 / 6 passed.
+- MOB-12 focused verification including protected-data hardening: 27 / 27 passed.
+- Main Module Selection navigation regression: 2 / 2 passed.
+- Complete Flutter regression suite: 346 / 346 passed.
+- Flutter static analysis: No issues found.
+- `git diff --check`: No whitespace errors; only informational Windows line-ending warnings.
+- Real NestJS / Dio integration remains pending.
+- Release APK / physical Android runtime verification remains pending.
+
+#### Source Control
+
+- MOB-11 and MOB-12 implementation files are currently part of the same pending source-control checkpoint.
+- Documentation synchronization for `03_PROJECT_STATUS.md`, `04_SCREEN_TRACKER.md`, `05_API_CONTRACTS.md`, and `06_CHANGELOG.md` is being completed before staging.
+- Final staged-diff review and focused Git commit remain pending.
+- Protected-data hardening is complete. The checkpoint remains pending only final documentation copy/review, working-tree review, staging verification, and commit.
+
+#### Protected-Data Hardening - Verified
+
+- Audited the current MOB-12 Notifications provider against the approved protected-data contract.
+- Hardened initial load, refresh/filter reload, pagination, Mark One Read, and Mark All Read so `401 Unauthorized` / `403 Forbidden` do not preserve protected notification rows or the shared unread badge.
+- Protected authentication / authorization failures now clear the shared unread count to `0` and move Notifications into a blocking protected state.
+- Transient network / availability failures may still preserve already loaded safe in-memory presentation with Retry feedback.
+- Hardened unread-notification target navigation so a failed `markRead` caused by authentication / authorization failure cannot continue to the target route.
+- Added `notifications_protected_data_test.dart` with 6 dedicated protected-data tests.
+- Verified protected-data hardening tests: 6 / 6 passed.
+- Verified complete MOB-12 focused provider + screen + protected-data + router suite: 27 / 27 passed.
+- Verified complete Flutter regression suite after hardening: 346 / 346 passed.
+- Verified complete `flutter analyze`: No issues found (`11.5s`).
+- `git diff --check` reported no whitespace errors; Windows LF-to-CRLF warnings remain informational only.
+
+#### Next Development Checkpoint
+
+**MOB-13 Favorites**
+
+MOB-13 must preserve:
+
+- The existing shared DARRA shell.
+- English-only UI.
+- Existing Jam3ete, Rentals, Wallet, and Notifications navigation.
+- Backend-authoritative object-level permissions.
+- Training-only simulated-data boundaries.
+- No invention of backend APIs, mutations, or unsupported business behavior before the MOB-13 product/design review.

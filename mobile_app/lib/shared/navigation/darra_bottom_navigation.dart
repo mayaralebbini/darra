@@ -17,8 +17,7 @@ class DarraBottomNavigation extends StatelessWidget {
     return NavigationBar(
       height: 72,
       selectedIndex: selectedIndex,
-      labelBehavior:
-          NavigationDestinationLabelBehavior.alwaysShow,
+      labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
       onDestinationSelected: onDestinationSelected,
       destinations: <NavigationDestination>[
         const NavigationDestination(
@@ -27,30 +26,22 @@ class DarraBottomNavigation extends StatelessWidget {
           label: 'Home',
         ),
         const NavigationDestination(
-          icon: Icon(
-            Icons.account_balance_wallet_outlined,
-          ),
-          selectedIcon: Icon(
-            Icons.account_balance_wallet_rounded,
-          ),
+          icon: Icon(Icons.account_balance_wallet_outlined),
+          selectedIcon: Icon(Icons.account_balance_wallet_rounded),
           label: 'Wallet',
         ),
         NavigationDestination(
           icon: Badge.count(
             count: unreadNotifications,
             isLabelVisible: unreadNotifications > 0,
-            child: const Icon(
-              Icons.notifications_outlined,
-            ),
+            child: const Icon(Icons.notifications_outlined),
           ),
           selectedIcon: Badge.count(
             count: unreadNotifications,
             isLabelVisible: unreadNotifications > 0,
-            child: const Icon(
-              Icons.notifications_rounded,
-            ),
+            child: const Icon(Icons.notifications_rounded),
           ),
-          label: 'Alerts',
+          label: 'Notifications',
         ),
         const NavigationDestination(
           icon: Icon(Icons.person_outline_rounded),

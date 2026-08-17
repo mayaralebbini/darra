@@ -10,12 +10,16 @@ abstract final class AppRoutes {
   static const String wallet = '/wallet';
   static const String walletTransactions = '/wallet/transactions';
   static const String walletCard = '/wallet/card';
-static const String walletTransactionDetailsPattern =
-    '/wallet/transactions/:transactionId';
+  static const String walletTransactionDetailsPattern =
+      '/wallet/transactions/:transactionId';
 
-static const String walletPaymentDetailsPattern =
-    '/wallet/payments/:paymentId';
-  static const String alerts = '/alerts';
+  static const String walletPaymentDetailsPattern =
+      '/wallet/payments/:paymentId';
+  static const String notifications = '/notifications';
+
+  // Temporary compatibility alias for existing shell/navigation code.
+  // New code must use AppRoutes.notifications.
+  static const String alerts = notifications;
   static const String profile = '/profile';
 
   static String walletTransactionDetails(String transactionId) {

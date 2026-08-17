@@ -1,5 +1,6 @@
 import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/home/presentation/providers/home_summary_provider.dart';
+import 'package:darra_app/features/notifications/presentation/providers/notification_unread_count_provider.dart';
 import 'package:darra_app/shared/navigation/darra_app_bar.dart';
 import 'package:darra_app/shared/navigation/darra_bottom_navigation.dart';
 import 'package:flutter/material.dart';
@@ -20,14 +21,15 @@ class DarraAppShell extends ConsumerWidget {
       selectedIndex: navigationShell.currentIndex,
     );
 
-    final int unreadNotifications = ref
-        .watch(homeSummaryProvider)
-        .when(
-          data: (summary) => summary.unreadNotifications,
-          loading: () => 0,
-          error: (_, _) => 0,
-        );
+    ref.listen(homeSummaryProvider, (previous, next) {
+      next.whenData((summary) {
+        ref
+            .read(notificationUnreadCountProvider.notifier)
+            .synchronize(summary.unreadNotifications);
+      });
+    });
 
+    final int unreadNotifications = ref.watch(notificationUnreadCountProvider);
     return Scaffold(
       appBar: DarraAppBar(
         title: pageConfiguration.title,
@@ -270,13 +272,22 @@ class DarraAppShell extends ConsumerWidget {
     }
 
     // -----------------------------------------------------------------
+    // Notifications
+    // -----------------------------------------------------------------
+
+    // MOB-12
+    if (currentPath == AppRoutes.notifications) {
+      return const _ShellPageConfiguration(title: 'Notifications');
+    }
+
+    // -----------------------------------------------------------------
     // Main shell destinations
     // -----------------------------------------------------------------
 
     return switch (selectedIndex) {
       0 => const _ShellPageConfiguration(title: 'Home'),
       1 => const _ShellPageConfiguration(title: 'Unified Wallet'),
-      2 => const _ShellPageConfiguration(title: 'Alerts'),
+      2 => const _ShellPageConfiguration(title: 'Notifications'),
       3 => const _ShellPageConfiguration(title: 'Profile'),
       _ => const _ShellPageConfiguration(title: 'Home'),
     };

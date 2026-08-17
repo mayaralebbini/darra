@@ -1,81 +1,88 @@
 # DARRA Project Status
 
-- Last Updated: 2026-08-16 23:13 +03:00
+- Last Updated: 2026-08-17 10:43 +03:00
 - Project Location: D:\Development\Projects\darra
 - Current Branch: main
-- Overall Status: Jam3ete mobile implementation complete; Rentals mobile implementation complete; MOB-08 Unified Wallet committed; MOB-09 All Transactions and MOB-10 Transaction Details implemented and fully verified; MOB-11 Payment Details is the next active mobile screen
-- Current Mobile Tests: 298 / 298 passed
+- Overall Status: Jam3ete mobile implementation complete; Rentals mobile implementation complete; MOB-08 through MOB-12 implemented; MOB-09 + MOB-10 committed; MOB-11 Payment Details and MOB-12 Notifications fully verified locally and awaiting documentation synchronization plus one combined Git checkpoint
+- Current Mobile Tests: 346 / 346 passed
 - Flutter Analysis: No issues found
 - Current Jam3ete Progress: 13 / 13 screens implemented (100%)
 - Current Rentals Progress: 9 / 9 screens implemented (100%)
-- Current Mobile Progress: 30 / 39 screens implemented (76.9%)
-- Current Core Progress: 30 / 46 screens implemented (65.2%)
+- Current Shared / Account Progress: 10 / 17 screens implemented
+- Current Mobile Progress: 32 / 39 screens implemented (82.1%)
+- Current Core Progress: 32 / 46 screens implemented (69.6%)
 - Jam3ete Runtime QA: Pending final APK / physical Android device verification
 - Current Backend Connection: Mock / API Pending
+
 ---
 ## 1. Current Phase
 
-Shared Wallet & Payments Mobile Implementation — MOB-09 and MOB-10 Complete
+Shared Wallet, Payments & Notifications Mobile Implementation — MOB-11 and MOB-12 Complete
 
-The approved Jam3ete mobile screen implementation is complete, all nine approved Rentals mobile screens are complete, MOB-08 Unified Wallet is committed, and the shared Wallet & Payments scope has advanced through MOB-09 All Transactions and MOB-10 Transaction Details.
+The approved Jam3ete mobile screen implementation is complete, all nine approved Rentals mobile screens are complete, MOB-08 Unified Wallet is committed, MOB-09 All Transactions and MOB-10 Transaction Details are committed, and the shared/account scope has advanced through MOB-11 Payment Details and MOB-12 Notifications.
 
 Implemented:
 
 - ASC-01 through ASC-13.
-- DARRA Android launcher icon and native splash foundation.
-- Animated Flutter splash experience for MOB-01.
-- Rentals routing and API foundation.
 - RNT-01 through RNT-09.
+- MOB-01, MOB-02, MOB-03, MOB-06, MOB-07.
 - MOB-08 Unified Wallet.
 - MOB-09 All Transactions.
 - MOB-10 Transaction Details.
-- Unified simulated wallet lifetime summary.
-- Dynamic current-month wallet summary.
-- Latest-five unified wallet activity on MOB-08.
-- Full wallet transaction history with approved filters on MOB-09.
-- Cursor-ready pagination with an explicit 20-record page size and `LOAD MORE`.
-- Transaction lifecycle status support: `COMPLETED`, `PENDING`, and `FAILED`.
-- Conditional Jam3ete / Rental Contract source filtering.
+- MOB-11 Payment Details.
+- MOB-12 Notifications.
+- Unified simulated Wallet lifetime and current-month summaries.
+- Full Wallet transaction history with approved filters and cursor-ready pagination.
 - Dedicated transaction-detail loading by backend-authoritative `transactionId`.
-- Transaction-to-payment and transaction-to-source navigation boundaries.
-- Explicit training-only wallet and transaction notices.
-- Loading, empty, retryable error, authentication-required, authorization-safe, not-found, refresh, and pagination-failure behavior as applicable.
-- Real Wallet routes for MOB-08, MOB-09, and MOB-10.
-- Approved placeholder routes preserved for MOB-11 and MOB-16.
-- Backend-ready wallet identity boundaries using `transactionId`, optional `paymentId`, `sourceObjectId`, `sourceDisplayName`, and backend-authoritative `canOpenSource`.
-- Backend-authoritative wallet and transaction validation without deriving authoritative financial state from unrelated Flutter feature providers.
-- Complete Flutter regression verification after MOB-09 and MOB-10 integration.
+- Dedicated payment-detail loading by backend-authoritative `paymentId`.
+- Rental payment identifiers from RNT-07 can resolve into the shared MOB-11 payment-detail boundary.
+- MOB-11 supports `SCHEDULED`, `DUE`, `PROCESSING`, `PAID`, `FAILED`, `RETRYING`, and `OVERDUE`.
+- MOB-11 preserves user-facing `paymentNumber`, due date, coverage, optional `paidAt`, optional related `transactionId`, source identity, and backend-authoritative source-open permission.
+- MOB-10 can resolve the RNT-07 rental transaction identity family used by paid rental records.
+- MOB-12 provides the real `/notifications` shell destination.
+- Notifications are grouped by date and filterable by All, Jam3ete, Rentals, and Wallet.
+- MOB-12 supports mark-one-read, mark-all-read, pull-to-refresh, cursor-ready pagination, retry, empty, protected, and unavailable-target states.
+- Notification deep links use typed targets instead of backend-supplied Flutter route strings.
+- Notification targets connect to approved Jam3ete, Rentals, MOB-10, and MOB-11 routes.
+- Business decisions such as invitation acceptance remain on their owning workflow screens rather than inside the notification row.
+- One shared unread-count state is used by MOB-12, the application bar, and bottom navigation.
+- User-facing shell navigation is `Home / Wallet / Notifications / Profile`.
+- All Wallet, Payment, Card, and Notification data remains simulated training data.
 
 Current checkpoint:
 
-- Jam3ete screen implementation: 13 / 13.
-- Jam3ete implementation progress: 100%.
-- Rentals implemented screens: 9 / 9.
-- Rentals implementation progress: 100%.
-- Mobile implemented screens: 30 / 39.
-- Mobile implementation progress: 76.9%.
-- Overall core implemented screens: 30 / 46.
-- Overall core implementation progress: 65.2%.
-- MOB-09 provider-focused tests: 7 / 7 passed.
-- MOB-09 screen-focused tests: 5 / 5 passed.
-- MOB-10 provider-focused tests: 8 / 8 passed.
-- MOB-10 screen-focused tests: 7 / 7 passed.
-- Real Wallet router regression tests: 5 / 5 passed.
-- MOB-10 focused provider + screen + wallet-router verification: 20 / 20 passed.
-- Full Flutter regression suite: 298 / 298 passed.
+- Jam3ete: 13 / 13 (100%).
+- Rentals: 9 / 9 (100%).
+- Shared / Account: 10 / 17.
+- Mobile: 32 / 39 (82.1%).
+- Core: 32 / 46 (69.6%).
+- MOB-11 provider-focused tests: 9 / 9 passed.
+- MOB-11 screen-focused tests: 10 / 10 passed.
+- MOB-11 integration tests: 2 / 2 passed.
+- MOB-11 focused Wallet regression: 41 / 41 passed.
+- MOB-12 provider-focused tests: 11 / 11 passed.
+- MOB-12 focused provider + screen + protected-data + router tests: 27 / 27 passed.
+- Main-navigation naming regression: 2 / 2 passed.
+- Full Flutter regression suite: 346 / 346 passed.
 - Flutter static analysis: No issues found.
-- `git diff --check`: No whitespace errors.
-- Android launcher icon generation: Complete.
-- Android native splash generation: Complete.
-- Animated MOB-01 implementation: Complete.
+- `git diff --check`: No whitespace errors; Windows LF/CRLF conversion warnings are informational only.
 - Real NestJS / Dio integration: Pending.
 - APK / physical-device final runtime verification: Pending.
 
-RNT-09 is committed in source control as `fe7fe18 feat(rentals): implement RNT-09 termination review`.
+Source-control milestones:
 
-MOB-08 is committed in source control as `bf8e3ab feat(wallet): implement MOB-08 unified wallet`.
+- RNT-09: `fe7fe18 feat(rentals): implement RNT-09 termination review`
+- MOB-08: `bf8e3ab feat(wallet): implement MOB-08 unified wallet`
+- MOB-09 + MOB-10: `6fe5bf9 feat(wallet): implement MOB-09 and MOB-10`
 
-MOB-09 and MOB-10 are implemented and fully verified locally. Their remaining checkpoint work is documentation synchronization, final Git diff review, and one combined focused source-control commit.
+Current uncommitted checkpoint:
+
+- MOB-11 Payment Details.
+- MOB-12 Notifications.
+- Shared notification route/name/unread-state integration.
+- MOB-10 rental-transaction resolution hardening required by MOB-11.
+- Related automated tests.
+- Documentation synchronization.
 
 Screens using temporary mock providers remain API Pending until NestJS integration is completed.
 
@@ -83,49 +90,45 @@ Real NestJS API integration is not part of the current Flutter UI implementation
 
 ## 2. Current Objective
 
-Finalize one combined documentation and source-control checkpoint for MOB-09 All Transactions and MOB-10 Transaction Details, then continue directly with MOB-11 Payment Details while preserving the approved shared Wallet architecture.
+Finalize one combined documentation and source-control checkpoint for MOB-11 Payment Details and MOB-12 Notifications, then continue with MOB-13 Favorites.
 
 Approved sequence:
 
-1. Synchronize the Project Status, Screen Tracker, API Contracts, and Changelog with the verified MOB-09 and MOB-10 implementations.
-2. Preserve `/wallet` as the implemented MOB-08 route.
-3. Record `/wallet/transactions` as the implemented MOB-09 route.
-4. Record `/wallet/transactions/:transactionId` as the implemented MOB-10 route.
-5. Preserve `/wallet/payments/:paymentId` as the approved MOB-11 route.
-6. Preserve `/wallet/card` as the approved MOB-16 route.
-7. Preserve the shared DARRA shell; no Wallet screen may introduce a duplicate application header or bottom navigation.
-8. Preserve the Unified Wallet and all transaction/payment data as training-only and simulated.
-9. Preserve the absence of Add Money, Bank Top-up, real transfers, Security Deposit behavior, real banking integration, and real financial proof.
-10. Preserve MOB-08 lifetime `Total Added` / `Total Deducted` and dynamic current-month summaries.
-11. Preserve MOB-08 recent activity as at most five newest-first records.
-12. Preserve MOB-09 full-history ordering as newest first.
-13. Preserve MOB-09 filters for module, direction, status, date range, and conditional source object.
-14. Preserve source-filter validity: a Jam3ete source may only be selected with the Jam3ete module, and a Rental source only with Rentals.
-15. Preserve MOB-09 cursor-ready pagination with a 20-record page size and explicit `LOAD MORE`.
-16. Preserve separate first-page, refresh, and pagination failure behavior.
-17. Preserve `transactionId` for MOB-10 navigation and optional `paymentId` for MOB-11 navigation.
-18. Preserve source identity through `sourceObjectId`, `sourceDisplayName`, and backend-authoritative `canOpenSource`.
-19. Preserve MOB-10 object-level authorization and requested-ID/returned-ID validation.
-20. Preserve MOB-10 `JOD` validation and reuse the shared `WalletTransactionRecord`.
-21. Preserve MOB-10 transaction states `COMPLETED`, `PENDING`, and `FAILED`.
-22. Preserve `Transaction ID copied.` feedback.
-23. Preserve conditional source and related-payment actions.
-24. Preserve removal of the designer-only branch/location panel and PDF Receipt action.
-25. Preserve the exact training disclaimer: `This is a simulated transaction and is not financial proof.`
-26. Preserve explicit user-triggered retry and keep Riverpod automatic retry disabled for wallet transaction providers.
-27. Preserve protected-data hiding for authentication and authorization failures.
-28. Review the final combined MOB-09 + MOB-10 Git diff.
-29. Create one focused MOB-09 + MOB-10 source-control checkpoint and confirm the working tree is clean.
-30. Continue with MOB-11 Payment Details.
-31. Continue MOB-12 through MOB-17 in the approved shared/account sequence.
-32. Finish MOB-04 and MOB-05 after the current shared/account sequence without inventing real OTP/SMS/email recovery behavior before the backend phase.
-33. Perform deferred release APK / physical Android runtime QA when appropriate.
+1. Synchronize `03_PROJECT_STATUS.md`, `04_SCREEN_TRACKER.md`, `05_API_CONTRACTS.md`, and `06_CHANGELOG.md` for MOB-11 and MOB-12.
+2. Preserve `/wallet/payments/:paymentId` as the implemented MOB-11 route.
+3. Preserve `/notifications` as the implemented MOB-12 route.
+4. Preserve `/wallet/card` as the approved pending MOB-16 route.
+5. Preserve the shared DARRA shell with no duplicate feature header or bottom navigation.
+6. Preserve `Home / Wallet / Notifications / Profile` as the user-facing shell destination names.
+7. Preserve all Wallet, transaction, payment, card, and notification data as simulated training data.
+8. Preserve the absence of Add Money, Bank Top-up, real transfers, real payment processing, real banking integration, financial proof, penalties, interest, partial payments, overpayments, or payment splitting.
+9. Preserve MOB-11 object-level authorization and requested-ID / returned-ID validation.
+10. Preserve current `JOD` validation for the training payment-detail scope.
+11. Preserve MOB-11 payment states `SCHEDULED`, `DUE`, `PROCESSING`, `PAID`, `FAILED`, `RETRYING`, and `OVERDUE`.
+12. Preserve user-facing `paymentNumber` separately from internal `paymentId`.
+13. Preserve backend-authoritative source identity, optional `paidAt`, optional related `transactionId`, and payment coverage.
+14. Preserve the production rule that the backend returns the authoritative payment timeline; mock-generated timeline values are simulated fixture data only.
+15. Preserve the exact MOB-11 training notice: `No real money was processed. This payment record is for training only.`
+16. Preserve MOB-12 typed notification targets; NestJS must not send arbitrary Flutter route strings.
+17. Preserve backend object-level authorization on every notification destination.
+18. Preserve global unread-count semantics independent from the selected filter.
+19. Preserve one shared unread-count state for Notifications, application bar, and bottom navigation.
+20. Preserve backend-authoritative `readAt` and unread count after successful read mutations.
+21. Preserve optimistic read-state UI with rollback on failed notification mutations.
+22. Preserve mutation sequencing so reload/filter/load-more cannot race an in-flight read mutation.
+23. Preserve `All notifications marked as read.` feedback.
+24. Preserve `This notification target is no longer available.` feedback.
+25. Keep invitation, join-request, rental, and other business decisions on their owning feature screens.
+26. Review the final combined MOB-11 + MOB-12 Git diff.
+27. Create one focused MOB-11 + MOB-12 commit and confirm the working tree is clean.
+28. Continue with MOB-13 Favorites.
+29. Continue MOB-14 through MOB-17.
+30. Finish MOB-04 and MOB-05 after the current shared/account sequence without inventing real OTP/SMS/email recovery behavior before the backend phase.
+31. Perform deferred release APK / physical Android runtime QA when appropriate.
 
-Documentation and Git checkpoints may group approximately two closely related screens when the complete regression suite remains green and the diff remains reviewable.
+Documentation and Git checkpoints may group approximately two closely related screens when the full regression suite remains green and the diff remains reviewable.
 
-Screens using temporary mock providers remain API Pending until NestJS integration is completed.
-
-Real NestJS API integration remains a later backend integration phase.
+Real NestJS API integration remains a later backend phase.
 
 ## 3. Project Governance
 
@@ -222,20 +225,7 @@ Branch:
 
 `main`
 
-Verified completed commits include:
-
-- ASC-08 Jam3ete Management
-- ASC-09 Members & Shares
-- ASC-10 Receiving Schedule
-- ASC-11 Join Requests
-- ASC-12 Invite Members
-- ASC-13 Association Invitations
-- DARRA mobile branding foundation
-- Rentals routing and API foundation
-- RNT-01 through RNT-09
-- MOB-08 Unified Wallet
-
-Key completed commits:
+Key completed commits include:
 
 - `09974f7 feat: complete ASC-09 members and shares management`
 - `a1f2295 feat: complete ASC-10 receiving schedule management`
@@ -254,39 +244,48 @@ Key completed commits:
 - `15973b4 feat(rentals): implement RNT-08 termination request`
 - `fe7fe18 feat(rentals): implement RNT-09 termination review`
 - `bf8e3ab feat(wallet): implement MOB-08 unified wallet`
+- `6fe5bf9 feat(wallet): implement MOB-09 and MOB-10`
 
 Current uncommitted implementation checkpoint:
 
-MOB-09 All Transactions + MOB-10 Transaction Details.
+MOB-11 Payment Details + MOB-12 Notifications.
 
-Expected implementation files in the checkpoint include:
+Current implementation scope includes:
 
 - `mobile_app/lib/core/router/app_router.dart`
-- `mobile_app/lib/features/wallet/domain/models/wallet_models.dart`
-- `mobile_app/lib/features/wallet/domain/models/wallet_transactions_models.dart`
-- `mobile_app/lib/features/wallet/domain/models/wallet_transaction_details_models.dart`
-- `mobile_app/lib/features/wallet/presentation/providers/wallet_transactions_provider.dart`
+- `mobile_app/lib/core/router/app_routes.dart`
+- `mobile_app/lib/features/wallet/domain/models/wallet_payment_details_models.dart`
+- `mobile_app/lib/features/wallet/presentation/providers/wallet_payment_details_provider.dart`
 - `mobile_app/lib/features/wallet/presentation/providers/wallet_transaction_details_provider.dart`
-- `mobile_app/lib/features/wallet/presentation/screens/wallet_transactions_screen.dart`
-- `mobile_app/lib/features/wallet/presentation/screens/wallet_transaction_details_screen.dart`
-- `mobile_app/test/wallet_transactions_provider_test.dart`
-- `mobile_app/test/wallet_transactions_screen_test.dart`
-- `mobile_app/test/wallet_transaction_details_provider_test.dart`
-- `mobile_app/test/wallet_transaction_details_screen_test.dart`
+- `mobile_app/lib/features/wallet/presentation/screens/wallet_payment_details_screen.dart`
+- `mobile_app/lib/features/notifications/domain/models/notification_models.dart`
+- `mobile_app/lib/features/notifications/presentation/providers/notification_unread_count_provider.dart`
+- `mobile_app/lib/features/notifications/presentation/providers/notifications_provider.dart`
+- `mobile_app/lib/features/notifications/presentation/screens/notifications_screen.dart`
+- `mobile_app/lib/shared/navigation/darra_app_shell.dart`
+- `mobile_app/lib/shared/navigation/darra_bottom_navigation.dart`
 - `mobile_app/test/app_router_wallet_test.dart`
-- Project documentation synchronization
+- `mobile_app/test/app_router_notifications_test.dart`
+- `mobile_app/test/main_module_selection_screen_test.dart`
+- `mobile_app/test/wallet_payment_details_integration_test.dart`
+- `mobile_app/test/wallet_payment_details_provider_test.dart`
+- `mobile_app/test/wallet_payment_details_screen_test.dart`
+- `mobile_app/test/notifications_provider_test.dart`
+- `mobile_app/test/notifications_screen_test.dart`
+- Project documentation synchronization.
 
-Verified current implementation checks before the MOB-09 + MOB-10 commit:
+Verified checks for the current checkpoint:
 
-- MOB-09 provider-focused tests: 7 / 7 passed.
-- MOB-09 screen-focused tests: 5 / 5 passed.
-- MOB-10 provider-focused tests: 8 / 8 passed.
-- MOB-10 screen-focused tests: 7 / 7 passed.
-- MOB-10 focused provider + screen + wallet-router tests: 20 / 20 passed.
-- Real Wallet router regression tests: 5 / 5 passed.
-- Complete Flutter regression suite: 298 / 298 passed.
+- MOB-11 provider-focused tests: 9 / 9 passed.
+- MOB-11 screen-focused tests: 10 / 10 passed.
+- MOB-11 integration tests: 2 / 2 passed.
+- MOB-11 focused regression: 41 / 41 passed.
+- MOB-12 provider-focused tests: 11 / 11 passed.
+- MOB-12 focused provider + screen + protected-data + router tests: 27 / 27 passed.
+- Main-navigation regression: 2 / 2 passed.
+- Complete Flutter regression suite: 346 / 346 passed.
 - Flutter static analysis: No issues found.
-- `git diff --check`: No whitespace errors.
+- `git diff --check`: No whitespace errors; Windows LF/CRLF conversion warnings only.
 
 Do not use destructive Git cleanup commands such as:
 
@@ -306,6 +305,8 @@ The working tree must be reviewed before each commit.
 - MOB-08 Unified Wallet
 - MOB-09 All Transactions
 - MOB-10 Transaction Details
+- MOB-11 Payment Details
+- MOB-12 Notifications
 
 Temporarily deferred:
 
@@ -314,8 +315,6 @@ Temporarily deferred:
 
 Next approved shared/account sequence:
 
-- MOB-11 Payment Details
-- MOB-12 Notifications
 - MOB-13 Favorites
 - MOB-14 Profile
 - MOB-15 Edit Profile
@@ -324,31 +323,11 @@ Next approved shared/account sequence:
 
 ### Implemented Jam3ete Screens
 
-- ASC-01 Jam3ete Home
-- ASC-02 Public Jam3ete
-- ASC-03 Jam3ete Details
-- ASC-04 Join by Code
-- ASC-05 Create Jam3ete
-- ASC-06 Review Jam3ete
-- ASC-07 Jam3ete Created & Share
-- ASC-08 Jam3ete Management
-- ASC-09 Members & Shares
-- ASC-10 Receiving Schedule
-- ASC-11 Join Requests
-- ASC-12 Invite Members
-- ASC-13 Association Invitations
+- ASC-01 through ASC-13 are implemented.
 
 ### Implemented Rentals Screens
 
-- RNT-01 Rentals Home
-- RNT-02 Create / Edit Contract Profile
-- RNT-03 Review Contract
-- RNT-04 Contract Saved and Share
-- RNT-05 Tenant Verification Request
-- RNT-06 Tenant Contract Review
-- RNT-07 Contract Details
-- RNT-08 Request Contract Termination
-- RNT-09 Review Contract Termination
+- RNT-01 through RNT-09 are implemented.
 
 Pending Rentals screens:
 
@@ -360,14 +339,15 @@ Pending Rentals screens:
 - Jam3ete implementation progress: 100%
 - Implemented Rentals screens: 9 / 9
 - Rentals implementation progress: 100%
-- Implemented mobile screens: 30 / 39
-- Mobile implementation progress: 76.9%
-- Implemented core screens: 30 / 46
-- Overall core implementation progress: 65.2%
+- Implemented Shared / Account screens: 10 / 17
+- Implemented mobile screens: 32 / 39
+- Mobile implementation progress: 82.1%
+- Implemented core screens: 32 / 46
+- Overall core implementation progress: 69.6%
 
 Screens using temporary mock providers remain API Pending until NestJS integration is completed.
 
-The 100% Jam3ete and 100% Rentals values refer to implementation of the approved mobile screen scopes, not real-backend completion.
+The implementation percentages refer to the approved mobile screen scope, not real-backend completion.
 
 ## 7. Jam3ete Workflow Status
 
@@ -1402,7 +1382,7 @@ Implemented:
   - `OVERDUE`
 - Empty latest-payments text:
   - `No payment records are available yet.`
-- Payment-row navigation to MOB-11 and related-transaction navigation to MOB-10 remain deferred cross-screen integrations until those shared screens are implemented; no substitute route is invented in RNT-07.
+- The RNT-07 payment and transaction identifiers are now supported by the implemented shared MOB-11 Payment Details and MOB-10 Transaction Details routes; no substitute detail screen is introduced in RNT-07.
 - Displays the backend-authoritative Full Payment Schedule.
 - Initially presents the first three schedule rows with an optional same-screen full-schedule toggle.
 - Does not recalculate, reorder, or fabricate the authoritative payment schedule.
@@ -1483,7 +1463,7 @@ RNT-07 does not implement the termination mutation itself.
 
 Important scope rule:
 
-MOB-11 Payment Details and MOB-10 Transaction Details remain required shared-screen integrations but are deferred until those screens are implemented. RNT-07 retains the identifiers needed for that future navigation and does not invent substitute routes or APIs. No PDF schedule export, property-photo requirement, legal-signature behavior, or unapproved financial workflow was introduced.
+MOB-11 Payment Details and MOB-10 Transaction Details are implemented shared-screen integrations. RNT-07 retains the authoritative identifiers required for those routes and does not duplicate their detail behavior. No PDF schedule export, property-photo requirement, legal-signature behavior, or unapproved financial workflow was introduced.
 
 Implementation architecture:
 
@@ -1691,7 +1671,7 @@ Implemented:
 - Pull-to-refresh.
 - Training-mode wallet notice.
 - English-only UI.
-- Shared application shell and existing Home / Wallet / Alerts / Profile bottom navigation reused without duplication.
+- Shared application shell and existing Home / Wallet / Notifications / Profile bottom navigation reused without duplication.
 - Unsupported Add Money control removed.
 - Unsupported Bank Top-up behavior removed.
 - Unsupported Security Deposit behavior removed.
@@ -1705,7 +1685,7 @@ Approved wallet routes:
 - MOB-11: `/wallet/payments/:paymentId`
 - MOB-16: `/wallet/card`
 
-MOB-09 and MOB-10 are now implemented. MOB-11 and MOB-16 remain approved future routes until their own implementation checkpoints.
+MOB-09, MOB-10, and MOB-11 are now implemented. MOB-16 remains the approved future Wallet route until its implementation checkpoint.
 
 Backend-ready MOB-08 read boundaries:
 
@@ -2003,9 +1983,143 @@ Verification:
 - Real NestJS / Dio integration: Pending.
 - Release APK / physical Android runtime verification: Pending.
 
+## 12N. MOB-11 - Payment Details
+
+Route:
+
+`/wallet/payments/:paymentId`
+
+Primary user:
+
+Authenticated DARRA user opening one simulated payment record that the backend authorizes the user to view.
+
+Status:
+
+Implemented and automated tests passed.
+
+Implemented:
+
+- Dedicated Payment Details screen inside the shared DARRA application shell.
+- Route-level `paymentId` loading.
+- Requested `paymentId` and returned identity validation.
+- User-facing `paymentNumber` kept separate from internal `paymentId`.
+- JOD-only validation for the current training scope.
+- Amount, payment status, due date, source, and coverage presentation.
+- Rental covered-period and Jam3ete cycle/share coverage.
+- Backend-authoritative source-open permission.
+- Optional `paidAt`.
+- Optional related `transactionId` with MOB-10 navigation.
+- Payment ID copy with `Payment ID copied.` feedback.
+- Payment-status timeline.
+- Supported states: `SCHEDULED`, `DUE`, `PROCESSING`, `PAID`, `FAILED`, `RETRYING`, `OVERDUE`.
+- Authentication-required, forbidden, not-found, network, unavailable, server, unknown, and inconsistent-response handling.
+- Explicit Retry where appropriate.
+- Riverpod automatic retry disabled.
+- No `PAY NOW`, no `RETRY PAYMENT`, no partial/overpayment/split payment, no interest, no penalties, no late fees, no real card/bank data, and no PDF receipt.
+- Exact training notice: `No real money was processed. This payment record is for training only.`
+
+Temporary integration support:
+
+- `wallet-payment-*` identities resolve through the unified Wallet transaction fixture.
+- RNT-07-style `rental-contract-*-payment-*` identities resolve through Rentals payment/detail boundaries.
+- Paid RNT-07 records preserve related rental transaction identity.
+- MOB-10 was hardened to resolve the related RNT-07 rental transaction identity family.
+
+Backend-ready boundary:
+
+- `GET /api/payments/:paymentId`
+
+The backend remains authoritative for identity, authorization, payment number, amount, currency, status, due date, coverage, source, optional `paidAt`, optional related `transactionId`, and timeline events.
+
+Important timeline rule:
+
+The production Flutter client renders backend-returned payment timeline events and timestamps.
+
+Any timeline constructed by the current mock provider is simulated backend fixture data for UI development only and must not become production Flutter business logic.
+
+Verification:
+
+- Provider-focused tests: 9 / 9 passed.
+- Screen-focused tests: 10 / 10 passed.
+- Integration tests: 2 / 2 passed.
+- Focused Wallet regression: 41 / 41 passed.
+- Full Flutter regression after MOB-12 integration: 346 / 346 passed.
+- Flutter analysis: No issues found.
+- Real NestJS / Dio integration: Pending.
+
+## 12O. MOB-12 - Notifications
+
+Route:
+
+`/notifications`
+
+Primary user:
+
+Authenticated DARRA user reviewing Jam3ete, Rentals, Wallet, Payment, workflow, and system notifications.
+
+Status:
+
+Implemented and automated tests passed.
+
+Implemented:
+
+- Dedicated Notifications screen inside `DarraAppShell`.
+- User-facing shell destination renamed from `Alerts` to `Notifications`.
+- Temporary `AppRoutes.alerts` compatibility alias points to `/notifications`; new code uses `AppRoutes.notifications`.
+- Global unread count.
+- Filters: All, Jam3ete, Rentals, Wallet.
+- Dynamic date grouping.
+- Read / unread visual distinction.
+- Mark-one-read and Mark-all-read.
+- Backend-authoritative `readAt` and unread count after successful mutations.
+- Optimistic read-state updates with rollback on failure.
+- Mutation sequencing to prevent refresh/filter/load-more races with in-flight read mutations.
+- Shared unread-count provider used by MOB-12, the app bar, and bottom navigation.
+- Pull-to-refresh.
+- Cursor-ready 20-record pagination and Load More.
+- Inline pagination failure without losing loaded records.
+- Empty state: `You have no notifications.`
+- Mark-all-read feedback: `All notifications marked as read.`
+- Unavailable-target feedback: `This notification target is no longer available.`
+- Authentication-required, forbidden, retryable connection/unavailable, and protected-data handling.
+- Typed notification modules, types, and target hierarchy.
+- No arbitrary backend-provided Flutter route string.
+- Target mapping includes Jam3ete Details, Association Invitations, Association Join Request, Rental Details, Tenant Verification, Tenant Contract Review, Rental Termination Review, MOB-11 Payment Details, and MOB-10 Transaction Details.
+- System notifications may have no target.
+- Notification rows do not execute business decisions such as Accept / Reject.
+- No designer-only confetti behavior.
+- English-only `Jam3ete` naming.
+- Synthetic training fixtures only.
+
+Backend-ready boundaries:
+
+- `GET /api/notifications`
+- `PATCH /api/notifications/:notificationId/read`
+- `PATCH /api/notifications/read-all`
+
+Approved list-query semantics include optional module filter, `limit=20`, and cursor pagination.
+
+The backend remains authoritative for notification ownership, title/message, timestamps, global unread count, target identifiers/availability, target authorization, stable pagination, persistence, and audit behavior.
+
+Important routing rule:
+
+NestJS returns typed target data and identifiers. Flutter maps known target types to `AppRoutes`.
+
+Every destination still performs its own backend object-level authorization.
+
+Verification:
+
+- Provider-focused tests: 11 / 11 passed.
+- Focused provider + screen + protected-data + router tests: 27 / 27 passed.
+- Main navigation naming regression: 2 / 2 passed.
+- Complete Flutter regression suite: 346 / 346 passed.
+- Flutter analysis: No issues found.
+- `git diff --check`: No whitespace errors; Windows LF/CRLF warnings only.
+- Real NestJS / Dio integration: Pending.
+
 ## 13. Current Flutter Data Architecture
 
-The current Jam3ete, Rentals, Unified Wallet, All Transactions, and Transaction Details implementations use temporary Riverpod providers and simulated backend-ready stores / loaders.
+The current Jam3ete, Rentals, Unified Wallet, All Transactions, Transaction Details, Payment Details, and Notifications implementations use temporary Riverpod providers and simulated backend-ready stores / loaders.
 
 The mock architecture exists only to:
 
@@ -2146,6 +2260,27 @@ MOB-10 reuses `WalletTransactionRecord` rather than duplicating authoritative tr
 The temporary MOB-09 and MOB-10 loaders use deterministic synthetic data shaped for later Dio / NestJS replacement.
 
 These boundaries are intentionally structured so the mock transport can later be replaced by Dio / NestJS integration without moving backend-authoritative business rules into the screen.
+
+
+### Payment Details Architecture
+
+MOB-11 uses a dedicated payment-details domain projection, replaceable payment loader, and shared route integration.
+
+The provider preserves `paymentId`, `paymentNumber`, source identity, source-open permission, amount, currency, status, due date, coverage, optional `paidAt`, optional `transactionId`, and timeline data.
+
+The real backend remains authoritative for every persisted payment field and timeline event. Synthetic timeline construction in the current mock provider is fixture-generation behavior only.
+
+### Notifications Architecture
+
+MOB-12 uses dedicated notification domain models, one shared unread-count provider, a replaceable Notifications page loader, and replaceable mark-one-read / mark-all-read mutation boundaries.
+
+The provider validates identity, safe content, read timestamps, typed targets, newest-first ordering, unique IDs, cursor consistency, and cross-page ordering.
+
+Successful mutation responses are authoritative for final `readAt` and global unread count. Failed optimistic mutations roll back.
+
+Notifications use typed target data rather than backend-provided Flutter route strings. Every target destination performs its own backend object-level authorization.
+
+The backend remains authoritative for the global unread count; Flutter must not infer the real total only from loaded pages.
 
 Mock stores and mock loaders must not be treated as the final production data source.
 
@@ -2301,7 +2436,7 @@ The History response returns the contract's review and lifecycle history require
 
 Authentication, authorization, object-level access, current permissions, payment-state correctness, schedule persistence, history integrity, and termination eligibility remain backend responsibilities.
 
-RNT-07 itself does not define the shared Payment Details or Transaction Details read contracts; those belong to MOB-11 / MOB-10 and remain pending shared-module contracts. RNT-07 also does not define a PDF schedule-export endpoint or termination mutation endpoint.
+RNT-07 itself does not define the shared Payment Details or Transaction Details read contracts; those belong to the implemented MOB-11 / MOB-10 shared modules. RNT-07 also does not define a PDF schedule-export endpoint or termination mutation endpoint.
 
 RNT-08 and RNT-09 API contracts remain documented in `05_API_CONTRACTS.md` and backend implementation remains pending.
 
@@ -2455,48 +2590,107 @@ The current mobile scope accepts `JOD`.
 
 MOB-10 does not create, mutate, settle, reverse, or download a real financial transaction.
 
-Detailed contracts for:
+### Payment Details
+
+Approved MOB-11 read endpoint:
 
 - `GET /api/payments/:paymentId`
-- Mock Payment Card reads / mutations
 
-remain deferred until MOB-11 and MOB-16 are implemented.
+The response must preserve backend-authoritative payment identity, user-facing payment number, source context, amount, currency, status, due date, coverage, optional `paidAt`, optional related `transactionId`, and payment timeline events.
 
-No real banking, transfer, top-up, payment-card processing, financial receipt, or payment mutation is introduced by MOB-08, MOB-09, or MOB-10.
+The returned payment identity must match the requested route identity.
+
+The current training scope accepts `JOD` and supports `SCHEDULED`, `DUE`, `PROCESSING`, `PAID`, `FAILED`, `RETRYING`, and `OVERDUE`.
+
+The backend returns authoritative timeline timestamps. Flutter does not reconstruct production payment history from due dates or local assumptions.
+
+### Notifications
+
+Approved MOB-12 endpoints:
+
+- `GET /api/notifications`
+- `PATCH /api/notifications/:notificationId/read`
+- `PATCH /api/notifications/read-all`
+
+Approved list query semantics include optional module filter, `limit=20`, and cursor pagination.
+
+List and mutation responses expose the authenticated user's global unread count.
+
+Read mutations return authoritative `readAt`.
+
+Notification targets are typed data with identifiers and availability metadata; the backend must not return arbitrary Flutter route strings.
+
+Every target endpoint remains responsible for its own authenticated object-level authorization.
+
+### Mock Payment Card
+
+Mock Payment Card reads / mutations remain deferred until MOB-16 is implemented.
+
+No real banking, transfer, top-up, payment-card processing, financial receipt, or real payment mutation is introduced by MOB-08 through MOB-12.
 
 ## 15. Quality Verification
 
 Latest verified date:
 
-2026-08-16
+2026-08-17
 
 Current verified state:
 
-- RNT-01 Rentals Home focused tests: 11 / 11 passed.
-- RNT-02 Create / Edit Contract Profile focused tests: 13 / 13 passed.
-- RNT-03 Review Contract focused tests: 19 / 19 passed.
-- RNT-04 Contract Saved and Share focused tests: 6 / 6 passed.
-- RNT-05 Tenant Verification provider-focused tests: 5 / 5 passed.
-- RNT-05 Tenant Verification screen-focused tests: 8 / 8 passed.
-- RNT-06 Tenant Contract Review provider-focused tests: 9 / 9 passed.
-- RNT-06 Tenant Contract Review screen-focused tests: 9 / 9 passed.
-- RNT-07 Contract Details provider-focused tests: 14 / 14 passed.
-- RNT-07 Contract Details screen-focused tests: 13 / 13 passed.
-- RNT-08 Request Contract Termination provider-focused tests: 13 / 13 passed.
-- RNT-08 Request Contract Termination screen-focused tests: 7 / 7 passed.
-- RNT-09 Review Contract Termination provider-focused tests: 11 / 11 passed.
-- RNT-09 Review Contract Termination screen-focused tests: 8 / 8 passed.
-- MOB-08 Wallet provider-focused tests: 9 / 9 passed.
-- MOB-08 Unified Wallet screen-focused tests: 6 / 6 passed.
-- MOB-09 All Transactions provider-focused tests: 7 / 7 passed.
-- MOB-09 All Transactions screen-focused tests: 5 / 5 passed.
-- MOB-10 Transaction Details provider-focused tests: 8 / 8 passed.
-- MOB-10 Transaction Details screen-focused tests: 7 / 7 passed.
-- MOB-10 focused provider + screen + Wallet router tests: 20 / 20 passed.
-- Real Wallet router regression tests: 5 / 5 passed.
-- Complete Flutter regression suite: 298 / 298 passed.
+- MOB-11 provider-focused tests: 9 / 9 passed.
+- MOB-11 screen-focused tests: 10 / 10 passed.
+- MOB-11 integration tests: 2 / 2 passed.
+- MOB-11 focused Wallet regression: 41 / 41 passed.
+- MOB-12 provider-focused tests: 11 / 11 passed.
+- MOB-12 focused provider + screen + protected-data + router tests: 27 / 27 passed.
+- Main navigation naming regression: 2 / 2 passed.
+- Complete Flutter regression suite: 346 / 346 passed.
 - Flutter static analysis: No issues found.
-- `git diff --check`: No whitespace errors.
+- `git diff --check`: No whitespace errors; Windows LF/CRLF conversion warnings only.
+
+Latest MOB-11 + MOB-12 verification:
+
+~~~text
+flutter analyze
+Analyzing mobile_app...
+No issues found! (ran in 16.6s)
+
+flutter test
+01:24 +346: All tests passed!
+
+git diff --check
+# No whitespace errors were reported.
+# Windows LF/CRLF working-copy warnings were informational only.
+~~~
+
+Verified MOB-11 edge cases:
+
+- Requested and returned payment identities must match.
+- Unsupported currency is rejected for the current JOD-only scope.
+- Rental-period and Jam3ete-cycle coverage remain distinct typed contexts.
+- `paidAt` is optional and only valid for a `PAID` record.
+- Source navigation remains backend-authoritative.
+- Related transaction navigation is conditional on an authoritative `transactionId`.
+- RNT-07 rental payment and related transaction identity families resolve through the shared MOB-11 / MOB-10 boundaries.
+- No payment mutation, partial payment, overpayment, split payment, penalty, late fee, real card data, or PDF receipt behavior is introduced.
+- Production payment timeline timestamps remain backend-authoritative.
+
+Verified MOB-12 edge cases:
+
+- Initial load synchronizes the shared unread badge.
+- Filtered pages preserve the backend global unread count.
+- Cursor pages remain newest first and reject duplicate IDs.
+- Refresh failure can preserve current items.
+- Mark-one-read uses backend-authoritative `readAt` / unread count after success and rolls back on failure.
+- Mark-all-read uses the backend timestamp for previously unread records and rolls back on failure.
+- Refresh/filter/load-more cannot race an active read mutation.
+- Empty, network, authentication, unavailable-target, and normal-content states are covered.
+- Notification rows contain no designer-only inline Accept mutation.
+- `/notifications` opens the real MOB-12 screen in `DarraAppShell`.
+- User-facing `Alerts` naming is removed from the shell.
+- Payment targets open the approved MOB-11 route.
+- Unavailable targets do not navigate.
+
+Historical MOB-09 + MOB-10 checkpoint retained below.
 
 Latest MOB-09 + MOB-10 verification:
 
@@ -2827,6 +3021,8 @@ The current implemented Flutter code has no known failing automated test.
 
 Final release APK / physical Android device runtime verification remains pending.
 
+
+
 ## 16. Backend Tools Status
 
 Backend installation and verification have not started yet.
@@ -2845,19 +3041,19 @@ Approved architecture:
 
 ~~~text
 Flutter Mobile
-      ?
-      ? REST / JSON
-      ?
+      |
+      | REST / JSON
+      v
 NestJS Backend
-      ?
-      ?
+      |
+      v
 Prisma ORM
-      ?
-      ?
+      |
+      v
 PostgreSQL
 
 Next.js Administration Portal
-      ?
+      |
       +---- REST / JSON ----> NestJS Backend
 ~~~
 
@@ -2868,30 +3064,30 @@ Client applications never communicate directly with PostgreSQL.
 
 No active technical blocker.
 
-The completed mobile scope currently includes:
+Completed mobile scope:
 
 - Jam3ete: ASC-01 through ASC-13.
 - Rentals: RNT-01 through RNT-09.
-- Shared / Account: MOB-01, MOB-02, MOB-03, MOB-06, MOB-07, MOB-08, MOB-09, and MOB-10.
+- Shared / Account: MOB-01, MOB-02, MOB-03, MOB-06, MOB-07, MOB-08, MOB-09, MOB-10, MOB-11, and MOB-12.
 
 Current verified test state:
 
-- MOB-09 provider tests: 7 / 7 passed.
-- MOB-09 screen tests: 5 / 5 passed.
-- MOB-10 provider tests: 8 / 8 passed.
-- MOB-10 screen tests: 7 / 7 passed.
-- MOB-10 focused provider + screen + wallet-router tests: 20 / 20 passed.
-- Real Wallet router regression tests: 5 / 5 passed.
-- Full Flutter tests: 298 / 298 passed.
+- MOB-11 provider tests: 9 / 9 passed.
+- MOB-11 screen tests: 10 / 10 passed.
+- MOB-11 integration tests: 2 / 2 passed.
+- MOB-11 focused regression: 41 / 41 passed.
+- MOB-12 provider tests: 11 / 11 passed.
+- MOB-12 focused provider + screen + protected-data + router tests: 27 / 27 passed.
+- Full Flutter tests: 346 / 346 passed.
 - Flutter static analysis: No issues found.
-- `git diff --check`: No whitespace errors.
+- `git diff --check`: No whitespace errors; Windows LF/CRLF warnings only.
 
 Remaining non-blocking work:
 
-- Synchronize the remaining MOB-09 + MOB-10 project documentation files.
-- Review and commit the combined MOB-09 + MOB-10 source-control checkpoint.
-- Continue with MOB-11 Payment Details.
-- Complete the remaining shared/account mobile screens.
+- Synchronize remaining MOB-11 + MOB-12 project documentation.
+- Review and commit the combined MOB-11 + MOB-12 checkpoint.
+- Continue with MOB-13 Favorites.
+- Complete the remaining shared/account screens.
 - Complete real NestJS / Dio integration in the backend phase.
 - Complete final release APK / physical Android runtime verification.
 
@@ -2899,95 +3095,96 @@ iOS compilation and simulator testing require macOS with Xcode and are not part 
 
 ## 18. Next Development Phase
 
-### Continue Shared Wallet & Payments Mobile Scope
+### Continue Shared / Account Mobile Scope
 
-Current completed module status:
+Current completed status:
 
 - Jam3ete: 13 / 13 implemented.
 - Rentals: 9 / 9 implemented.
 - MOB-08 Unified Wallet: Implemented, verified, and committed.
-- MOB-09 All Transactions: Implemented and verified.
-- MOB-10 Transaction Details: Implemented and verified.
-- Mobile implemented screens: 30 / 39 (76.9%).
-- Total core implemented screens: 30 / 46 (65.2%).
-- Full Flutter regression suite: 298 / 298 passed.
+- MOB-09 + MOB-10: Implemented, verified, and committed as `6fe5bf9`.
+- MOB-11 Payment Details: Implemented and fully verified.
+- MOB-12 Notifications: Implemented, protected-data hardened, and fully verified.
+- Shared / Account implemented screens: 10 / 17.
+- Mobile implemented screens: 32 / 39 (82.1%).
+- Total core implemented screens: 32 / 46 (69.6%).
+- Full Flutter regression suite: 346 / 346 passed.
 - Flutter static analysis: No issues found.
 - Real NestJS API integration: Pending.
 - Runtime APK / physical-device verification: Pending.
 
 Immediate next actions:
 
-1. Finish synchronization of `03_PROJECT_STATUS.md`, `04_SCREEN_TRACKER.md`, `05_API_CONTRACTS.md`, and `06_CHANGELOG.md` for MOB-09 + MOB-10.
-2. Review the final combined MOB-09 + MOB-10 Git diff.
-3. Create one focused MOB-09 + MOB-10 commit.
+1. Finish synchronization of `03_PROJECT_STATUS.md`, `04_SCREEN_TRACKER.md`, `05_API_CONTRACTS.md`, and `06_CHANGELOG.md` for MOB-11 + MOB-12.
+2. Review the final combined MOB-11 + MOB-12 Git diff.
+3. Create one focused MOB-11 + MOB-12 commit.
 4. Confirm the working tree is clean.
-5. Implement MOB-11 Payment Details.
-6. Continue MOB-12 Notifications.
-7. Continue MOB-13 Favorites.
-8. Continue MOB-14 Profile.
-9. Continue MOB-15 Edit Profile.
-10. Continue MOB-16 Mock Payment Card.
-11. Continue MOB-17 Settings.
-12. Finish MOB-04 and MOB-05 after the current shared/account sequence, without inventing real OTP/SMS/email recovery behavior before the backend phase.
-13. Preserve all unresolved business decisions until explicitly approved.
-14. Keep all wallet, rental, payment, card, and Jam3ete financial information simulated until real NestJS integration.
-15. Perform deferred APK / physical-device runtime QA when appropriate.
+5. Implement MOB-13 Favorites.
+6. Continue MOB-14 Profile.
+7. Continue MOB-15 Edit Profile.
+8. Continue MOB-16 Mock Payment Card.
+9. Continue MOB-17 Settings.
+10. Finish MOB-04 and MOB-05 after the shared/account sequence without inventing real OTP/SMS/email recovery before the backend phase.
+11. Preserve unresolved business decisions until explicitly approved.
+12. Keep all financial/card/notification data simulated until real NestJS integration.
+13. Perform deferred APK / physical-device runtime QA when appropriate.
 
 The Jam3ete and Rentals mobile UI phases remain complete.
 
-MOB-09 and MOB-10 extend the implemented Wallet scope; backend integration is not implied by the 30 / 39 mobile screen count.
+Backend integration is not implied by the 32 / 39 mobile implementation count.
 
 ## 19. Current Documentation Checkpoint
 
 The Jam3ete implementation documentation remains synchronized through ASC-13.
 
-The Rentals implementation documentation remains synchronized through RNT-09, which is committed in source control.
+The Rentals implementation documentation remains synchronized through RNT-09.
 
 MOB-08 Unified Wallet is committed and documented.
 
-The current completed implementation checkpoint contains MOB-09 All Transactions and MOB-10 Transaction Details.
+MOB-09 All Transactions and MOB-10 Transaction Details are committed together as:
 
-Current documented state to synchronize across all project documents:
+`6fe5bf9 feat(wallet): implement MOB-09 and MOB-10`
 
-- ASC-01 through ASC-13 are implemented.
-- Jam3ete mobile screen implementation is 13 / 13 (100%).
-- RNT-01 through RNT-09 are implemented.
-- Rentals mobile screen implementation is 9 / 9 (100%).
-- MOB-08 Unified Wallet is implemented and committed.
-- MOB-09 All Transactions is implemented.
-- MOB-10 Transaction Details is implemented.
-- Mobile implemented screens are 30 / 39 (76.9%).
-- Overall core implemented screens are 30 / 46 (65.2%).
-- MOB-09 provider tests are 7 / 7 passed.
-- MOB-09 screen tests are 5 / 5 passed.
-- MOB-10 provider tests are 8 / 8 passed.
-- MOB-10 screen tests are 7 / 7 passed.
-- Real Wallet router regression tests are 5 / 5 passed.
-- Full Flutter regression suite is 298 / 298 passed.
-- Flutter static analysis reports no issues.
-- `git diff --check` reports no whitespace errors.
-- Mock-backed mobile screens remain API Pending until real NestJS integration is completed.
+The current completed implementation checkpoint contains MOB-11 Payment Details and MOB-12 Notifications.
+
+Current state to synchronize across all project documents:
+
+- Jam3ete: 13 / 13 (100%).
+- Rentals: 9 / 9 (100%).
+- MOB-08 through MOB-12 are implemented.
+- Shared / Account: 10 / 17.
+- Mobile: 32 / 39 (82.1%).
+- Core: 32 / 46 (69.6%).
+- MOB-11 provider tests: 9 / 9 passed.
+- MOB-11 screen tests: 10 / 10 passed.
+- MOB-11 integration tests: 2 / 2 passed.
+- MOB-11 focused regression: 41 / 41 passed.
+- MOB-12 provider tests: 11 / 11 passed.
+- MOB-12 focused provider + screen + protected-data + router tests: 27 / 27 passed.
+- Full Flutter regression: 346 / 346 passed.
+- Flutter analysis: No issues found.
+- `git diff --check`: No whitespace errors; Windows line-ending warnings are informational.
+- Mock-backed mobile screens remain API Pending.
 - Final release APK / physical Android runtime verification remains pending.
 - No active technical blocker exists.
 
 Current documentation objective:
 
-1. Record MOB-09 as implemented.
-2. Record `/wallet/transactions` as its real route.
-3. Record MOB-09 filter, pagination, source-filter, status, empty, loading, refresh, and error behavior.
-4. Record `WalletTransactionStatus` and backend-authoritative `canOpenSource`.
-5. Record the MOB-09 `GET /api/transactions` boundary with filter/cursor semantics.
-6. Record MOB-10 as implemented.
-7. Record `/wallet/transactions/:transactionId` as its real route.
-8. Record MOB-10 identity, authorization, JOD validation, status, source, payment relation, and copy behavior.
-9. Record `GET /api/transactions/:transactionId`.
-10. Record removal of PDF Receipt and location/branch processing behavior.
-11. Record the exact simulated-transaction disclaimer.
-12. Record MOB-09 and MOB-10 focused tests and full regression verification.
-13. Synchronize Screen Tracker, API Contracts, and Changelog.
-14. Review and commit the combined MOB-09 + MOB-10 checkpoint.
-15. Confirm a clean working tree.
-16. Continue with MOB-11 Payment Details.
+1. Record MOB-11 as implemented at `/wallet/payments/:paymentId`.
+2. Record MOB-11 identity, authorization, JOD validation, payment number, coverage, status, source, optional `paidAt`, related transaction, and timeline rules.
+3. Record `GET /api/payments/:paymentId`.
+4. Record that production payment timeline events are backend-authoritative.
+5. Record MOB-12 as implemented at `/notifications`.
+6. Record the `Alerts` → `Notifications` user-facing naming change.
+7. Record filters, date grouping, global unread count, mark-one-read, mark-all-read, pagination, refresh, empty, loading, protected, and unavailable-target behavior.
+8. Record typed notification target mapping and the ban on arbitrary backend-provided Flutter route strings.
+9. Record `GET /api/notifications`, `PATCH /api/notifications/:notificationId/read`, and `PATCH /api/notifications/read-all`.
+10. Record unread-count synchronization with the app bar and bottom navigation.
+11. Record MOB-12 protected-data hardening, 27 / 27 focused tests, and 346 / 346 full regression.
+12. Synchronize Screen Tracker, API Contracts, and Changelog.
+13. Review and commit the combined MOB-11 + MOB-12 checkpoint.
+14. Confirm a clean working tree.
+15. Continue with MOB-13 Favorites.
 
 ## 20. Working Rule
 
@@ -3029,11 +3226,11 @@ NestJS remains the authoritative business layer when backend integration begins.
 
 ### Milestone
 
-MOB-09 All Transactions + MOB-10 Transaction Details
+MOB-11 Payment Details + MOB-12 Notifications
 
 ### Verified Date
 
-2026-08-16
+2026-08-17
 
 ### Status
 
@@ -3041,67 +3238,55 @@ Implementation Completed and Automated Tests Passed
 
 ### Verification
 
-- MOB-09 route `/wallet/transactions` implemented.
-- MOB-10 route `/wallet/transactions/:transactionId` implemented.
-- Real router integration complete.
-- Shared `DarraAppShell` integration complete.
-- MOB-11 `/wallet/payments/:paymentId` route preserved for the next shared-screen checkpoint.
-- MOB-16 `/wallet/card` route preserved.
-- Shared transaction status model complete.
-- Backend-authoritative source-open permission complete.
-- Module / direction / status / date filters complete.
-- Conditional source filter complete.
-- 20-record cursor-ready pagination complete.
-- Load More and pagination retry complete.
-- Filtered and unfiltered empty states complete.
-- Pull-to-refresh complete.
-- Transaction row navigation complete.
-- MOB-10 requested-ID/returned-ID verification complete.
-- MOB-10 JOD validation complete.
-- Added / Deducted presentation complete.
-- Completed / Pending / Failed presentation complete.
-- Transaction ID copy complete.
-- Optional source action complete.
-- Optional payment action complete.
-- Protected authentication / authorization handling complete.
-- Not-found handling complete.
-- Retryable failure handling complete.
-- PDF Receipt behavior absent.
-- Branch/location processing behavior absent.
-- Training-only transaction framing complete.
-- MOB-09 provider-focused tests: 7 / 7 passed.
-- MOB-09 screen-focused tests: 5 / 5 passed.
-- MOB-10 provider-focused tests: 8 / 8 passed.
-- MOB-10 screen-focused tests: 7 / 7 passed.
-- MOB-10 focused provider + screen + real Wallet router tests: 20 / 20 passed.
-- Complete Flutter regression suite: 298 / 298 passed.
+- MOB-11 route `/wallet/payments/:paymentId` implemented.
+- MOB-12 route `/notifications` implemented.
+- Real router and `DarraAppShell` integration complete.
+- Bottom navigation uses `Notifications`.
+- MOB-11 payment identity, payment number, JOD validation, seven-state lifecycle, coverage, optional `paidAt`, related transaction, source navigation, copy behavior, and protected states complete.
+- RNT-07 payment identity family integration complete.
+- MOB-10 rental transaction identity hardening complete.
+- No real payment mutation, penalty, real card data, or PDF receipt introduced.
+- MOB-12 typed notification model and target hierarchy complete.
+- MOB-12 401/403 protected-data hardening complete: protected rows and the unread badge are cleared, and target navigation is blocked after authentication/authorization failure.
+- All / Jam3ete / Rentals / Wallet filters complete.
+- Dynamic date grouping, read/unread state, mark-one-read, mark-all-read, global unread synchronization, optimistic rollback, pagination, refresh, empty/protected/retryable/unavailable-target states complete.
+- Notification deep links use typed targets.
+- Business decision mutations remain on owning feature screens.
+- MOB-11 provider tests: 9 / 9 passed.
+- MOB-11 screen tests: 10 / 10 passed.
+- MOB-11 integration tests: 2 / 2 passed.
+- MOB-11 focused regression: 41 / 41 passed.
+- MOB-12 provider tests: 11 / 11 passed.
+- MOB-12 focused provider + screen + protected-data + router tests: 27 / 27 passed.
+- Complete Flutter regression suite: 346 / 346 passed.
 - Flutter analysis: No issues found.
-- `git diff --check`: No whitespace errors.
+- `git diff --check`: No whitespace errors; Windows LF/CRLF warnings only.
 - Real NestJS backend implementation remains pending.
 - Release APK / physical Android device runtime verification remains pending.
-- Combined MOB-09 + MOB-10 focused Git commit remains pending until documentation synchronization and final diff review are complete.
+- Combined MOB-11 + MOB-12 Git commit remains pending until all four project documentation files are synchronized and the final diff is reviewed.
 
 ## 22. Current Screen Checkpoint
 
-- Current Completed Implementation Screens: MOB-09 All Transactions + MOB-10 Transaction Details
-- Next Active Mobile Screen: MOB-11 Payment Details
+- Current Completed Implementation Screens: MOB-11 Payment Details + MOB-12 Notifications
+- Next Active Mobile Screen: MOB-13 Favorites
 - Jam3ete Implemented Screens: 13 / 13
 - Jam3ete Screen Implementation: 100%
 - Rentals Implemented Screens: 9 / 9
 - Rentals Screen Implementation: 100%
-- Mobile Implemented Screens: 30 / 39
-- Mobile Implementation: 76.9%
-- Total Core Implemented Screens: 30 / 46
-- Total Core Implementation: 65.2%
-- MOB-09 Provider Tests: 7 / 7 passed
-- MOB-09 Screen Tests: 5 / 5 passed
-- MOB-10 Provider Tests: 8 / 8 passed
-- MOB-10 Screen Tests: 7 / 7 passed
-- MOB-10 Focused Provider + Screen + Wallet Router Tests: 20 / 20 passed
-- Real Wallet Router Regression Tests: 5 / 5 passed
-- Full Flutter Tests: 298 / 298 passed
+- Shared / Account Implemented Screens: 10 / 17
+- Mobile Implemented Screens: 32 / 39
+- Mobile Implementation: 82.1%
+- Total Core Implemented Screens: 32 / 46
+- Total Core Implementation: 69.6%
+- MOB-11 Provider Tests: 9 / 9 passed
+- MOB-11 Screen Tests: 10 / 10 passed
+- MOB-11 Integration Tests: 2 / 2 passed
+- MOB-11 Focused Regression: 41 / 41 passed
+- MOB-12 Provider Tests: 11 / 11 passed
+- MOB-12 Focused Provider + Screen + Protected-Data + Router Tests: 27 / 27 passed
+- Full Flutter Tests: 346 / 346 passed
 - Flutter Analysis: No issues found
-- `git diff --check`: No whitespace errors
+- `git diff --check`: No whitespace errors; Windows LF/CRLF warnings only
 - Current Backend Connection: Mock / API Pending
 - Physical Android Runtime Verification: Pending
 - Current Technical Blocker: None
@@ -3111,11 +3296,11 @@ Current completed module status:
 - Jam3ete mobile UI: Complete.
 - Rentals mobile UI: Complete.
 - MOB-08 Unified Wallet: Implemented, verified, and committed.
-- MOB-09 All Transactions: Implemented and verified.
-- MOB-10 Transaction Details: Implemented and verified.
-- MOB-11 Payment Details: Next implementation checkpoint.
-- MOB-12 Notifications: Pending.
-- MOB-13 Favorites: Pending.
+- MOB-09 All Transactions: Implemented, verified, and committed with MOB-10.
+- MOB-10 Transaction Details: Implemented, verified, and committed with MOB-09.
+- MOB-11 Payment Details: Implemented and fully verified.
+- MOB-12 Notifications: Implemented, protected-data hardened, and fully verified.
+- MOB-13 Favorites: Next implementation screen after the current documentation / Git checkpoint.
 - MOB-14 Profile: Pending.
 - MOB-15 Edit Profile: Pending.
 - MOB-16 Mock Payment Card: Pending.
@@ -3125,4 +3310,6 @@ Current completed module status:
 - Real NestJS API integration: Pending.
 - Runtime APK / physical-device verification: Pending.
 
-The next project step is to finish the combined MOB-09 + MOB-10 documentation synchronization and focused Git checkpoint, then implement MOB-11 Payment Details. Real backend integration remains a separate pending phase.
+The next project step is to finish the combined MOB-11 + MOB-12 documentation synchronization and focused Git checkpoint, then implement MOB-13 Favorites.
+
+Real backend integration remains a separate pending phase.

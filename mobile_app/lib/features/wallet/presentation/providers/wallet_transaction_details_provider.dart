@@ -1,3 +1,6 @@
+import 'package:darra_app/features/rentals/domain/models/rental_contract_details_models.dart';
+import 'package:darra_app/features/rentals/presentation/providers/rental_contract_details_provider.dart';
+import 'package:darra_app/features/rentals/domain/models/rental_home_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/models/wallet_models.dart';
@@ -8,7 +11,20 @@ typedef WalletTransactionDetailsLoader =
 
 final walletTransactionDetailsLoaderProvider =
     Provider<WalletTransactionDetailsLoader>((ref) {
-      return _mockLoadWalletTransactionDetails;
+      final RentalContractDetailsPaymentsLoader rentalPaymentsLoader = ref
+          .watch(rentalContractDetailsPaymentsLoaderProvider);
+
+      final RentalContractDetailsLoader rentalDetailsLoader = ref.watch(
+        rentalContractDetailsLoaderProvider,
+      );
+
+      return (String transactionId) {
+        return _mockLoadWalletTransactionDetails(
+          transactionId,
+          rentalPaymentsLoader: rentalPaymentsLoader,
+          rentalDetailsLoader: rentalDetailsLoader,
+        );
+      };
     });
 
 final walletTransactionDetailsProvider =
@@ -58,20 +74,139 @@ void _validateTransactionDetails({
 }
 
 Future<WalletTransactionDetails> _mockLoadWalletTransactionDetails(
-  String transactionId,
-) async {
+  String transactionId, {
+  required RentalContractDetailsPaymentsLoader rentalPaymentsLoader,
+  required RentalContractDetailsLoader rentalDetailsLoader,
+}) async {
   await Future<void>.delayed(const Duration(milliseconds: 220));
 
-  final int? index = _mockTransactionIndex(transactionId);
+  final int? walletIndex = _mockTransactionIndex(transactionId);
 
-  if (index == null) {
+  if (walletIndex != null) {
+    return WalletTransactionDetails(
+      transaction: _mockTransaction(walletIndex),
+      currencyCode: 'JOD',
+    );
+  }
+
+  if (_looksLikeRentalTransactionId(transactionId)) {
+    return _loadRentalTransactionDetails(
+      transactionId,
+      rentalPaymentsLoader: rentalPaymentsLoader,
+      rentalDetailsLoader: rentalDetailsLoader,
+    );
+  }
+
+  throw WalletTransactionDetailsFailure.notFound();
+}
+
+bool _looksLikeRentalTransactionId(String transactionId) {
+  return transactionId.startsWith('rental-contract-') &&
+      transactionId.contains('-transaction-');
+}
+
+Future<WalletTransactionDetails> _loadRentalTransactionDetails(
+  String transactionId, {
+  required RentalContractDetailsPaymentsLoader rentalPaymentsLoader,
+  required RentalContractDetailsLoader rentalDetailsLoader,
+}) async {
+  final _RentalTransactionIdentity? identity = _parseRentalTransactionIdentity(
+    transactionId,
+  );
+
+  if (identity == null) {
     throw WalletTransactionDetailsFailure.notFound();
   }
 
+  final RentalContractDetailsPayments payments = await rentalPaymentsLoader(
+    identity.contractId,
+  );
+
+  RentalContractDetailsPaymentRecord? matchedPayment;
+
+  for (final RentalContractDetailsPaymentRecord payment in payments.payments) {
+    if (payment.transactionId?.trim() == transactionId) {
+      matchedPayment = payment;
+      break;
+    }
+  }
+
+  if (matchedPayment == null) {
+    throw WalletTransactionDetailsFailure.notFound();
+  }
+
+  if (matchedPayment.sequence != identity.sequence) {
+    throw WalletTransactionDetailsFailure.inconsistentResponse();
+  }
+
+  if (matchedPayment.status != RentalContractDetailsPaymentStatus.paid) {
+    throw WalletTransactionDetailsFailure.inconsistentResponse();
+  }
+
+  final DateTime? paidAt = matchedPayment.paidAt;
+
+  if (paidAt == null) {
+    throw WalletTransactionDetailsFailure.inconsistentResponse();
+  }
+
+  final RentalContractDetails contractDetails = await rentalDetailsLoader(
+    identity.contractId,
+  );
+
+  if (contractDetails.contractId.trim() != identity.contractId) {
+    throw WalletTransactionDetailsFailure.inconsistentResponse();
+  }
+
+  final WalletTransactionType type = switch (contractDetails.role) {
+    RentalContractRole.landlord => WalletTransactionType.rentalReceived,
+    RentalContractRole.tenant => WalletTransactionType.rentalPaid,
+  };
+
   return WalletTransactionDetails(
-    transaction: _mockTransaction(index),
+    transaction: WalletTransactionRecord(
+      transactionId: transactionId,
+      paymentId: matchedPayment.paymentId,
+      type: type,
+      status: WalletTransactionStatus.completed,
+      title: type.displayLabel,
+      sourceObjectId: contractDetails.contractId,
+      sourceDisplayName: contractDetails.contractName,
+      canOpenSource: true,
+      amount: matchedPayment.amount,
+      occurredAt: paidAt,
+    ),
     currencyCode: 'JOD',
   );
+}
+
+_RentalTransactionIdentity? _parseRentalTransactionIdentity(
+  String transactionId,
+) {
+  const String marker = '-transaction-';
+
+  final int markerIndex = transactionId.lastIndexOf(marker);
+
+  if (markerIndex <= 0) {
+    return null;
+  }
+
+  final String contractId = transactionId.substring(0, markerIndex).trim();
+
+  final String sequencePart = transactionId
+      .substring(markerIndex + marker.length)
+      .trim();
+
+  if (!contractId.startsWith('rental-contract-')) {
+    return null;
+  }
+
+  final int? sequence = int.tryParse(sequencePart);
+
+  if (sequence == null || sequence <= 0) {
+    return null;
+  }
+
+  return _RentalTransactionIdentity(contractId: contractId, sequence: sequence);
 }
 
 int? _mockTransactionIndex(String transactionId) {
@@ -170,6 +305,16 @@ WalletTransactionRecord _mockTransaction(int index) {
     amount: amount,
     occurredAt: now.subtract(Duration(hours: (index * 7) + 2)),
   );
+}
+
+class _RentalTransactionIdentity {
+  const _RentalTransactionIdentity({
+    required this.contractId,
+    required this.sequence,
+  });
+
+  final String contractId;
+  final int sequence;
 }
 
 class _MockSource {

@@ -22,6 +22,8 @@ import 'package:darra_app/features/home/presentation/screens/main_module_selecti
 
 import 'package:darra_app/features/legal/presentation/screens/terms_and_conditions_screen.dart';
 
+import 'package:darra_app/features/notifications/presentation/screens/notifications_screen.dart';
+
 import 'package:darra_app/features/rentals/presentation/screens/rental_contract_form_screen.dart';
 import 'package:darra_app/features/rentals/presentation/screens/rental_contract_review_screen.dart';
 import 'package:darra_app/features/rentals/presentation/screens/rental_contract_saved_screen.dart';
@@ -35,6 +37,7 @@ import 'package:darra_app/features/rentals/presentation/screens/rental_contract_
 import 'package:darra_app/features/wallet/presentation/screens/unified_wallet_screen.dart';
 import 'package:darra_app/features/wallet/presentation/screens/wallet_transactions_screen.dart';
 import 'package:darra_app/features/wallet/presentation/screens/wallet_transaction_details_screen.dart';
+import 'package:darra_app/features/wallet/presentation/screens/wallet_payment_details_screen.dart';
 
 import 'package:darra_app/shared/navigation/darra_app_shell.dart';
 import 'package:darra_app/shared/widgets/feature_placeholder_screen.dart';
@@ -439,12 +442,10 @@ final GoRouter appRouter = GoRouter(
             GoRoute(
               path: AppRoutes.walletPaymentDetailsPattern,
               builder: (BuildContext context, GoRouterState state) {
-                return const _ShellPlaceholderScreen(
-                  icon: Icons.payments_outlined,
-                  title: 'Payment Details',
-                  message:
-                      'The Payment Details screen is pending implementation.',
-                );
+                final String paymentId =
+                    state.pathParameters['paymentId'] ?? '';
+
+                return WalletPaymentDetailsScreen(paymentId: paymentId);
               },
             ),
 
@@ -464,20 +465,15 @@ final GoRouter appRouter = GoRouter(
         ),
 
         // --------------------------------------------------------------
-        // Alerts
+        // Notifications
         // --------------------------------------------------------------
         StatefulShellBranch(
           routes: <RouteBase>[
+            // MOB-12
             GoRoute(
-              path: AppRoutes.alerts,
+              path: AppRoutes.notifications,
               builder: (BuildContext context, GoRouterState state) {
-                return const _ShellPlaceholderScreen(
-                  icon: Icons.notifications_outlined,
-                  title: 'Alerts',
-                  message:
-                      'The Notifications screen is pending '
-                      'implementation.',
-                );
+                return const NotificationsScreen();
               },
             ),
           ],

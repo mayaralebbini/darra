@@ -1,6 +1,6 @@
 # DARRA API Contracts
 
-- Last Updated: 2026-08-16 23:21 +03:00
+- Last Updated: 2026-08-17 10:43 +03:00
 - Status: Draft Contracts Approved for Current Mobile Scope
 - Backend: NestJS REST API
 - Consumers:
@@ -4177,10 +4177,10 @@ The API does not introduce a second `UPCOMING` wire value.
 - `OVERDUE` never changes the scheduled amount and never adds a penalty, fee, or interest.
 - No payment item may expose partial-payment, overpayment, payment-splitting, penalty, late-fee, or interest actions.
 - `transactionId` remains null when no related simulated transaction exists.
-- RNT-07 retains `paymentId` for the approved future navigation to MOB-11 Payment Details.
+- RNT-07 retains `paymentId` for navigation to the implemented MOB-11 Payment Details screen.
 - RNT-07 retains `transactionId` for navigation to the implemented MOB-10 Transaction Details screen when a related transaction exists.
 - MOB-10 now consumes the approved shared `GET /api/transactions/:transactionId` contract defined in Section 6.5.
-- MOB-11 remains the pending shared Payment Details integration. RNT-07 does not invent a substitute payment-detail route or response schema.
+- MOB-11 now consumes the approved shared `GET /api/payments/:paymentId` contract defined in Section 6.5. RNT-07 does not invent a separate payment-detail route or response schema.
 
 ---
 
@@ -4752,9 +4752,9 @@ Current Flutter Rentals behavior may use Riverpod mock providers and service/exe
 
 ---
 
-## 6.5 Wallet and Transactions
+## 6.5 Wallet, Transactions, and Payments
 
-Status: Draft contracts approved for MOB-08 Unified Wallet, MOB-09 All Transactions, and MOB-10 Transaction Details. Flutter implementation is complete through MOB-10 using temporary mock/provider boundaries. Real NestJS / Dio integration remains pending.
+Status: Draft contracts approved for MOB-08 Unified Wallet, MOB-09 All Transactions, MOB-10 Transaction Details, and MOB-11 Payment Details. Flutter implementation is complete through MOB-11 using temporary mock/provider boundaries. Real NestJS / Dio integration remains pending.
 
 The Unified Wallet is a read-only simulated ledger shared by Jam3ete and Rentals.
 
@@ -4785,7 +4785,7 @@ All balances, payments, deductions, additions, and transaction records in the cu
 - No bank top-up endpoint exists in the current approved scope.
 - No real banking integration exists.
 - No real card credentials are stored.
-- MOB-08, MOB-09, and MOB-10 are read-only and do not create or mutate financial records.
+- MOB-08 through MOB-11 are read-only and do not create or mutate financial records.
 - Detailed training-only mock-card behavior remains pending until MOB-16 is reviewed.
 - Flutter uses explicit user-triggered retry for retryable Wallet reads; automatic Riverpod retry is disabled for the current Wallet providers where implemented.
 
@@ -4970,7 +4970,7 @@ Collection responses use the following transaction shape:
 - Module and direction are derived from `type`; collection responses do not require duplicate `module` or `direction` fields.
 - `sourceDisplayName` may remain visible as historical context even when `canOpenSource` is `false`.
 - `canOpenSource: false` means Flutter must not navigate to the related Jam3ete or Rental object.
-- A present `paymentId` enables navigation toward MOB-11 once that screen is implemented; it does not replace `transactionId`.
+- A present `paymentId` enables navigation to the implemented MOB-11 Payment Details screen; it does not replace `transactionId`.
 - No Bank Top-up, Security Deposit, or unrelated transaction types are introduced by this contract.
 
 ---
@@ -5185,7 +5185,7 @@ GET /api/transactions?module=RENTALS&direction=CREDIT&status=COMPLETED&from=2026
 #### Navigation Rules
 
 - Every row retains `transactionId` for MOB-10.
-- If `paymentId` is non-empty, the row may navigate to MOB-11 once MOB-11 is implemented.
+- If `paymentId` is non-empty, the row may navigate to the implemented MOB-11 Payment Details screen.
 - If `paymentId` is absent, the row opens MOB-10 Transaction Details.
 - `canOpenSource: true` allows the source shortcut to the related Jam3ete or Rental object.
 - `canOpenSource: false` leaves the historical source name visible but removes the source-navigation action.
@@ -5304,7 +5304,7 @@ Local presentation may:
 - Show status using Completed / Pending / Failed.
 - Copy `transactionId` to the local device clipboard.
 - Open the related Jam3ete or Rental object only when `canOpenSource` is `true`.
-- Open MOB-11 when a non-empty `paymentId` exists and MOB-11 is implemented.
+- Open MOB-11 when a non-empty authorized `paymentId` exists.
 - Return to MOB-09 or the Wallet through client navigation.
 
 MOB-10 does not define or expose:
@@ -5340,49 +5340,343 @@ The MOB-10 training notice is intentionally clear that the transaction is simula
 
 ---
 
-### Wallet / Rentals Shared Payment Identity
 
-RNT-07 preserves:
-
-- `paymentId` for the pending MOB-11 Payment Details screen.
-- `transactionId` for MOB-10 Transaction Details when a related transaction exists.
-
-MOB-08 and MOB-09 preserve the same identifiers in the unified Wallet projection.
-
-This creates one consistent shared navigation identity across Rentals and Wallet without inventing duplicate detail identifiers.
-
-The transaction-detail contract is now approved:
-
-```http
-GET /api/transactions/:transactionId
-```
-
-The following detailed contract remains intentionally pending:
+### MOB-11 Read Payment Details
 
 ```http
 GET /api/payments/:paymentId
 ```
 
-It belongs to MOB-11 and must be reviewed when MOB-11 is implemented.
+Returns one backend-authoritative simulated payment record visible to the authenticated user.
 
-No MOB-16 Mock Payment Card backend contract is defined at the MOB-10 checkpoint.
+The mobile route is:
+
+```text
+/wallet/payments/:paymentId
+```
+
+#### Authentication and Object-Level Authorization
+
+- A valid JWT Bearer token is required.
+- The backend identifies the current user from the authenticated session.
+- Flutter submits only the route `paymentId`; it must not submit a target wallet owner, payer, payee, landlord, tenant, Jam3ete member, or source user ID.
+- Knowing or guessing a payment ID never grants access.
+- The backend must authorize the payment against the authenticated user's allowed Rentals / Jam3ete relationship before returning protected data.
+- Authorization is revalidated on every detail read.
+- `403 Forbidden` and `404 Not Found` responses must not expose protected payment fields.
+
+#### Supported Payment Statuses
+
+MOB-11 uses the same stable simulated payment lifecycle catalogue used by the approved Rentals payment projection:
+
+- `SCHEDULED`
+- `DUE`
+- `PROCESSING`
+- `PAID`
+- `FAILED`
+- `RETRYING`
+- `OVERDUE`
+
+Status semantics:
+
+| API Value | Meaning |
+|---|---|
+| `SCHEDULED` | Payment record exists for a future due date. |
+| `DUE` | The due date has arrived and the simulated payment is not completed. |
+| `PROCESSING` | A simulated payment attempt is being processed. |
+| `PAID` | The simulated payment completed successfully. |
+| `FAILED` | The simulated payment attempt did not complete successfully. |
+| `RETRYING` | Another simulated attempt is in progress. |
+| `OVERDUE` | The due date passed without successful completion. No fee, penalty, or interest is added. |
+
+The backend is authoritative for payment status.
+
+Flutter must not derive a persisted payment status from the current clock, transaction status, contract status, or another feature provider.
+
+#### Successful Rental Payment Response
+
+```http
+200 OK
+```
+
+```json
+{
+  "success": true,
+  "code": "WALLET_PAYMENT_RETRIEVED",
+  "message": "Payment retrieved successfully.",
+  "data": {
+    "paymentId": "wallet-payment-2001",
+    "paymentNumber": "RNT-1001-P001",
+    "source": {
+      "module": "RENTALS",
+      "objectId": "rental-contract-001",
+      "displayName": "Dabouq Apartment",
+      "canOpen": true
+    },
+    "amount": 1200.00,
+    "currencyCode": "JOD",
+    "status": "PAID",
+    "dueDate": "2026-08-16",
+    "coverage": {
+      "periodStart": "2026-08-01",
+      "periodEnd": "2026-08-31"
+    },
+    "paidAt": "2026-08-16T18:30:00+03:00",
+    "transactionId": "wallet-transaction-1001",
+    "timeline": [
+      {
+        "status": "SCHEDULED",
+        "occurredAt": "2026-08-09T00:00:00+03:00"
+      },
+      {
+        "status": "DUE",
+        "occurredAt": "2026-08-16T00:00:00+03:00"
+      },
+      {
+        "status": "PAID",
+        "occurredAt": "2026-08-16T18:30:00+03:00"
+      }
+    ]
+  }
+}
+```
+
+#### Successful Jam3ete Payment Response
+
+```json
+{
+  "success": true,
+  "code": "WALLET_PAYMENT_RETRIEVED",
+  "message": "Payment retrieved successfully.",
+  "data": {
+    "paymentId": "wallet-payment-3004",
+    "paymentNumber": "JAM-1001-P004",
+    "source": {
+      "module": "JAM3ETE",
+      "objectId": "association-001",
+      "displayName": "Family Circle",
+      "canOpen": true
+    },
+    "amount": 150.00,
+    "currencyCode": "JOD",
+    "status": "SCHEDULED",
+    "dueDate": "2026-09-01",
+    "coverage": {
+      "cycleNumber": 4,
+      "shareNumber": 2
+    },
+    "paidAt": null,
+    "transactionId": null,
+    "timeline": [
+      {
+        "status": "SCHEDULED",
+        "occurredAt": "2026-08-25T00:00:00+03:00"
+      }
+    ]
+  }
+}
+```
+
+#### Payment Detail Fields
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `paymentId` | String | Yes | Internal backend-authoritative payment identifier. Must exactly match the requested normalized route ID. |
+| `paymentNumber` | String | Yes | User-facing backend-authoritative simulated payment number/reference. Flutter must not derive it from `paymentId`, sequence, or another field. |
+| `source.module` | String | Yes | `RENTALS` or `JAM3ETE`. |
+| `source.objectId` | String | Yes | Related Rental contract or Jam3ete identifier. |
+| `source.displayName` | String | Yes | Historical-safe source display name. |
+| `source.canOpen` | Boolean | Yes | Backend-authoritative permission to open the related source object. |
+| `amount` | Number | Yes | Positive finite simulated payment amount. |
+| `currencyCode` | String | Yes | Must be `JOD` for the approved current training scope. |
+| `status` | String | Yes | One approved MOB-11 payment status. |
+| `dueDate` | ISO Date | Yes | Backend-authoritative payment due date. |
+| `coverage` | Object | Yes | Module-specific payment coverage. |
+| `paidAt` | ISO Date-Time or Null | No | Backend-authoritative successful simulated payment timestamp. |
+| `transactionId` | String or Null | No | Related simulated transaction identifier when one exists. |
+| `timeline` | Array | Yes | Backend-authoritative payment lifecycle events in chronological order. |
+
+#### Coverage Rules
+
+For `source.module = RENTALS`, `coverage` uses:
+
+```json
+{
+  "periodStart": "2026-08-01",
+  "periodEnd": "2026-08-31"
+}
+```
+
+Rental coverage rules:
+
+- `periodStart` and `periodEnd` are required.
+- `periodEnd` must not precede `periodStart`.
+- `cycleNumber` and `shareNumber` are not part of Rental coverage.
+
+For `source.module = JAM3ETE`, `coverage` uses:
+
+```json
+{
+  "cycleNumber": 4,
+  "shareNumber": 2
+}
+```
+
+Jam3ete coverage rules:
+
+- `cycleNumber` must be a positive integer.
+- `shareNumber` must be a positive integer.
+- `periodStart` and `periodEnd` are not part of Jam3ete coverage.
+
+Flutter rejects a response whose coverage shape does not match the returned source module.
+
+The backend remains authoritative for the actual covered Rental period or Jam3ete cycle/share relationship.
+
+#### Payment and Transaction Identity Rules
+
+- `paymentId` and `paymentNumber` are different identifiers and must not be substituted for one another.
+- `transactionId` is optional.
+- A payment record may exist without a related transaction.
+- When `transactionId` is returned, MOB-11 may open the implemented MOB-10 Transaction Details route.
+- MOB-11 must not fabricate a transaction when `transactionId` is absent.
+- The transaction endpoint independently re-authorizes access to the related transaction.
+- A transaction carrying a `paymentId` and a payment carrying a `transactionId` must refer to the same logical relationship when both sides are returned.
+
+#### Source Rules
+
+- `source.objectId` is historical identity and does not grant access by itself.
+- `source.canOpen: true` allows Flutter to expose the related source-navigation action.
+- `source.canOpen: false` keeps the historical source display name visible but removes the source-navigation action.
+- Opening the related Rental or Jam3ete screen triggers that destination's own object-level authorization rules.
+
+#### `paidAt` Rules
+
+- `paidAt` is optional.
+- Under the approved current contract, `paidAt` may be non-null only when `status = PAID`.
+- Flutter must never manufacture `paidAt` from `dueDate`, timeline values, transaction time, or the current device clock.
+- A non-`PAID` record carrying `paidAt` is inconsistent and must not be rendered as authoritative.
+
+#### Payment Timeline Rules
+
+Each timeline item contains:
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `status` | String | Yes | One approved payment status. |
+| `occurredAt` | ISO Date-Time | Yes | Backend-authoritative time at which that lifecycle state/event occurred. |
+
+Timeline rules:
+
+- Timeline events are returned in chronological order from oldest to newest.
+- The final timeline event represents the latest authoritative lifecycle event for the returned payment state.
+- Timeline timestamps must not move backwards.
+- Timeline events must belong to the approved payment-status catalogue.
+- Flutter may format or style the timeline but must not create the authoritative production lifecycle history.
+- The current temporary Flutter mock may synthesize timeline values only as deterministic training fixture data.
+- Once NestJS integration begins, the backend response is the source of truth for timeline events and timestamps.
+
+#### MOB-11 Presentation / Action Boundary
+
+MOB-11 is read-only.
+
+Local presentation may:
+
+- Display amount, status, payment number, due date, coverage, source, optional paid timestamp, optional related transaction, payment ID, and timeline.
+- Copy the internal `paymentId` to the local device clipboard.
+- Open the related source only when `source.canOpen` is `true`.
+- Open MOB-10 when a valid related `transactionId` is returned.
+- Return to Wallet through client navigation.
+
+MOB-11 does not define or expose:
+
+- `PAY NOW`.
+- A payment retry mutation.
+- Partial payment.
+- Overpayment.
+- Payment splitting.
+- Interest.
+- Penalties.
+- Late fees.
+- Real bank/card settlement.
+- Card number, CVV/CVC, PIN, bank-account, or real payment credentials.
+- Download PDF Receipt.
+- A financial-proof document.
+
+The approved training notice is:
+
+```text
+No real money was processed. This payment record is for training only.
+```
+
+#### Expected MOB-11 Errors
+
+| HTTP Status | Stable Code | Meaning |
+|---|---|---|
+| `400 Bad Request` | `INVALID_PAYMENT_ID` | Payment identifier is structurally invalid |
+| `401 Unauthorized` | `AUTHENTICATION_REQUIRED` | Session missing or expired |
+| `403 Forbidden` | `PAYMENT_FORBIDDEN` | User is authenticated but cannot access the payment |
+| `404 Not Found` | `PAYMENT_NOT_FOUND` | Payment does not exist or is not available through this object path |
+| `503 Service Unavailable` | `PAYMENT_UNAVAILABLE` | Payment detail cannot currently be loaded |
+| `500 Internal Server Error` | `PAYMENT_SERVER_ERROR` or stable server code | Unexpected payment-detail failure |
+
+#### MOB-11 Retry and Protected-Data Rules
+
+- Authentication-required failure maps to Sign In / session recovery, not an ordinary Retry action.
+- Authorization failure hides protected payment data.
+- Not Found hides payment data.
+- Network, unavailable, server, or unknown transport failures may expose explicit Retry.
+- Structurally inconsistent successful data is rejected client-side and must not be presented as authoritative payment content.
+- Riverpod automatic retry is disabled for the current payment-detail provider.
+- Retrying a read does not create, retry, settle, or mutate the payment.
 
 ---
 
-### MOB-08 / MOB-09 / MOB-10 Flutter Alignment
+### Wallet / Rentals Shared Payment Identity
+
+RNT-07, MOB-08, MOB-09, MOB-10, and MOB-11 preserve one consistent shared identity model:
+
+- `paymentId` identifies one payment record and opens MOB-11.
+- `paymentNumber` is the user-facing payment reference and is not a route identity.
+- `transactionId` identifies one transaction record and opens MOB-10 when present.
+- `sourceObjectId` / `source.objectId` identifies the originating Rental or Jam3ete object.
+- Source navigation permission remains backend-authoritative.
+
+Approved shared detail reads are:
+
+```http
+GET /api/transactions/:transactionId
+GET /api/payments/:paymentId
+```
+
+No screen may replace one identifier with another.
+
+A payment record does not require a transaction record.
+
+A transaction record does not require a payment record.
+
+When both sides reference each other, the backend must preserve consistent relationship identity.
+
+No MOB-16 Mock Payment Card backend contract is defined at the MOB-11 checkpoint.
+
+---
+
+### MOB-08 / MOB-09 / MOB-10 / MOB-11 Flutter Alignment
 
 Current Flutter implementation uses:
 
 - `wallet_models.dart` for the shared Wallet transaction model and MOB-08 summary projection.
 - `wallet_transactions_models.dart` for MOB-09 filters, source options, query, and cursor-page contracts.
 - `wallet_transaction_details_models.dart` for MOB-10 detail and detail-specific failure contracts.
+- `wallet_payment_details_models.dart` for MOB-11 payment source, coverage, status timeline, detail projection, and failure contracts.
 - `wallet_provider.dart` for MOB-08 replaceable read boundaries.
 - `wallet_transactions_provider.dart` for MOB-09 filter-option and paged-list read boundaries.
 - `wallet_transaction_details_provider.dart` for MOB-10 read-by-ID boundary.
+- `wallet_payment_details_provider.dart` for MOB-11 read-by-ID boundary.
 - `unified_wallet_screen.dart` for MOB-08.
 - `wallet_transactions_screen.dart` for MOB-09.
 - `wallet_transaction_details_screen.dart` for MOB-10.
-- Shared `DarraAppShell` navigation without duplicate Wallet headers or bottom navigation.
+- `wallet_payment_details_screen.dart` for MOB-11.
+- Shared `DarraAppShell` navigation without duplicate Wallet / Payment application shells.
 
 The current temporary mock implementation models:
 
@@ -5393,9 +5687,18 @@ The current temporary mock implementation models:
 - MOB-09 module, direction, status, date-range, and conditional source filtering.
 - MOB-09 cursor-style pagination with page size 20.
 - MOB-10 strict requested-ID / response-ID consistency.
+- MOB-11 strict requested-payment-ID / response-payment-ID consistency.
+- MOB-11 JOD-only validation for the current training scope.
+- MOB-11 Rental-period and Jam3ete cycle/share coverage validation.
+- MOB-11 optional related transaction and source navigation.
+- MOB-11 payment lifecycle timeline fixture data.
 - Protected authorization failures.
 - Retryable infrastructure failures.
 - Historical source display even when source navigation is no longer available.
+
+The temporary MOB-11 fixture may derive deterministic timeline timestamps and status examples for UI/testing only.
+
+That temporary fixture behavior is not the final production payment-lifecycle rule.
 
 The mock transport is temporary only.
 
@@ -5418,17 +5721,480 @@ The current Flutter Wallet boundaries recognize logical failure categories inclu
 
 Rules:
 
-- Authentication and authorization failures hide protected Wallet / transaction data.
+- Authentication and authorization failures hide protected Wallet / transaction / payment data.
 - Authentication-required failures are not presented as ordinary retryable network errors.
 - Retryable infrastructure/read failures may expose explicit Retry.
 - Structurally inconsistent responses are rejected before rendering or pagination append.
-- Read retries do not create or mutate financial data.
+- Read retries do not create, settle, retry, or mutate financial data.
 
 ---
 
 ## 6.6 Notifications
 
-Status: Not defined yet.
+Status: Draft contracts approved for MOB-12 Notifications. Flutter implementation is complete using temporary mock/provider boundaries. Real NestJS / Dio integration remains pending.
+
+The Notifications module is the authenticated user's shared in-app inbox across Jam3ete, Rentals, Wallet, and safe system messages.
+
+The official mobile route is:
+
+```text
+/notifications
+```
+
+`AppRoutes.alerts` may remain temporarily as an internal Flutter compatibility alias, but `Alerts` is not the approved user-facing product label.
+
+### Notifications Contract Principles
+
+- A valid JWT Bearer token is required for every protected Notifications endpoint.
+- The backend identifies notification ownership from the authenticated session.
+- Flutter must never submit a target notification owner or target user ID.
+- Notification identifiers do not grant access by themselves.
+- Notifications may reference another protected object, but the destination API must independently re-authorize that object.
+- The backend returns typed target metadata, not raw Flutter route strings.
+- Flutter maps approved target types to local `AppRoutes`.
+- A notification may have no target.
+- A notification does not execute the referenced business decision directly.
+- For example, an Association Invitation notification opens the invitation workflow; it does not accept the invitation itself.
+- The global unread count is backend-authoritative.
+- A filtered notification page still returns the global unread count, not the unread count only inside that filter.
+- Read timestamps are backend-authoritative.
+- Flutter may optimistically update read state for UX, but the successful final state must adopt backend-returned `readAt` and `unreadCount`.
+- All current notification data is synthetic / simulated training data until real backend integration.
+
+### Supported Notification Modules
+
+- `JAM3ETE`
+- `RENTALS`
+- `WALLET`
+- `SYSTEM`
+
+The MOB-12 visible module filters are:
+
+- All: no module query parameter.
+- Jam3ete: `module=JAM3ETE`.
+- Rentals: `module=RENTALS`.
+- Wallet: `module=WALLET`.
+
+`SYSTEM` notifications remain visible under All and do not require a dedicated initial filter.
+
+### Supported Notification Types
+
+The approved initial notification type catalogue is:
+
+- `ASSOCIATION_INVITATION`
+- `ASSOCIATION_JOIN_REQUEST`
+- `ASSOCIATION_JOIN_REQUEST_APPROVED`
+- `ASSOCIATION_UPDATE`
+- `RENTAL_TENANT_VERIFICATION`
+- `RENTAL_CONTRACT_REVIEW`
+- `RENTAL_UPDATE`
+- `RENTAL_TERMINATION_REQUESTED`
+- `RENTAL_TERMINATION_UPDATED`
+- `PAYMENT_DUE`
+- `PAYMENT_RECEIVED`
+- `PAYMENT_UPDATED`
+- `TRANSACTION_UPDATED`
+- `SYSTEM_UPDATE`
+
+The backend remains authoritative for the notification type.
+
+Flutter may select icons and presentation styles by type/module, but it must not derive protected workflow permissions from a notification type.
+
+### Supported Notification Target Types
+
+The approved initial typed target catalogue is:
+
+- `ASSOCIATION_DETAILS`
+- `ASSOCIATION_INVITATIONS`
+- `ASSOCIATION_JOIN_REQUEST`
+- `RENTAL_DETAILS`
+- `RENTAL_VERIFICATION_REQUEST`
+- `RENTAL_TENANT_REVIEW`
+- `RENTAL_TERMINATION_REVIEW`
+- `PAYMENT_DETAILS`
+- `TRANSACTION_DETAILS`
+
+Target contract principles:
+
+- `target` may be `null`.
+- `target.type` must be one approved target type when a target exists.
+- `target.available` is backend-authoritative.
+- A target marked unavailable must not be opened even when an identifier remains present for historical context.
+- A target does not contain a raw path such as `/wallet/...`.
+- Flutter maps typed target fields to its approved route helpers.
+- The destination endpoint performs its own authentication and object-level authorization.
+
+### MOB-12 Read Notifications
+
+```http
+GET /api/notifications
+```
+
+Example filtered request:
+
+```http
+GET /api/notifications?module=RENTALS&limit=20&cursor=<opaque-cursor>
+```
+
+#### Query Parameters
+
+| Parameter | Type | Required | Rule | Description |
+|---|---|---|---|---|
+| `module` | String | No | `JAM3ETE`, `RENTALS`, or `WALLET` | Optional visible module filter. Omit for All. |
+| `limit` | Integer | Yes for MOB-12 | Exactly `20` | MOB-12 page size. |
+| `cursor` | String | No | Opaque | Requests the next page returned by the previous response. |
+
+#### Successful Response
+
+```http
+200 OK
+```
+
+```json
+{
+  "success": true,
+  "code": "NOTIFICATIONS_RETRIEVED",
+  "message": "Notifications retrieved successfully.",
+  "data": {
+    "notifications": [
+      {
+        "notificationId": "notification-1001",
+        "module": "JAM3ETE",
+        "type": "ASSOCIATION_INVITATION",
+        "title": "New Jam3ete Invitation",
+        "message": "Rana Khalil invited you to Family Circle.",
+        "createdAt": "2026-08-17T08:30:00+03:00",
+        "readAt": null,
+        "target": {
+          "type": "ASSOCIATION_INVITATIONS",
+          "available": true
+        }
+      },
+      {
+        "notificationId": "notification-1002",
+        "module": "WALLET",
+        "type": "PAYMENT_RECEIVED",
+        "title": "Payment Received",
+        "message": "A simulated rental payment was received.",
+        "createdAt": "2026-08-17T08:00:00+03:00",
+        "readAt": "2026-08-17T08:10:00+03:00",
+        "target": {
+          "type": "PAYMENT_DETAILS",
+          "available": true,
+          "paymentId": "wallet-payment-2000"
+        }
+      }
+    ],
+    "unreadCount": 3,
+    "hasMore": true,
+    "nextCursor": "opaque-next-cursor"
+  }
+}
+```
+
+#### Notification Record Fields
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `notificationId` | String | Yes | Unique backend-authoritative notification identifier. |
+| `module` | String | Yes | One approved notification module. |
+| `type` | String | Yes | One approved notification type. |
+| `title` | String | Yes | Safe user-facing notification title. |
+| `message` | String | Yes | Safe user-facing notification message. |
+| `createdAt` | ISO Date-Time | Yes | Backend-authoritative notification creation timestamp. |
+| `readAt` | ISO Date-Time or Null | No | Backend-authoritative read timestamp. `null` means unread. |
+| `target` | Object or Null | No | Typed optional destination metadata. |
+
+#### Target-Specific Fields
+
+##### Association Details
+
+```json
+{
+  "type": "ASSOCIATION_DETAILS",
+  "available": true,
+  "associationId": "association-001"
+}
+```
+
+##### Association Invitations
+
+```json
+{
+  "type": "ASSOCIATION_INVITATIONS",
+  "available": true
+}
+```
+
+##### Association Join Request
+
+```json
+{
+  "type": "ASSOCIATION_JOIN_REQUEST",
+  "available": true,
+  "requestId": "join-request-001"
+}
+```
+
+##### Rental Details
+
+```json
+{
+  "type": "RENTAL_DETAILS",
+  "available": true,
+  "contractId": "rental-contract-001"
+}
+```
+
+##### Rental Verification Request
+
+```json
+{
+  "type": "RENTAL_VERIFICATION_REQUEST",
+  "available": true,
+  "requestId": "rental-link-request-001"
+}
+```
+
+##### Rental Tenant Review
+
+```json
+{
+  "type": "RENTAL_TENANT_REVIEW",
+  "available": true,
+  "contractId": "rental-contract-002"
+}
+```
+
+##### Rental Termination Review
+
+```json
+{
+  "type": "RENTAL_TERMINATION_REVIEW",
+  "available": true,
+  "contractId": "rental-contract-004",
+  "requestId": "rental-termination-request-001"
+}
+```
+
+##### Payment Details
+
+```json
+{
+  "type": "PAYMENT_DETAILS",
+  "available": true,
+  "paymentId": "wallet-payment-2000"
+}
+```
+
+##### Transaction Details
+
+```json
+{
+  "type": "TRANSACTION_DETAILS",
+  "available": true,
+  "transactionId": "wallet-transaction-1002"
+}
+```
+
+#### Target Rules
+
+- Target identifiers must be non-empty when required by their target type.
+- Association Invitations requires no object identifier.
+- A target marked `available: false` remains historical context only and must not navigate.
+- A structurally invalid target makes the notification payload inconsistent.
+- Flutter must never interpret a notification target as authorization to perform a mutation.
+- No target may contain arbitrary client route text.
+
+#### Read-State Rules
+
+- `readAt = null` means the notification is unread.
+- A non-null `readAt` must not be earlier than `createdAt`.
+- `unreadCount` is the authenticated user's global unread total across all modules.
+- `unreadCount` must be zero or greater.
+- The number of unread items in the current page may be smaller than `unreadCount`.
+- Flutter must not recalculate the global unread badge from only the currently loaded page.
+- The shared app-bar / bottom-navigation badge uses the backend-authoritative total.
+
+#### Ordering and Cursor Rules
+
+- MOB-12 requests exactly 20 records per page.
+- Records are ordered newest first by backend-authoritative creation time with a deterministic tie-breaker.
+- Notification IDs must be unique in each page.
+- Notification IDs must remain unique across pages for one unchanged query sequence.
+- `cursor` is opaque.
+- Flutter must not parse, increment, manufacture, or interpret the cursor.
+- When `hasMore = true`, the returned page must not be empty and `nextCursor` must be non-empty.
+- When `hasMore = false`, `nextCursor` is null, omitted, or empty according to the final DTO serializer policy.
+- Changing the module filter resets pagination to the first page.
+- Refresh replaces the first-page read snapshot for the current filter.
+
+#### Safe Refresh / Failure Rule
+
+- A transient network or service failure may allow already loaded notification rows to remain visible as safe cached in-memory presentation.
+- Authentication or authorization failure must hide protected notification content rather than preserve it as readable inbox data.
+- The shared unread badge must not continue exposing a protected count after the authenticated session is no longer valid.
+- Final client implementation must treat `authenticationRequired` / `forbidden` differently from retryable network failures.
+
+#### Expected Read Errors
+
+| HTTP Status | Stable Code | Meaning |
+|---|---|---|
+| `400 Bad Request` | `INVALID_NOTIFICATION_QUERY` | Invalid module, limit, or cursor |
+| `401 Unauthorized` | `AUTHENTICATION_REQUIRED` | Session missing or expired |
+| `403 Forbidden` | `NOTIFICATIONS_FORBIDDEN` | User cannot access notifications |
+| `503 Service Unavailable` | `NOTIFICATIONS_UNAVAILABLE` | Notification inbox cannot currently be loaded |
+| `500 Internal Server Error` | `NOTIFICATIONS_SERVER_ERROR` or stable server code | Unexpected notification read failure |
+
+A structurally invalid successful payload must not be rendered or appended as authoritative notification data.
+
+---
+
+### MOB-12 Mark One Notification Read
+
+```http
+PATCH /api/notifications/:notificationId/read
+```
+
+Marks one notification belonging to the authenticated user as read.
+
+No request body is required.
+
+#### Rules
+
+- The backend must authenticate the current user.
+- The backend must verify notification ownership.
+- The notification must not be readable or mutable through another user's account.
+- The operation is idempotent.
+- Marking an already-read notification again must not decrement the global unread count again.
+- The backend returns the authoritative stored `readAt`.
+- The backend returns the updated global `unreadCount`.
+- The endpoint does not execute the notification's business target.
+
+#### Successful Response
+
+```json
+{
+  "success": true,
+  "code": "NOTIFICATION_MARKED_READ",
+  "message": "Notification marked as read.",
+  "data": {
+    "notificationId": "notification-1001",
+    "readAt": "2026-08-17T09:30:00+03:00",
+    "unreadCount": 2
+  }
+}
+```
+
+#### Response Rules
+
+- Returned `notificationId` must match the requested identifier.
+- `readAt` is backend-authoritative.
+- `readAt` must not precede the notification's `createdAt`.
+- `unreadCount` must be zero or greater.
+- Flutter may optimistically mark the row read and decrement the badge while the request is pending.
+- On success, Flutter must replace the optimistic timestamp/count with the returned authoritative values.
+- On failure, Flutter rolls back the optimistic row state and unread badge.
+
+#### Expected Mark-Read Errors
+
+| HTTP Status | Stable Code | Meaning |
+|---|---|---|
+| `400 Bad Request` | `INVALID_NOTIFICATION_ID` | Notification identifier is structurally invalid |
+| `401 Unauthorized` | `AUTHENTICATION_REQUIRED` | Session missing or expired |
+| `403 Forbidden` | `NOTIFICATION_READ_FORBIDDEN` | Notification does not belong to the authenticated user or cannot be read |
+| `404 Not Found` | `NOTIFICATION_NOT_FOUND` | Notification does not exist or is not visible to the user |
+| `503 Service Unavailable` | `NOTIFICATION_READ_UNAVAILABLE` | Read-state update cannot currently be completed |
+| `500 Internal Server Error` | Stable server code | Unexpected read-state mutation failure |
+
+---
+
+### MOB-12 Mark All Notifications Read
+
+```http
+PATCH /api/notifications/read-all
+```
+
+Marks all currently unread notifications belonging to the authenticated user as read.
+
+No request body is required.
+
+#### Rules
+
+- The backend identifies the user from JWT authentication.
+- The operation is user-scoped, not filter-scoped.
+- If MOB-12 currently displays Rentals only, Mark All still applies to all of the authenticated user's unread notifications across the approved modules.
+- The operation is idempotent.
+- Already-read notifications keep their original historical `readAt`.
+- Previously unread notifications receive the authoritative read timestamp used by the operation.
+- The endpoint returns the updated global unread count.
+- A successful result must not depend on how many notification pages are currently loaded in Flutter.
+
+#### Successful Response
+
+```json
+{
+  "success": true,
+  "code": "ALL_NOTIFICATIONS_MARKED_READ",
+  "message": "All notifications marked as read.",
+  "data": {
+    "readAt": "2026-08-17T09:35:00+03:00",
+    "unreadCount": 0
+  }
+}
+```
+
+#### Response Rules
+
+- `readAt` is backend-authoritative for notifications that were unread at the time of the mutation.
+- `unreadCount` is the authoritative global result and must be zero or greater.
+- Flutter may optimistically mark currently loaded unread rows read.
+- On success, Flutter adopts the backend timestamp for rows that were previously unread.
+- Rows that were already read retain their earlier `readAt`.
+- On failure, Flutter rolls back the loaded list and shared unread badge.
+
+The approved successful mobile feedback is:
+
+```text
+All notifications marked as read.
+```
+
+#### Expected Mark-All Errors
+
+| HTTP Status | Stable Code | Meaning |
+|---|---|---|
+| `401 Unauthorized` | `AUTHENTICATION_REQUIRED` | Session missing or expired |
+| `403 Forbidden` | `NOTIFICATIONS_READ_ALL_FORBIDDEN` | User cannot update notification read state |
+| `503 Service Unavailable` | `NOTIFICATIONS_READ_ALL_UNAVAILABLE` | Mark-all operation cannot currently be completed |
+| `500 Internal Server Error` | Stable server code | Unexpected mark-all failure |
+
+---
+
+### MOB-12 Mutation Concurrency and Flutter Alignment
+
+Current Flutter uses:
+
+- `notification_models.dart` for module, type, filter, typed target, page, query, read-result, and failure contracts.
+- `notification_unread_count_provider.dart` for one shared unread-count state used by MOB-12 and shared navigation badges.
+- `notifications_provider.dart` for replaceable page, mark-one-read, and mark-all-read boundaries.
+- `notifications_screen.dart` for the Inbox UI.
+- `DarraAppShell` and `DarraBottomNavigation` for shared navigation / badge presentation.
+
+Current Flutter rules:
+
+- Automatic Riverpod retry is disabled for the Notifications provider.
+- Read mutations are serialized locally.
+- Filter changes, refresh, and pagination do not proceed while a read mutation is pending.
+- Mark One Read and Mark All Read use optimistic UI updates with rollback.
+- Successful mutations adopt backend-authoritative `readAt` and `unreadCount`.
+- Pagination failure preserves previously loaded records.
+- Module-filter results still use the global backend unread count.
+- The final protected-data rule requires authentication / authorization failures to hide protected rows and unread badge data rather than preserving them like a transient network failure.
+- Notification targets map through typed Flutter route helpers only.
+- The Notifications screen does not expose direct business mutations such as Accept Invitation.
+- The supplied designer-only confetti behavior is not part of the approved implementation.
+
+The current temporary mock store is development-only and must be replaced by Dio / NestJS without moving ownership, unread-count, read-time, target-availability, or authorization rules into Flutter.
 
 ---
 
@@ -5498,14 +6264,27 @@ Status: Not defined yet.
 | MOB-09 Transaction Filter Options | GET | `/api/transactions/filter-options` | Draft Approved |
 | MOB-09 All Transactions | GET | `/api/transactions` with approved filters, `limit=20`, and optional cursor | Draft Approved |
 | MOB-10 Transaction Details | GET | `/api/transactions/:transactionId` | Draft Approved |
-| MOB-11 Payment Details | GET | `/api/payments/:paymentId` | Path Reserved; Response Contract Pending MOB-11 |
+| MOB-11 Payment Details | GET | `/api/payments/:paymentId` | Draft Approved |
 | MOB-16 Manage Mock Payment Card | TBD | Pending MOB-16 implementation | Not Defined Yet |
 
-MOB-08, MOB-09, and MOB-10 read contracts are approved at this checkpoint.
+MOB-08 through MOB-11 read contracts are approved at this checkpoint.
 
-MOB-11 and MOB-16 remain pending shared Wallet / Payments contracts.
+MOB-16 remains the pending shared Wallet / Payments contract.
 
 ---
+
+
+### 7.4 Notifications
+
+| Screen / Feature | Method | Endpoint | Contract |
+|---|---|---|---|
+| MOB-12 Notifications | GET | `/api/notifications` with optional module, `limit=20`, and optional cursor | Draft Approved |
+| MOB-12 Mark Notification Read | PATCH | `/api/notifications/:notificationId/read` | Draft Approved |
+| MOB-12 Mark All Notifications Read | PATCH | `/api/notifications/read-all` | Draft Approved |
+
+MOB-12 uses typed notification targets and a backend-authoritative global unread count.
+
+The backend does not return raw Flutter routes.
 
 ## 8. Current Backend Implementation Status
 
@@ -5535,11 +6314,31 @@ Current Flutter Wallet implementation status:
 - MOB-09 uses the approved `GET /api/transactions/filter-options` and filtered/paged `GET /api/transactions` boundaries with a fixed Flutter page size of 20.
 - MOB-10 Transaction Details: Implemented using dedicated detail/failure models, a replaceable read-by-ID loader, strict requested-ID/response-ID validation, JOD validation, protected failure handling, source/payment navigation boundaries, real route integration, and automated tests; real NestJS / Dio integration is pending.
 - MOB-10 uses the approved `GET /api/transactions/:transactionId` read boundary.
-- Shared Wallet transaction records now preserve `status` and backend-authoritative `canOpenSource` in addition to transaction, payment, type, title, source, amount, and timestamp identity.
-- Flutter validates JOD currency where the response carries currency, positive transaction amounts, valid identity, unique transaction IDs, newest-first ordering, MOB-08's five-record limit, MOB-09's 20-record page constraint, valid cursor state, and MOB-10 route/response identity.
-- Riverpod automatic retry is disabled for the current Wallet transaction providers so retry remains explicit and user-triggered.
-- MOB-08 through MOB-10 do not implement real money transfer, Bank Top-up, Add Money, Security Deposit, real banking integration, real payment-card storage, financial-proof PDF receipt generation, or transaction-location behavior.
-- MOB-11 Payment Details and MOB-16 Manage Mock Payment Card remain pending implementations. Their detailed response/mutation contracts must be approved when those screens are implemented.
+- MOB-11 Payment Details: Implemented using dedicated payment-detail models, module-specific coverage models, a replaceable read-by-ID loader, strict requested-ID/response-ID validation, JOD validation, seven-state payment lifecycle presentation, source/transaction navigation, payment timeline presentation, protected failure handling, real route integration, and automated tests; real NestJS / Dio integration is pending.
+- MOB-11 uses the approved `GET /api/payments/:paymentId` read boundary.
+- Shared Wallet transaction records preserve `status` and backend-authoritative `canOpenSource` in addition to transaction, payment, type, title, source, amount, and timestamp identity.
+- MOB-11 keeps `paymentNumber` distinct from internal `paymentId`.
+- Flutter validates JOD currency where the response carries currency, positive amounts, valid identity, unique transaction IDs, newest-first ordering, MOB-08's five-record limit, MOB-09's 20-record page constraint, valid cursor state, MOB-10 route/response identity, MOB-11 route/response identity, coverage/source consistency, and payment timeline consistency.
+- The temporary MOB-11 mock may synthesize deterministic timeline fixture timestamps for training UI/tests only; production payment timeline state remains backend-authoritative.
+- Riverpod automatic retry is disabled for the current Wallet transaction/payment detail providers so retry remains explicit and user-triggered.
+- MOB-08 through MOB-11 do not implement real money transfer, Bank Top-up, Add Money, Security Deposit, real banking integration, real payment-card storage, financial-proof PDF receipt generation, payment mutation, or transaction-location behavior.
+- MOB-16 Manage Mock Payment Card remains pending implementation. Its detailed response/mutation contract must be approved when MOB-16 is implemented.
+
+Current Flutter Notifications implementation status:
+
+- MOB-12 Notifications: Implemented using dedicated notification domain models, typed target models, one shared unread-count provider, a replaceable page loader, replaceable Mark One Read and Mark All Read executors, cursor-ready page state, optimistic read mutations with rollback, shared-shell badge integration, real `/notifications` routing, and automated tests; real NestJS / Dio integration is pending.
+- MOB-12 uses the approved `GET /api/notifications`, `PATCH /api/notifications/:notificationId/read`, and `PATCH /api/notifications/read-all` boundaries.
+- The current page size is 20.
+- Module filters are All, Jam3ete, Rentals, and Wallet.
+- The backend unread count is global even when the visible page is filtered.
+- Successful read mutations return authoritative `readAt` and global `unreadCount`.
+- Notification targets are typed; the backend does not provide raw Flutter routes.
+- Flutter maps target types to existing approved Jam3ete, Rentals, MOB-10, and MOB-11 route helpers.
+- The destination screen must independently re-authorize access.
+- The Notifications screen does not directly perform the target business mutation.
+- Riverpod automatic retry is disabled for the current Notifications provider.
+- The protected-data rule requires authentication / authorization failures to hide protected notification rows and unread badge data; transient network failures may preserve safe already-loaded presentation with retry feedback.
+- The temporary Notifications mock store is training-only and does not replace backend ownership, pagination, unread-count, read-time, or authorization rules.
 
 Current Flutter Rentals implementation status:
 
@@ -5644,8 +6443,8 @@ Current RNT-07 API alignment:
 - Current rental payment wire statuses are `SCHEDULED`, `DUE`, `PROCESSING`, `PAID`, `FAILED`, `RETRYING`, and `OVERDUE`.
 - `SCHEDULED` maps to the business-baseline `Upcoming` concept; `DUE` means the due date has arrived; `OVERDUE` means the due date passed without success and without any fee.
 - `paidAt` is never manufactured from `scheduledDate`; under the current initial contract it is accepted only for `PAID` records when available.
-- RNT-07 retains `paymentId` for the pending MOB-11 Payment Details integration and optional `transactionId` for the implemented MOB-10 Transaction Details integration.
-- MOB-10 uses the approved shared transaction-detail contract in Section 6.5. MOB-11 remains pending and RNT-07 does not invent a substitute payment-detail schema.
+- RNT-07 retains `paymentId` for the implemented MOB-11 Payment Details integration and optional `transactionId` for the implemented MOB-10 Transaction Details integration.
+- MOB-10 and MOB-11 use the approved shared transaction-detail and payment-detail contracts in Section 6.5. RNT-07 does not invent substitute detail schemas.
 - RNT-07 does not define a PDF schedule-export endpoint or a termination mutation endpoint.
 - RNT-08 and RNT-09 remain the dedicated mutual-termination mutation workflow.
 
@@ -5774,7 +6573,39 @@ Historical verified Flutter checkpoint for RNT-09:
 - Real NestJS / Dio integration: Pending.
 - No remaining screen exists in the approved 9-screen Rentals mobile scope.
 
-Latest verified Flutter checkpoint for MOB-09 + MOB-10:
+Latest verified Flutter checkpoint for MOB-11 + MOB-12:
+
+- MOB-09 All Transactions and MOB-10 Transaction Details are already committed in source control as `6fe5bf9 feat(wallet): implement MOB-09 and MOB-10`.
+- MOB-11 Payment Details provider-focused tests: 9 / 9 passed.
+- MOB-11 Payment Details screen widget tests: 10 / 10 passed.
+- MOB-11 payment / transaction integration tests: 2 / 2 passed.
+- MOB-11 focused Wallet regression: 41 / 41 passed.
+- MOB-12 Notifications provider tests: 11 / 11 passed.
+- MOB-12 Notifications screen tests: 9 / 9 passed.
+- MOB-12 real-router test: 1 / 1 passed.
+- MOB-12 protected-data hardening tests: 6 / 6 passed.
+- MOB-12 focused provider + screen + protected-data + router verification: 27 / 27 passed.
+- Main Module Selection navigation regression after `Alerts` -> `Notifications`: 2 / 2 passed.
+- Complete Flutter regression suite: 346 / 346 passed.
+- Flutter static analysis: No issues found.
+- Verified complete `flutter analyze` result: `No issues found! (ran in 16.6s)`.
+- Verified complete `flutter test` result: `01:24 +346: All tests passed!`.
+- `git diff --check`: No whitespace errors were reported; Windows LF/CRLF conversion warnings are informational only.
+- MOB-11 route `/wallet/payments/:paymentId` opens the implemented Payment Details screen inside the shared DARRA shell.
+- MOB-12 route `/notifications` opens the implemented Notifications screen inside the shared DARRA shell.
+- The shared bottom-navigation destination is now user-facing `Notifications`; `AppRoutes.alerts` remains only a temporary compatibility alias.
+- MOB-11 behavior covers payment identity, payment number, JOD amount, seven payment statuses, due date, module-specific coverage, optional `paidAt`, optional related transaction, typed source navigation, timeline, protected failures, Retry, and training-only framing.
+- MOB-11 intentionally contains no `PAY NOW`, payment retry mutation, partial payment, overpayment, penalty, late fee, PDF receipt, real card, or real bank behavior.
+- MOB-12 behavior covers All / Jam3ete / Rentals / Wallet filtering, newest-first grouping, cursor pagination, global unread count, Mark One Read, Mark All Read, optimistic rollback, typed targets, protected states, unavailable-target safety, real route integration, and verified 401/403 protected-data clearing with target-navigation blocking.
+- MOB-12 does not contain designer-only direct Accept actions or confetti.
+- Mobile implemented screen count: 32 / 39 (82.1%).
+- Total core implemented screen count: 32 / 46 (69.6%).
+- Current MOB-11 + MOB-12 source-control checkpoint remains pending final documentation synchronization and focused commit.
+- Physical Android release-APK runtime verification: Pending.
+- Real NestJS / Dio integration: Pending.
+- Next active mobile screen: MOB-13 Favorites.
+
+Historical verified Flutter checkpoint for MOB-09 + MOB-10:
 
 - MOB-08 remains implemented and previously committed as the Unified Wallet foundation.
 - MOB-09 All Transactions provider-focused tests: 7 / 7 passed.
