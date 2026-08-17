@@ -37,6 +37,7 @@ import 'package:darra_app/features/rentals/presentation/screens/rental_contract_
 import 'package:darra_app/features/rentals/presentation/screens/rental_contract_termination_request_screen.dart';
 import 'package:darra_app/features/rentals/presentation/screens/rental_contract_termination_review_screen.dart';
 
+import 'package:darra_app/features/wallet/presentation/screens/mock_payment_card_screen.dart';
 import 'package:darra_app/features/wallet/presentation/screens/unified_wallet_screen.dart';
 import 'package:darra_app/features/wallet/presentation/screens/wallet_transactions_screen.dart';
 import 'package:darra_app/features/wallet/presentation/screens/wallet_transaction_details_screen.dart';
@@ -456,12 +457,7 @@ final GoRouter appRouter = GoRouter(
             GoRoute(
               path: AppRoutes.walletCard,
               builder: (BuildContext context, GoRouterState state) {
-                return const _ShellPlaceholderScreen(
-                  icon: Icons.credit_card_outlined,
-                  title: 'Mock Payment Card',
-                  message:
-                      'The Mock Payment Card screen is pending implementation.',
-                );
+                return const MockPaymentCardScreen();
               },
             ),
           ],

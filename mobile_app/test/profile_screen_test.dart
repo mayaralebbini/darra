@@ -115,6 +115,23 @@ void main() {
       expect(find.text('Mock Card Destination'), findsOneWidget);
     });
 
+    testWidgets('mock card navigation preserves Profile in the back stack', (
+      WidgetTester tester,
+    ) async {
+      final GoRouter router = await _pumpProfile(tester, profile: _profile());
+
+      await tester.tap(find.byKey(const Key('profile-mock-card-button')));
+      await tester.pumpAndSettle();
+
+      expect(router.state.uri.path, AppRoutes.walletCard);
+      expect(router.canPop(), isTrue);
+
+      router.pop();
+      await tester.pumpAndSettle();
+
+      expect(router.state.uri.path, AppRoutes.profile);
+    });
+
     testWidgets('logout requires confirmation before returning to Login', (
       WidgetTester tester,
     ) async {

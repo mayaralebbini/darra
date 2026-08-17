@@ -2,13 +2,18 @@ import 'package:darra_app/core/router/app_router.dart';
 import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/home/domain/models/home_summary.dart';
 import 'package:darra_app/features/home/presentation/providers/home_summary_provider.dart';
+import 'package:darra_app/features/profile/domain/models/profile_models.dart';
+import 'package:darra_app/features/profile/presentation/providers/profile_provider.dart';
+import 'package:darra_app/features/wallet/domain/models/mock_payment_card_models.dart';
 import 'package:darra_app/features/wallet/domain/models/wallet_models.dart';
 import 'package:darra_app/features/wallet/domain/models/wallet_payment_details_models.dart';
 import 'package:darra_app/features/wallet/domain/models/wallet_transaction_details_models.dart';
 import 'package:darra_app/features/wallet/domain/models/wallet_transactions_models.dart';
+import 'package:darra_app/features/wallet/presentation/providers/mock_payment_card_provider.dart';
 import 'package:darra_app/features/wallet/presentation/providers/wallet_payment_details_provider.dart';
 import 'package:darra_app/features/wallet/presentation/providers/wallet_transaction_details_provider.dart';
 import 'package:darra_app/features/wallet/presentation/providers/wallet_transactions_provider.dart';
+import 'package:darra_app/features/wallet/presentation/screens/mock_payment_card_screen.dart';
 import 'package:darra_app/features/wallet/presentation/screens/unified_wallet_screen.dart';
 import 'package:darra_app/features/wallet/presentation/screens/wallet_payment_details_screen.dart';
 import 'package:darra_app/features/wallet/presentation/screens/wallet_transaction_details_screen.dart';
@@ -116,7 +121,7 @@ void main() {
     expect(find.text('Page Not Found'), findsNothing);
   });
 
-  testWidgets('real app router opens MOB-16 Mock Payment Card route', (
+  testWidgets('real app router opens MOB-16 Mock Payment Card screen', (
     WidgetTester tester,
   ) async {
     appRouter.go(AppRoutes.walletCard);
@@ -124,12 +129,15 @@ void main() {
     await _pumpRouter(tester);
 
     expect(find.byType(DarraAppShell), findsOneWidget);
+    expect(find.byType(MockPaymentCardScreen), findsOneWidget);
 
     expect(find.text('Mock Payment Card'), findsWidgets);
+    expect(find.text('TRAINING / DEMO CARD'), findsOneWidget);
+    expect(find.text('••••  ••••  ••••  4242'), findsOneWidget);
 
     expect(
       find.text('The Mock Payment Card screen is pending implementation.'),
-      findsOneWidget,
+      findsNothing,
     );
 
     expect(find.text('Page Not Found'), findsNothing);
@@ -140,6 +148,32 @@ Future<void> _pumpRouter(WidgetTester tester) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        profileLoaderProvider.overrideWithValue(
+          () async => const DarraProfileSummary(
+            userId: 'user-001',
+            fullName: 'Rana Khalil',
+            username: 'ranakh',
+            jam3eteCount: 3,
+            rentalContractsCount: 1,
+            walletBalance: 1200,
+            currencyCode: 'JOD',
+            permissions: DarraProfilePermissions(
+              canEditProfile: true,
+              canManageMockCard: true,
+              canOpenSettings: true,
+            ),
+          ),
+        ),
+        mockPaymentCardLoaderProvider.overrideWithValue(
+          () async => MockPaymentCard(
+            mockCardId: 'mock-card-001',
+            status: MockPaymentCardStatus.active,
+            last4: '4242',
+            expiryMonth: 12,
+            expiryYear: 2030,
+            createdAt: DateTime(2026, 8, 17, 10, 30),
+          ),
+        ),
         homeSummaryProvider.overrideWith((ref) async {
           return const HomeSummary(
             displayName: 'Demo User',

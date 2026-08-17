@@ -298,7 +298,7 @@ class _ProfileActions extends StatelessWidget {
             label: 'Manage Mock Payment Card',
             enabled: profile.permissions.canManageMockCard,
             onTap: () {
-              context.go(AppRoutes.walletCard);
+              context.push(AppRoutes.walletCard);
             },
           ),
           const _ActionDivider(),
