@@ -1065,9 +1065,141 @@ Approved sequence:
 - NestJS backend implementation remains pending.
 
 ---
+## DEC-032 - Remove MOB-13 Favorites from Approved Core Scope
+
+- Date: 2026-08-17
+- Status: Approved
+- Related Screen: MOB-13 Favorites
+
+### Decision
+
+- MOB-13 Favorites is removed from the approved DARRA training core scope.
+- No Favorites screen will be implemented in the current version.
+- No Favorites route will be registered.
+- No Favorite / Save action will be added to Jam3ete, Rentals, Wallet, Notifications, or Profile solely to support the removed screen.
+- No Favorites provider, persistent store, database entity, or backend API will be invented for the current scope.
+- Favorites may be reconsidered only if a future approved business requirement introduces a real cross-module bookmarking use case.
+- MOB-13 remains listed in the Screen Tracker for historical traceability with status `Removed from Scope`.
+- MOB-13 is excluded from current screen totals.
+
+### Revised Approved Scope
+
+- Mobile Application: 38 screens.
+- Administration Portal: 7 screens.
+- Total Core Scope: 45 screens.
+- DEC-032 supersedes only the screen-count values in DEC-009.
+- All historical documents and changelog entries that recorded 39 Mobile / 46 Core at earlier checkpoints remain valid point-in-time history and must not be rewritten.
+
+### Reason
+
+- No approved Jam3ete workflow depends on Favorites.
+- No approved Rentals workflow depends on Favorites.
+- No approved Wallet, Notifications, Profile, or account workflow depends on Favorites.
+- Implementing Favorites would require inventing unsupported cross-module behavior only to justify a screen.
+- Removing it keeps the training scope complete without unnecessary feature inflation.
+
+---
+
+## DEC-033 - MOB-14 Profile Account Hub
+
+- Date: 2026-08-17
+- Status: Approved
+- Related Screen: MOB-14 Profile
+
+### Decision
+
+- MOB-14 is the authenticated user's primary Account Hub.
+- The technical route is `/profile`.
+- MOB-14 is the root destination for the Profile branch in the shared `StatefulShellRoute`.
+- The Profile root does not show a back button.
+- MOB-14 reuses `DarraAppShell`; no duplicate designer header or bottom navigation is implemented.
+- User-facing UI remains English-only.
+- The supplied designer screen is a visual reference only and does not override approved DARRA business or navigation rules.
+- The designer title `Jam'iya Home` is not used; the screen title is `Profile`.
+- The designer external profile photo is not required.
+- MOB-14 uses safe initials derived from the user's full name in the current implementation.
+- Profile-photo upload is not part of the approved MOB-14 scope.
+- MOB-14 displays:
+  - Full Name.
+  - Username.
+  - Jam3ete count.
+  - Rental Contracts count.
+  - Wallet balance.
+- Jam3ete count and Rental Contracts count are informational on MOB-14.
+- Wallet balance is actionable and opens MOB-08 Unified Wallet.
+- Current training currency is `JOD`.
+- Profile summary values must come from one backend-authoritative Profile boundary.
+- Flutter must not calculate authoritative Profile totals by aggregating independent Jam3ete, Rentals, or Wallet providers.
+- Edit Profile opens MOB-15 at `/profile/edit`.
+- Manage Mock Payment Card opens MOB-16 at `/wallet/card`.
+- Settings opens MOB-17 at `/profile/settings`.
+- Edit Profile, Mock Card, and Settings actions are controlled by backend-ready permission flags.
+- Favorites is not displayed because MOB-13 is removed by DEC-032.
+- Support Center is not displayed because no approved support-center workflow exists.
+- Logout requires explicit user confirmation.
+- In the current training build, confirmed logout returns to `/login`.
+- MOB-14 does not claim JWT/access-token/refresh-token cleanup until the real Auth/session layer is implemented.
+- Authentication and authorization failures must not expose protected Profile content.
+- Retryable read failures use explicit Retry.
+- Structurally inconsistent successful responses are rejected before rendering.
+- Current Flutter Profile data is simulated for development and automated testing only.
+
+### Approved MOB-14 Backend Boundary
+
+- `GET /api/users/me/profile`
+
+The backend response is authoritative for:
+
+- `userId`
+- `fullName`
+- `username`
+- Jam3ete count
+- Rental Contracts count
+- Wallet balance
+- Currency
+- `canEditProfile`
+- `canManageMockCard`
+- `canOpenSettings`
+
+Flutter may derive safe display initials from `fullName`.
+
+No MOB-14 profile-photo endpoint is approved.
+
+No Favorites API is approved.
+
+MOB-15 will separately approve the profile-update fields and mutation contract.
+
+### Verification
+
+- MOB-14 route integrated successfully.
+- MOB-15 `/profile/edit` child route registered.
+- MOB-17 `/profile/settings` child route registered.
+- MOB-16 `/wallet/card` route preserved.
+- Profile domain model implemented.
+- Riverpod Profile provider implemented.
+- Profile screen implemented.
+- Loading state implemented.
+- Pull-to-refresh implemented.
+- Authentication-protected state implemented.
+- Forbidden state implemented.
+- Retryable failure handling implemented.
+- Inconsistent-response validation implemented.
+- Permission-disabled actions implemented.
+- Wallet navigation implemented.
+- Logout confirmation implemented.
+- Favorites and Support Center exclusion verified.
+- Profile action-list Material assertion discovered during testing and fixed.
+- MOB-14 focused automated tests: 13 / 13 passed.
+- Complete Flutter regression suite: 359 / 359 passed.
+- `flutter analyze`: No issues found (`11.5s`).
+- `git diff --check`: No whitespace errors; Windows LF/CRLF warning only.
+- Real NestJS / Dio integration remains pending.
+- Release APK / physical Android runtime verification remains pending.
+
+---
 
 ## Pending Next Decision
 
-No additional Jam3ete mobile screen remains in the approved 13-screen Jam3ete scope.
+MOB-15 Edit Profile is the next active shared/account mobile screen.
 
-The next project checkpoint is the final Android Emulator verification and focused Git commit for ASC-13 and its documentation. Backend foundation and real API integration remain a later approved phase.
+Its editable fields, read-only fields, validation rules, unsaved-change behavior, update API method, and backend conflict/error contract must be approved from the MOB-15 product/design review before implementation.

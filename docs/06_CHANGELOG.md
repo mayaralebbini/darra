@@ -4009,3 +4009,176 @@ MOB-13 must preserve:
 - Backend-authoritative object-level permissions.
 - Training-only simulated-data boundaries.
 - No invention of backend APIs, mutations, or unsupported business behavior before the MOB-13 product/design review.
+
+---
+
+### Scope Decision - MOB-13 Favorites Removed - 2026-08-17
+
+#### Removed
+
+- Removed MOB-13 Favorites from the approved DARRA training core scope.
+- Removed the need for a Favorites route, Favorites provider/store, Favorite/Save buttons, Favorites persistence, and Favorites backend API.
+- Removed Favorites from the Profile action list.
+
+#### Reason
+
+- No approved Jam3ete workflow creates or consumes favorite/bookmark state.
+- No approved Rentals workflow creates or consumes favorite/bookmark state.
+- No approved Wallet, Notifications, Profile, or account workflow depends on favorites.
+- Implementing Favorites would require inventing cross-module business behavior solely to justify a screen.
+- The training project should remain complete without unnecessary feature inflation.
+
+#### Scope Change
+
+- Previous Mobile scope: 39 screens.
+- Current approved Mobile scope: 38 screens.
+- Administration scope remains: 7 screens.
+- Previous total Core scope: 46 screens.
+- Current approved total Core scope: 45 screens.
+- Historical 39 / 46 references remain preserved as point-in-time history.
+
+#### Governance
+
+- DEC-032 records the formal scope change.
+- MOB-13 remains traceable in the Screen Tracker as `Removed from Scope` and is excluded from current totals.
+- Reintroducing Favorites requires a new approved business requirement and a new Decision Log entry.
+
+---
+
+### MOB-14 Profile - 2026-08-17
+
+#### Added
+
+- Implemented MOB-14 Profile at `/profile`.
+- Added `profile_models.dart`.
+- Added `profile_provider.dart`.
+- Added `profile_screen.dart`.
+- Added MOB-14 focused provider tests.
+- Added MOB-14 screen widget tests.
+- Added real-router Profile regression test.
+- Added `AppRoutes.profileEdit` as `/profile/edit`.
+- Added `AppRoutes.profileSettings` as `/profile/settings`.
+- Replaced the `/profile` shell placeholder with the real `ProfileScreen`.
+- Registered MOB-15 Edit Profile as the `/profile/edit` placeholder destination.
+- Registered MOB-17 Settings as the `/profile/settings` placeholder destination.
+- Preserved MOB-16 Manage Mock Payment Card at `/wallet/card`.
+
+#### Product and Design Decisions
+
+- MOB-14 is the authenticated user's Account Hub.
+- Reused the shared `DarraAppShell`; no duplicate designer header or bottom navigation was introduced.
+- Profile is a root bottom-navigation destination and therefore has no back button.
+- Replaced the designer's external profile image with safe initials derived from the full name.
+- Did not add profile-photo upload or external-image behavior.
+- Replaced designer `Jam'iya` wording with approved `Jam3ete`.
+- Preserved Full Name and Username.
+- Preserved Jam3ete count.
+- Preserved Rental Contracts count.
+- Preserved Wallet balance.
+- Wallet summary opens MOB-08 Unified Wallet.
+- Jam3ete and Contracts counts remain informational.
+- Added permission-driven actions:
+  - Edit Profile -> MOB-15 `/profile/edit`
+  - Manage Mock Payment Card -> MOB-16 `/wallet/card`
+  - Settings -> MOB-17 `/profile/settings`
+- Removed Favorites in line with DEC-032.
+- Removed Support Center because no approved support-center workflow exists.
+- Added explicit Log Out confirmation.
+- Current training logout returns to `/login`.
+- Did not claim real JWT/access-token/refresh-token cleanup because the Auth/session layer is not implemented yet.
+- Preserved training-only framing.
+
+#### Profile Model and Provider Boundary
+
+- Added backend-ready authenticated-user Profile projection.
+- Current mock profile contains:
+  - `userId`
+  - `fullName`
+  - `username`
+  - `jam3eteCount`
+  - `rentalContractsCount`
+  - `walletBalance`
+  - `currencyCode`
+  - `canEditProfile`
+  - `canManageMockCard`
+  - `canOpenSettings`
+- Flutter derives safe initials from `fullName`.
+- Profile response validation rejects:
+  - Empty user ID.
+  - Empty full name.
+  - Empty username.
+  - Username whitespace.
+  - Negative Jam3ete count.
+  - Negative Rental Contracts count.
+  - Non-finite wallet balance.
+  - Currency other than `JOD` in the current training scope.
+- Profile summary values are supplied by the Profile provider/backend boundary and are not calculated by aggregating unrelated Jam3ete, Rentals, and Wallet providers.
+- Riverpod automatic retry remains disabled.
+- Pull-to-refresh reloads the Profile projection.
+- Authentication / authorization failures hide protected Profile content.
+- Retryable read failures expose explicit retry behavior.
+
+#### Backend-Ready Contract
+
+- Approved MOB-14 read endpoint:
+  - `GET /api/users/me/profile`
+- The backend identifies the user from the authenticated session.
+- Flutter does not send a target user ID to select another profile.
+- Backend remains authoritative for identity, summary values, currency, and action permissions.
+- No Profile update endpoint is approved yet; MOB-15 will finalize update fields and mutation contract.
+- No profile-photo endpoint is approved.
+- No Favorites API is approved.
+
+#### Fixed During Verification
+
+- Flutter tests detected that `ListTile` action rows were wrapped by a colored `DecoratedBox`, which could hide Material ink/background effects.
+- Replaced the Profile action-list surface with its own `Material` + rounded shape and clipping.
+- Preserved the approved visual appearance while restoring correct Material behavior.
+
+#### Verified
+
+- MOB-14 focused provider + screen + real-router tests: 13 / 13 passed.
+- Complete Flutter regression suite: 359 / 359 passed.
+- `flutter analyze`: No issues found.
+- Verified complete static-analysis result:
+  - `No issues found! (ran in 11.5s)`
+- `git diff --check`: No whitespace errors.
+- Windows LF-to-CRLF warning for `mobile_app/lib/core/router/app_routes.dart` is informational only.
+- Real NestJS / Dio integration remains pending.
+- Release APK / physical Android runtime verification remains pending.
+
+#### Progress
+
+- Jam3ete implemented screens: 13 / 13 (100%).
+- Rentals implemented screens: 9 / 9 (100%).
+- Shared / Account approved screens: 16.
+- Shared / Account implemented screens: 11 / 16 (68.8%).
+- Mobile approved screens: 38.
+- Mobile implemented screens: 33 / 38 (86.8%).
+- Administration approved screens: 7.
+- Total Core approved screens: 45.
+- Total Core implemented screens: 33 / 45 (73.3%).
+
+#### Source Control
+
+- Previous combined shared checkpoint is committed:
+  - `4e25d8d feat(mobile): implement MOB-11 and MOB-12`
+- MOB-14 implementation and MOB-13 scope-removal documentation form the current pending focused checkpoint.
+- The checkpoint must not be committed until the final documentation diff, staged diff, and working-tree scope are reviewed.
+
+#### Next Development Checkpoint
+
+**MOB-15 Edit Profile**
+
+MOB-15 must preserve:
+
+- `/profile/edit` as the approved route.
+- MOB-14 as the Profile Account Hub.
+- Backend-authoritative authenticated-user identity.
+- English-only UI.
+- Training-only account data.
+- Safe field validation.
+- Clear editable versus read-only account fields.
+- Unsaved-change protection where applicable.
+- No unsupported profile-photo, government-ID, OTP, SMS, email-verification, real-card, or real-payment behavior.
+- Final profile-update API method and fields must be approved during the MOB-15 product/design review before implementation.

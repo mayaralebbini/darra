@@ -30,6 +30,7 @@ class DarraAppShell extends ConsumerWidget {
     });
 
     final int unreadNotifications = ref.watch(notificationUnreadCountProvider);
+
     return Scaffold(
       appBar: DarraAppBar(
         title: pageConfiguration.title,
@@ -146,7 +147,6 @@ class DarraAppShell extends ConsumerWidget {
     // Rentals
     // -----------------------------------------------------------------
 
-    // RNT-01
     if (currentPath == AppRoutes.rentals) {
       return const _ShellPageConfiguration(
         title: 'Rentals',
@@ -154,7 +154,6 @@ class DarraAppShell extends ConsumerWidget {
       );
     }
 
-    // RNT-02
     if (currentPath == AppRoutes.rentalsCreate) {
       return const _ShellPageConfiguration(
         title: 'Create Contract',
@@ -162,7 +161,6 @@ class DarraAppShell extends ConsumerWidget {
       );
     }
 
-    // RNT-03
     if (currentPath == AppRoutes.rentalsCreateReview) {
       return const _ShellPageConfiguration(
         title: 'Review Contract',
@@ -170,7 +168,6 @@ class DarraAppShell extends ConsumerWidget {
       );
     }
 
-    // RNT-04
     if (currentPath == AppRoutes.rentalsCreateSuccess) {
       return const _ShellPageConfiguration(
         title: 'Contract Saved',
@@ -178,7 +175,6 @@ class DarraAppShell extends ConsumerWidget {
       );
     }
 
-    // RNT-05
     if (currentPath.startsWith('${AppRoutes.rentals}/verification-requests/')) {
       return const _ShellPageConfiguration(
         title: 'Tenant Verification',
@@ -186,7 +182,6 @@ class DarraAppShell extends ConsumerWidget {
       );
     }
 
-    // RNT-06
     if (currentPath.startsWith('${AppRoutes.rentals}/') &&
         currentPath.endsWith('/tenant-review')) {
       return const _ShellPageConfiguration(
@@ -195,7 +190,6 @@ class DarraAppShell extends ConsumerWidget {
       );
     }
 
-    // RNT-08
     if (currentPath.startsWith('${AppRoutes.rentals}/') &&
         currentPath.endsWith('/termination/request')) {
       final String? contractId = _extractRentalContractId(currentPath);
@@ -208,7 +202,6 @@ class DarraAppShell extends ConsumerWidget {
       );
     }
 
-    // RNT-09
     if (currentPath.startsWith('${AppRoutes.rentals}/') &&
         currentPath.contains('/termination/') &&
         currentPath.endsWith('/review')) {
@@ -222,7 +215,6 @@ class DarraAppShell extends ConsumerWidget {
       );
     }
 
-    // RNT-07
     if (currentPath.startsWith('${AppRoutes.rentals}/')) {
       return const _ShellPageConfiguration(
         title: 'Contract Details',
@@ -234,12 +226,10 @@ class DarraAppShell extends ConsumerWidget {
     // Wallet
     // -----------------------------------------------------------------
 
-    // MOB-08
     if (currentPath == AppRoutes.wallet) {
       return const _ShellPageConfiguration(title: 'Unified Wallet');
     }
 
-    // MOB-09
     if (currentPath == AppRoutes.walletTransactions) {
       return const _ShellPageConfiguration(
         title: 'All Transactions',
@@ -247,7 +237,6 @@ class DarraAppShell extends ConsumerWidget {
       );
     }
 
-    // MOB-10
     if (currentPath.startsWith('${AppRoutes.walletTransactions}/')) {
       return const _ShellPageConfiguration(
         title: 'Transaction Details',
@@ -255,7 +244,6 @@ class DarraAppShell extends ConsumerWidget {
       );
     }
 
-    // MOB-11
     if (currentPath.startsWith('${AppRoutes.wallet}/payments/')) {
       return const _ShellPageConfiguration(
         title: 'Payment Details',
@@ -263,7 +251,6 @@ class DarraAppShell extends ConsumerWidget {
       );
     }
 
-    // MOB-16
     if (currentPath == AppRoutes.walletCard) {
       return const _ShellPageConfiguration(
         title: 'Mock Payment Card',
@@ -275,9 +262,30 @@ class DarraAppShell extends ConsumerWidget {
     // Notifications
     // -----------------------------------------------------------------
 
-    // MOB-12
     if (currentPath == AppRoutes.notifications) {
       return const _ShellPageConfiguration(title: 'Notifications');
+    }
+
+    // -----------------------------------------------------------------
+    // Profile
+    // -----------------------------------------------------------------
+
+    if (currentPath == AppRoutes.profile) {
+      return const _ShellPageConfiguration(title: 'Profile');
+    }
+
+    if (currentPath == AppRoutes.profileEdit) {
+      return const _ShellPageConfiguration(
+        title: 'Edit Profile',
+        backFallbackRoute: AppRoutes.profile,
+      );
+    }
+
+    if (currentPath == AppRoutes.profileSettings) {
+      return const _ShellPageConfiguration(
+        title: 'Settings',
+        backFallbackRoute: AppRoutes.profile,
+      );
     }
 
     // -----------------------------------------------------------------

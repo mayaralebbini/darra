@@ -20,7 +20,10 @@ abstract final class AppRoutes {
   // Temporary compatibility alias for existing shell/navigation code.
   // New code must use AppRoutes.notifications.
   static const String alerts = notifications;
+
   static const String profile = '/profile';
+  static const String profileEdit = '/profile/edit';
+  static const String profileSettings = '/profile/settings';
 
   static String walletTransactionDetails(String transactionId) {
     return '/wallet/transactions/$transactionId';

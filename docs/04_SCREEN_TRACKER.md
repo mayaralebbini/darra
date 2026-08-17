@@ -1,10 +1,10 @@
 # DARRA Screen Tracker
 
-- Last Updated: 2026-08-17 10:43 +03:00
-- Total Mobile Screens: 39
+- Last Updated: 2026-08-17 11:39 +03:00
+- Total Mobile Screens: 38
 - Total Administration Screens: 7
-- Total Core Screens: 46
-- Current Screen Group: Group 4 - Shared / Account Mobile Screens — Wallet, Payments & Notifications
+- Total Core Screens: 45
+- Current Screen Group: Group 4 - Shared / Account Mobile Screens — Profile & Account
 
 ---
 
@@ -21,6 +21,7 @@
 | API Connected | The screen is connected to the real backend API. |
 | Testing | Success, validation, loading, permission, and error scenarios are being tested. |
 | Completed | Design, UI, API, testing, documentation, runtime verification, and Git commit are complete. |
+| Removed from Scope | Formally removed by an approved product decision and excluded from current screen totals. |
 | Blocked | Work cannot continue until a listed issue is resolved. |
 
 ---
@@ -61,13 +62,13 @@ Screens implemented using mock providers remain `API Pending` until NestJS integ
 | MOB-10 | Transaction Details | Approved | Yes | Mock Provider | Pending | Yes | API Pending |
 | MOB-11 | Payment Details | Approved | Yes | Mock Provider | Pending | Yes | API Pending |
 | MOB-12 | Notifications | Approved | Yes | Mock Provider | Pending | Yes | API Pending |
-| MOB-13 | Favorites | Pending | No | No | No | No | Not Started |
-| MOB-14 | Profile | Pending | No | No | No | No | Not Started |
+| MOB-13 | Favorites | Removed | No | No | Not Applicable | Not Applicable | Removed from Scope |
+| MOB-14 | Profile | Approved | Yes | Mock Provider | Pending | Yes | API Pending |
 | MOB-15 | Edit Profile | Pending | No | No | No | No | Not Started |
 | MOB-16 | Manage Mock Payment Card | Pending | No | No | No | No | Not Started |
 | MOB-17 | Settings | Pending | No | No | No | No | Not Started |
 
----
+MOB-13 is retained in the tracker for historical traceability only and is excluded from the approved 38-screen Mobile total and 45-screen Core total.
 
 # 2. Associations Mobile Screens
 
@@ -127,6 +128,7 @@ The following screens are not included in the approved core scope:
 |---|---|---|
 | OPT-ADM-01 | Rental Contracts Management | Not Approved |
 | OPT-ADM-02 | Rental Contract Details | Not Approved |
+| MOB-13 | Favorites | Removed from Core Scope (DEC-032) |
 
 They must not be implemented unless a new approved decision is added to the Decision Log.
 
@@ -134,39 +136,33 @@ They must not be implemented unless a new approved decision is added to the Deci
 
 # 6. Current Work Group
 
-- Group Name: Group 4 - Shared / Account Mobile Screens — Wallet, Payments & Notifications
-- Status: MOB-08 through MOB-12 Implemented and Verified; API Integration Pending
+- Group Name: Group 4 - Shared / Account Mobile Screens — Profile & Account
+- Status: MOB-14 Profile Implemented and Verified; API Integration Pending
 - Start Date: 2026-08-15
 - Latest Verified Date: 2026-08-17
-- Current Completed Implementation Screens: MOB-11 Payment Details + MOB-12 Notifications
-- Next Active Mobile Screen: MOB-13 Favorites
+- Current Completed Implementation Screen: MOB-14 Profile
+- Removed Core Screen: MOB-13 Favorites
+- Next Active Mobile Screen: MOB-15 Edit Profile
 - Jam3ete Implementation Status: 13 / 13 screens implemented (100%)
 - Rentals Implementation Status: 9 / 9 screens implemented (100%)
-- Mobile Implemented Screens: 32 / 39
-- Mobile Implementation Progress: 82.1%
-- Total Core Implemented Screens: 32 / 46
-- Total Core Implementation Progress: 69.6%
-- MOB-08 Wallet Provider Tests: 9 / 9 passed
-- MOB-08 Unified Wallet Screen Tests: 6 / 6 passed
-- MOB-09 All Transactions Provider Tests: 7 / 7 passed
-- MOB-09 All Transactions Screen Tests: 5 / 5 passed
-- MOB-10 Transaction Details Provider Tests: 8 / 8 passed
-- MOB-10 Transaction Details Screen Tests: 7 / 7 passed
-- MOB-11 Payment Details Provider Tests: 9 / 9 passed
-- MOB-11 Payment Details Screen Tests: 10 / 10 passed
-- MOB-11 Payment / Transaction Integration Tests: 2 / 2 passed
-- MOB-11 focused Wallet regression: 41 / 41 passed
-- MOB-12 Notifications Provider Tests: 11 / 11 passed
-- MOB-12 Notifications Screen Tests: 9 / 9 passed
-- MOB-12 Notifications Router Test: 1 / 1 passed
-- MOB-12 protected-data hardening tests: 6 / 6 passed
-- MOB-12 focused provider + screen + protected-data + router verification: 27 / 27 passed
-- Current Full Flutter Regression Suite: 346 / 346 passed
-- Flutter Static Analysis: No issues found
-- `git diff --check`: No whitespace errors; Windows LF/CRLF conversion warnings are informational only
+- Shared / Account Approved Screens: 16
+- Shared / Account Implemented Screens: 11 / 16
+- Shared / Account Implementation Progress: 68.8%
+- Mobile Approved Screens: 38
+- Mobile Implemented Screens: 33 / 38
+- Mobile Implementation Progress: 86.8%
+- Administration Approved Screens: 7
+- Total Core Approved Screens: 45
+- Total Core Implemented Screens: 33 / 45
+- Total Core Implementation Progress: 73.3%
+- MOB-14 Focused Provider + Screen + Router Tests: 13 / 13 passed
+- Current Full Flutter Regression Suite: 359 / 359 passed
+- Flutter Static Analysis: No issues found (`11.5s`)
+- `git diff --check`: No whitespace errors; the `app_routes.dart` LF/CRLF conversion warning is informational only
+- MOB-11 + MOB-12 Source-Control Checkpoint: committed as `4e25d8d feat(mobile): implement MOB-11 and MOB-12`
+- Current Source-Control Checkpoint: MOB-14 + MOB-13 scope-removal documentation pending focused commit
 - Real NestJS / Dio Integration: Pending
 - Release APK / Physical Android Runtime Verification: Pending
-- Current Source-Control Checkpoint: MOB-11 + MOB-12 pending documentation synchronization and focused commit
 
 ## Implemented MOB-08 Behavior
 
@@ -1684,6 +1680,23 @@ The current MOB-11 mock loader may construct synthetic payment/timeline fixture 
 - Notification delivery does not replace the business workflow of the target screen.
 - The current mobile mock uses optimistic read-state updates with rollback, while the successful final state always adopts backend-authoritative read timestamps and unread totals.
 
+## Profile (MOB-14)
+
+- `GET /api/users/me/profile`
+- Authenticated-user context only.
+- No user ID is accepted from Flutter to choose another profile.
+- Backend-authoritative identity and summary values.
+- Backend-authoritative JOD currency for the current training scope.
+- Backend-authoritative action permissions:
+  - `canEditProfile`
+  - `canManageMockCard`
+  - `canOpenSettings`
+- Authentication and authorization failures must not expose protected profile data.
+- Flutter must reject inconsistent identity/currency/count responses before rendering.
+- Flutter may derive display initials from `fullName`.
+- Profile summary values must not be calculated by aggregating independent feature providers.
+- Real NestJS / Dio integration: Pending.
+
 ## Rentals Home
 
 - `GET /api/rentals/contracts/me`
@@ -1839,111 +1852,38 @@ Backend persistence, permissions, revisions, lifecycle transitions, Contract Cod
 
 Latest verification on 2026-08-17:
 
+- MOB-14 focused provider + screen + real-router tests: 13 / 13 passed.
+- Complete Flutter regression suite: 359 / 359 passed.
 - `flutter analyze`: No issues found.
-- MOB-08 Wallet provider tests: 9 / 9 passed.
-- MOB-08 Unified Wallet screen tests: 6 / 6 passed.
-- MOB-09 All Transactions provider tests: 7 / 7 passed.
-- MOB-09 All Transactions screen tests: 5 / 5 passed.
-- MOB-10 Transaction Details provider tests: 8 / 8 passed.
-- MOB-10 Transaction Details screen tests: 7 / 7 passed.
-- MOB-11 Payment Details provider tests: 9 / 9 passed.
-- MOB-11 Payment Details screen tests: 10 / 10 passed.
-- MOB-11 Payment / Transaction integration tests: 2 / 2 passed.
-- MOB-11 focused Wallet regression: 41 / 41 passed.
-- MOB-12 Notifications provider tests: 11 / 11 passed.
-- MOB-12 Notifications screen tests: 9 / 9 passed.
-- MOB-12 Notifications real-router test: 1 / 1 passed.
-- MOB-12 protected-data hardening tests: 6 / 6 passed.
-- MOB-12 focused provider + screen + protected-data + router verification: 27 / 27 passed.
-- Main Module Selection navigation regression after `Alerts` -> `Notifications`: 2 / 2 passed.
-- RNT-01 Rentals Home focused tests: 11 / 11 passed.
-- RNT-02 Create / Edit Contract Profile focused tests: 13 / 13 passed.
-- RNT-03 Review Contract focused tests: 19 / 19 passed.
-- RNT-04 Contract Saved and Share focused tests: 6 / 6 passed.
-- RNT-05 Tenant Verification provider tests: 5 / 5 passed.
-- RNT-05 Tenant Verification screen tests: 8 / 8 passed.
-- RNT-06 Tenant Contract Review provider tests: 9 / 9 passed.
-- RNT-06 Tenant Contract Review screen tests: 9 / 9 passed.
-- RNT-07 Contract Details provider tests: 14 / 14 passed.
-- RNT-07 Contract Details screen tests: 13 / 13 passed.
-- RNT-08 Request Contract Termination provider tests: 13 / 13 passed.
-- RNT-08 Request Contract Termination screen tests: 7 / 7 passed.
-- RNT-09 Review Contract Termination provider tests: 11 / 11 passed.
-- RNT-09 Review Contract Termination screen tests: 8 / 8 passed.
-- Complete Flutter regression suite: 346 / 346 passed.
-- `git diff --check`: No whitespace errors; Windows LF/CRLF warnings for existing working-copy configuration are informational only.
+- Verified full static-analysis result: `No issues found! (ran in 11.5s)`.
+- `git diff --check`: No whitespace errors; Windows LF/CRLF warning for `app_routes.dart` only.
+- MOB-14 route `/profile` resolves through the real app router inside `DarraAppShell`.
+- `/profile/edit` resolves to the registered MOB-15 placeholder.
+- `/profile/settings` resolves to the registered MOB-17 placeholder.
+- `/wallet/card` remains the registered MOB-16 placeholder.
+- MOB-13 has no route and no implementation.
+- MOB-14 approved identity and summary content renders correctly.
+- Favorites and Support Center are absent.
+- Permission-disabled actions are non-actionable.
+- Wallet summary opens MOB-08.
+- Edit Profile, Mock Card, and Settings use their approved destinations.
+- Logout requires confirmation before navigation to Login.
+- Authentication-required failure hides protected profile data.
+- Retryable network failure exposes Try Again and can recover.
+- The `ListTile` Material/ink assertion discovered during focused testing was fixed by giving the Profile action list its own `Material` surface.
 - Real NestJS API integration remains pending.
 - Final release APK / physical Android device runtime verification remains pending.
 
-Latest verified commands:
+Current scope verification:
 
-~~~text
-flutter analyze
-Analyzing mobile_app...
-No issues found! (ran in 16.6s)
+- Jam3ete: 13 / 13 implemented.
+- Rentals: 9 / 9 implemented.
+- Shared / Account: 11 / 16 implemented.
+- Mobile: 33 / 38 implemented (86.8%).
+- Core: 33 / 45 implemented (73.3%).
+- MOB-13 Favorites is excluded from current totals.
 
-flutter test
-01:24 +346: All tests passed!
-
-git diff --check
-# No whitespace errors were reported.
-# Windows LF/CRLF conversion warnings were informational only.
-~~~
-
-Verified MOB-11 edge cases:
-
-- Requested `paymentId` is normalized before loading.
-- Empty payment identity is rejected.
-- Requested and returned payment identities must match.
-- JOD is the accepted training currency.
-- Rental and Jam3ete coverage shapes are validated against their source module.
-- Related payment/source/transaction identifiers remain backend-authoritative.
-- A Rentals persisted payment ID can open MOB-11 and its paid related transaction can open MOB-10.
-- A Wallet payment-backed transaction preserves identity in both directions between MOB-10 and MOB-11.
-- Paid payment detail uses the backend-returned `paidAt`.
-- Failed and Overdue states do not expose a payment mutation.
-- Overdue presentation does not add a late fee or penalty.
-- No PAY NOW, payment retry mutation, PDF receipt, card number, bank details, or real-payment processing is introduced.
-- Protected authentication / authorization states hide payment details.
-- Network failure supports explicit Retry.
-- The payment training notice is present.
-
-Verified MOB-12 edge cases:
-
-- First-page load synchronizes the shared global unread badge.
-- Module filtering preserves the backend-returned global unread total rather than calculating a filter-local badge.
-- Cursor pages remain newest first and reject duplicate notification IDs.
-- Refresh failure may preserve current safe visible rows.
-- Mark One Read uses optimistic UI but replaces the optimistic timestamp with backend-authoritative `readAt` on success.
-- Mark One Read rolls back the notification and shared unread badge on failure.
-- Mark All Read adopts the backend timestamp for items that were previously unread while preserving already-read timestamps.
-- Mark All Read rolls back the list and shared unread badge on failure.
-- Refresh / filtering / pagination are blocked while a read mutation is pending so stale state cannot overwrite the mutation.
-- The screen renders Inbox, unread count, filters, dynamic grouped rows, and the approved empty state.
-- The designer inline `Accept` action is absent from notification rows.
-- `Jam'iya` wording is absent.
-- Network failure exposes Retry and can recover.
-- Authentication failure hides the normal inbox and offers Sign In.
-- Opening an unread notification marks it read.
-- An unavailable typed target does not navigate and displays the safe unavailable-target message.
-- A payment notification opens the approved MOB-11 route.
-- The real app router opens MOB-12 at `/notifications` inside `DarraAppShell`.
-- `Alerts` is absent from the user-facing navigation after the final regression update.
-
-Historical RNT-03 checkpoint verification:
-
-~~~text
-RNT-03 focused tests:
-19 / 19 passed.
-
-Rentals regression after RNT-03:
-43 / 43 passed.
-
-Complete Flutter regression after RNT-03:
-145 / 145 passed.
-~~~
-
----
+Previous verified checkpoints remain preserved in historical sections below and in `06_CHANGELOG.md`.
 
 # 9. Deferred Authentication Screens
 
@@ -2049,11 +1989,90 @@ Current implementation progress:
 
 - Jam3ete: 13 / 13 (100%).
 - Rentals: 9 / 9 (100%).
-- Shared / Account implemented screens: 10 / 17.
-- Mobile implemented screens: 32 / 39 (82.1%).
-- Total core implemented screens: 32 / 46 (69.6%).
-- Current checkpoint: MOB-11 Payment Details + MOB-12 Notifications.
-- Next active mobile screen: MOB-13 Favorites.
+- Shared / Account approved screens: 16.
+- Shared / Account implemented screens: 11 / 16 (68.8%).
+- Mobile implemented screens: 33 / 38 (86.8%).
+- Total core implemented screens: 33 / 45 (73.3%).
+- MOB-13 Favorites: Removed from approved scope.
+- Current checkpoint: MOB-14 Profile.
+- Next active mobile screen: MOB-15 Edit Profile.
+
+## MOB-14 - Profile
+
+Status:
+
+- Design: Approved after product review.
+- UI: Implemented.
+- Mock Data: Mock Provider.
+- API: Pending.
+- Tested: Yes.
+- Tracker Status: API Pending.
+- Route: `/profile`.
+
+Approved and implemented behavior:
+
+- MOB-14 is the authenticated user's Account Hub.
+- Reuses the shared `DarraAppShell`.
+- Profile is a root bottom-navigation destination and does not show a back button.
+- Displays safe initials, full name, and username.
+- No external profile image or profile-photo upload is included.
+- Displays three summary values:
+  - Jam3ete count.
+  - Rental Contracts count.
+  - Wallet balance in JOD.
+- Jam3ete and Contracts summary values are informational.
+- Wallet summary is actionable and opens MOB-08 `/wallet`.
+- Edit Profile opens MOB-15 `/profile/edit`.
+- Manage Mock Payment Card opens MOB-16 `/wallet/card`.
+- Settings opens MOB-17 `/profile/settings`.
+- Edit Profile, Mock Card, and Settings actions are permission-driven.
+- Favorites is absent because MOB-13 is removed from approved scope.
+- Support Center is absent because no approved support workflow exists.
+- Logout requires explicit confirmation.
+- Current training logout returns to `/login`.
+- No secure-session or JWT cleanup is claimed before the Auth/session layer exists.
+- Supports loading skeleton.
+- Supports pull-to-refresh.
+- Supports retryable network/service failures.
+- Authentication failure hides protected profile content and offers Sign In.
+- Forbidden failure hides protected profile content.
+- Structurally inconsistent profile responses are rejected.
+- Current simulated response uses `JOD`.
+- Flutter derives display initials from the returned full name.
+- Profile summary values come from the Profile provider/backend boundary rather than aggregating independent Jam3ete, Rentals, and Wallet providers.
+
+Backend-ready read boundary:
+
+- `GET /api/users/me/profile`
+
+Backend-authoritative fields / responsibilities:
+
+- Authenticated user identity.
+- Full name.
+- Username.
+- Jam3ete count.
+- Rental Contracts count.
+- Wallet balance.
+- Currency.
+- `canEditProfile`.
+- `canManageMockCard`.
+- `canOpenSettings`.
+- Authentication and authorization.
+
+MOB-14 automated verification:
+
+- Focused provider + screen + real-router tests: 13 / 13 passed.
+- Full Flutter regression after MOB-14: 359 / 359 passed.
+- Flutter static analysis: No issues found (`11.5s`).
+- `git diff --check`: No whitespace errors; LF/CRLF warning only.
+- Real NestJS / Dio integration: Pending.
+
+Current approved scope after DEC-032:
+
+- Shared / Account: 16 approved screens.
+- Mobile: 38 approved screens.
+- Administration: 7 approved screens.
+- Total Core: 45 approved screens.
 
 ## Previous Completed Rentals Milestone - RNT-09 Review Contract Termination
 
@@ -2187,8 +2206,20 @@ Final physical Android runtime verification also remains pending.
 
 ## Current Next Screen
 
-MOB-13 Favorites is the next active shared/account mobile implementation screen.
+MOB-15 Edit Profile is the next active shared/account mobile implementation screen.
 
-The current checkpoint contains MOB-11 Payment Details and MOB-12 Notifications. Both are implemented and fully verified locally, while real NestJS / Dio integration remains pending.
+The current checkpoint contains MOB-14 Profile together with the formal MOB-13 Favorites scope removal.
 
-MOB-13 must preserve the existing DARRA shared shell, English-only UI, backend-authoritative object permissions, cross-module navigation consistency, and training-only project constraints.
+MOB-15 must preserve:
+
+- The existing `/profile` Account Hub.
+- `/profile/edit` as the registered child route.
+- Backend-authoritative authenticated-user identity.
+- English-only UI.
+- Training-only data.
+- No unsupported government identity, real card, OTP, SMS, email-verification, or profile-photo workflow.
+- Clear distinction between editable and read-only account fields.
+- Safe validation and unsaved-change handling.
+- Compatibility with the future `GET /api/users/me/profile` and profile-update API boundary.
+
+Real NestJS / Dio integration remains pending.

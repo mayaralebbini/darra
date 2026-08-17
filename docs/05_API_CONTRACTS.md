@@ -151,17 +151,127 @@ Planned endpoints:
 
 ## 6.2 Users and Profile
 
-Status: Not defined yet.
+Status: MOB-14 Profile read contract approved and implemented in Flutter using a temporary mock/provider boundary. MOB-15 profile-update mutation remains pending product/design review and implementation. Real NestJS / Dio integration is pending.
 
-Planned responsibilities:
+### MOB-14 Read Authenticated User Profile
 
-- Read the authenticated user profile
-- Update allowed profile information
-- Read terms-acceptance status
-- Read user role
-- Read account status
+```http
+GET /api/users/me/profile
+```
 
----
+Purpose:
+
+Returns the protected Profile Account Hub projection for the authenticated user.
+
+Flutter must not send a target user ID to select another user's profile.
+
+The backend determines the user from the authenticated session.
+
+#### Successful Response
+
+```json
+{
+  "success": true,
+  "code": "PROFILE_RETRIEVED",
+  "message": "Profile retrieved successfully.",
+  "data": {
+    "userId": "user-001",
+    "fullName": "Rana Khalil",
+    "username": "ranakh",
+    "summary": {
+      "jam3eteCount": 3,
+      "rentalContractsCount": 1,
+      "walletBalance": 1200.00,
+      "currencyCode": "JOD"
+    },
+    "permissions": {
+      "canEditProfile": true,
+      "canManageMockCard": true,
+      "canOpenSettings": true
+    }
+  }
+}
+```
+
+#### Returned Fields
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `userId` | String | Yes | Backend-authoritative authenticated-user identifier |
+| `fullName` | String | Yes | Safe user-facing full name |
+| `username` | String | Yes | Safe user-facing username without a required leading `@` |
+| `summary.jam3eteCount` | Integer | Yes | Non-negative count used by MOB-14 |
+| `summary.rentalContractsCount` | Integer | Yes | Non-negative count used by MOB-14 |
+| `summary.walletBalance` | Number | Yes | Backend-authoritative simulated Wallet balance |
+| `summary.currencyCode` | String | Yes | Current training scope requires `JOD` |
+| `permissions.canEditProfile` | Boolean | Yes | Allows navigation to MOB-15 Edit Profile |
+| `permissions.canManageMockCard` | Boolean | Yes | Allows navigation to MOB-16 Manage Mock Payment Card |
+| `permissions.canOpenSettings` | Boolean | Yes | Allows navigation to MOB-17 Settings |
+
+#### Profile Read Rules
+
+- A valid authenticated session is required.
+- The backend determines which user profile is returned.
+- Flutter must not derive authoritative profile counts or Wallet balance by aggregating independent Jam3ete, Rentals, or Wallet providers.
+- `jam3eteCount` and `rentalContractsCount` must be non-negative integers.
+- `walletBalance` must be a finite numeric value.
+- Current MOB-14 training currency is `JOD`.
+- `fullName`, `username`, and `userId` must be non-empty.
+- Username must not contain whitespace.
+- Flutter may normalize an optional leading `@` for display.
+- Flutter derives safe display initials from `fullName`; initials do not need to be persisted or returned by this endpoint.
+- No profile-photo URL is required by MOB-14.
+- No profile-photo upload endpoint is approved by MOB-14.
+- No Favorites relation is returned because MOB-13 Favorites is removed from the approved core scope.
+- No Support Center relation is returned because no approved support workflow exists.
+- Summary counts are informational on MOB-14.
+- Wallet summary navigation opens MOB-08.
+- Edit Profile, Mock Card, and Settings navigation must still respect the returned permission flags.
+- Knowing a `userId` does not grant access to another user's profile.
+- Authentication or authorization failure must not leave stale protected profile content visible.
+- Structurally inconsistent successful responses must be rejected before rendering.
+
+#### Expected Responses
+
+| HTTP Status | Stable Code | Meaning |
+|---|---|---|
+| `200 OK` | `PROFILE_RETRIEVED` | Profile projection returned successfully |
+| `401 Unauthorized` | `AUTHENTICATION_REQUIRED` | Session missing or expired |
+| `403 Forbidden` | `PROFILE_FORBIDDEN` | Authenticated user cannot access this profile projection |
+| `503 Service Unavailable` | `PROFILE_UNAVAILABLE` | Profile projection cannot currently be loaded |
+| `500 Internal Server Error` | Stable server code | Unexpected profile-read failure |
+
+### MOB-14 Logout Boundary
+
+MOB-14 currently shows a confirmation dialog and navigates to `/login` in the training Flutter build.
+
+This is not the final backend logout contract.
+
+Secure access-token / refresh-token invalidation, secure-storage cleanup, session revocation, and refresh-token rotation rules remain part of the future Authentication implementation under section 6.1.
+
+MOB-14 must not claim that secure logout has occurred before that Auth/session layer exists.
+
+### MOB-15 Profile Update
+
+MOB-15 route is registered as:
+
+```text
+/profile/edit
+```
+
+The final profile-update API method, editable fields, validation rules, optimistic-concurrency policy, and server error codes are intentionally not approved yet.
+
+They must be finalized during the MOB-15 product/design review instead of being inferred from MOB-14.
+
+### MOB-17 Settings
+
+MOB-17 route is registered as:
+
+```text
+/profile/settings
+```
+
+Settings-specific APIs remain pending MOB-17 review.
 
 ## 6.3 Associations
 
@@ -6573,7 +6683,31 @@ Historical verified Flutter checkpoint for RNT-09:
 - Real NestJS / Dio integration: Pending.
 - No remaining screen exists in the approved 9-screen Rentals mobile scope.
 
-Latest verified Flutter checkpoint for MOB-11 + MOB-12:
+Latest verified Flutter checkpoint for MOB-14:
+
+- MOB-11 Payment Details and MOB-12 Notifications are committed as `4e25d8d feat(mobile): implement MOB-11 and MOB-12`.
+- MOB-13 Favorites has been formally removed from the approved core scope and no Favorites API is approved.
+- Approved Mobile screen scope is now 38.
+- Approved total Core screen scope is now 45.
+- MOB-14 Profile route `/profile` opens the real implemented Profile screen.
+- MOB-15 `/profile/edit` and MOB-17 `/profile/settings` are registered child destinations.
+- MOB-16 `/wallet/card` remains the registered Mock Payment Card destination.
+- MOB-14 Profile focused provider + screen + router tests: 13 / 13 passed.
+- Complete Flutter regression suite: 359 / 359 passed.
+- Flutter static analysis: No issues found.
+- Verified full `flutter analyze` result: `No issues found! (ran in 11.5s)`.
+- `git diff --check`: No whitespace errors; the `app_routes.dart` LF/CRLF warning is informational only.
+- MOB-14 Profile behavior covers authenticated identity, safe initials, username, Jam3ete count, Rental Contracts count, Wallet balance, permission-driven account navigation, pull-to-refresh, protected failures, retryable failures, response consistency validation, and training-only logout confirmation.
+- MOB-14 contains no profile-photo upload, Favorites, Support Center, real card behavior, government-ID behavior, or real session/token implementation.
+- `GET /api/users/me/profile` is the approved backend-ready MOB-14 read boundary.
+- Mobile implemented screen count: 33 / 38 (86.8%).
+- Total core implemented screen count: 33 / 45 (73.3%).
+- Current MOB-14 source-control checkpoint remains pending final documentation synchronization and focused commit.
+- Physical Android release-APK runtime verification: Pending.
+- Real NestJS / Dio integration: Pending.
+- Next active mobile screen: MOB-15 Edit Profile.
+
+Previous verified Flutter checkpoint for MOB-11 + MOB-12:
 
 - MOB-09 All Transactions and MOB-10 Transaction Details are already committed in source control as `6fe5bf9 feat(wallet): implement MOB-09 and MOB-10`.
 - MOB-11 Payment Details provider-focused tests: 9 / 9 passed.
@@ -6600,10 +6734,10 @@ Latest verified Flutter checkpoint for MOB-11 + MOB-12:
 - MOB-12 does not contain designer-only direct Accept actions or confetti.
 - Mobile implemented screen count: 32 / 39 (82.1%).
 - Total core implemented screen count: 32 / 46 (69.6%).
-- Current MOB-11 + MOB-12 source-control checkpoint remains pending final documentation synchronization and focused commit.
+- At that checkpoint, the MOB-11 + MOB-12 source-control commit remained pending final documentation synchronization and focused review.
 - Physical Android release-APK runtime verification: Pending.
 - Real NestJS / Dio integration: Pending.
-- Next active mobile screen: MOB-13 Favorites.
+- At that checkpoint, MOB-13 Favorites was the next planned mobile screen.
 
 Historical verified Flutter checkpoint for MOB-09 + MOB-10:
 

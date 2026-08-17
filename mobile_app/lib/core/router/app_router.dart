@@ -24,6 +24,8 @@ import 'package:darra_app/features/legal/presentation/screens/terms_and_conditio
 
 import 'package:darra_app/features/notifications/presentation/screens/notifications_screen.dart';
 
+import 'package:darra_app/features/profile/presentation/screens/profile_screen.dart';
+
 import 'package:darra_app/features/rentals/presentation/screens/rental_contract_form_screen.dart';
 import 'package:darra_app/features/rentals/presentation/screens/rental_contract_review_screen.dart';
 import 'package:darra_app/features/rentals/presentation/screens/rental_contract_saved_screen.dart';
@@ -484,15 +486,38 @@ final GoRouter appRouter = GoRouter(
         // --------------------------------------------------------------
         StatefulShellBranch(
           routes: <RouteBase>[
+            // MOB-14
             GoRoute(
               path: AppRoutes.profile,
               builder: (BuildContext context, GoRouterState state) {
-                return const _ShellPlaceholderScreen(
-                  icon: Icons.person_outline_rounded,
-                  title: 'Profile',
-                  message: 'The Profile screen is pending implementation.',
-                );
+                return const ProfileScreen();
               },
+              routes: <RouteBase>[
+                // MOB-15
+                GoRoute(
+                  path: 'edit',
+                  builder: (BuildContext context, GoRouterState state) {
+                    return const _ShellPlaceholderScreen(
+                      icon: Icons.manage_accounts_outlined,
+                      title: 'Edit Profile',
+                      message:
+                          'The Edit Profile screen is pending implementation.',
+                    );
+                  },
+                ),
+
+                // MOB-17
+                GoRoute(
+                  path: 'settings',
+                  builder: (BuildContext context, GoRouterState state) {
+                    return const _ShellPlaceholderScreen(
+                      icon: Icons.settings_outlined,
+                      title: 'Settings',
+                      message: 'The Settings screen is pending implementation.',
+                    );
+                  },
+                ),
+              ],
             ),
           ],
         ),
