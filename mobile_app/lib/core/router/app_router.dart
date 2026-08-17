@@ -19,7 +19,7 @@ import 'package:darra_app/features/auth/presentation/screens/register_screen.dar
 import 'package:darra_app/features/auth/presentation/screens/splash_screen.dart';
 
 import 'package:darra_app/features/home/presentation/screens/main_module_selection_screen.dart';
-
+import 'package:darra_app/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:darra_app/features/legal/presentation/screens/terms_and_conditions_screen.dart';
 
 import 'package:darra_app/features/notifications/presentation/screens/notifications_screen.dart';
@@ -71,12 +71,19 @@ final GoRouter appRouter = GoRouter(
         return const RegisterScreen();
       },
     ),
+
     GoRoute(
       path: AppRoutes.forgotPassword,
       builder: (BuildContext context, GoRouterState state) {
+        return const ForgotPasswordScreen();
+      },
+    ),
+    GoRoute(
+      path: AppRoutes.resetPassword,
+      builder: (BuildContext context, GoRouterState state) {
         return const FeaturePlaceholderScreen(
-          title: 'Forgot Password',
-          message: 'The password-recovery design is pending implementation.',
+          title: 'Reset Password',
+          message: 'The Reset Password screen is the next implementation step.',
         );
       },
     ),
