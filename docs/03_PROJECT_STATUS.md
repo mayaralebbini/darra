@@ -1,16 +1,16 @@
 # DARRA Project Status
 
-- Last Updated: 2026-08-17 15:31 +03:00
+- Last Updated: 2026-08-17 18:27 +03:00
 - Project Location: D:\Development\Projects\darra
 - Current Branch: main
-- Overall Status: Jam3ete and Rentals mobile implementation complete; MOB-13 Favorites formally removed from the approved core scope; MOB-14 Profile, MOB-15 Edit Profile, MOB-16 Manage Mock Payment Card, and MOB-17 Settings implemented; MOB-15 committed as `e988525`; MOB-16 committed as `d18f396`; MOB-17 fully verified locally with documentation synchronized in the current focused source-control checkpoint; only MOB-04 Forgot Password and MOB-05 Reset Password remain in the approved mobile scope
-- Current Mobile Tests: 415 / 415 passed
+- Overall Status: Approved Flutter mobile screen implementation complete at 38 / 38; MOB-13 Favorites remains formally removed from scope; MOB-04 Forgot Password committed as `d023211`; MOB-05 Reset Password committed as `284149d`; real NestJS / Dio integration and release APK / physical Android runtime QA remain pending
+- Current Mobile Tests: 442 / 442 passed
 - Flutter Analysis: No issues found
 - Current Jam3ete Progress: 13 / 13 screens implemented (100%)
 - Current Rentals Progress: 9 / 9 screens implemented (100%)
-- Current Shared / Account Progress: 14 / 16 screens implemented (87.5%)
-- Current Mobile Progress: 36 / 38 screens implemented (94.7%)
-- Current Core Progress: 36 / 45 screens implemented (80.0%)
+- Current Shared / Account Progress: 16 / 16 screens implemented (100%)
+- Current Mobile Progress: 38 / 38 screens implemented (100%)
+- Current Core Progress: 38 / 45 screens implemented (84.4%)
 - Jam3ete Runtime QA: Pending final APK / physical Android device verification
 - Current Backend Connection: Mock / API Pending
 
@@ -52,30 +52,30 @@ Current checkpoint:
 - Jam3ete: 13 / 13 (100%).
 - Rentals: 9 / 9 (100%).
 - Shared / Account approved scope: 16 screens after removal of MOB-13.
-- Shared / Account implemented: 14 / 16 (87.5%).
+- Shared / Account implemented: 16 / 16 (100%).
 - Mobile approved scope: 38 screens.
-- Mobile implemented: 36 / 38 (94.7%).
+- Mobile implemented: 38 / 38 (100%).
 - Administration approved scope: 7 screens.
 - Core approved scope: 45 screens.
-- Core implemented: 36 / 45 (80.0%).
+- Core implemented: 38 / 45 (84.4%).
 - MOB-15 focused tests: 19 / 19 passed.
 - MOB-15 checkpoint full regression: 377 / 377 passed.
 - MOB-16 focused tests: 33 / 33 passed.
 - MOB-16 checkpoint full regression: 398 / 398 passed.
 - MOB-17 targeted provider + screen + profile-router tests: 18 / 18 passed.
-- Complete Flutter regression suite after MOB-17: 415 / 415 passed.
-- Flutter static analysis after MOB-17: No issues found (`4.9s` full-project run).
+- Final complete Flutter regression suite after MOB-05: 442 / 442 passed.
+- Flutter static analysis after MOB-05: No issues found.
 - `git diff --cached --check`: No whitespace errors.
 - Real NestJS / Dio integration: Pending.
 - APK / physical-device final runtime verification: Pending.
 
 Current focused checkpoint:
 
-- MOB-17 Settings implementation.
-- Reusable `DarraLogoutButton` extraction and Profile reuse.
-- Settings route integration replacing the previous placeholder.
-- MOB-17 provider, screen, and router automated tests.
-- Project documentation synchronization for MOB-15, MOB-16, and MOB-17.
+- Approved Flutter mobile implementation complete at 38 / 38.
+- MOB-04 Forgot Password — implemented and committed as `d023211` committed as `d023211`.
+- MOB-05 Reset Password — implemented and committed as `284149d` committed as `284149d`.
+- MOB-04 + MOB-05 targeted recovery suite: 27 / 27 passed.
+- Final mobile regression suite: 442 / 442 passed.
 
 Screens using temporary mock providers remain API Pending until NestJS integration is completed.
 
@@ -83,7 +83,7 @@ Real NestJS API integration is not part of the current Flutter UI implementation
 
 ## 2. Current Objective
 
-Finalize the MOB-15 / MOB-16 / MOB-17 documentation synchronization and the focused MOB-17 source-control checkpoint, then complete the final two approved mobile screens: MOB-04 Forgot Password and MOB-05 Reset Password.
+Finalize the mobile-completion documentation checkpoint, then build and verify the Android release APK without changing approved product behavior.
 
 Approved sequence:
 
@@ -111,11 +111,11 @@ Approved sequence:
    - `05_API_CONTRACTS.md`
    - `06_CHANGELOG.md`
 17. Preserve the verified MOB-17 implementation/documentation checkpoint as one focused source-control unit.
-18. Implement MOB-04 Forgot Password.
-19. Implement MOB-05 Reset Password.
+18. Preserve MOB-04 Forgot Password as implemented and committed in `d023211`.
+19. Preserve MOB-05 Reset Password as implemented and committed in `284149d`.
 20. Keep password recovery simulated in the first mobile phase; do not invent real OTP, SMS, email verification, or government-identity recovery behavior before the backend phase.
-21. Run a final mobile-wide static analysis and regression suite after MOB-04 / MOB-05.
-22. Perform deferred release APK / physical Android runtime QA when appropriate.
+21. Preserve the final 442 / 442 Flutter regression and clean static-analysis checkpoint.
+22. Build the Android release APK and perform deferred physical Android runtime QA when appropriate.
 
 Real NestJS API integration remains a later backend phase.
 
@@ -299,10 +299,10 @@ Removed from approved core scope:
 
 - MOB-13 Favorites — removed by approved scope decision because no approved workflow depends on favorite/bookmark behavior.
 
-Remaining approved shared/account screens:
+Final approved shared/account screens completed:
 
-- MOB-04 Forgot Password
-- MOB-05 Reset Password
+- MOB-04 Forgot Password — implemented and committed as `d023211`
+- MOB-05 Reset Password — implemented and committed as `284149d`
 
 ### Implemented Jam3ete Screens
 
@@ -323,15 +323,15 @@ Pending Rentals screens:
 - Implemented Rentals screens: 9 / 9
 - Rentals implementation progress: 100%
 - Approved Shared / Account screens: 16
-- Implemented Shared / Account screens: 14 / 16
-- Shared / Account implementation progress: 87.5%
+- Implemented Shared / Account screens: 16 / 16
+- Shared / Account implementation progress: 100%
 - Approved mobile screens: 38
-- Implemented mobile screens: 36 / 38
-- Mobile implementation progress: 94.7%
+- Implemented mobile screens: 38 / 38
+- Mobile implementation progress: 100%
 - Approved administration screens: 7
 - Approved total core screens: 45
-- Implemented core screens: 36 / 45
-- Overall core implementation progress: 80.0%
+- Implemented core screens: 38 / 45
+- Overall core implementation progress: 84.4%
 
 Screens using temporary mock providers remain API Pending until NestJS integration is completed.
 
@@ -2955,7 +2955,7 @@ Current verified state:
 - MOB-16 focused tests: 33 / 33 passed.
 - MOB-16 checkpoint full Flutter regression: 398 / 398 passed.
 - MOB-17 targeted Settings provider + screen + Profile router tests: 18 / 18 passed.
-- Complete Flutter regression suite after MOB-17: 415 / 415 passed.
+- Final complete Flutter regression suite after MOB-05: 442 / 442 passed.
 - Flutter static analysis: No issues found.
 - Latest full-project analysis:
   - `No issues found! (ran in 4.9s)`
@@ -3463,17 +3463,17 @@ Current verified test state:
 - MOB-15 focused tests: 19 / 19 passed.
 - MOB-16 focused tests: 33 / 33 passed.
 - MOB-17 targeted tests: 18 / 18 passed.
-- Full Flutter tests: 415 / 415 passed.
+- Full Flutter tests: 442 / 442 passed.
 - Flutter static analysis: No issues found (`4.9s`).
 - `git diff --cached --check`: No whitespace errors.
 
 Remaining non-blocking mobile work:
 
-- Synchronize MOB-15, MOB-16, and MOB-17 project documentation.
-- Review and commit the focused MOB-17 checkpoint.
-- Complete MOB-04 Forgot Password.
-- Complete MOB-05 Reset Password.
-- Run final mobile-wide regression / static analysis after MOB-04 and MOB-05.
+- Synchronize the final mobile-completion project documentation.
+- Preserve the clean MOB-04 and MOB-05 source-control checkpoints.
+- MOB-04 Forgot Password is complete and committed as `d023211`.
+- MOB-05 Reset Password is complete and committed as `284149d`.
+- Final mobile-wide regression and static analysis are complete.
 - Complete real NestJS / Dio integration in the backend phase.
 - Complete final release APK / physical Android runtime verification.
 
@@ -3481,7 +3481,7 @@ iOS compilation and simulator testing require macOS with Xcode and are not part 
 
 ## 18. Next Development Phase
 
-### Finish Shared / Account Mobile Scope
+### Mobile Release Checkpoint
 
 Current completed status:
 
@@ -3495,30 +3495,30 @@ Current completed status:
 - MOB-15 Edit Profile: Implemented, verified, and committed as `e988525`.
 - MOB-16 Manage Mock Payment Card: Implemented, verified, and committed as `d18f396`.
 - MOB-17 Settings: Implemented and fully verified locally; documentation synchronized in the current focused checkpoint.
-- Shared / Account implemented screens: 14 / 16 (87.5%).
-- Mobile implemented screens: 36 / 38 (94.7%).
-- Total core implemented screens: 36 / 45 (80.0%).
-- Full Flutter regression suite: 415 / 415 passed.
+- Shared / Account implemented screens: 16 / 16 (100%).
+- Mobile implemented screens: 38 / 38 (100%).
+- Total core implemented screens: 38 / 45 (84.4%).
+- Full Flutter regression suite: 442 / 442 passed.
 - Flutter static analysis: No issues found.
 - Real NestJS API integration: Pending.
 - Runtime APK / physical-device verification: Pending.
 
 Immediate next actions:
 
-1. Preserve the synchronized MOB-17 implementation/documentation checkpoint.
-2. Implement MOB-04 Forgot Password.
-3. Implement MOB-05 Reset Password.
+1. Preserve the completed 38 / 38 mobile implementation checkpoint.
+2. Preserve MOB-04 commit `d023211`.
+3. Preserve MOB-05 commit `284149d`.
 4. Keep recovery simulated and privacy-safe until the real backend recovery design is implemented.
-5. Run final Flutter analysis and complete regression after the last two screens.
+5. Preserve the clean final Flutter analysis and 442 / 442 regression result.
 6. Preserve unresolved business decisions until explicitly approved.
 7. Keep all financial/card/profile/settings data simulated until real NestJS integration.
-8. Perform deferred APK / physical-device runtime QA when appropriate.
+8. Build the Android release APK and perform deferred physical-device runtime QA when appropriate.
 
 The Jam3ete and Rentals mobile UI phases remain complete.
 
 The Profile/account sequence MOB-14 through MOB-17 is implemented.
 
-Backend integration is not implied by the 36 / 38 mobile implementation count.
+Backend integration is not implied by the 38 / 38 mobile implementation count.
 
 ## 19. Current Documentation Checkpoint
 
@@ -3551,13 +3551,13 @@ Current synchronized state across the project documents:
 - MOB-15 Edit Profile: implemented at `/profile/edit`.
 - MOB-16 Manage Mock Payment Card: implemented at `/wallet/card`.
 - MOB-17 Settings: implemented at `/profile/settings`.
-- Shared / Account: 14 / 16 (87.5%).
-- Mobile: 36 / 38 (94.7%).
-- Core: 36 / 45 (80.0%).
+- Shared / Account: 16 / 16 (100%).
+- Mobile: 38 / 38 (100%).
+- Core: 38 / 45 (84.4%).
 - MOB-15 focused tests: 19 / 19 passed.
 - MOB-16 focused tests: 33 / 33 passed.
 - MOB-17 targeted tests: 18 / 18 passed.
-- Full Flutter regression: 415 / 415 passed.
+- Full Flutter regression: 442 / 442 passed.
 - Flutter analysis: No issues found.
 - `git diff --cached --check`: No whitespace errors.
 - Mock-backed mobile screens remain API Pending.
@@ -3576,9 +3576,9 @@ Current documentation state:
 8. MOB-17 backend-ready `GET / PATCH /api/users/me/settings` boundaries are recorded.
 9. MOB-17 English-only and read-only Terms decisions are preserved.
 10. Centralized future Auth/session cleanup remains explicit rather than being falsely claimed inside the current widget.
-11. MOB-17 targeted tests (18 / 18) and the 415 / 415 full regression are recorded.
-12. Next implementation screen: MOB-04 Forgot Password.
-13. Final remaining approved mobile screen after MOB-04: MOB-05 Reset Password.
+11. MOB-17 targeted tests (18 / 18) remain preserved as history; final Flutter regression is 442 / 442.
+12. MOB-04 Forgot Password is implemented and committed as `d023211`.
+13. MOB-05 Reset Password is implemented and committed as `284149d`; no approved mobile implementation screen remains.
 
 ## 20. Working Rule
 
@@ -3616,7 +3616,7 @@ Do not allow Flutter or Next.js to communicate directly with PostgreSQL.
 
 NestJS remains the authoritative business layer when backend integration begins.
 
-## 21. Latest Verified Milestone
+## 21. Previous Verified Milestone — MOB-17
 
 ### Milestone
 
@@ -3628,7 +3628,7 @@ MOB-17 Settings — Final Profile/Account Sequence Screen Before Deferred Passwo
 
 ### Status
 
-MOB-17 Implementation Completed and Automated Tests Passed; Documentation Synchronization and Focused Commit Pending
+Historical MOB-17 checkpoint preserved below; superseded by the MOB-04 / MOB-05 mobile-completion milestone in Section 23
 
 ### Verification
 
@@ -3651,36 +3651,36 @@ MOB-17 Implementation Completed and Automated Tests Passed; Documentation Synchr
 - Complete Flutter regression suite: 415 / 415 passed.
 - Flutter analysis: No issues found (`4.9s`).
 - `git diff --cached --check`: No whitespace errors.
-- Current approved mobile implementation count: 36 / 38.
-- Only MOB-04 Forgot Password and MOB-05 Reset Password remain.
+- Historical approved mobile implementation count at this MOB-17 checkpoint: 36 / 38.
+- At this historical MOB-17 checkpoint, MOB-04 Forgot Password and MOB-05 Reset Password remained.
 - Real NestJS backend implementation remains pending.
 - Release APK / physical Android device runtime verification remains pending.
 - MOB-17 implementation and documentation are maintained as one focused source-control checkpoint.
 
 ## 22. Current Screen Checkpoint
 
-- Current Completed Implementation Screen: MOB-17 Settings
+- Current Completed Implementation Screen: MOB-05 Reset Password
 - Removed Core Screen: MOB-13 Favorites
-- Next Active Mobile Screen: MOB-04 Forgot Password
-- Final Remaining Mobile Screen After MOB-04: MOB-05 Reset Password
+- Next Active Mobile Screen: None — approved mobile implementation complete
+- Final Remaining Mobile Screen After MOB-04: None
 - Jam3ete Implemented Screens: 13 / 13
 - Jam3ete Screen Implementation: 100%
 - Rentals Implemented Screens: 9 / 9
 - Rentals Screen Implementation: 100%
 - Shared / Account Approved Screens: 16
-- Shared / Account Implemented Screens: 14 / 16
-- Shared / Account Implementation: 87.5%
+- Shared / Account Implemented Screens: 16 / 16
+- Shared / Account Implementation: 100%
 - Mobile Approved Screens: 38
-- Mobile Implemented Screens: 36 / 38
-- Mobile Implementation: 94.7%
+- Mobile Implemented Screens: 38 / 38
+- Mobile Implementation: 100%
 - Administration Approved Screens: 7
 - Total Core Approved Screens: 45
-- Total Core Implemented Screens: 36 / 45
-- Total Core Implementation: 80.0%
+- Total Core Implemented Screens: 38 / 45
+- Total Core Implementation: 84.4%
 - MOB-15 Focused Tests: 19 / 19 passed
 - MOB-16 Focused Tests: 33 / 33 passed
 - MOB-17 Targeted Tests: 18 / 18 passed
-- Full Flutter Tests: 415 / 415 passed
+- Full Flutter Tests: 442 / 442 passed
 - Flutter Analysis: No issues found
 - `git diff --cached --check`: No whitespace errors
 - Current Backend Connection: Mock / API Pending
@@ -3699,11 +3699,70 @@ Current completed module status:
 - MOB-15 Edit Profile: Implemented, verified, and committed as `e988525`.
 - MOB-16 Manage Mock Payment Card: Implemented, verified, and committed as `d18f396`.
 - MOB-17 Settings: Implemented and fully verified locally; documentation synchronized; API integration pending.
-- MOB-04 Forgot Password: Next.
-- MOB-05 Reset Password: Final remaining approved mobile screen after MOB-04.
+- MOB-04 Forgot Password — implemented and committed as `d023211`: Next.
+- MOB-05 Reset Password — implemented and committed as `284149d`: Final remaining approved mobile screen after MOB-04.
 - Real NestJS API integration: Pending.
 - Runtime APK / physical-device verification: Pending.
 
-The next project step is to complete documentation synchronization for MOB-15, MOB-16, and MOB-17, review and commit the focused MOB-17 checkpoint, then implement MOB-04 Forgot Password followed by MOB-05 Reset Password.
+The next project step is to finalize mobile-completion documentation, build the Android release APK, and perform runtime QA while keeping real backend integration as a separate pending phase.
 
 Real backend integration remains a separate pending phase.
+
+## 23. Latest Verified Milestone — Flutter Mobile Scope Complete
+
+### Milestone
+
+MOB-05 Reset Password — Approved Flutter Mobile Screen Scope Complete
+
+### Verified Date
+
+2026-08-17
+
+### Status
+
+MOB-05 Implemented and Committed; Approved Flutter Mobile Screen Implementation Complete at 38 / 38
+
+### MOB-04 Forgot Password
+
+- Route: `/forgot-password`.
+- Implemented with privacy-safe mock recovery behavior.
+- Does not expose whether an account exists.
+- Does not claim real SMS, email, OTP, or government-identity recovery.
+- Uses an opaque synthetic training recovery context for transition to MOB-05.
+- Full Flutter regression after MOB-04: 427 / 427 passed.
+- Commit: `d023211 feat(auth): implement MOB-04 forgot password`.
+
+### MOB-05 Reset Password
+
+- Route: `/reset-password`.
+- Requires a valid recovery context before the reset form is available.
+- Supports new-password / confirmation validation, live training password-requirement feedback, show/hide controls, loading, duplicate-submit prevention, retryable failure handling, expired-context handling, and safe return to Login.
+- Successful training reset clears the recovery context and returns to Login.
+- Flutter does not claim real password persistence, old-password invalidation, or secure token/session invalidation before NestJS Authentication exists.
+- MOB-04 + MOB-05 targeted recovery tests: 27 / 27 passed.
+- Commit: `284149d feat(auth): implement MOB-05 reset password`.
+
+### Final Mobile Verification
+
+- Jam3ete: 13 / 13 (100%).
+- Rentals: 9 / 9 (100%).
+- Shared / Account: 16 / 16 (100%).
+- Approved Mobile: 38 / 38 (100%).
+- MOB-13 Favorites remains formally removed from approved scope.
+- Total Core: 38 / 45 (84.4%).
+- Final complete Flutter regression: 442 / 442 passed.
+- Flutter static analysis: No issues found.
+- `git diff --check`: clean before the MOB-05 commit.
+- `git diff --cached --check`: clean before the MOB-05 commit.
+- Working tree after MOB-05 commit: clean.
+- No approved Flutter mobile implementation screen remains pending.
+
+### Pending After Mobile Completion
+
+- Final documentation synchronization.
+- Android release APK build and artifact verification.
+- Android emulator / physical-device runtime QA.
+- Real NestJS / Dio integration.
+- Administration Portal implementation for the approved 7-screen administration scope.
+
+A successful APK build validates packaging/build readiness only. It does not imply real backend connectivity, production security completion, or Administration Portal completion.

@@ -4550,3 +4550,105 @@ Password recovery must remain training/simulated in the current mobile phase unt
 The mobile client must not invent real OTP, SMS, email-verification, government-identity recovery, or secure-token reset behavior before the approved Authentication contract is finalized.
 
 Real NestJS / Dio integration remains pending.
+
+---
+
+### MOB-04 Forgot Password - 2026-08-17
+
+#### Added
+
+- Implemented MOB-04 Forgot Password at `/forgot-password`.
+- Replaced the previous Forgot Password placeholder with the real Flutter screen.
+- Added privacy-safe identifier validation and a replaceable training recovery executor/provider boundary.
+- Added an opaque synthetic `PasswordRecoveryContext` for transition to MOB-05.
+- Added loading, validation, duplicate-submit prevention, retryable failure handling, and router coverage.
+- Added dedicated provider and screen tests.
+
+#### Changed
+
+- Removed the prototype implication that DARRA sends real reset instructions.
+- Removed the prototype `Check your inbox!` success state.
+- Changed the primary action to `Continue`.
+- Unknown-account behavior does not expose whether an account is registered.
+- No real OTP, SMS, email, government-identity, or external-verification workflow was introduced.
+
+#### Verified
+
+- Flutter static analysis: No issues found.
+- Complete Flutter regression after MOB-04: 427 / 427 passed.
+- `git diff --cached --check`: clean before commit.
+- Working tree clean after commit.
+
+#### Source Control
+
+- `d023211 feat(auth): implement MOB-04 forgot password`
+
+---
+
+### MOB-05 Reset Password - 2026-08-17
+
+#### Added
+
+- Implemented MOB-05 Reset Password at `/reset-password`.
+- Replaced the previous Reset Password placeholder with the real Flutter screen.
+- Added new-password and confirmation fields with show/hide controls.
+- Added live training password-requirement feedback.
+- Added missing/expired recovery-context blocking.
+- Added weak-password and mismatch validation.
+- Added loading, duplicate-submit protection, retryable failure handling, retry action, and recovery-context cleanup.
+- Added dedicated provider and screen tests.
+- Extended authentication-router regression coverage to MOB-05.
+
+#### Changed
+
+- Removed the prototype `END-TO-END ENCRYPTED` claim because the current training client cannot substantiate that guarantee.
+- Removed wording implying protection of real financial data.
+- Direct `/reset-password` entry without valid recovery context no longer exposes the reset form.
+- Successful training reset clears the recovery context and returns to Login.
+- The current Flutter training password feedback is not frozen as the future NestJS password-policy contract.
+- Flutter does not claim real password persistence, old-password invalidation, or token/session revocation before the Authentication backend exists.
+
+#### Verified
+
+- MOB-04 + MOB-05 targeted recovery suite: 27 / 27 passed.
+- Complete Flutter regression after MOB-05: 442 / 442 passed.
+- Flutter static analysis: No issues found.
+- `git diff --check`: clean.
+- `git diff --cached --check`: clean before commit.
+- Staged MOB-05 scope contained exactly 7 expected files.
+- Working tree clean after commit.
+
+#### Source Control
+
+- `284149d feat(auth): implement MOB-05 reset password`
+
+---
+
+### Flutter Mobile Screen Scope Completion - 2026-08-17
+
+#### Completed
+
+- Jam3ete mobile implementation: 13 / 13 (100%).
+- Rentals mobile implementation: 9 / 9 (100%).
+- Shared / Account mobile implementation: 16 / 16 (100%).
+- Approved Flutter mobile implementation: 38 / 38 (100%).
+- MOB-13 Favorites remains formally removed from approved scope.
+- Total approved core implementation: 38 / 45 (84.4%).
+- The remaining 7 approved core screens are the Administration Portal scope, not missing Flutter mobile screens.
+
+#### Final Mobile Verification
+
+- Final complete Flutter regression: 442 / 442 passed.
+- Flutter static analysis: No issues found.
+- MOB-04 commit: `d023211 feat(auth): implement MOB-04 forgot password`.
+- MOB-05 commit: `284149d feat(auth): implement MOB-05 reset password`.
+- Working tree after MOB-05 commit: clean.
+- No approved Flutter mobile implementation screen remains pending.
+
+#### Pending
+
+- Final documentation synchronization.
+- Android release APK build and artifact verification.
+- Android emulator / physical-device runtime QA.
+- Real NestJS APIs and Dio repositories.
+- Approved 7-screen Administration Portal implementation.

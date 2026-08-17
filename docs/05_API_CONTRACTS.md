@@ -1,7 +1,7 @@
 # DARRA API Contracts
 
-- Last Updated: 2026-08-17 15:38 +03:00
-- Status: Draft Contracts Updated Through MOB-17; Unverified Transport Details Remain Explicitly Pending
+- Last Updated: 2026-08-17 18:27 +03:00
+- Status: Draft Contracts Updated Through MOB-05 Mobile Completion; Real NestJS / Dio Binding Remains Pending
 - Backend: NestJS REST API
 - Consumers:
   - Flutter Mobile Application
@@ -6941,18 +6941,18 @@ Latest verified Flutter checkpoint for MOB-15 / MOB-16 / MOB-17:
 - Secure logout/token cleanup remains pending the centralized Auth/session implementation.
 - Jam3ete implementation: 13 / 13 (100%).
 - Rentals implementation: 9 / 9 (100%).
-- Shared / Account implementation: 14 / 16 (87.5%).
-- Approved Mobile implementation: 36 / 38 (94.7%).
-- Approved total Core implementation: 36 / 45 (80.0%).
+- Shared / Account implementation: 16 / 16 (100%).
+- Approved Mobile implementation: 38 / 38 (100%).
+- Approved total Core implementation: 38 / 45 (84.4%).
 - MOB-15 focused tests: 19 / 19 passed.
 - MOB-16 focused tests: 33 / 33 passed.
 - MOB-17 targeted provider + screen + Profile-router tests: 18 / 18 passed.
-- Complete Flutter regression suite: 415 / 415 passed.
+- Complete Flutter regression suite: 442 / 442 passed.
 - Flutter static analysis: No issues found (`4.9s`).
 - `git diff --cached --check`: No whitespace errors.
 - Real NestJS / Dio integration: Pending.
 - Release APK / physical Android runtime verification: Pending.
-- Only MOB-04 Forgot Password and MOB-05 Reset Password remain in the approved mobile implementation scope.
+- Approved Flutter mobile screen implementation is complete at 38 / 38; no approved mobile implementation screen remains.
 - MOB-17 implementation and documentation are maintained as one focused source-control checkpoint.
 
 Historical checkpoint preserved below without rewriting its point-in-time counts or next-screen statements.
@@ -7085,3 +7085,84 @@ No client application may connect directly to PostgreSQL.
 No new API path should be implemented solely because a temporary Flutter mock action currently exists.
 
 The approved backend contract must define the final behavior first.
+
+## 9. Authentication Recovery Addendum — MOB-04 / MOB-05
+
+This addendum records the implemented Flutter recovery behavior without rewriting or superseding the earlier approved API sections.
+
+### 9.1 MOB-04 Forgot Password
+
+Flutter route:
+
+```text
+/forgot-password
+```
+
+Planned backend boundary from the approved mobile specification:
+
+```http
+POST /api/auth/forgot-password
+```
+
+Current status:
+
+- Flutter implementation: Complete.
+- Commit: `d023211 feat(auth): implement MOB-04 forgot password`.
+- Real NestJS endpoint: Pending.
+- Real Dio repository binding: Pending.
+
+Behavior that must be preserved when the backend is implemented:
+
+- Accept an email address or supported mobile identifier.
+- Normalize the identifier before validation.
+- Do not expose whether an account exists.
+- Preserve privacy-safe externally visible behavior for known and unknown accounts.
+- Do not claim that a real email or SMS was sent unless real delivery integration exists.
+- Successful recovery-start behavior must establish an opaque recovery context usable by MOB-05.
+- Apply backend abuse/throttling protection.
+- Do not allow the client to infer account existence from status, timing, text, or response shape.
+
+The exact request DTO field names, response envelope, stable backend error-code names, throttling details, and recovery-context persistence format remain pending the future NestJS Authentication implementation.
+
+### 9.2 MOB-05 Reset Password
+
+Flutter route:
+
+```text
+/reset-password
+```
+
+Planned backend boundary from the approved mobile specification:
+
+```http
+POST /api/auth/reset-password
+```
+
+Current status:
+
+- Flutter implementation: Complete.
+- Commit: `284149d feat(auth): implement MOB-05 reset password`.
+- Real NestJS endpoint: Pending.
+- Real Dio repository binding: Pending.
+
+Behavior that must be preserved when the backend is implemented:
+
+- A valid recovery context is mandatory.
+- Missing, invalid, expired, or consumed recovery context must not permit a password reset.
+- New password and confirmation must match.
+- The backend is authoritative for the final password policy.
+- A successful real reset must securely persist the new password and make the prior password unusable.
+- Session/token invalidation or rotation after reset must be defined and enforced by the Authentication backend.
+- The Flutter training client must not claim these backend side effects before they exist.
+
+The current Flutter training UI uses at least 8 characters with at least one letter and one number for local feedback only. That rule is not frozen as the final NestJS password-policy contract.
+
+The exact request DTO field names, response envelope, stable backend error-code names, recovery-context representation, authoritative password-policy values, and token/session side effects remain pending NestJS design.
+
+### 9.3 Recovery Verification
+
+- MOB-04 full regression checkpoint: 427 / 427 passed.
+- MOB-04 + MOB-05 targeted recovery suite: 27 / 27 passed.
+- Final complete Flutter regression after MOB-05: 442 / 442 passed.
+- Flutter static analysis: No issues found.
+- Real NestJS / Dio integration: Pending.

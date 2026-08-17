@@ -1,6 +1,6 @@
 # DARRA Screen Tracker
 
-- Last Updated: 2026-08-17 15:15 +03:00
+- Last Updated: 2026-08-17 18:27 +03:00
 - Total Mobile Screens: 38
 - Total Administration Screens: 7
 - Total Core Screens: 45
@@ -53,8 +53,8 @@ Screens implemented using mock providers remain `API Pending` until NestJS integ
 | MOB-01 | Splash Screen | Approved | Yes | Temporary | Pending | Yes | API Pending |
 | MOB-02 | Login | Approved | Yes | Temporary | Pending | Yes | API Pending |
 | MOB-03 | Create Account | Approved | Yes | Temporary | Pending | Yes | API Pending |
-| MOB-04 | Forgot Password | Pending | No | No | No | No | Not Started |
-| MOB-05 | Reset Password | Pending | No | No | No | No | Not Started |
+| MOB-04 | Forgot Password | Approved | Yes | Mock Provider | Pending | Yes | API Pending |
+| MOB-05 | Reset Password | Approved | Yes | Mock Provider | Pending | Yes | API Pending |
 | MOB-06 | Terms and Conditions | Approved | Yes | Temporary | Pending | Yes | API Pending |
 | MOB-07 | Main Module Selection | Approved | Yes | Temporary | Pending | Yes | API Pending |
 | MOB-08 | Unified Wallet | Approved | Yes | Mock Provider | Pending | Yes | API Pending |
@@ -142,26 +142,26 @@ They must not be implemented unless a new approved decision is added to the Deci
 - Latest Verified Date: 2026-08-17
 - Current Completed Implementation Screen: MOB-17 Settings
 - Removed Core Screen: MOB-13 Favorites
-- Next Active Mobile Screen: MOB-04 Forgot Password
-- Final Remaining Mobile Screen After MOB-04: MOB-05 Reset Password
+- Next Active Mobile Screen: None — approved mobile implementation complete
+- Final Remaining Mobile Screen After MOB-04: None
 - Jam3ete Implementation Status: 13 / 13 screens implemented (100%)
 - Rentals Implementation Status: 9 / 9 screens implemented (100%)
 - Shared / Account Approved Screens: 16
-- Shared / Account Implemented Screens: 14 / 16
-- Shared / Account Implementation Progress: 87.5%
+- Shared / Account Implemented Screens: 16 / 16
+- Shared / Account Implementation Progress: 100%
 - Mobile Approved Screens: 38
-- Mobile Implemented Screens: 36 / 38
-- Mobile Implementation Progress: 94.7%
+- Mobile Implemented Screens: 38 / 38
+- Mobile Implementation Progress: 100%
 - Administration Approved Screens: 7
 - Total Core Approved Screens: 45
-- Total Core Implemented Screens: 36 / 45
-- Total Core Implementation Progress: 80.0%
+- Total Core Implemented Screens: 38 / 45
+- Total Core Implementation Progress: 84.4%
 - MOB-15 Focused Tests: 19 / 19 passed
 - MOB-15 Checkpoint Full Regression: 377 / 377 passed
 - MOB-16 Focused Tests: 33 / 33 passed
 - MOB-16 Checkpoint Full Regression: 398 / 398 passed
 - MOB-17 Targeted Settings Provider + Screen + Profile Router Tests: 18 / 18 passed
-- Current Full Flutter Regression Suite: 415 / 415 passed
+- Current Full Flutter Regression Suite: 442 / 442 passed
 - Flutter Static Analysis: No issues found (`4.9s`)
 - `git diff --cached --check`: No whitespace errors
 - MOB-15 Source-Control Checkpoint: committed as `e988525 feat(profile): implement MOB-15 edit profile`
@@ -2060,8 +2060,8 @@ Current implementation progress:
 - MOB-15 Edit Profile: Implemented, verified, and committed as `e988525`.
 - MOB-16 Manage Mock Payment Card: Implemented, verified, and committed as `d18f396`.
 - Current checkpoint: MOB-17 Settings implemented and fully verified locally; documentation synchronized in the current focused checkpoint.
-- Next active mobile screen: MOB-04 Forgot Password.
-- Final remaining screen after MOB-04: MOB-05 Reset Password.
+- Historical next active mobile screen at that checkpoint: MOB-04 Forgot Password.
+- Historical final remaining screen after MOB-04 at that checkpoint: MOB-05 Reset Password.
 
 ## MOB-14 - Profile
 
@@ -2406,9 +2406,9 @@ The Rentals screens remain `API Pending` until real NestJS / Dio integration is 
 
 Final physical Android runtime verification also remains pending.
 
-## Current Next Screen
+## Previous Next-Screen Checkpoint — Before MOB-04 / MOB-05
 
-MOB-04 Forgot Password is the next active shared/account mobile implementation screen.
+At this preserved historical checkpoint, MOB-04 Forgot Password was the next active shared/account mobile implementation screen.
 
 The Profile / Account sequence through MOB-17 is now implementation-complete:
 
@@ -2446,3 +2446,46 @@ Current implementation totals:
 - Final release APK / physical Android runtime verification: Pending.
 
 Real backend integration remains a separate pending phase.
+
+## Current Mobile Completion Checkpoint
+
+No approved Flutter mobile implementation screen remains.
+
+### MOB-04 Forgot Password
+
+- Design: Approved after behavioral/privacy review.
+- UI: Implemented.
+- Mock Data: Mock Provider.
+- API: Pending.
+- Tested: Yes.
+- Tracker Status: API Pending.
+- Route: `/forgot-password`.
+- Commit: `d023211 feat(auth): implement MOB-04 forgot password`.
+- Full regression checkpoint after MOB-04: 427 / 427 passed.
+
+### MOB-05 Reset Password
+
+- Design: Approved after behavioral/security-claim review.
+- UI: Implemented.
+- Mock Data: Mock Provider.
+- API: Pending.
+- Tested: Yes.
+- Tracker Status: API Pending.
+- Route: `/reset-password`.
+- Commit: `284149d feat(auth): implement MOB-05 reset password`.
+- MOB-04 + MOB-05 targeted recovery suite: 27 / 27 passed.
+- Final complete Flutter regression: 442 / 442 passed.
+
+### Final Totals
+
+- Jam3ete: 13 / 13 (100%).
+- Rentals: 9 / 9 (100%).
+- Shared / Account: 16 / 16 (100%).
+- Mobile: 38 / 38 (100%).
+- Administration: 0 / 7 in the current Flutter mobile implementation phase.
+- Core: 38 / 45 (84.4%).
+- Flutter analysis: No issues found.
+- Real NestJS / Dio integration: Pending.
+- Release APK / physical Android runtime verification: Pending.
+
+Recovery remains training-only until the real Authentication backend is implemented. No real SMS, email, OTP, government-identity recovery, password persistence, or session/token invalidation is claimed by the current Flutter mock flow.
