@@ -27,7 +27,7 @@ import 'package:darra_app/features/notifications/presentation/screens/notificati
 import 'package:darra_app/features/profile/presentation/screens/edit_profile_screen.dart';
 import 'package:darra_app/features/profile/presentation/screens/profile_screen.dart';
 import 'package:darra_app/features/profile/presentation/screens/settings_screen.dart';
-
+import 'package:darra_app/features/auth/presentation/screens/reset_password_screen.dart';
 import 'package:darra_app/features/rentals/presentation/screens/rental_contract_form_screen.dart';
 import 'package:darra_app/features/rentals/presentation/screens/rental_contract_review_screen.dart';
 import 'package:darra_app/features/rentals/presentation/screens/rental_contract_saved_screen.dart';
@@ -81,10 +81,7 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: AppRoutes.resetPassword,
       builder: (BuildContext context, GoRouterState state) {
-        return const FeaturePlaceholderScreen(
-          title: 'Reset Password',
-          message: 'The Reset Password screen is the next implementation step.',
-        );
+        return const ResetPasswordScreen();
       },
     ),
     GoRoute(

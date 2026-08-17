@@ -5,6 +5,13 @@ import '../../domain/models/password_recovery_models.dart';
 typedef ForgotPasswordExecutor =
     Future<ForgotPasswordResult> Function(ForgotPasswordRequest request);
 
+typedef ResetPasswordExecutor =
+    Future<ResetPasswordResult> Function(ResetPasswordRequest request);
+
+final trainingPasswordPolicyProvider = Provider<TrainingPasswordPolicy>((ref) {
+  return const TrainingPasswordPolicy();
+});
+
 final forgotPasswordExecutorProvider = Provider<ForgotPasswordExecutor>((ref) {
   return (ForgotPasswordRequest request) async {
     await Future<void>.delayed(const Duration(milliseconds: 420));
@@ -21,6 +28,32 @@ final forgotPasswordExecutorProvider = Provider<ForgotPasswordExecutor>((ref) {
         isTraining: true,
       ),
     );
+  };
+});
+
+final resetPasswordExecutorProvider = Provider<ResetPasswordExecutor>((ref) {
+  return (ResetPasswordRequest request) async {
+    await Future<void>.delayed(const Duration(milliseconds: 420));
+
+    final TrainingPasswordPolicy policy = ref.read(
+      trainingPasswordPolicyProvider,
+    );
+
+    if (!request.hasValidContext) {
+      throw PasswordRecoveryFailure.expired();
+    }
+
+    if (!request.meetsPolicy(policy)) {
+      throw PasswordRecoveryFailure.weakPassword();
+    }
+
+    if (!request.passwordsMatch()) {
+      throw PasswordRecoveryFailure.mismatch();
+    }
+
+    // Training-only executor. The password is intentionally not persisted,
+    // logged, cached, or exposed here. Real mutation belongs to NestJS.
+    return const ResetPasswordResult();
   };
 });
 
@@ -115,6 +148,107 @@ class ForgotPasswordController
 
   void reset() {
     state = const AsyncData<ForgotPasswordResult?>(null);
+    ref.read(passwordRecoveryContextProvider.notifier).clear();
+  }
+}
+
+final resetPasswordProvider =
+    NotifierProvider<ResetPasswordController, AsyncValue<ResetPasswordResult?>>(
+      ResetPasswordController.new,
+    );
+
+class ResetPasswordController
+    extends Notifier<AsyncValue<ResetPasswordResult?>> {
+  @override
+  AsyncValue<ResetPasswordResult?> build() {
+    return const AsyncData<ResetPasswordResult?>(null);
+  }
+
+  Future<bool> updatePassword({
+    required String newPassword,
+    required String confirmPassword,
+  }) async {
+    if (state.isLoading) {
+      return false;
+    }
+
+    final PasswordRecoveryContext? recoveryContext = ref.read(
+      passwordRecoveryContextProvider,
+    );
+
+    if (recoveryContext == null || !recoveryContext.isConsistent) {
+      final PasswordRecoveryFailure failure = PasswordRecoveryFailure.expired();
+      state = AsyncError<ResetPasswordResult?>(failure, StackTrace.current);
+      ref.read(passwordRecoveryContextProvider.notifier).clear();
+      return false;
+    }
+
+    final TrainingPasswordPolicy policy = ref.read(
+      trainingPasswordPolicyProvider,
+    );
+
+    final ResetPasswordRequest request = ResetPasswordRequest(
+      recoveryContext: recoveryContext,
+      newPassword: newPassword,
+      confirmPassword: confirmPassword,
+    );
+
+    if (!request.meetsPolicy(policy)) {
+      state = AsyncError<ResetPasswordResult?>(
+        PasswordRecoveryFailure.weakPassword(),
+        StackTrace.current,
+      );
+      return false;
+    }
+
+    if (!request.passwordsMatch()) {
+      state = AsyncError<ResetPasswordResult?>(
+        PasswordRecoveryFailure.mismatch(),
+        StackTrace.current,
+      );
+      return false;
+    }
+
+    state = const AsyncLoading<ResetPasswordResult?>();
+
+    try {
+      final ResetPasswordExecutor executor = ref.read(
+        resetPasswordExecutorProvider,
+      );
+
+      final ResetPasswordResult result = await executor(request);
+
+      if (!result.isConsistent) {
+        throw PasswordRecoveryFailure.inconsistentResponse();
+      }
+
+      ref.read(passwordRecoveryContextProvider.notifier).clear();
+      state = AsyncData<ResetPasswordResult?>(result);
+      return true;
+    } on PasswordRecoveryFailure catch (failure, stackTrace) {
+      if (failure.type == PasswordRecoveryFailureType.expired) {
+        ref.read(passwordRecoveryContextProvider.notifier).clear();
+      }
+
+      state = AsyncError<ResetPasswordResult?>(failure, stackTrace);
+      return false;
+    } catch (error, stackTrace) {
+      state = AsyncError<ResetPasswordResult?>(
+        PasswordRecoveryFailure.unknown(),
+        stackTrace,
+      );
+      return false;
+    }
+  }
+
+  void clearFailure() {
+    if (state.hasError) {
+      state = const AsyncData<ResetPasswordResult?>(null);
+    }
+  }
+
+  void clearFlow() {
+    state = const AsyncData<ResetPasswordResult?>(null);
     ref.read(passwordRecoveryContextProvider.notifier).clear();
   }
 }

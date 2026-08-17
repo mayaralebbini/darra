@@ -78,8 +78,98 @@ class ForgotPasswordResult {
   }
 }
 
+class TrainingPasswordPolicy {
+  const TrainingPasswordPolicy({
+    this.minimumLength = 8,
+    this.requireLetter = true,
+    this.requireNumber = true,
+  });
+
+  final int minimumLength;
+  final bool requireLetter;
+  final bool requireNumber;
+
+  PasswordPolicyStatus evaluate(String password) {
+    return PasswordPolicyStatus(
+      minimumLengthMet: password.length >= minimumLength,
+      letterMet: !requireLetter || RegExp(r'[A-Za-z]').hasMatch(password),
+      numberMet: !requireNumber || RegExp(r'[0-9]').hasMatch(password),
+    );
+  }
+
+  bool isValid(String password) => evaluate(password).isValid;
+}
+
+class PasswordPolicyStatus {
+  const PasswordPolicyStatus({
+    required this.minimumLengthMet,
+    required this.letterMet,
+    required this.numberMet,
+  });
+
+  final bool minimumLengthMet;
+  final bool letterMet;
+  final bool numberMet;
+
+  bool get isValid => minimumLengthMet && letterMet && numberMet;
+
+  int get completedRuleCount {
+    int count = 0;
+
+    if (minimumLengthMet) {
+      count++;
+    }
+    if (letterMet) {
+      count++;
+    }
+    if (numberMet) {
+      count++;
+    }
+
+    return count;
+  }
+}
+
+class ResetPasswordRequest {
+  const ResetPasswordRequest({
+    required this.recoveryContext,
+    required this.newPassword,
+    required this.confirmPassword,
+  });
+
+  final PasswordRecoveryContext recoveryContext;
+  final String newPassword;
+  final String confirmPassword;
+
+  bool get hasValidContext => recoveryContext.isConsistent;
+
+  bool passwordsMatch() => newPassword == confirmPassword;
+
+  bool meetsPolicy(TrainingPasswordPolicy policy) {
+    return policy.isValid(newPassword);
+  }
+
+  bool isValid(TrainingPasswordPolicy policy) {
+    return hasValidContext && meetsPolicy(policy) && passwordsMatch();
+  }
+}
+
+class ResetPasswordResult {
+  const ResetPasswordResult({this.message = successMessage});
+
+  static const String successMessage =
+      'Your password has been updated. Sign in with your new password.';
+
+  final String message;
+
+  bool get isConsistent => message.trim() == successMessage;
+}
+
 enum PasswordRecoveryFailureType {
   validation,
+  weakPassword,
+  mismatch,
+  expired,
   network,
   unavailable,
   inconsistentResponse,
@@ -102,6 +192,30 @@ class PasswordRecoveryFailure implements Exception {
     return const PasswordRecoveryFailure._(
       type: PasswordRecoveryFailureType.validation,
       message: 'Enter a valid email address or mobile number.',
+      canRetry: false,
+    );
+  }
+
+  factory PasswordRecoveryFailure.weakPassword() {
+    return const PasswordRecoveryFailure._(
+      type: PasswordRecoveryFailureType.weakPassword,
+      message: 'Enter a password that meets all password requirements.',
+      canRetry: false,
+    );
+  }
+
+  factory PasswordRecoveryFailure.mismatch() {
+    return const PasswordRecoveryFailure._(
+      type: PasswordRecoveryFailureType.mismatch,
+      message: 'The passwords do not match.',
+      canRetry: false,
+    );
+  }
+
+  factory PasswordRecoveryFailure.expired() {
+    return const PasswordRecoveryFailure._(
+      type: PasswordRecoveryFailureType.expired,
+      message: 'This recovery step is no longer valid. Start again.',
       canRetry: false,
     );
   }
@@ -135,7 +249,7 @@ class PasswordRecoveryFailure implements Exception {
   factory PasswordRecoveryFailure.server() {
     return const PasswordRecoveryFailure._(
       type: PasswordRecoveryFailureType.server,
-      message: 'We could not start password recovery. Please try again.',
+      message: 'We could not update your password. Please try again.',
       canRetry: true,
     );
   }
@@ -143,7 +257,7 @@ class PasswordRecoveryFailure implements Exception {
   factory PasswordRecoveryFailure.unknown() {
     return const PasswordRecoveryFailure._(
       type: PasswordRecoveryFailureType.unknown,
-      message: 'We could not start password recovery. Please try again.',
+      message: 'We could not update your password. Please try again.',
       canRetry: true,
     );
   }
