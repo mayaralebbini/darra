@@ -1,7 +1,7 @@
 # DARRA API Contracts
 
-- Last Updated: 2026-08-17 10:43 +03:00
-- Status: Draft Contracts Approved for Current Mobile Scope
+- Last Updated: 2026-08-17 15:38 +03:00
+- Status: Draft Contracts Updated Through MOB-17; Unverified Transport Details Remain Explicitly Pending
 - Backend: NestJS REST API
 - Consumers:
   - Flutter Mobile Application
@@ -151,7 +151,7 @@ Planned endpoints:
 
 ## 6.2 Users and Profile
 
-Status: MOB-14 Profile read contract approved and implemented in Flutter using a temporary mock/provider boundary. MOB-15 profile-update mutation remains pending product/design review and implementation. Real NestJS / Dio integration is pending.
+Status: MOB-14 Profile read contract is approved. MOB-15 Edit Profile is implemented and verified, but its exact transport-level mutation contract remains pending source-level/backend binding and must not be inferred here. MOB-17 Settings backend-ready endpoint boundaries are approved. Flutter implementations use temporary mock/provider boundaries. Real NestJS / Dio integration remains pending.
 
 ### MOB-14 Read Authenticated User Profile
 
@@ -251,27 +251,145 @@ Secure access-token / refresh-token invalidation, secure-storage cleanup, sessio
 
 MOB-14 must not claim that secure logout has occurred before that Auth/session layer exists.
 
-### MOB-15 Profile Update
+### MOB-15 Edit Profile
 
-MOB-15 route is registered as:
+MOB-15 route:
 
 ```text
 /profile/edit
 ```
 
-The final profile-update API method, editable fields, validation rules, optimistic-concurrency policy, and server error codes are intentionally not approved yet.
+Implementation status:
 
-They must be finalized during the MOB-15 product/design review instead of being inferred from MOB-14.
+- Flutter UI is implemented and verified.
+- A dedicated edit-profile state / mutation abstraction exists.
+- Duplicate in-flight save protection is implemented.
+- Validation, retryable update failure, authentication-required handling, permission restrictions, inconsistent-response protection, and safe return to MOB-14 are implemented.
+- Real NestJS / Dio integration remains pending.
+- Source-control checkpoint: `e988525 feat(profile): implement MOB-15 edit profile`.
+
+#### Transport Contract Approval State
+
+The exact transport-level MOB-15 mutation contract is **not finalized in the verified documentation available at this checkpoint**.
+
+This document therefore does not invent or freeze:
+
+- The HTTP method.
+- The REST path.
+- The final request DTO field names.
+- Field-specific length or regex rules.
+- Optimistic-concurrency fields.
+- Stable backend error-code names.
+- The exact successful response payload shape.
+
+Those details must be synchronized from the committed MOB-15 Flutter implementation and the NestJS DTO/service design when backend binding begins.
+
+#### Approved Backend Responsibilities
+
+Regardless of the final transport shape, the backend remains authoritative for:
+
+- Authenticated-user identity.
+- Object-level authorization.
+- Which Profile fields are editable.
+- Field normalization and validation.
+- Username or other uniqueness rules where applicable.
+- Persistence.
+- Final returned Profile state.
+- Conflict handling.
+- Audit behavior when implemented.
+
+Flutter must not submit a target user ID to edit another user's Profile.
+
+Flutter-side disabled controls or duplicate-save prevention are not a substitute for backend authorization or validation.
+
+#### Approved Scope Exclusions
+
+MOB-15 must not introduce unsupported:
+
+- Profile-photo upload.
+- Favorites.
+- Support Center.
+- Social-profile fields.
+- Government identity fields.
+- Real card or banking data.
+- Unrelated Wallet, Jam3ete, Rentals, role, permission, or account-status mutations.
+
+The exact transport contract must be finalized from source-level evidence before NestJS implementation; it must not be guessed from MOB-14 or from this documentation layer.
+
+---
 
 ### MOB-17 Settings
 
-MOB-17 route is registered as:
+MOB-17 route:
 
 ```text
 /profile/settings
 ```
 
-Settings-specific APIs remain pending MOB-17 review.
+The approved first-version Settings surface contains only:
+
+- In-app Notifications preference.
+- Language display fixed to English.
+- Terms and Conditions navigation to MOB-06 in read-only Settings context.
+- Logout UI that delegates secure session cleanup to the centralized future Authentication/session layer.
+
+MOB-17 does not add a Change Password row, Email Alerts, a separate Push Notifications setting, an Arabic toggle, multi-language switching, 2FA, or an independent legal-content backend.
+
+#### Approved Backend-Ready Boundaries
+
+```http
+GET /api/users/me/settings
+PATCH /api/users/me/settings
+```
+
+The backend identifies the account from the authenticated session. Flutter must not submit a target user ID.
+
+#### Read Rules
+
+The GET boundary must provide the authoritative Settings state required by the implemented screen, including:
+
+- The current in-app notification preference.
+- Whether the authenticated user may update that preference.
+- The first-version English-only language state required by the UI.
+
+Authentication or authorization failure must not expose protected Settings data.
+
+Terms and Conditions content is not duplicated into this endpoint; MOB-17 reuses MOB-06.
+
+#### Update Rules
+
+The PATCH boundary changes **only the approved In-app Notifications preference**.
+
+It must not be used to mutate:
+
+- Language.
+- Email Alerts.
+- Push-notification channel categories.
+- SMS preferences.
+- Password or authentication settings.
+- Legal-content state.
+
+The backend must recheck update permission at mutation time and return authoritative persisted Settings state after success.
+
+Flutter may present an optimistic toggle, but a failed update restores the prior authoritative value.
+
+Flutter blocks duplicate in-flight updates locally; backend validation remains mandatory.
+
+No Settings-specific `Idempotency-Key` requirement is approved.
+
+#### Transport-Schema Note
+
+The exact DTO property names, complete success JSON envelope, and stable HTTP/error-code table must be kept synchronized with the implemented `settings_models.dart` / `settings_provider.dart` boundary and the future NestJS DTO/service implementation.
+
+They are intentionally not expanded here beyond the approved endpoint and behavior boundary unless confirmed from source-level implementation evidence.
+
+### MOB-17 Logout Boundary
+
+MOB-17 reuses the same confirmation behavior as MOB-14 and returns to `/login` in the current training Flutter build.
+
+This UI navigation is not the final secure logout contract.
+
+Access-token / refresh-token invalidation, refresh-token rotation/revocation, secure-storage cleanup, and centralized session state remain governed by the future Authentication implementation under section 6.1. They must not be implemented as ad-hoc Settings widget behavior.
 
 ## 6.3 Associations
 
@@ -4864,7 +4982,7 @@ Current Flutter Rentals behavior may use Riverpod mock providers and service/exe
 
 ## 6.5 Wallet, Transactions, and Payments
 
-Status: Draft contracts approved for MOB-08 Unified Wallet, MOB-09 All Transactions, MOB-10 Transaction Details, and MOB-11 Payment Details. Flutter implementation is complete through MOB-11 using temporary mock/provider boundaries. Real NestJS / Dio integration remains pending.
+Status: Draft contracts approved for MOB-08 Unified Wallet, MOB-09 All Transactions, MOB-10 Transaction Details, MOB-11 Payment Details, and MOB-16 Manage Mock Payment Card. Flutter implementation is complete through MOB-16 using temporary mock/provider boundaries. Real NestJS / Dio integration remains pending.
 
 The Unified Wallet is a read-only simulated ledger shared by Jam3ete and Rentals.
 
@@ -4896,7 +5014,9 @@ All balances, payments, deductions, additions, and transaction records in the cu
 - No real banking integration exists.
 - No real card credentials are stored.
 - MOB-08 through MOB-11 are read-only and do not create or mutate financial records.
-- Detailed training-only mock-card behavior remains pending until MOB-16 is reviewed.
+- MOB-16 mutates only the authenticated user's synthetic mock-card profile; it must not mutate the Wallet ledger, balances, payments, or historical transaction records.
+- MOB-16 supports zero or one active synthetic mock card and supports Create, View, and Remove only in the approved first version.
+- No existing-card edit / replace endpoint is approved.
 - Flutter uses explicit user-triggered retry for retryable Wallet reads; automatic Riverpod retry is disabled for the current Wallet providers where implemented.
 
 ### Supported Wallet Transaction Types
@@ -4998,7 +5118,7 @@ Returns the authoritative simulated summary required by MOB-08 Unified Wallet.
 | `currentMonth.rentalPaid` | Number | Yes | Simulated rental debits during the represented month. |
 | `currentMonth.jam3etePayouts` | Number | Yes | Simulated Jam3ete payouts during the represented month. |
 | `currentMonth.jam3eteContributions` | Number | Yes | Simulated Jam3ete contributions during the represented month. |
-| `permissions.canManageMockCard` | Boolean | Yes | Whether navigation to the future MOB-16 mock-card surface may be exposed. |
+| `permissions.canManageMockCard` | Boolean | Yes | Whether navigation to the approved MOB-16 mock-card surface may be exposed. |
 
 #### Summary Consistency Rules
 
@@ -5741,6 +5861,86 @@ No real money was processed. This payment record is for training only.
 
 ---
 
+### MOB-16 Manage Mock Payment Card
+
+MOB-16 route:
+
+```text
+/wallet/card
+```
+
+MOB-16 is a synthetic training-card profile, not a real payment-card vault or payment gateway.
+
+Approved current-user boundaries:
+
+```http
+GET /api/users/me/mock-payment-card
+POST /api/users/me/mock-payment-card
+DELETE /api/users/me/mock-payment-card
+```
+
+The backend identifies the user from the authenticated session. Flutter must not submit a target user ID.
+
+#### Approved Core Rules
+
+- One authenticated training account may have zero or one active mock payment-card profile.
+- The approved first version supports Create, View, and Remove.
+- Editing or replacing an existing mock card is not approved.
+- Cardholder identity remains tied to the authenticated Profile context.
+- The backend/system generates the synthetic mock-card profile.
+- Flutter does not submit or store a real PAN, CVV/CVC, PIN, IBAN, bank credentials, payment-gateway credentials, or processor secrets.
+- Creating or removing the mock card must not change Unified Wallet balance, totals, payments, or transaction ledger entries.
+- Removing the mock card must not erase historical payments, transactions, Jam3ete records, Rental records, or audit history.
+- Backend state is authoritative for whether a card already exists and whether a remove request is still valid.
+- Authentication or authorization failure must not expose protected mock-card data.
+- All mock-card data is synthetic training data only.
+
+#### Read Current Mock Card
+
+```http
+GET /api/users/me/mock-payment-card
+```
+
+A user with no active mock card is a valid account state. The backend must return an authoritative empty/current-card state rather than treating the authenticated user as missing.
+
+#### Create Mock Card
+
+```http
+POST /api/users/me/mock-payment-card
+```
+
+Create must atomically recheck that no active mock card already exists.
+
+A stale client empty state must not permit a second active card.
+
+No client-supplied real card credentials are accepted.
+
+#### Remove Mock Card
+
+```http
+DELETE /api/users/me/mock-payment-card
+```
+
+Removal targets the authenticated user's current singleton mock-card profile.
+
+Removal is a current-profile mutation only. Historical simulated financial/business records remain unchanged.
+
+#### Conflict Recovery
+
+- An already-existing-card conflict requires authoritative reload instead of client guessing.
+- A stale/already-removed conflict requires authoritative reload instead of blind repeated Delete.
+- Conflict recovery does not create a Wallet ledger transaction.
+
+#### Transport-Schema Note
+
+The latest verified implementation confirms the endpoint family and product rules above, but the available evidence does not establish a final exact mock-card DTO field list, response JSON schema, validation table, or stable backend error-code names.
+
+Those transport details must be synchronized from the committed MOB-16 Flutter model/provider implementation and the future NestJS DTO/service implementation before they are frozen in this contract.
+
+No `PATCH` or `PUT` mock-card endpoint is approved for the first version.
+
+---
+
 ### Wallet / Rentals Shared Payment Identity
 
 RNT-07, MOB-08, MOB-09, MOB-10, and MOB-11 preserve one consistent shared identity model:
@@ -5766,11 +5966,11 @@ A transaction record does not require a payment record.
 
 When both sides reference each other, the backend must preserve consistent relationship identity.
 
-No MOB-16 Mock Payment Card backend contract is defined at the MOB-11 checkpoint.
+At the historical MOB-11 checkpoint, MOB-16 had not yet been defined. The current approved MOB-16 GET / POST / DELETE endpoint family and product rules above supersede that earlier pending note; exact DTO/response/error-code details remain pending source-level backend binding.
 
 ---
 
-### MOB-08 / MOB-09 / MOB-10 / MOB-11 Flutter Alignment
+### MOB-08 / MOB-09 / MOB-10 / MOB-11 / MOB-16 Flutter Alignment
 
 Current Flutter implementation uses:
 
@@ -5778,14 +5978,17 @@ Current Flutter implementation uses:
 - `wallet_transactions_models.dart` for MOB-09 filters, source options, query, and cursor-page contracts.
 - `wallet_transaction_details_models.dart` for MOB-10 detail and detail-specific failure contracts.
 - `wallet_payment_details_models.dart` for MOB-11 payment source, coverage, status timeline, detail projection, and failure contracts.
+- `mock_payment_card_models.dart` for MOB-16 synthetic-card state, safe display fields, and typed failures.
 - `wallet_provider.dart` for MOB-08 replaceable read boundaries.
 - `wallet_transactions_provider.dart` for MOB-09 filter-option and paged-list read boundaries.
 - `wallet_transaction_details_provider.dart` for MOB-10 read-by-ID boundary.
 - `wallet_payment_details_provider.dart` for MOB-11 read-by-ID boundary.
+- `mock_payment_card_provider.dart` for MOB-16 replaceable read/create/remove boundaries and authoritative conflict recovery.
 - `unified_wallet_screen.dart` for MOB-08.
 - `wallet_transactions_screen.dart` for MOB-09.
 - `wallet_transaction_details_screen.dart` for MOB-10.
 - `wallet_payment_details_screen.dart` for MOB-11.
+- `mock_payment_card_screen.dart` for MOB-16.
 - Shared `DarraAppShell` navigation without duplicate Wallet / Payment application shells.
 
 The current temporary mock implementation models:
@@ -5802,6 +6005,10 @@ The current temporary mock implementation models:
 - MOB-11 Rental-period and Jam3ete cycle/share coverage validation.
 - MOB-11 optional related transaction and source navigation.
 - MOB-11 payment lifecycle timeline fixture data.
+- MOB-16 zero-or-one active synthetic card state.
+- MOB-16 safe `last4`, expiry, synthetic identity, and active-status validation.
+- MOB-16 authoritative reload after already-exists or already-removed conflicts.
+- MOB-16 Profile-sourced cardholder display identity without a duplicated cardholder-name field.
 - Protected authorization failures.
 - Retryable infrastructure failures.
 - Historical source display even when source navigation is no longer available.
@@ -6375,11 +6582,11 @@ Status: Not defined yet.
 | MOB-09 All Transactions | GET | `/api/transactions` with approved filters, `limit=20`, and optional cursor | Draft Approved |
 | MOB-10 Transaction Details | GET | `/api/transactions/:transactionId` | Draft Approved |
 | MOB-11 Payment Details | GET | `/api/payments/:paymentId` | Draft Approved |
-| MOB-16 Manage Mock Payment Card | TBD | Pending MOB-16 implementation | Not Defined Yet |
+| MOB-16 Read Mock Payment Card | GET | `/api/users/me/mock-payment-card` | Draft Approved |
+| MOB-16 Create Mock Payment Card | POST | `/api/users/me/mock-payment-card` | Draft Approved |
+| MOB-16 Remove Mock Payment Card | DELETE | `/api/users/me/mock-payment-card` | Draft Approved |
 
-MOB-08 through MOB-11 read contracts are approved at this checkpoint.
-
-MOB-16 remains the pending shared Wallet / Payments contract.
+MOB-08 through MOB-11 read contracts and the MOB-16 synthetic mock-card profile contract are approved at the current checkpoint.
 
 ---
 
@@ -6395,6 +6602,23 @@ MOB-16 remains the pending shared Wallet / Payments contract.
 MOB-12 uses typed notification targets and a backend-authoritative global unread count.
 
 The backend does not return raw Flutter routes.
+
+---
+
+### 7.5 Users, Profile, and Settings
+
+| Screen / Feature | Method | Endpoint | Contract |
+|---|---|---|---|
+| MOB-14 Profile | GET | `/api/users/me/profile` | Draft Approved |
+| MOB-15 Edit Profile | TBD | Transport binding pending source-level synchronization | Implementation Complete / Transport Pending |
+| MOB-17 Settings | GET | `/api/users/me/settings` | Draft Approved |
+| MOB-17 Update In-app Notifications | PATCH | `/api/users/me/settings` | Draft Approved |
+
+MOB-15 is implemented and verified in Flutter, but this document does not invent its exact method/path/DTO/error-code contract before source-level backend binding.
+
+MOB-17 mutates only the In-app Notifications preference in the approved first version.
+
+Secure Logout remains part of the future Authentication/session contract and is not a Settings-specific token endpoint.
 
 ## 8. Current Backend Implementation Status
 
@@ -6416,6 +6640,21 @@ Current Flutter Jam3ete behavior uses:
 
 The Rentals API boundary for RNT-01 through RNT-09 is draft-approved in this document.
 
+Current Flutter Users / Profile / Settings implementation status:
+
+- MOB-14 Profile is implemented through a replaceable authenticated-user read boundary. Approved endpoint: `GET /api/users/me/profile`.
+- MOB-15 Edit Profile is implemented, verified, and committed as `e988525 feat(profile): implement MOB-15 edit profile`.
+- MOB-15 exact transport method/path/DTO/error-code contract remains pending source-level synchronization; it must not be inferred from MOB-14 or invented in documentation.
+- MOB-15 final success-response payload shape remains part of the pending transport-level binding and must be confirmed from committed source plus the future NestJS DTO/service design.
+- MOB-15 Flutter blocks duplicate in-flight saves and uses a dedicated validated mutation boundary; exact editable-field and transport rules must be synchronized from the committed implementation before NestJS binding.
+- MOB-16 Manage Mock Payment Card is implemented, verified, and committed as `d18f396 feat(wallet): implement MOB-16 mock payment card`.
+- MOB-17 Settings is implemented and fully verified locally; its implementation/tests/documentation are synchronized in the current focused source-control checkpoint.
+- MOB-17 uses the approved `GET /api/users/me/settings` and `PATCH /api/users/me/settings` boundaries.
+- MOB-17 first-version Settings state is English-only and contains only the In-app Notifications preference as a mutable setting.
+- MOB-17 Terms navigation reuses MOB-06 in read-only Settings context.
+- Profile and Settings share reusable logout confirmation UI, while real access/refresh-token cleanup remains pending the centralized Auth/session layer.
+- Real NestJS / Dio integration remains pending for MOB-14 through MOB-17.
+
 Current Flutter Wallet implementation status:
 
 - MOB-08 Unified Wallet: Implemented using dedicated Wallet domain models, a replaceable `walletLoaderProvider`, a read-only `unifiedWalletProvider`, explicit response validation, protected failure handling, pull-to-refresh, manual Retry, shared-shell integration, and automated tests; real NestJS / Dio integration is pending.
@@ -6432,7 +6671,9 @@ Current Flutter Wallet implementation status:
 - The temporary MOB-11 mock may synthesize deterministic timeline fixture timestamps for training UI/tests only; production payment timeline state remains backend-authoritative.
 - Riverpod automatic retry is disabled for the current Wallet transaction/payment detail providers so retry remains explicit and user-triggered.
 - MOB-08 through MOB-11 do not implement real money transfer, Bank Top-up, Add Money, Security Deposit, real banking integration, real payment-card storage, financial-proof PDF receipt generation, payment mutation, or transaction-location behavior.
-- MOB-16 Manage Mock Payment Card remains pending implementation. Its detailed response/mutation contract must be approved when MOB-16 is implemented.
+- MOB-16 Manage Mock Payment Card: Implemented using dedicated synthetic-card domain models, a replaceable loader/create/remove boundary, zero-or-one current-card state, protected-data handling, authoritative conflict reload, Profile-sourced cardholder identity, explicit create/remove confirmation behavior, and automated tests; real NestJS / Dio integration is pending.
+- MOB-16 uses the approved `GET /api/users/me/mock-payment-card`, `POST /api/users/me/mock-payment-card`, and `DELETE /api/users/me/mock-payment-card` boundaries.
+- MOB-16 does not accept or store PAN, CVV/CVC, PIN, IBAN, bank credentials, or real processor data, and its mutations do not change the Wallet ledger or historical payments/transactions.
 
 Current Flutter Notifications implementation status:
 
@@ -6682,6 +6923,39 @@ Historical verified Flutter checkpoint for RNT-09:
 - Physical Android release-APK runtime verification: Pending.
 - Real NestJS / Dio integration: Pending.
 - No remaining screen exists in the approved 9-screen Rentals mobile scope.
+
+Latest verified Flutter checkpoint for MOB-15 / MOB-16 / MOB-17:
+
+- MOB-15 Edit Profile is implemented, verified, and committed as `e988525 feat(profile): implement MOB-15 edit profile`.
+- MOB-16 Manage Mock Payment Card is implemented, verified, and committed as `d18f396 feat(wallet): implement MOB-16 mock payment card`.
+- MOB-17 Settings is implemented and fully verified locally; its implementation, tests, and documentation are synchronized in the current focused source-control checkpoint.
+- MOB-15 route `/profile/edit` opens the real Edit Profile screen.
+- MOB-16 route `/wallet/card` opens the real Manage Mock Payment Card screen.
+- MOB-17 route `/profile/settings` opens the real Settings screen.
+- MOB-15 transport-level mutation method/path/DTO remains pending source-level synchronization and is intentionally not invented here.
+- MOB-16 approved backend-ready boundaries: `GET /api/users/me/mock-payment-card`, `POST /api/users/me/mock-payment-card`, and `DELETE /api/users/me/mock-payment-card`.
+- MOB-17 approved backend-ready boundaries: `GET /api/users/me/settings` and `PATCH /api/users/me/settings`.
+- MOB-15 exact editable-field transport DTO remains pending source-level synchronization; unsupported profile-photo, credential, banking/card, and unrelated account mutations remain outside the approved screen scope.
+- MOB-16 supports Create, View, and Remove for a system-generated synthetic card only; no existing-card edit/replace and no real payment-card credentials are approved.
+- MOB-17 exposes In-app Notifications, English language display, Terms and Conditions, and Logout; no Change Password duplication, Email Alerts, Push Notifications setting, or Arabic toggle is approved.
+- Secure logout/token cleanup remains pending the centralized Auth/session implementation.
+- Jam3ete implementation: 13 / 13 (100%).
+- Rentals implementation: 9 / 9 (100%).
+- Shared / Account implementation: 14 / 16 (87.5%).
+- Approved Mobile implementation: 36 / 38 (94.7%).
+- Approved total Core implementation: 36 / 45 (80.0%).
+- MOB-15 focused tests: 19 / 19 passed.
+- MOB-16 focused tests: 33 / 33 passed.
+- MOB-17 targeted provider + screen + Profile-router tests: 18 / 18 passed.
+- Complete Flutter regression suite: 415 / 415 passed.
+- Flutter static analysis: No issues found (`4.9s`).
+- `git diff --cached --check`: No whitespace errors.
+- Real NestJS / Dio integration: Pending.
+- Release APK / physical Android runtime verification: Pending.
+- Only MOB-04 Forgot Password and MOB-05 Reset Password remain in the approved mobile implementation scope.
+- MOB-17 implementation and documentation are maintained as one focused source-control checkpoint.
+
+Historical checkpoint preserved below without rewriting its point-in-time counts or next-screen statements.
 
 Latest verified Flutter checkpoint for MOB-14:
 

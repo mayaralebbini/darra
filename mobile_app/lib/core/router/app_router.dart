@@ -26,6 +26,7 @@ import 'package:darra_app/features/notifications/presentation/screens/notificati
 
 import 'package:darra_app/features/profile/presentation/screens/edit_profile_screen.dart';
 import 'package:darra_app/features/profile/presentation/screens/profile_screen.dart';
+import 'package:darra_app/features/profile/presentation/screens/settings_screen.dart';
 
 import 'package:darra_app/features/rentals/presentation/screens/rental_contract_form_screen.dart';
 import 'package:darra_app/features/rentals/presentation/screens/rental_contract_review_screen.dart';
@@ -502,11 +503,7 @@ final GoRouter appRouter = GoRouter(
                 GoRoute(
                   path: 'settings',
                   builder: (BuildContext context, GoRouterState state) {
-                    return const _ShellPlaceholderScreen(
-                      icon: Icons.settings_outlined,
-                      title: 'Settings',
-                      message: 'The Settings screen is pending implementation.',
-                    );
+                    return const SettingsScreen();
                   },
                 ),
               ],

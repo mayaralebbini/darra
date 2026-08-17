@@ -3,9 +3,12 @@ import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/home/domain/models/home_summary.dart';
 import 'package:darra_app/features/home/presentation/providers/home_summary_provider.dart';
 import 'package:darra_app/features/profile/domain/models/profile_models.dart';
+import 'package:darra_app/features/profile/domain/models/settings_models.dart';
 import 'package:darra_app/features/profile/presentation/providers/profile_provider.dart';
+import 'package:darra_app/features/profile/presentation/providers/settings_provider.dart';
 import 'package:darra_app/features/profile/presentation/screens/edit_profile_screen.dart';
 import 'package:darra_app/features/profile/presentation/screens/profile_screen.dart';
+import 'package:darra_app/features/profile/presentation/screens/settings_screen.dart';
 import 'package:darra_app/shared/navigation/darra_app_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -44,6 +47,15 @@ void main() {
               ),
             );
           }),
+          settingsLoaderProvider.overrideWithValue(
+            () async => const DarraUserSettings(
+              languageCode: 'en',
+              inAppNotificationsEnabled: true,
+              permissions: DarraSettingsPermissions(
+                canUpdateNotificationPreference: true,
+              ),
+            ),
+          ),
         ],
         child: MaterialApp.router(routerConfig: appRouter),
       ),
@@ -71,11 +83,14 @@ void main() {
     appRouter.go(AppRoutes.profileSettings);
     await tester.pumpAndSettle();
 
+    expect(find.byType(SettingsScreen), findsOneWidget);
     expect(find.text('Settings'), findsWidgets);
+    expect(find.text('In-app Notifications'), findsOneWidget);
     expect(
       find.text('The Settings screen is pending implementation.'),
-      findsOneWidget,
+      findsNothing,
     );
+    expect(find.text('Page Not Found'), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
