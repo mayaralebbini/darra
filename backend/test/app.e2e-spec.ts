@@ -7,13 +7,25 @@ import { AppModule } from '../src/app.module';
 import { configureApplication } from '../src/bootstrap/app.bootstrap';
 import { API_PREFIX, APP_NAME } from '../src/common/constants/app.constants';
 
-interface HealthResponseBody {
-  status: string;
-  service: string;
-  timestamp: string;
+interface HealthEnvelopeBody {
+  success: boolean;
+  code: string;
+  message: string;
+  data: {
+    status: string;
+    service: string;
+    timestamp: string;
+  };
 }
 
-describe('HealthController (e2e)', () => {
+interface ErrorEnvelopeBody {
+  success: boolean;
+  code: string;
+  message: string;
+  errors: unknown[];
+}
+
+describe('DARRA API foundation (e2e)', () => {
   let app: INestApplication;
 
   beforeAll(async () => {
@@ -23,9 +35,7 @@ describe('HealthController (e2e)', () => {
 
     app = moduleFixture.createNestApplication();
 
-    const configService = app.get(ConfigService);
-
-    configureApplication(app, configService);
+    configureApplication(app, app.get(ConfigService));
 
     await app.init();
   });
@@ -34,18 +44,42 @@ describe('HealthController (e2e)', () => {
     await app.close();
   });
 
-  it('/api/health (GET)', async () => {
+  it('/api/health should return the standard success envelope', async () => {
     const httpServer = app.getHttpServer() as Parameters<typeof request>[0];
 
     const response = await request(httpServer)
       .get(`/${API_PREFIX}/health`)
       .expect(200);
 
-    const body = response.body as HealthResponseBody;
+    const body = response.body as HealthEnvelopeBody;
 
-    expect(body.status).toBe('ok');
-    expect(body.service).toBe(APP_NAME);
-    expect(typeof body.timestamp).toBe('string');
-    expect(Number.isNaN(Date.parse(body.timestamp))).toBe(false);
+    expect(body.success).toBe(true);
+    expect(body.code).toBe('HEALTH_CHECK_OK');
+    expect(body.message).toBe('Service is healthy.');
+
+    expect(body.data.status).toBe('ok');
+    expect(body.data.service).toBe(APP_NAME);
+    expect(Number.isNaN(Date.parse(body.data.timestamp))).toBe(false);
+  });
+
+  it('should return the standard error envelope for unknown routes', async () => {
+    const httpServer = app.getHttpServer() as Parameters<typeof request>[0];
+
+    const response = await request(httpServer)
+      .get(`/${API_PREFIX}/route-that-does-not-exist`)
+      .expect(404);
+
+    const body = response.body as ErrorEnvelopeBody;
+
+    expect(body.success).toBe(false);
+    expect(body.code).toBe('NOT_FOUND');
+    expect(typeof body.message).toBe('string');
+    expect(body.errors).toEqual([]);
+  });
+
+  it('/api/docs should expose Swagger UI', async () => {
+    const httpServer = app.getHttpServer() as Parameters<typeof request>[0];
+
+    await request(httpServer).get(`/${API_PREFIX}/docs`).expect(200);
   });
 });

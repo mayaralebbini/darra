@@ -1,11 +1,16 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { Reflector } from '@nestjs/core';
 import helmet from 'helmet';
 
 import {
   API_PREFIX,
   DEFAULT_CORS_ORIGINS,
 } from '../common/constants/app.constants';
+import { GlobalExceptionFilter } from '../common/filters/global-exception.filter';
+import { ApiResponseInterceptor } from '../common/interceptors/api-response.interceptor';
+import { createValidationException } from '../common/utils/validation-error.util';
+import { configureSwagger } from './swagger.bootstrap';
 
 export function configureApplication(
   app: INestApplication,
@@ -38,8 +43,15 @@ export function configureApplication(
       transformOptions: {
         enableImplicitConversion: false,
       },
+      exceptionFactory: createValidationException,
     }),
   );
+
+  app.useGlobalFilters(new GlobalExceptionFilter());
+
+  app.useGlobalInterceptors(new ApiResponseInterceptor(app.get(Reflector)));
+
+  configureSwagger(app);
 
   app.enableShutdownHooks();
 }
