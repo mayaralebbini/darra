@@ -67,3 +67,6 @@ pnpm-debug.log*
 # Generated reports
 reports/generated/
 test-results/
+
+# Local release artifacts
+releases/
