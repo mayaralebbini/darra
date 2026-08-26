@@ -18,6 +18,17 @@ interface HealthEnvelopeBody {
   };
 }
 
+interface ReadinessEnvelopeBody {
+  success: boolean;
+  code: string;
+  message: string;
+  data: {
+    status: string;
+    database: string;
+    timestamp: string;
+  };
+}
+
 interface ErrorEnvelopeBody {
   success: boolean;
   code: string;
@@ -59,6 +70,26 @@ describe('DARRA API foundation (e2e)', () => {
 
     expect(body.data.status).toBe('ok');
     expect(body.data.service).toBe(APP_NAME);
+
+    expect(Number.isNaN(Date.parse(body.data.timestamp))).toBe(false);
+  });
+
+  it('/api/health/ready should verify database readiness', async () => {
+    const httpServer = app.getHttpServer() as Parameters<typeof request>[0];
+
+    const response = await request(httpServer)
+      .get(`/${API_PREFIX}/health/ready`)
+      .expect(200);
+
+    const body = response.body as ReadinessEnvelopeBody;
+
+    expect(body.success).toBe(true);
+    expect(body.code).toBe('READINESS_CHECK_OK');
+    expect(body.message).toBe('Service is ready.');
+
+    expect(body.data.status).toBe('ready');
+    expect(body.data.database).toBe('up');
+
     expect(Number.isNaN(Date.parse(body.data.timestamp))).toBe(false);
   });
 

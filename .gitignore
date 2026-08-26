@@ -70,3 +70,6 @@ test-results/
 
 # Local release artifacts
 releases/
+
+# Prisma generated client
+backend/src/generated/prisma/
