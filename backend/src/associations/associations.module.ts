@@ -9,6 +9,9 @@ import { AssociationInvitationsService } from './association-invitations.service
 import { AssociationJoinRequestsController } from './association-join-requests.controller';
 import { AssociationJoinRequestsRepository } from './association-join-requests.repository';
 import { AssociationJoinRequestsService } from './association-join-requests.service';
+import { AssociationMembersController } from './association-members.controller';
+import { AssociationMembersRepository } from './association-members.repository';
+import { AssociationMembersService } from './association-members.service';
 import { AssociationsController } from './associations.controller';
 import { AssociationsRepository } from './associations.repository';
 import { AssociationsService } from './associations.service';
@@ -22,6 +25,7 @@ import { ReceivedAssociationInvitationsController } from './received-association
     AssociationJoinRequestsController,
     AssociationInvitationsController,
     ReceivedAssociationInvitationsController,
+    AssociationMembersController,
   ],
 
   providers: [
@@ -36,6 +40,9 @@ import { ReceivedAssociationInvitationsController } from './received-association
 
     AssociationInvitationsRepository,
     AssociationInvitationsService,
+
+    AssociationMembersRepository,
+    AssociationMembersService,
   ],
 
   exports: [
@@ -50,6 +57,9 @@ import { ReceivedAssociationInvitationsController } from './received-association
 
     AssociationInvitationsRepository,
     AssociationInvitationsService,
+
+    AssociationMembersRepository,
+    AssociationMembersService,
   ],
 })
 export class AssociationsModule {}
