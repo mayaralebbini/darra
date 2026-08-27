@@ -8,6 +8,7 @@ const DEFAULT_ACCESS_TOKEN_TTL_SECONDS = 15 * 60;
 const DEFAULT_REFRESH_TOKEN_TTL_SECONDS = 30 * 24 * 60 * 60;
 const DEFAULT_REMEMBER_ME_REFRESH_TOKEN_TTL_SECONDS = 90 * 24 * 60 * 60;
 const DEFAULT_TERMS_VERSION = '1.0';
+const DEFAULT_PASSWORD_RECOVERY_TTL_SECONDS = 900;
 
 function resolveCorsOrigins(value?: string): string[] {
   const origins = (value ?? DEFAULT_CORS_ORIGINS.join(','))
@@ -72,5 +73,12 @@ export default () => ({
 
   terms: {
     currentVersion: process.env.TERMS_VERSION ?? DEFAULT_TERMS_VERSION,
+  },
+
+  passwordRecovery: {
+    ttlSeconds: resolvePositiveInteger(
+      process.env.PASSWORD_RECOVERY_TTL_SECONDS,
+      DEFAULT_PASSWORD_RECOVERY_TTL_SECONDS,
+    ),
   },
 });

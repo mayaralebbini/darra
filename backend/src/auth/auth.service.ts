@@ -10,9 +10,12 @@ import {
 import { ConfigService } from '@nestjs/config';
 
 import { UsersRepository } from '../users/users.repository';
+import { AcceptTermsDto } from './dto/accept-terms.dto';
+import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { LoginDto } from './dto/login.dto';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { RegisterDto } from './dto/register.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 import { PasswordService } from './security/password.service';
 import { TokenService } from './security/token.service';
 
@@ -253,6 +256,98 @@ export class AuthService {
     return {
       loggedOut: true,
     };
+  }
+
+  async acceptTerms(userId: string, dto: AcceptTermsDto) {
+    if (dto.termsVersion !== this.getCurrentTermsVersion()) {
+      throw new BadRequestException({
+        code: 'TERMS_VERSION_MISMATCH',
+        message: 'The current Terms and Conditions must be accepted.',
+        errors: [],
+      });
+    }
+
+    const acceptance = await this.usersRepository.acceptTerms(
+      userId,
+      dto.termsVersion,
+    );
+
+    return {
+      termsVersion: acceptance.termsVersion,
+      acceptedAt: acceptance.acceptedAt,
+      requiresTermsAcceptance: false,
+    };
+  }
+
+  async forgotPassword(dto: ForgotPasswordDto) {
+    const user = await this.usersRepository.findAuthenticationUser(
+      dto.identifier,
+    );
+    const recoveryContext = this.tokenService.generateRecoveryContext();
+    const ttlSeconds =
+      this.configService.get<number>('passwordRecovery.ttlSeconds') ?? 900;
+    const expiresAt = new Date(Date.now() + ttlSeconds * 1000);
+
+    await this.usersRepository.createPasswordRecoveryContext({
+      userId: user?.id ?? null,
+      tokenHash: this.tokenService.hashRecoveryContext(recoveryContext),
+      expiresAt,
+    });
+
+    return {
+      recoveryContext,
+      expiresAt,
+    };
+  }
+
+  async resetPassword(dto: ResetPasswordDto) {
+    if (dto.newPassword !== dto.confirmPassword) {
+      throw new BadRequestException({
+        code: 'PASSWORD_CONFIRMATION_MISMATCH',
+        message: 'The passwords do not match.',
+        errors: [],
+      });
+    }
+
+    const tokenHash = this.tokenService.hashRecoveryContext(
+      dto.recoveryContext,
+    );
+    const context =
+      await this.usersRepository.findPasswordRecoveryContext(tokenHash);
+
+    if (
+      !context ||
+      context.userId === null ||
+      context.consumedAt !== null ||
+      context.expiresAt <= new Date()
+    ) {
+      throw this.invalidRecoveryContextException();
+    }
+
+    const passwordHash = await this.passwordService.hashPassword(
+      dto.newPassword,
+    );
+    const reset = await this.usersRepository.resetPassword(
+      tokenHash,
+      context.userId,
+      passwordHash,
+    );
+
+    if (!reset) {
+      throw this.invalidRecoveryContextException();
+    }
+
+    return {
+      passwordReset: true,
+    };
+  }
+
+  private invalidRecoveryContextException(): BadRequestException {
+    return new BadRequestException({
+      code: 'INVALID_RECOVERY_CONTEXT',
+      message: 'The password recovery context is invalid or expired.',
+      errors: [],
+    });
   }
 
   private getCurrentTermsVersion(): string {

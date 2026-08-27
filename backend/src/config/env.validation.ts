@@ -55,6 +55,12 @@ class EnvironmentVariables {
   JWT_REMEMBER_ME_REFRESH_TTL_SECONDS?: number;
 
   @IsOptional()
+  @Transform(({ value }: { value: unknown }) => Number(value))
+  @IsInt()
+  @Min(60)
+  PASSWORD_RECOVERY_TTL_SECONDS?: number;
+
+  @IsOptional()
   @IsString()
   @MinLength(1)
   TERMS_VERSION?: string;

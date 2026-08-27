@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -131,6 +131,14 @@ export class TokenService {
 
   hashRefreshToken(refreshToken: string): string {
     return createHash('sha256').update(refreshToken).digest('hex');
+  }
+
+  generateRecoveryContext(): string {
+    return randomBytes(32).toString('base64url');
+  }
+
+  hashRecoveryContext(recoveryContext: string): string {
+    return createHash('sha256').update(recoveryContext).digest('hex');
   }
 
   private invalidAccessTokenException(): UnauthorizedException {
