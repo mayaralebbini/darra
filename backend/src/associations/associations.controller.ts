@@ -18,8 +18,10 @@ import type { AuthenticatedUser } from '../auth/interfaces/authenticated-user.in
 import { AccessTokenGuard } from '../auth/security/access-token.guard';
 import { SuccessResponse } from '../common/decorators/success-response.decorator';
 import { AssociationCreationService } from './association-creation.service';
+import { AssociationInvitationsService } from './association-invitations.service';
 import { AssociationJoinRequestsService } from './association-join-requests.service';
 import { AssociationsService } from './associations.service';
+import { CreateAssociationInvitationDto } from './dto/create-association-invitation.dto';
 import { CreateAssociationDto } from './dto/create-association.dto';
 import { CreateJoinRequestDto } from './dto/create-join-request.dto';
 import { ListAssociationsQueryDto } from './dto/list-associations-query.dto';
@@ -34,6 +36,7 @@ export class AssociationsController {
     private readonly associationsService: AssociationsService,
     private readonly creationService: AssociationCreationService,
     private readonly joinRequestsService: AssociationJoinRequestsService,
+    private readonly invitationsService: AssociationInvitationsService,
   ) {}
 
   @Get()
@@ -117,6 +120,53 @@ export class AssociationsController {
       associationId,
       user.id,
     );
+  }
+
+  @Get(':associationId/management/invitations')
+  @ApiOperation({
+    summary: 'Load Jam3ete invitations for owner management',
+  })
+  @SuccessResponse(
+    'ASSOCIATION_INVITATIONS_LOADED',
+    'Invitations loaded successfully.',
+  )
+  getManagementInvitations(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param(
+      'associationId',
+      new ParseUUIDPipe({
+        version: '4',
+      }),
+    )
+    associationId: string,
+  ) {
+    return this.invitationsService.getManagementInvitations(
+      associationId,
+      user.id,
+    );
+  }
+
+  @Post(':associationId/management/invitations')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({
+    summary: 'Send a Jam3ete invitation by username',
+  })
+  @SuccessResponse(
+    'ASSOCIATION_INVITATION_SENT',
+    'Invitation sent successfully.',
+  )
+  sendManagementInvitation(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param(
+      'associationId',
+      new ParseUUIDPipe({
+        version: '4',
+      }),
+    )
+    associationId: string,
+    @Body() dto: CreateAssociationInvitationDto,
+  ) {
+    return this.invitationsService.sendInvitation(associationId, user.id, dto);
   }
 
   @Get(':associationId')
