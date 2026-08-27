@@ -13,6 +13,7 @@ interface TokenUser {
 
 export interface AccessTokenPayload {
   sub: string;
+  sessionId: string;
   role: AuthUserRole;
   type: 'access';
 }
@@ -54,6 +55,7 @@ export class TokenService {
 
     const accessPayload: AccessTokenPayload = {
       sub: user.id,
+      sessionId,
       role: user.role,
       type: 'access',
     };
@@ -84,6 +86,30 @@ export class TokenService {
     };
   }
 
+  async verifyAccessToken(accessToken: string): Promise<AccessTokenPayload> {
+    try {
+      const payload = await this.jwtService.verifyAsync<AccessTokenPayload>(
+        accessToken,
+        {
+          secret: this.getRequiredString('jwt.accessSecret'),
+        },
+      );
+
+      if (
+        payload.type !== 'access' ||
+        !payload.sub ||
+        !payload.sessionId ||
+        (payload.role !== 'USER' && payload.role !== 'ADMIN')
+      ) {
+        throw this.invalidAccessTokenException();
+      }
+
+      return payload;
+    } catch {
+      throw this.invalidAccessTokenException();
+    }
+  }
+
   async verifyRefreshToken(refreshToken: string): Promise<RefreshTokenPayload> {
     try {
       const payload = await this.jwtService.verifyAsync<RefreshTokenPayload>(
@@ -105,6 +131,14 @@ export class TokenService {
 
   hashRefreshToken(refreshToken: string): string {
     return createHash('sha256').update(refreshToken).digest('hex');
+  }
+
+  private invalidAccessTokenException(): UnauthorizedException {
+    return new UnauthorizedException({
+      code: 'INVALID_ACCESS_TOKEN',
+      message: 'The access token is invalid or expired.',
+      errors: [],
+    });
   }
 
   private invalidRefreshTokenException(): UnauthorizedException {
