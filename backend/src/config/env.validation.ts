@@ -6,6 +6,7 @@ import {
   IsString,
   Max,
   Min,
+  MinLength,
   validateSync,
 } from 'class-validator';
 
@@ -24,6 +25,39 @@ class EnvironmentVariables {
   @IsOptional()
   @IsString()
   CORS_ORIGINS?: string;
+
+  @IsOptional()
+  @IsString()
+  @MinLength(32)
+  JWT_ACCESS_SECRET?: string;
+
+  @IsOptional()
+  @IsString()
+  @MinLength(32)
+  JWT_REFRESH_SECRET?: string;
+
+  @IsOptional()
+  @Transform(({ value }) => Number(value))
+  @IsInt()
+  @Min(60)
+  JWT_ACCESS_TTL_SECONDS?: number;
+
+  @IsOptional()
+  @Transform(({ value }) => Number(value))
+  @IsInt()
+  @Min(60)
+  JWT_REFRESH_TTL_SECONDS?: number;
+
+  @IsOptional()
+  @Transform(({ value }) => Number(value))
+  @IsInt()
+  @Min(60)
+  JWT_REMEMBER_ME_REFRESH_TTL_SECONDS?: number;
+
+  @IsOptional()
+  @IsString()
+  @MinLength(1)
+  TERMS_VERSION?: string;
 }
 
 export function validateEnvironment(
