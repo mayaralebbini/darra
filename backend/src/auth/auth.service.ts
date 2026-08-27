@@ -9,11 +9,12 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
+import { UsersRepository } from '../users/users.repository';
 import { LoginDto } from './dto/login.dto';
+import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { RegisterDto } from './dto/register.dto';
 import { PasswordService } from './security/password.service';
 import { TokenService } from './security/token.service';
-import { UsersRepository } from '../users/users.repository';
 
 @Injectable()
 export class AuthService {
@@ -176,6 +177,84 @@ export class AuthService {
     };
   }
 
+  async refresh(dto: RefreshTokenDto) {
+    const payload = await this.tokenService.verifyRefreshToken(
+      dto.refreshToken,
+    );
+
+    const session = await this.usersRepository.findAuthSession(
+      payload.sessionId,
+    );
+
+    if (
+      !session ||
+      session.userId !== payload.sub ||
+      session.revokedAt !== null ||
+      session.expiresAt <= new Date()
+    ) {
+      throw this.invalidRefreshTokenException();
+    }
+
+    const presentedTokenHash = this.tokenService.hashRefreshToken(
+      dto.refreshToken,
+    );
+
+    if (session.refreshTokenHash !== presentedTokenHash) {
+      throw this.invalidRefreshTokenException();
+    }
+
+    const user = await this.usersRepository.findById(payload.sub);
+
+    if (!user || user.status !== 'ACTIVE') {
+      throw this.invalidRefreshTokenException();
+    }
+
+    const tokens = await this.tokenService.issueTokens(
+      {
+        id: user.id,
+        role: user.role,
+      },
+      session.id,
+      session.rememberMe,
+    );
+
+    const rotated = await this.usersRepository.rotateAuthSession(
+      session.id,
+      user.id,
+      presentedTokenHash,
+      this.tokenService.hashRefreshToken(tokens.refreshToken),
+      tokens.refreshTokenExpiresAt,
+    );
+
+    if (!rotated) {
+      throw this.invalidRefreshTokenException();
+    }
+
+    return {
+      tokens,
+    };
+  }
+
+  async logout(dto: RefreshTokenDto) {
+    const payload = await this.tokenService.verifyRefreshToken(
+      dto.refreshToken,
+    );
+
+    const revoked = await this.usersRepository.revokeAuthSession(
+      payload.sessionId,
+      payload.sub,
+      this.tokenService.hashRefreshToken(dto.refreshToken),
+    );
+
+    if (!revoked) {
+      throw this.invalidRefreshTokenException();
+    }
+
+    return {
+      loggedOut: true,
+    };
+  }
+
   private getCurrentTermsVersion(): string {
     return this.configService.get<string>('terms.currentVersion') ?? '1.0';
   }
@@ -184,6 +263,14 @@ export class AuthService {
     return new UnauthorizedException({
       code: 'INVALID_CREDENTIALS',
       message: 'The email/mobile or password is incorrect.',
+      errors: [],
+    });
+  }
+
+  private invalidRefreshTokenException(): UnauthorizedException {
+    return new UnauthorizedException({
+      code: 'INVALID_REFRESH_TOKEN',
+      message: 'The refresh token is invalid or expired.',
       errors: [],
     });
   }

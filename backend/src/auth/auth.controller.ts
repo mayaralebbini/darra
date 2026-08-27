@@ -4,6 +4,7 @@ import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { SuccessResponse } from '../common/decorators/success-response.decorator';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
+import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { RegisterDto } from './dto/register.dto';
 
 @ApiTags('Authentication')
@@ -32,5 +33,28 @@ export class AuthController {
   @SuccessResponse('LOGIN_SUCCESS', 'Welcome back.')
   login(@Body() dto: LoginDto) {
     return this.authService.login(dto);
+  }
+
+  @Post('refresh')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Refresh an authenticated DARRA session',
+  })
+  @SuccessResponse(
+    'TOKEN_REFRESHED',
+    'Authentication tokens refreshed successfully.',
+  )
+  refresh(@Body() dto: RefreshTokenDto) {
+    return this.authService.refresh(dto);
+  }
+
+  @Post('logout')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Sign out from a DARRA session',
+  })
+  @SuccessResponse('LOGOUT_SUCCESS', 'You have been signed out successfully.')
+  logout(@Body() dto: RefreshTokenDto) {
+    return this.authService.logout(dto);
   }
 }

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 
@@ -11,13 +11,13 @@ interface TokenUser {
   role: AuthUserRole;
 }
 
-interface AccessTokenPayload {
+export interface AccessTokenPayload {
   sub: string;
   role: AuthUserRole;
   type: 'access';
 }
 
-interface RefreshTokenPayload {
+export interface RefreshTokenPayload {
   sub: string;
   sessionId: string;
   type: 'refresh';
@@ -84,8 +84,35 @@ export class TokenService {
     };
   }
 
+  async verifyRefreshToken(refreshToken: string): Promise<RefreshTokenPayload> {
+    try {
+      const payload = await this.jwtService.verifyAsync<RefreshTokenPayload>(
+        refreshToken,
+        {
+          secret: this.getRequiredString('jwt.refreshSecret'),
+        },
+      );
+
+      if (payload.type !== 'refresh' || !payload.sub || !payload.sessionId) {
+        throw this.invalidRefreshTokenException();
+      }
+
+      return payload;
+    } catch {
+      throw this.invalidRefreshTokenException();
+    }
+  }
+
   hashRefreshToken(refreshToken: string): string {
     return createHash('sha256').update(refreshToken).digest('hex');
+  }
+
+  private invalidRefreshTokenException(): UnauthorizedException {
+    return new UnauthorizedException({
+      code: 'INVALID_REFRESH_TOKEN',
+      message: 'The refresh token is invalid or expired.',
+      errors: [],
+    });
   }
 
   private getRequiredString(key: string): string {

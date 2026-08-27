@@ -206,7 +206,87 @@ export class UsersRepository {
       },
     });
   }
+  findAuthSession(sessionId: string) {
+    return this.prisma.authSession.findUnique({
+      where: {
+        id: sessionId,
+      },
+      select: {
+        id: true,
+        userId: true,
+        refreshTokenHash: true,
+        rememberMe: true,
+        expiresAt: true,
+        revokedAt: true,
+      },
+    });
+  }
 
+  async rotateAuthSession(
+    sessionId: string,
+    userId: string,
+    currentRefreshTokenHash: string,
+    nextRefreshTokenHash: string,
+    nextExpiresAt: Date,
+  ): Promise<boolean> {
+    const result = await this.prisma.authSession.updateMany({
+      where: {
+        id: sessionId,
+        userId,
+        refreshTokenHash: currentRefreshTokenHash,
+        revokedAt: null,
+        expiresAt: {
+          gt: new Date(),
+        },
+      },
+      data: {
+        refreshTokenHash: nextRefreshTokenHash,
+        expiresAt: nextExpiresAt,
+        lastUsedAt: new Date(),
+      },
+    });
+
+    return result.count === 1;
+  }
+
+  async revokeAuthSession(
+    sessionId: string,
+    userId: string,
+    refreshTokenHash: string,
+  ): Promise<boolean> {
+    const now = new Date();
+
+    const result = await this.prisma.$transaction(async (transaction) => {
+      const updateResult = await transaction.authSession.updateMany({
+        where: {
+          id: sessionId,
+          userId,
+          refreshTokenHash,
+          revokedAt: null,
+        },
+        data: {
+          revokedAt: now,
+          lastUsedAt: now,
+        },
+      });
+
+      if (updateResult.count === 1) {
+        await transaction.auditEvent.create({
+          data: {
+            actorType: 'USER',
+            actorUserId: userId,
+            action: 'USER_LOGGED_OUT',
+            entityType: 'AuthSession',
+            entityId: sessionId,
+          },
+        });
+      }
+
+      return updateResult;
+    });
+
+    return result.count === 1;
+  }
   private normalizeLoginIdentifier(identifier: string): string {
     const trimmed = identifier.trim();
 
