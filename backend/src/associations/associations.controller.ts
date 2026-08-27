@@ -18,8 +18,10 @@ import type { AuthenticatedUser } from '../auth/interfaces/authenticated-user.in
 import { AccessTokenGuard } from '../auth/security/access-token.guard';
 import { SuccessResponse } from '../common/decorators/success-response.decorator';
 import { AssociationCreationService } from './association-creation.service';
+import { AssociationJoinRequestsService } from './association-join-requests.service';
 import { AssociationsService } from './associations.service';
 import { CreateAssociationDto } from './dto/create-association.dto';
+import { CreateJoinRequestDto } from './dto/create-join-request.dto';
 import { ListAssociationsQueryDto } from './dto/list-associations-query.dto';
 import { ValidateJoinCodeDto } from './dto/validate-join-code.dto';
 
@@ -31,6 +33,7 @@ export class AssociationsController {
   constructor(
     private readonly associationsService: AssociationsService,
     private readonly creationService: AssociationCreationService,
+    private readonly joinRequestsService: AssociationJoinRequestsService,
   ) {}
 
   @Get()
@@ -63,6 +66,57 @@ export class AssociationsController {
     @Body() dto: CreateAssociationDto,
   ) {
     return this.creationService.createAssociation(user.id, idempotencyKey, dto);
+  }
+
+  @Post(':associationId/join-requests')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({
+    summary: 'Submit an authenticated Jam3ete join request',
+  })
+  @SuccessResponse(
+    'ASSOCIATION_JOIN_REQUEST_CREATED',
+    'Join request created successfully.',
+  )
+  submitJoinRequest(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param(
+      'associationId',
+      new ParseUUIDPipe({
+        version: '4',
+      }),
+    )
+    associationId: string,
+    @Body() dto: CreateJoinRequestDto,
+  ) {
+    return this.joinRequestsService.submitJoinRequest(
+      associationId,
+      user.id,
+      dto,
+    );
+  }
+
+  @Get(':associationId/management/join-requests')
+  @ApiOperation({
+    summary: 'Load pending Jam3ete join requests for owner review',
+  })
+  @SuccessResponse(
+    'ASSOCIATION_JOIN_REQUESTS_LOADED',
+    'Join requests loaded successfully.',
+  )
+  getManagementJoinRequests(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param(
+      'associationId',
+      new ParseUUIDPipe({
+        version: '4',
+      }),
+    )
+    associationId: string,
+  ) {
+    return this.joinRequestsService.getManagementJoinRequests(
+      associationId,
+      user.id,
+    );
   }
 
   @Get(':associationId')
