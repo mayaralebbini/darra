@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Headers,
   HttpCode,
   HttpStatus,
   Param,
@@ -16,7 +17,9 @@ import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
 import { AccessTokenGuard } from '../auth/security/access-token.guard';
 import { SuccessResponse } from '../common/decorators/success-response.decorator';
+import { AssociationCreationService } from './association-creation.service';
 import { AssociationsService } from './associations.service';
+import { CreateAssociationDto } from './dto/create-association.dto';
 import { ListAssociationsQueryDto } from './dto/list-associations-query.dto';
 import { ValidateJoinCodeDto } from './dto/validate-join-code.dto';
 
@@ -25,7 +28,10 @@ import { ValidateJoinCodeDto } from './dto/validate-join-code.dto';
 @Controller('associations')
 @UseGuards(AccessTokenGuard)
 export class AssociationsController {
-  constructor(private readonly associationsService: AssociationsService) {}
+  constructor(
+    private readonly associationsService: AssociationsService,
+    private readonly creationService: AssociationCreationService,
+  ) {}
 
   @Get()
   @ApiOperation({
@@ -41,6 +47,24 @@ export class AssociationsController {
     return this.associationsService.getPublicAssociations();
   }
 
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({
+    summary: 'Create a Jam3ete after final owner review',
+  })
+  @SuccessResponse(
+    'ASSOCIATION_CREATED',
+    'The Jam3ete was created successfully.',
+  )
+  createAssociation(
+    @CurrentUser() user: AuthenticatedUser,
+    @Headers('idempotency-key')
+    idempotencyKey: string | undefined,
+    @Body() dto: CreateAssociationDto,
+  ) {
+    return this.creationService.createAssociation(user.id, idempotencyKey, dto);
+  }
+
   @Get(':associationId')
   @ApiOperation({
     summary: 'Get authorized Jam3ete details',
@@ -51,7 +75,12 @@ export class AssociationsController {
   )
   getAssociationDetails(
     @CurrentUser() user: AuthenticatedUser,
-    @Param('associationId', new ParseUUIDPipe({ version: '4' }))
+    @Param(
+      'associationId',
+      new ParseUUIDPipe({
+        version: '4',
+      }),
+    )
     associationId: string,
   ) {
     return this.associationsService.getAssociationDetails(
