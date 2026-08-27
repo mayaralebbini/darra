@@ -35,6 +35,13 @@ export interface CreatePasswordRecoveryContextInput {
   expiresAt: Date;
 }
 
+export interface CreateMockPaymentCardInput {
+  userId: string;
+  last4: string;
+  expiryMonth: number;
+  expiryYear: number;
+}
+
 @Injectable()
 export class UsersRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -242,7 +249,10 @@ export class UsersRepository {
       if (input.userId !== null) {
         // Serialize recovery issuance and resets for the same user.
         await transaction.$queryRaw`
-          SELECT id FROM users WHERE id = ${input.userId}::uuid FOR NO KEY UPDATE
+          SELECT id
+          FROM users
+          WHERE id = ${input.userId}::uuid
+          FOR NO KEY UPDATE
         `;
 
         const now = new Date();
@@ -251,9 +261,13 @@ export class UsersRepository {
           where: {
             userId: input.userId,
             consumedAt: null,
-            expiresAt: { gt: now },
+            expiresAt: {
+              gt: now,
+            },
           },
-          data: { consumedAt: now },
+          data: {
+            consumedAt: now,
+          },
         });
       }
 
@@ -283,7 +297,9 @@ export class UsersRepository {
 
   findPasswordRecoveryContext(tokenHash: string) {
     return this.prisma.passwordRecoveryContext.findUnique({
-      where: { tokenHash },
+      where: {
+        tokenHash,
+      },
       select: {
         userId: true,
         consumedAt: true,
@@ -300,18 +316,26 @@ export class UsersRepository {
     return this.prisma.$transaction(async (transaction) => {
       // Use the same lock order as issuance before touching recovery contexts.
       await transaction.$queryRaw`
-        SELECT id FROM users WHERE id = ${userId}::uuid FOR NO KEY UPDATE
+        SELECT id
+        FROM users
+        WHERE id = ${userId}::uuid
+        FOR NO KEY UPDATE
       `;
 
       const now = new Date();
+
       const consumed = await transaction.passwordRecoveryContext.updateMany({
         where: {
           tokenHash,
           userId,
           consumedAt: null,
-          expiresAt: { gt: now },
+          expiresAt: {
+            gt: now,
+          },
         },
-        data: { consumedAt: now },
+        data: {
+          consumedAt: now,
+        },
       });
 
       // Recheck in the write: a lookup before hashing cannot prevent replay.
@@ -320,22 +344,36 @@ export class UsersRepository {
       }
 
       await transaction.user.update({
-        where: { id: userId },
-        data: { passwordHash },
+        where: {
+          id: userId,
+        },
+        data: {
+          passwordHash,
+        },
       });
 
       await transaction.authSession.updateMany({
-        where: { userId, revokedAt: null },
-        data: { revokedAt: now, lastUsedAt: now },
+        where: {
+          userId,
+          revokedAt: null,
+        },
+        data: {
+          revokedAt: now,
+          lastUsedAt: now,
+        },
       });
 
       await transaction.passwordRecoveryContext.updateMany({
         where: {
           userId,
           consumedAt: null,
-          expiresAt: { gt: now },
+          expiresAt: {
+            gt: now,
+          },
         },
-        data: { consumedAt: now },
+        data: {
+          consumedAt: now,
+        },
       });
 
       await transaction.auditEvent.create({
@@ -349,6 +387,195 @@ export class UsersRepository {
       });
 
       return true;
+    });
+  }
+
+  findUserSettings(userId: string) {
+    return this.prisma.userSettings.findUnique({
+      where: {
+        userId,
+      },
+      select: {
+        userId: true,
+        inAppNotificationsEnabled: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+  }
+
+  async updateInAppNotificationsPreference(
+    userId: string,
+    inAppNotificationsEnabled: boolean,
+  ) {
+    return this.prisma.$transaction(async (transaction) => {
+      const user = await transaction.user.findUnique({
+        where: {
+          id: userId,
+        },
+        select: {
+          status: true,
+        },
+      });
+
+      if (!user) {
+        return {
+          kind: 'UNAVAILABLE' as const,
+        };
+      }
+
+      if (user.status !== 'ACTIVE') {
+        return {
+          kind: 'FORBIDDEN' as const,
+        };
+      }
+
+      const updated = await transaction.userSettings.updateMany({
+        where: {
+          userId,
+        },
+        data: {
+          inAppNotificationsEnabled,
+        },
+      });
+
+      if (updated.count !== 1) {
+        return {
+          kind: 'UNAVAILABLE' as const,
+        };
+      }
+
+      const settings = await transaction.userSettings.findUniqueOrThrow({
+        where: {
+          userId,
+        },
+        select: {
+          userId: true,
+          inAppNotificationsEnabled: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      });
+
+      return {
+        kind: 'UPDATED' as const,
+        settings,
+      };
+    });
+  }
+
+  findMockPaymentCard(userId: string) {
+    return this.prisma.mockPaymentCard.findUnique({
+      where: {
+        userId,
+      },
+      select: {
+        id: true,
+        userId: true,
+        status: true,
+        last4: true,
+        expiryMonth: true,
+        expiryYear: true,
+        createdAt: true,
+      },
+    });
+  }
+
+  async createMockPaymentCard(input: CreateMockPaymentCardInput) {
+    return this.prisma.$transaction(async (transaction) => {
+      const lockedUsers = await transaction.$queryRaw<Array<{ id: string }>>`
+        SELECT id
+        FROM users
+        WHERE id = ${input.userId}::uuid
+        FOR NO KEY UPDATE
+      `;
+
+      if (lockedUsers.length !== 1) {
+        return {
+          kind: 'UNAVAILABLE' as const,
+        };
+      }
+
+      const existing = await transaction.mockPaymentCard.findUnique({
+        where: {
+          userId: input.userId,
+        },
+        select: {
+          id: true,
+        },
+      });
+
+      if (existing) {
+        return {
+          kind: 'ALREADY_EXISTS' as const,
+        };
+      }
+
+      const card = await transaction.mockPaymentCard.create({
+        data: {
+          userId: input.userId,
+          last4: input.last4,
+          expiryMonth: input.expiryMonth,
+          expiryYear: input.expiryYear,
+        },
+        select: {
+          id: true,
+          userId: true,
+          status: true,
+          last4: true,
+          expiryMonth: true,
+          expiryYear: true,
+          createdAt: true,
+        },
+      });
+
+      return {
+        kind: 'CREATED' as const,
+        card,
+      };
+    });
+  }
+
+  async removeMockPaymentCard(userId: string) {
+    return this.prisma.$transaction(async (transaction) => {
+      const lockedUsers = await transaction.$queryRaw<Array<{ id: string }>>`
+        SELECT id
+        FROM users
+        WHERE id = ${userId}::uuid
+        FOR NO KEY UPDATE
+      `;
+
+      if (lockedUsers.length !== 1) {
+        return {
+          kind: 'UNAVAILABLE' as const,
+        };
+      }
+
+      const current = await transaction.mockPaymentCard.findUnique({
+        where: {
+          userId,
+        },
+        select: {
+          id: true,
+        },
+      });
+
+      if (!current) {
+        return {
+          kind: 'ALREADY_REMOVED' as const,
+        };
+      }
+
+      await transaction.mockPaymentCard.delete({
+        where: {
+          id: current.id,
+        },
+      });
+
+      return {
+        kind: 'REMOVED' as const,
+        mockCardId: current.id,
+      };
     });
   }
 
@@ -371,6 +598,7 @@ export class UsersRepository {
       },
     });
   }
+
   findAuthSession(sessionId: string) {
     return this.prisma.authSession.findUnique({
       where: {
@@ -452,6 +680,7 @@ export class UsersRepository {
 
     return result.count === 1;
   }
+
   private normalizeLoginIdentifier(identifier: string): string {
     const trimmed = identifier.trim();
 

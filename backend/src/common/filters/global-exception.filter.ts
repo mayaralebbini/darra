@@ -26,6 +26,7 @@ const HTTP_STATUS = {
   UNPROCESSABLE_ENTITY: Number(HttpStatus.UNPROCESSABLE_ENTITY),
   TOO_MANY_REQUESTS: Number(HttpStatus.TOO_MANY_REQUESTS),
   INTERNAL_SERVER_ERROR: Number(HttpStatus.INTERNAL_SERVER_ERROR),
+  SERVICE_UNAVAILABLE: Number(HttpStatus.SERVICE_UNAVAILABLE),
 } as const;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -92,6 +93,20 @@ function normalizeErrorDetails(value: unknown): ApiErrorDetail[] {
   });
 }
 
+function isExplicitApplicationErrorResponse(value: unknown): boolean {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  return (
+    typeof value.code === 'string' &&
+    value.code.length > 0 &&
+    typeof value.message === 'string' &&
+    value.message.length > 0 &&
+    Array.isArray(value.errors)
+  );
+}
+
 @Catch()
 export class GlobalExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(GlobalExceptionFilter.name);
@@ -118,7 +133,6 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     }
 
     const status = exception.getStatus();
-
     const exceptionResponse: unknown = exception.getResponse();
 
     let code = defaultCodeForStatus(status);
@@ -145,7 +159,14 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       }
     }
 
-    if (status >= HTTP_STATUS.INTERNAL_SERVER_ERROR) {
+    const isSafeApplicationServiceUnavailable =
+      status === HTTP_STATUS.SERVICE_UNAVAILABLE &&
+      isExplicitApplicationErrorResponse(exceptionResponse);
+
+    if (
+      status >= HTTP_STATUS.INTERNAL_SERVER_ERROR &&
+      !isSafeApplicationServiceUnavailable
+    ) {
       code = INTERNAL_SERVER_ERROR_CODE;
       message = INTERNAL_SERVER_ERROR_MESSAGE;
       errors = [];
