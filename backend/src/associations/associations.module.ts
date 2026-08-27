@@ -12,6 +12,7 @@ import { AssociationJoinRequestsService } from './association-join-requests.serv
 import { AssociationsController } from './associations.controller';
 import { AssociationsRepository } from './associations.repository';
 import { AssociationsService } from './associations.service';
+import { ReceivedAssociationInvitationsController } from './received-association-invitations.controller';
 
 @Module({
   imports: [AuthTokenModule],
@@ -20,6 +21,7 @@ import { AssociationsService } from './associations.service';
     AssociationsController,
     AssociationJoinRequestsController,
     AssociationInvitationsController,
+    ReceivedAssociationInvitationsController,
   ],
 
   providers: [

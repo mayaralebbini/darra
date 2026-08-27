@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 import {
   AssociationInvitationsRepository,
   type ManagementInvitationsRecord,
+  type ReceivedAssociationInvitationRecord,
 } from './association-invitations.repository';
 import { AssociationInvitationsService } from './association-invitations.service';
 import { CreateAssociationInvitationDto } from './dto/create-association-invitation.dto';
@@ -13,14 +14,24 @@ describe('AssociationInvitationsService', () => {
   let repository: jest.Mocked<
     Pick<
       AssociationInvitationsRepository,
-      'findManagementInvitations' | 'sendInvitation' | 'cancelInvitation'
+      | 'findManagementInvitations'
+      | 'findReceivedInvitations'
+      | 'sendInvitation'
+      | 'acceptInvitation'
+      | 'declineInvitation'
+      | 'cancelInvitation'
     >
   >;
 
   const associationId = '11111111-1111-4111-8111-111111111111';
+
   const ownerId = '22222222-2222-4222-8222-222222222222';
+
   const invitedUserId = '33333333-3333-4333-8333-333333333333';
+
   const invitationId = '44444444-4444-4444-8444-444444444444';
+
+  const memberId = '55555555-5555-4555-8555-555555555555';
 
   const sentAt = new Date('2026-08-28T00:30:00.000Z');
 
@@ -71,10 +82,37 @@ describe('AssociationInvitationsService', () => {
     };
   }
 
+  function receivedRecord(
+    overrides: Partial<ReceivedAssociationInvitationRecord> = {},
+  ): ReceivedAssociationInvitationRecord {
+    return {
+      id: invitationId,
+      associationId,
+      displayId: 'DR-6001',
+      associationName: 'Family Circle',
+      inviterFullName: 'Omar Khaled',
+      requestedShares: 2,
+      monthlyContribution: '100.00',
+      totalShares: 5,
+      filledShares: 1,
+      availableShares: 4,
+      plannedStartDate: '2026-12-01',
+      sentAt,
+      expiresAt: null,
+      status: 'PENDING',
+      alreadyMember: false,
+      associationStatus: 'OPEN_FOR_JOINING',
+      ...overrides,
+    };
+  }
+
   beforeEach(async () => {
     repository = {
       findManagementInvitations: jest.fn(),
+      findReceivedInvitations: jest.fn(),
       sendInvitation: jest.fn(),
+      acceptInvitation: jest.fn(),
+      declineInvitation: jest.fn(),
       cancelInvitation: jest.fn(),
     };
 
@@ -90,6 +128,10 @@ describe('AssociationInvitationsService', () => {
 
     service = module.get(AssociationInvitationsService);
   });
+
+  // ============================================================
+  // OWNER MANAGEMENT
+  // ============================================================
 
   it('maps the public owner invitation management view', async () => {
     repository.findManagementInvitations.mockResolvedValue(managementRecord());
@@ -248,6 +290,136 @@ describe('AssociationInvitationsService', () => {
       },
     });
   });
+
+  // ============================================================
+  // RECEIVED INVITATIONS
+  // ============================================================
+
+  it('maps an actionable received pending invitation', async () => {
+    repository.findReceivedInvitations.mockResolvedValue([receivedRecord()]);
+
+    await expect(
+      service.getReceivedInvitations(invitedUserId),
+    ).resolves.toEqual({
+      invitations: [
+        {
+          invitationId,
+          associationId,
+          displayId: 'DR-6001',
+          associationName: 'Family Circle',
+
+          inviter: {
+            fullName: 'Omar Khaled',
+            initials: 'OK',
+          },
+
+          requestedShares: 2,
+          monthlyContribution: 100,
+
+          totalShares: 5,
+          filledShares: 1,
+          availableShares: 4,
+
+          plannedStartDate: '2026-12-01',
+
+          sentAt: sentAt.toISOString(),
+          expiresAt: null,
+
+          status: 'PENDING',
+          alreadyMember: false,
+
+          permissions: {
+            canViewDetails: true,
+            canAccept: true,
+            canDecline: true,
+          },
+        },
+      ],
+    });
+  });
+
+  it('returns an empty received invitation list', async () => {
+    repository.findReceivedInvitations.mockResolvedValue([]);
+
+    await expect(
+      service.getReceivedInvitations(invitedUserId),
+    ).resolves.toEqual({
+      invitations: [],
+    });
+  });
+
+  it('exposes an expired pending invitation as EXPIRED and non-actionable', async () => {
+    repository.findReceivedInvitations.mockResolvedValue([
+      receivedRecord({
+        expiresAt: new Date('2020-01-01T00:00:00.000Z'),
+      }),
+    ]);
+
+    const result = await service.getReceivedInvitations(invitedUserId);
+
+    expect(result.invitations[0]).toMatchObject({
+      status: 'EXPIRED',
+
+      permissions: {
+        canViewDetails: false,
+        canAccept: false,
+        canDecline: false,
+      },
+    });
+  });
+
+  it('disables acceptance when current capacity is insufficient while keeping decline available', async () => {
+    repository.findReceivedInvitations.mockResolvedValue([
+      receivedRecord({
+        requestedShares: 3,
+        availableShares: 2,
+      }),
+    ]);
+
+    const result = await service.getReceivedInvitations(invitedUserId);
+
+    expect(result.invitations[0].permissions).toEqual({
+      canViewDetails: true,
+      canAccept: false,
+      canDecline: true,
+    });
+  });
+
+  it('disables acceptance outside OPEN_FOR_JOINING while keeping decline available', async () => {
+    repository.findReceivedInvitations.mockResolvedValue([
+      receivedRecord({
+        associationStatus: 'ACTIVE',
+      }),
+    ]);
+
+    const result = await service.getReceivedInvitations(invitedUserId);
+
+    expect(result.invitations[0].permissions).toEqual({
+      canViewDetails: true,
+      canAccept: false,
+      canDecline: true,
+    });
+  });
+
+  it('disables response actions when the invitee is already an active member', async () => {
+    repository.findReceivedInvitations.mockResolvedValue([
+      receivedRecord({
+        alreadyMember: true,
+      }),
+    ]);
+
+    const result = await service.getReceivedInvitations(invitedUserId);
+
+    expect(result.invitations[0].permissions).toEqual({
+      canViewDetails: true,
+      canAccept: false,
+      canDecline: false,
+    });
+  });
+
+  // ============================================================
+  // SEND INVITATION
+  // ============================================================
 
   it('normalizes username and maps a successful invitation', async () => {
     repository.sendInvitation.mockResolvedValue({
@@ -414,6 +586,256 @@ describe('AssociationInvitationsService', () => {
 
     expect(repository.sendInvitation).not.toHaveBeenCalled();
   });
+
+  // ============================================================
+  // ACCEPT INVITATION
+  // ============================================================
+
+  it('maps a successful invitation acceptance', async () => {
+    repository.acceptInvitation.mockResolvedValue({
+      kind: 'ACCEPTED',
+      associationId,
+      invitationId,
+      memberId,
+      requestedShares: 2,
+      totalShares: 5,
+      filledShares: 3,
+      availableShares: 2,
+    });
+
+    await expect(
+      service.acceptInvitation(invitationId, invitedUserId),
+    ).resolves.toEqual({
+      associationId,
+      invitationId,
+      invitationStatus: 'ACCEPTED',
+
+      member: {
+        memberId,
+        role: 'MEMBER',
+        sharesCount: 2,
+        receivingTurns: [],
+      },
+
+      totalShares: 5,
+      filledShares: 3,
+      availableShares: 2,
+    });
+
+    expect(repository.acceptInvitation).toHaveBeenCalledWith({
+      invitationId,
+      actorUserId: invitedUserId,
+    });
+  });
+
+  it('returns 404 when accepting an unknown invitation', async () => {
+    repository.acceptInvitation.mockResolvedValue({
+      kind: 'ASSOCIATION_INVITATION_NOT_FOUND',
+    });
+
+    await expect(
+      service.acceptInvitation(invitationId, invitedUserId),
+    ).rejects.toMatchObject({
+      status: 404,
+      response: {
+        code: 'ASSOCIATION_INVITATION_NOT_FOUND',
+        errors: [],
+      },
+    });
+  });
+
+  it('blocks invitation acceptance by another user', async () => {
+    repository.acceptInvitation.mockResolvedValue({
+      kind: 'INVITATION_RESPONSE_FORBIDDEN',
+    });
+
+    await expect(
+      service.acceptInvitation(invitationId, ownerId),
+    ).rejects.toMatchObject({
+      status: 403,
+      response: {
+        code: 'INVITATION_RESPONSE_FORBIDDEN',
+        errors: [],
+      },
+    });
+  });
+
+  it('rejects acceptance after invitation processing', async () => {
+    repository.acceptInvitation.mockResolvedValue({
+      kind: 'INVITATION_ALREADY_PROCESSED',
+    });
+
+    await expect(
+      service.acceptInvitation(invitationId, invitedUserId),
+    ).rejects.toMatchObject({
+      status: 409,
+      response: {
+        code: 'INVITATION_ALREADY_PROCESSED',
+        errors: [],
+      },
+    });
+  });
+
+  it('rejects an expired invitation acceptance', async () => {
+    repository.acceptInvitation.mockResolvedValue({
+      kind: 'INVITATION_EXPIRED',
+    });
+
+    await expect(
+      service.acceptInvitation(invitationId, invitedUserId),
+    ).rejects.toMatchObject({
+      status: 409,
+      response: {
+        code: 'INVITATION_EXPIRED',
+        errors: [],
+      },
+    });
+  });
+
+  it('rejects acceptance when the invitee is already a member', async () => {
+    repository.acceptInvitation.mockResolvedValue({
+      kind: 'USER_ALREADY_ASSOCIATION_MEMBER',
+    });
+
+    await expect(
+      service.acceptInvitation(invitationId, invitedUserId),
+    ).rejects.toMatchObject({
+      status: 409,
+      response: {
+        code: 'USER_ALREADY_ASSOCIATION_MEMBER',
+        errors: [],
+      },
+    });
+  });
+
+  it('maps acceptance capacity races to 409', async () => {
+    repository.acceptInvitation.mockResolvedValue({
+      kind: 'INSUFFICIENT_SHARE_CAPACITY',
+    });
+
+    await expect(
+      service.acceptInvitation(invitationId, invitedUserId),
+    ).rejects.toMatchObject({
+      status: 409,
+      response: {
+        code: 'INSUFFICIENT_SHARE_CAPACITY',
+        errors: [],
+      },
+    });
+  });
+
+  it('blocks acceptance outside the eligible lifecycle', async () => {
+    repository.acceptInvitation.mockResolvedValue({
+      kind: 'ASSOCIATION_LIFECYCLE_CONFLICT',
+    });
+
+    await expect(
+      service.acceptInvitation(invitationId, invitedUserId),
+    ).rejects.toMatchObject({
+      status: 409,
+      response: {
+        code: 'ASSOCIATION_LIFECYCLE_CONFLICT',
+        errors: [],
+      },
+    });
+  });
+
+  // ============================================================
+  // DECLINE INVITATION
+  // ============================================================
+
+  it('maps a successful invitation decline', async () => {
+    repository.declineInvitation.mockResolvedValue({
+      kind: 'DECLINED',
+      associationId,
+      invitationId,
+      filledShares: 1,
+      availableShares: 4,
+    });
+
+    await expect(
+      service.declineInvitation(invitationId, invitedUserId),
+    ).resolves.toEqual({
+      associationId,
+      invitationId,
+      invitationStatus: 'DECLINED',
+      filledShares: 1,
+      availableShares: 4,
+    });
+
+    expect(repository.declineInvitation).toHaveBeenCalledWith({
+      invitationId,
+      actorUserId: invitedUserId,
+    });
+  });
+
+  it('returns 404 when declining an unknown invitation', async () => {
+    repository.declineInvitation.mockResolvedValue({
+      kind: 'ASSOCIATION_INVITATION_NOT_FOUND',
+    });
+
+    await expect(
+      service.declineInvitation(invitationId, invitedUserId),
+    ).rejects.toMatchObject({
+      status: 404,
+      response: {
+        code: 'ASSOCIATION_INVITATION_NOT_FOUND',
+        errors: [],
+      },
+    });
+  });
+
+  it('blocks invitation decline by another user', async () => {
+    repository.declineInvitation.mockResolvedValue({
+      kind: 'INVITATION_RESPONSE_FORBIDDEN',
+    });
+
+    await expect(
+      service.declineInvitation(invitationId, ownerId),
+    ).rejects.toMatchObject({
+      status: 403,
+      response: {
+        code: 'INVITATION_RESPONSE_FORBIDDEN',
+        errors: [],
+      },
+    });
+  });
+
+  it('rejects decline after invitation processing', async () => {
+    repository.declineInvitation.mockResolvedValue({
+      kind: 'INVITATION_ALREADY_PROCESSED',
+    });
+
+    await expect(
+      service.declineInvitation(invitationId, invitedUserId),
+    ).rejects.toMatchObject({
+      status: 409,
+      response: {
+        code: 'INVITATION_ALREADY_PROCESSED',
+        errors: [],
+      },
+    });
+  });
+
+  it('rejects decline of an expired invitation', async () => {
+    repository.declineInvitation.mockResolvedValue({
+      kind: 'INVITATION_EXPIRED',
+    });
+
+    await expect(
+      service.declineInvitation(invitationId, invitedUserId),
+    ).rejects.toMatchObject({
+      status: 409,
+      response: {
+        code: 'INVITATION_EXPIRED',
+        errors: [],
+      },
+    });
+  });
+
+  // ============================================================
+  // OWNER CANCELLATION
+  // ============================================================
 
   it('maps successful owner cancellation', async () => {
     repository.cancelInvitation.mockResolvedValue({

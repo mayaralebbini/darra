@@ -37,4 +37,35 @@ export class AssociationInvitationsController {
   ) {
     return this.invitationsService.cancelInvitation(invitationId, user.id);
   }
+
+  @Patch(':invitationId/accept')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Accept a received Jam3ete invitation',
+  })
+  @SuccessResponse(
+    'ASSOCIATION_INVITATION_ACCEPTED',
+    'Invitation accepted successfully.',
+  )
+  acceptInvitation(
+    @Param('invitationId', new ParseUUIDPipe({ version: '4' }))
+    invitationId: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.invitationsService.acceptInvitation(invitationId, user.id);
+  }
+
+  @Patch(':invitationId/decline')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Decline a received Jam3ete invitation',
+  })
+  @SuccessResponse('ASSOCIATION_INVITATION_DECLINED', 'Invitation declined.')
+  declineInvitation(
+    @Param('invitationId', new ParseUUIDPipe({ version: '4' }))
+    invitationId: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.invitationsService.declineInvitation(invitationId, user.id);
+  }
 }

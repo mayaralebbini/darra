@@ -57,11 +57,14 @@ export class AssociationInvitationsService {
       totalShares: record.association.totalShares,
       filledShares: record.filledShares,
       availableShares: record.availableShares,
+
       permissions: {
         canManage: true,
         canInviteMembers: true,
       },
+
       privateAccess: this.buildPrivateAccess(record),
+
       invitations: record.invitations.map((invitation) => ({
         invitationId: invitation.id,
         userId: invitation.invitedUser.id,
@@ -72,6 +75,73 @@ export class AssociationInvitationsService {
         sentAt: invitation.sentAt.toISOString(),
         status: invitation.status,
       })),
+    };
+  }
+
+  async getReceivedInvitations(userId: string) {
+    const records =
+      await this.invitationsRepository.findReceivedInvitations(userId);
+
+    const now = new Date();
+
+    return {
+      invitations: records.map((record) => {
+        const expired =
+          record.status === 'PENDING' &&
+          record.expiresAt !== null &&
+          record.expiresAt <= now;
+
+        const status = expired ? ('EXPIRED' as const) : record.status;
+
+        const pendingActionable = status === 'PENDING' && !record.alreadyMember;
+
+        const lifecycleAllowsAcceptance =
+          record.associationStatus === 'OPEN_FOR_JOINING';
+
+        const capacityAllowsAcceptance =
+          record.requestedShares <= record.availableShares;
+
+        return {
+          invitationId: record.id,
+          associationId: record.associationId,
+          displayId: record.displayId,
+          associationName: record.associationName,
+
+          inviter: {
+            fullName: record.inviterFullName,
+            initials: this.initials(record.inviterFullName),
+          },
+
+          requestedShares: record.requestedShares,
+
+          monthlyContribution: Number(record.monthlyContribution),
+
+          totalShares: record.totalShares,
+          filledShares: record.filledShares,
+          availableShares: record.availableShares,
+
+          plannedStartDate: record.plannedStartDate,
+
+          sentAt: record.sentAt.toISOString(),
+
+          expiresAt: record.expiresAt?.toISOString() ?? null,
+
+          status,
+
+          alreadyMember: record.alreadyMember,
+
+          permissions: {
+            canViewDetails: status === 'PENDING' || record.alreadyMember,
+
+            canAccept:
+              pendingActionable &&
+              lifecycleAllowsAcceptance &&
+              capacityAllowsAcceptance,
+
+            canDecline: pendingActionable,
+          },
+        };
+      }),
     };
   }
 
@@ -161,6 +231,7 @@ export class AssociationInvitationsService {
         return {
           associationId: result.associationId,
           availableShares: result.availableShares,
+
           invitation: {
             invitationId: result.invitation.id,
             userId: result.invitation.invitedUserId,
@@ -171,6 +242,129 @@ export class AssociationInvitationsService {
             sentAt: result.invitation.sentAt.toISOString(),
             status: result.invitation.status,
           },
+        };
+    }
+  }
+
+  async acceptInvitation(invitationId: string, actorUserId: string) {
+    const result = await this.invitationsRepository.acceptInvitation({
+      invitationId,
+      actorUserId,
+    });
+
+    switch (result.kind) {
+      case 'ASSOCIATION_INVITATION_NOT_FOUND':
+        throw new NotFoundException({
+          code: 'ASSOCIATION_INVITATION_NOT_FOUND',
+          message: 'The invitation could not be found.',
+          errors: [],
+        });
+
+      case 'INVITATION_RESPONSE_FORBIDDEN':
+        throw new ForbiddenException({
+          code: 'INVITATION_RESPONSE_FORBIDDEN',
+          message: 'You cannot respond to this invitation.',
+          errors: [],
+        });
+
+      case 'INVITATION_ALREADY_PROCESSED':
+        throw new ConflictException({
+          code: 'INVITATION_ALREADY_PROCESSED',
+          message: 'The invitation is no longer pending.',
+          errors: [],
+        });
+
+      case 'INVITATION_EXPIRED':
+        throw new ConflictException({
+          code: 'INVITATION_EXPIRED',
+          message: 'The invitation is no longer actionable.',
+          errors: [],
+        });
+
+      case 'USER_ALREADY_ASSOCIATION_MEMBER':
+        throw new ConflictException({
+          code: 'USER_ALREADY_ASSOCIATION_MEMBER',
+          message: 'You are already a Jam3ete member.',
+          errors: [],
+        });
+
+      case 'INSUFFICIENT_SHARE_CAPACITY':
+        throw new ConflictException({
+          code: 'INSUFFICIENT_SHARE_CAPACITY',
+          message: 'Current capacity cannot satisfy the requested shares.',
+          errors: [],
+        });
+
+      case 'ASSOCIATION_LIFECYCLE_CONFLICT':
+        throw new ConflictException({
+          code: 'ASSOCIATION_LIFECYCLE_CONFLICT',
+          message:
+            'The current Jam3ete lifecycle blocks invitation acceptance.',
+          errors: [],
+        });
+
+      case 'ACCEPTED':
+        return {
+          associationId: result.associationId,
+          invitationId: result.invitationId,
+          invitationStatus: 'ACCEPTED',
+
+          member: {
+            memberId: result.memberId,
+            role: 'MEMBER',
+            sharesCount: result.requestedShares,
+            receivingTurns: [],
+          },
+
+          totalShares: result.totalShares,
+          filledShares: result.filledShares,
+          availableShares: result.availableShares,
+        };
+    }
+  }
+
+  async declineInvitation(invitationId: string, actorUserId: string) {
+    const result = await this.invitationsRepository.declineInvitation({
+      invitationId,
+      actorUserId,
+    });
+
+    switch (result.kind) {
+      case 'ASSOCIATION_INVITATION_NOT_FOUND':
+        throw new NotFoundException({
+          code: 'ASSOCIATION_INVITATION_NOT_FOUND',
+          message: 'The invitation could not be found.',
+          errors: [],
+        });
+
+      case 'INVITATION_RESPONSE_FORBIDDEN':
+        throw new ForbiddenException({
+          code: 'INVITATION_RESPONSE_FORBIDDEN',
+          message: 'You cannot respond to this invitation.',
+          errors: [],
+        });
+
+      case 'INVITATION_ALREADY_PROCESSED':
+        throw new ConflictException({
+          code: 'INVITATION_ALREADY_PROCESSED',
+          message: 'The invitation is no longer pending.',
+          errors: [],
+        });
+
+      case 'INVITATION_EXPIRED':
+        throw new ConflictException({
+          code: 'INVITATION_EXPIRED',
+          message: 'The invitation is no longer actionable.',
+          errors: [],
+        });
+
+      case 'DECLINED':
+        return {
+          associationId: result.associationId,
+          invitationId: result.invitationId,
+          invitationStatus: 'DECLINED',
+          filledShares: result.filledShares,
+          availableShares: result.availableShares,
         };
     }
   }
