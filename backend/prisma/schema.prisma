@@ -174,6 +174,84 @@ enum AssociationInvitationStatus {
 }
 
 // ============================================================
+// RENTALS ENUMS
+// ============================================================
+
+enum RentalContractStatus {
+  DRAFT
+  WAITING_FOR_TENANT_VERIFICATION
+  TENANT_VERIFICATION_REJECTED
+  WAITING_FOR_TENANT_REVIEW
+  RETURNED_WITH_NOTES
+  APPROVED
+  READY_TO_START
+  ACTIVE
+  EXPIRED
+  TERMINATION_REQUESTED
+  TERMINATION_REJECTED
+  TERMINATED
+  CANCELLED
+}
+
+enum RentalPropertyType {
+  APARTMENT
+  STUDIO
+  HOUSE
+  VILLA
+  OTHER
+}
+
+enum RentalLinkRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum RentalTenantReviewStatus {
+  PENDING
+  APPROVED
+  RETURNED_WITH_NOTES
+}
+
+enum RentalTerminationRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum RentalPartyRole {
+  LANDLORD
+  TENANT
+}
+
+enum RentalHistoryKind {
+  CONTRACT_CREATED
+  TENANT_LINK
+  TENANT_REVIEW
+  REVISION
+  STATUS_CHANGE
+  TERMINATION
+  PAYMENT_STATUS
+  OTHER
+}
+
+// ============================================================
+// CROSS-CUTTING ENUMS
+// ============================================================
+
+enum AuditActorType {
+  USER
+  ADMIN
+  SYSTEM
+}
+
+enum IdempotencyStatus {
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+// ============================================================
 // USER
 // ============================================================
 
@@ -206,6 +284,20 @@ model User {
   associationJoinRequestDecisions AssociationJoinRequest[] @relation("AssociationJoinRequestDecisionMaker")
   receivedAssociationInvitations  AssociationInvitation[]  @relation("AssociationInvitationInvitee")
   sentAssociationInvitations      AssociationInvitation[]  @relation("AssociationInvitationInviter")
+
+  rentalContractsAsLandlord RentalContract[] @relation("RentalContractLandlord")
+  rentalContractsAsTenant   RentalContract[] @relation("RentalContractTenant")
+
+  rentalLinkRequests         RentalLinkRequest[] @relation("RentalLinkRequestRequester")
+  rentalLinkRequestDecisions RentalLinkRequest[] @relation("RentalLinkRequestDecisionMaker")
+
+  rentalRevisionsCreated RentalContractRevision[] @relation("RentalRevisionCreator")
+  rentalTenantReviews    RentalTenantReview[]     @relation("RentalTenantReviewTenant")
+
+  rentalTerminationRequests  RentalTerminationRequest[] @relation("RentalTerminationRequester")
+  rentalTerminationDecisions RentalTerminationRequest[] @relation("RentalTerminationDecisionMaker")
+  auditEvents                AuditEvent[]               @relation("AuditEventActor")
+  idempotencyRecords         IdempotencyRecord[]
 
   @@index([status])
   @@map("users")
@@ -310,16 +402,17 @@ model MockPaymentCard {
 // ============================================================
 
 model Payment {
-  id                String                @id @default(uuid()) @db.Uuid
-  userId            String                @map("user_id") @db.Uuid
-  paymentNumber     String                @unique @map("payment_number") @db.VarChar(50)
-  sourceModule      FinancialSourceModule @map("source_module")
-  sourceObjectId    String                @map("source_object_id") @db.Uuid
-  sourceDisplayName String                @map("source_display_name") @db.VarChar(160)
-  amount            Decimal               @db.Decimal(12, 2)
-  currencyCode      CurrencyCode          @default(JOD) @map("currency_code")
-  status            PaymentStatus
-  dueDate           DateTime              @map("due_date") @db.Date
+  id                   String                @id @default(uuid()) @db.Uuid
+  userId               String                @map("user_id") @db.Uuid
+  rentalScheduleItemId String?               @unique @map("rental_schedule_item_id") @db.Uuid
+  paymentNumber        String                @unique @map("payment_number") @db.VarChar(50)
+  sourceModule         FinancialSourceModule @map("source_module")
+  sourceObjectId       String                @map("source_object_id") @db.Uuid
+  sourceDisplayName    String                @map("source_display_name") @db.VarChar(160)
+  amount               Decimal               @db.Decimal(12, 2)
+  currencyCode         CurrencyCode          @default(JOD) @map("currency_code")
+  status               PaymentStatus
+  dueDate              DateTime              @map("due_date") @db.Date
 
   rentalPeriodStart DateTime? @map("rental_period_start") @db.Date
   rentalPeriodEnd   DateTime? @map("rental_period_end") @db.Date
@@ -331,9 +424,10 @@ model Payment {
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  user           User                   @relation(fields: [userId], references: [id], onDelete: Restrict)
-  transaction    WalletTransaction?
-  timelineEvents PaymentTimelineEvent[]
+  user               User                   @relation(fields: [userId], references: [id], onDelete: Restrict)
+  rentalScheduleItem RentalScheduleItem?    @relation(fields: [rentalScheduleItemId], references: [id], onDelete: Restrict)
+  transaction        WalletTransaction?
+  timelineEvents     PaymentTimelineEvent[]
 
   @@index([userId, dueDate])
   @@index([userId, status])
@@ -627,4 +721,304 @@ model AssociationInvitation {
   @@index([invitedById])
   @@index([expiresAt])
   @@map("association_invitations")
+}
+
+// ============================================================
+// RENTAL CONTRACT
+// ============================================================
+
+model RentalContract {
+  id             String               @id @default(uuid()) @db.Uuid
+  displayId      String               @unique @map("display_id") @db.VarChar(30)
+  landlordId     String               @map("landlord_id") @db.Uuid
+  tenantId       String?              @map("tenant_id") @db.Uuid
+  status         RentalContractStatus @default(DRAFT)
+  tenantLinkedAt DateTime?            @map("tenant_linked_at") @db.Timestamptz(3)
+  approvedAt     DateTime?            @map("approved_at") @db.Timestamptz(3)
+  readyToStartAt DateTime?            @map("ready_to_start_at") @db.Timestamptz(3)
+  activatedAt    DateTime?            @map("activated_at") @db.Timestamptz(3)
+  expiredAt      DateTime?            @map("expired_at") @db.Timestamptz(3)
+  terminatedAt   DateTime?            @map("terminated_at") @db.Timestamptz(3)
+  cancelledAt    DateTime?            @map("cancelled_at") @db.Timestamptz(3)
+  createdAt      DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  landlord User  @relation("RentalContractLandlord", fields: [landlordId], references: [id], onDelete: Restrict)
+  tenant   User? @relation("RentalContractTenant", fields: [tenantId], references: [id], onDelete: Restrict)
+
+  revisions           RentalContractRevision[]
+  codes               RentalContractCode[]
+  linkRequests        RentalLinkRequest[]
+  terminationRequests RentalTerminationRequest[]
+  historyEvents       RentalContractHistoryEvent[]
+
+  @@index([landlordId, status])
+  @@index([tenantId, status])
+  @@index([status])
+  @@index([createdAt])
+  @@map("rental_contracts")
+}
+
+// ============================================================
+// RENTAL CONTRACT CODE
+// ============================================================
+
+model RentalContractCode {
+  id            String    @id @default(uuid()) @db.Uuid
+  contractId    String    @map("contract_id") @db.Uuid
+  code          String    @unique @db.Char(6)
+  available     Boolean   @default(true)
+  unavailableAt DateTime? @map("unavailable_at") @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  contract     RentalContract      @relation(fields: [contractId], references: [id], onDelete: Restrict)
+  linkRequests RentalLinkRequest[]
+
+  @@index([contractId, available])
+  @@map("rental_contract_codes")
+}
+
+// ============================================================
+// RENTAL TENANT LINK / VERIFICATION REQUEST
+// ============================================================
+
+model RentalLinkRequest {
+  id               String                  @id @default(uuid()) @db.Uuid
+  contractId       String                  @map("contract_id") @db.Uuid
+  contractCodeId   String                  @map("contract_code_id") @db.Uuid
+  requesterUserId  String                  @map("requester_user_id") @db.Uuid
+  status           RentalLinkRequestStatus @default(PENDING)
+  decisionByUserId String?                 @map("decision_by_user_id") @db.Uuid
+  rejectionReason  String?                 @map("rejection_reason") @db.Text
+  requestedAt      DateTime                @default(now()) @map("requested_at") @db.Timestamptz(3)
+  decidedAt        DateTime?               @map("decided_at") @db.Timestamptz(3)
+  createdAt        DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime                @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  contract     RentalContract     @relation(fields: [contractId], references: [id], onDelete: Restrict)
+  contractCode RentalContractCode @relation(fields: [contractCodeId], references: [id], onDelete: Restrict)
+  requester    User               @relation("RentalLinkRequestRequester", fields: [requesterUserId], references: [id], onDelete: Restrict)
+  decisionBy   User?              @relation("RentalLinkRequestDecisionMaker", fields: [decisionByUserId], references: [id], onDelete: Restrict)
+
+  @@index([contractId, status])
+  @@index([requesterUserId, status])
+  @@index([contractCodeId])
+  @@index([decisionByUserId])
+  @@map("rental_link_requests")
+}
+
+// ============================================================
+// RENTAL CONTRACT REVISION
+// ============================================================
+
+model RentalContractRevision {
+  id              String @id @default(uuid()) @db.Uuid
+  contractId      String @map("contract_id") @db.Uuid
+  revisionNumber  Int    @map("revision_number")
+  createdByUserId String @map("created_by_user_id") @db.Uuid
+
+  contractName           String   @map("contract_name") @db.VarChar(160)
+  startDate              DateTime @map("start_date") @db.Date
+  endDate                DateTime @map("end_date") @db.Date
+  monthlyRent            Decimal  @map("monthly_rent") @db.Decimal(12, 2)
+  paymentFrequencyMonths Int      @map("payment_frequency_months") @db.SmallInt
+  scheduledPaymentAmount Decimal  @map("scheduled_payment_amount") @db.Decimal(12, 2)
+
+  description String @db.Text
+  terms       String @db.Text
+  notes       String @db.Text
+
+  upfrontReceived          Boolean   @default(false) @map("upfront_received")
+  upfrontAmount            Decimal   @default(0) @map("upfront_amount") @db.Decimal(12, 2)
+  upfrontFullMonthsCovered Int       @default(0) @map("upfront_full_months_covered")
+  upfrontRemainderAmount   Decimal   @default(0) @map("upfront_remainder_amount") @db.Decimal(12, 2)
+  firstDeductionDate       DateTime? @map("first_deduction_date") @db.Date
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  contract  RentalContract @relation(fields: [contractId], references: [id], onDelete: Restrict)
+  createdBy User           @relation("RentalRevisionCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+
+  property     RentalPropertySnapshot?
+  schedule     RentalScheduleItem[]
+  tenantReview RentalTenantReview?
+
+  @@unique([contractId, revisionNumber])
+  @@index([contractId, createdAt])
+  @@index([createdByUserId])
+  @@map("rental_contract_revisions")
+}
+
+// ============================================================
+// RENTAL PROPERTY SNAPSHOT
+// ============================================================
+
+model RentalPropertySnapshot {
+  id                 String             @id @default(uuid()) @db.Uuid
+  revisionId         String             @unique @map("revision_id") @db.Uuid
+  name               String             @db.VarChar(160)
+  type               RentalPropertyType
+  governorate        String             @db.VarChar(100)
+  cityArea           String             @map("city_area") @db.VarChar(160)
+  detailedAddress    String             @map("detailed_address") @db.VarChar(500)
+  buildingNumber     String?            @map("building_number") @db.VarChar(50)
+  floorNumber        String?            @map("floor_number") @db.VarChar(50)
+  unitNumber         String?            @map("unit_number") @db.VarChar(50)
+  rooms              Int                @db.SmallInt
+  bathrooms          Int                @db.SmallInt
+  approximateAreaSqM Decimal            @map("approximate_area_sq_m") @db.Decimal(10, 2)
+  furnished          Boolean            @default(false)
+  description        String?            @db.Text
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  revision RentalContractRevision @relation(fields: [revisionId], references: [id], onDelete: Restrict)
+
+  @@map("rental_property_snapshots")
+}
+
+// ============================================================
+// AUTHORITATIVE RENTAL SCHEDULE
+// ============================================================
+
+model RentalScheduleItem {
+  id            String        @id @default(uuid()) @db.Uuid
+  revisionId    String        @map("revision_id") @db.Uuid
+  sequence      Int
+  periodStart   DateTime      @map("period_start") @db.Date
+  periodEnd     DateTime      @map("period_end") @db.Date
+  scheduledDate DateTime      @map("scheduled_date") @db.Date
+  amount        Decimal       @db.Decimal(12, 2)
+  status        PaymentStatus @default(SCHEDULED)
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  revision RentalContractRevision @relation(fields: [revisionId], references: [id], onDelete: Restrict)
+  payment  Payment?
+
+  @@unique([revisionId, sequence])
+  @@index([revisionId, scheduledDate])
+  @@map("rental_schedule_items")
+}
+
+// ============================================================
+// TENANT CONTRACT REVIEW
+// ============================================================
+
+model RentalTenantReview {
+  id         String                   @id @default(uuid()) @db.Uuid
+  revisionId String                   @unique @map("revision_id") @db.Uuid
+  tenantId   String                   @map("tenant_id") @db.Uuid
+  status     RentalTenantReviewStatus @default(PENDING)
+  notes      String?                  @db.Text
+  decidedAt  DateTime?                @map("decided_at") @db.Timestamptz(3)
+  createdAt  DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime                 @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  revision RentalContractRevision @relation(fields: [revisionId], references: [id], onDelete: Restrict)
+  tenant   User                   @relation("RentalTenantReviewTenant", fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, status])
+  @@index([createdAt])
+  @@map("rental_tenant_reviews")
+}
+
+// ============================================================
+// MUTUAL RENTAL TERMINATION
+// ============================================================
+
+model RentalTerminationRequest {
+  id               String                         @id @default(uuid()) @db.Uuid
+  contractId       String                         @map("contract_id") @db.Uuid
+  requesterUserId  String                         @map("requester_user_id") @db.Uuid
+  requesterRole    RentalPartyRole                @map("requester_role")
+  reason           String                         @db.Text
+  status           RentalTerminationRequestStatus @default(PENDING)
+  decisionByUserId String?                        @map("decision_by_user_id") @db.Uuid
+  decisionNote     String?                        @map("decision_note") @db.Text
+  requestedAt      DateTime                       @default(now()) @map("requested_at") @db.Timestamptz(3)
+  decidedAt        DateTime?                      @map("decided_at") @db.Timestamptz(3)
+  effectiveAt      DateTime?                      @map("effective_at") @db.Timestamptz(3)
+  createdAt        DateTime                       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime                       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  contract   RentalContract @relation(fields: [contractId], references: [id], onDelete: Restrict)
+  requester  User           @relation("RentalTerminationRequester", fields: [requesterUserId], references: [id], onDelete: Restrict)
+  decisionBy User?          @relation("RentalTerminationDecisionMaker", fields: [decisionByUserId], references: [id], onDelete: Restrict)
+
+  @@index([contractId, status])
+  @@index([requesterUserId])
+  @@index([decisionByUserId])
+  @@index([requestedAt])
+  @@map("rental_termination_requests")
+}
+
+// ============================================================
+// USER-VISIBLE RENTAL CONTRACT HISTORY
+// ============================================================
+
+model RentalContractHistoryEvent {
+  id             String            @id @default(uuid()) @db.Uuid
+  contractId     String            @map("contract_id") @db.Uuid
+  kind           RentalHistoryKind
+  title          String            @db.VarChar(160)
+  description    String            @db.VarChar(1000)
+  revisionNumber Int?              @map("revision_number")
+  occurredAt     DateTime          @map("occurred_at") @db.Timestamptz(3)
+  createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  contract RentalContract @relation(fields: [contractId], references: [id], onDelete: Restrict)
+
+  @@index([contractId, occurredAt])
+  @@index([contractId, kind, occurredAt])
+  @@map("rental_contract_history_events")
+}
+
+// ============================================================
+// AUDIT EVENTS
+// ============================================================
+
+model AuditEvent {
+  id          String         @id @default(uuid()) @db.Uuid
+  actorType   AuditActorType @map("actor_type")
+  actorUserId String?        @map("actor_user_id") @db.Uuid
+  action      String         @db.VarChar(100)
+  entityType  String         @map("entity_type") @db.VarChar(80)
+  entityId    String?        @map("entity_id") @db.Uuid
+  metadata    Json?
+  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  actorUser User? @relation("AuditEventActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([actorUserId, createdAt])
+  @@index([entityType, entityId, createdAt])
+  @@index([action, createdAt])
+  @@map("audit_events")
+}
+
+// ============================================================
+// IDEMPOTENCY
+// ============================================================
+
+model IdempotencyRecord {
+  id                 String            @id @default(uuid()) @db.Uuid
+  userId             String            @map("user_id") @db.Uuid
+  scope              String            @db.VarChar(120)
+  keyHash            String            @map("key_hash") @db.Char(64)
+  requestHash        String            @map("request_hash") @db.Char(64)
+  status             IdempotencyStatus @default(PROCESSING)
+  responseStatusCode Int?              @map("response_status_code") @db.SmallInt
+  responseCode       String?           @map("response_code") @db.VarChar(100)
+  responseBody       Json?             @map("response_body")
+  resourceId         String?           @map("resource_id") @db.Uuid
+  expiresAt          DateTime          @map("expires_at") @db.Timestamptz(3)
+  completedAt        DateTime?         @map("completed_at") @db.Timestamptz(3)
+  createdAt          DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, scope, keyHash])
+  @@index([userId, expiresAt])
+  @@index([status, expiresAt])
+  @@map("idempotency_records")
 }
