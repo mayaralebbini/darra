@@ -7,6 +7,7 @@ import configuration from './config/configuration';
 import { validateEnvironment } from './config/env.validation';
 import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './health/health.module';
+import { RentalsModule } from './rentals/rentals.module';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { HealthModule } from './health/health.module';
     HealthModule,
     AuthModule,
     AssociationsModule,
+    RentalsModule,
   ],
 })
 export class AppModule {}
