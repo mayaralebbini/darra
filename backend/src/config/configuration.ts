@@ -81,4 +81,12 @@ export default () => ({
       DEFAULT_PASSWORD_RECOVERY_TTL_SECONDS,
     ),
   },
+
+  rentals: {
+    /*
+     * Deployment-controlled application share link.
+     * Documentation-only example.invalid values are not hard-coded.
+     */
+    shareAppLink: process.env.RENTALS_SHARE_APP_LINK?.trim() ?? '',
+  },
 });

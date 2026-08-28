@@ -263,15 +263,15 @@ export class RentalsRepository {
       const lockedContracts = await transaction.$queryRaw<
         LockedRentalContract[]
       >`
-          SELECT
-            id,
-            landlord_id AS "landlordId",
-            tenant_id AS "tenantId",
-            status::text AS status
-          FROM rental_contracts
-          WHERE id = ${codeLookup.contractId}::uuid
-          FOR UPDATE
-        `;
+        SELECT
+          id,
+          landlord_id AS "landlordId",
+          tenant_id AS "tenantId",
+          status::text AS status
+        FROM rental_contracts
+        WHERE id = ${codeLookup.contractId}::uuid
+        FOR UPDATE
+      `;
 
       if (lockedContracts.length !== 1) {
         await releaseIdempotencyClaim();
@@ -286,15 +286,15 @@ export class RentalsRepository {
       const lockedCodes = await transaction.$queryRaw<
         LockedRentalContractCode[]
       >`
-          SELECT
-            id,
-            contract_id AS "contractId",
-            code,
-            available
-          FROM rental_contract_codes
-          WHERE id = ${codeLookup.id}::uuid
-          FOR UPDATE
-        `;
+        SELECT
+          id,
+          contract_id AS "contractId",
+          code,
+          available
+        FROM rental_contract_codes
+        WHERE id = ${codeLookup.id}::uuid
+        FOR UPDATE
+      `;
 
       if (lockedCodes.length !== 1) {
         await releaseIdempotencyClaim();
@@ -319,19 +319,28 @@ export class RentalsRepository {
       }
 
       /*
-       * Submit Contract Code is allowed only while the contract
-       * is explicitly waiting for tenant verification.
+       * A newly created rental is persisted as DRAFT because that is
+       * the approved Create response contract.
        *
-       * TENANT_VERIFICATION_REJECTED is intentionally NOT reopened
-       * here because Contract Code reuse/regeneration after rejection
-       * remains an unresolved business decision.
+       * The first valid tenant Contract Code submission starts the
+       * username-verification stage.
        *
-       * This endpoint must not silently create that lifecycle rule.
+       * An already-started WAITING_FOR_TENANT_VERIFICATION contract
+       * can still receive a request according to the current duplicate
+       * rules.
+       *
+       * TENANT_VERIFICATION_REJECTED is intentionally NOT reopened.
+       * Code reuse/regeneration after rejection remains unresolved.
        */
+      const startsTenantVerification = contract.status === 'DRAFT';
+
+      const continuesTenantVerification =
+        contract.status === 'WAITING_FOR_TENANT_VERIFICATION';
+
       if (
         contract.landlordId === input.userId ||
         contract.tenantId !== null ||
-        contract.status !== 'WAITING_FOR_TENANT_VERIFICATION'
+        (!startsTenantVerification && !continuesTenantVerification)
       ) {
         await releaseIdempotencyClaim();
 
@@ -376,17 +385,30 @@ export class RentalsRepository {
         },
       });
 
+      if (startsTenantVerification) {
+        await transaction.rentalContract.update({
+          where: {
+            id: contract.id,
+          },
+          data: {
+            status: 'WAITING_FOR_TENANT_VERIFICATION',
+          },
+        });
+      }
+
       /*
-       * Important:
+       * Submitting the Contract Code:
        *
-       * Merely submitting the Contract Code does NOT:
-       * - link the requester as tenant;
-       * - expose protected contract data;
-       * - consume the Contract Code;
-       * - change the contract lifecycle.
+       * - creates the landlord-verification request;
+       * - moves a newly created DRAFT contract into
+       *   WAITING_FOR_TENANT_VERIFICATION;
+       * - does NOT link the requester as tenant;
+       * - does NOT expose protected contract data;
+       * - does NOT consume the Contract Code.
        *
-       * Successful tenant verification in Batch 7D owns
-       * those authoritative changes.
+       * Successful landlord verification in Batch 7D owns
+       * tenant linking, code consumption, and the transition
+       * to WAITING_FOR_TENANT_REVIEW.
        */
 
       await transaction.auditEvent.create({

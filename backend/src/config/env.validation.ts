@@ -64,6 +64,11 @@ class EnvironmentVariables {
   @IsString()
   @MinLength(1)
   TERMS_VERSION?: string;
+
+  @IsOptional()
+  @IsString()
+  @MinLength(1)
+  RENTALS_SHARE_APP_LINK?: string;
 }
 
 export function validateEnvironment(
