@@ -1,0 +1,520 @@
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
+
+import {
+  RentalTenantReviewDecisionDto,
+  ReturnRentalTenantReviewDto,
+} from './dto/rental-tenant-review-decision.dto';
+import {
+  type RentalTenantReviewDecisionResult,
+  RentalTenantReviewRepository,
+} from './rental-tenant-review.repository';
+
+type RentalTenantReviewRecord = NonNullable<
+  Awaited<ReturnType<RentalTenantReviewRepository['findTenantReview']>>
+>;
+
+type RentalTenantReviewRevision = RentalTenantReviewRecord['revisions'][number];
+
+type ReviewPermissionState = {
+  canApprove: boolean;
+  canReturnWithNotes: boolean;
+};
+
+@Injectable()
+export class RentalTenantReviewService {
+  constructor(private readonly repository: RentalTenantReviewRepository) {}
+
+  async getReview(contractId: string, actorUserId: string) {
+    const record = await this.repository.findTenantReview(contractId);
+
+    if (record === null) {
+      throw this.contractNotFound();
+    }
+
+    if (record.tenantId === null || record.tenantId !== actorUserId) {
+      throw this.reviewForbidden();
+    }
+
+    if (record.revisions.length === 0) {
+      throw this.reviewUnavailable();
+    }
+
+    const latestRevision = record.revisions[0];
+
+    if (
+      latestRevision.property === null ||
+      latestRevision.tenantReview === null
+    ) {
+      throw this.reviewUnavailable();
+    }
+
+    const latestReview = latestRevision.tenantReview;
+
+    if (latestReview.tenantId !== actorUserId) {
+      throw this.reviewUnavailable();
+    }
+
+    const permissions = this.resolvePermissions(
+      record.status,
+      latestReview.status,
+    );
+
+    this.validateRevisionIntegrity(latestRevision);
+
+    const revisionHistory = record.revisions.slice(1).map((revision) => {
+      const review = revision.tenantReview;
+
+      if (review === null) {
+        throw this.reviewUnavailable();
+      }
+
+      if (
+        review.status !== 'APPROVED' &&
+        review.status !== 'RETURNED_WITH_NOTES'
+      ) {
+        /*
+         * A newer authoritative revision cannot legitimately exist
+         * while an older tenant review remains pending.
+         */
+        throw this.reviewUnavailable();
+      }
+
+      if (review.decidedAt === null) {
+        throw this.reviewUnavailable();
+      }
+
+      let tenantNotes: string | null = null;
+
+      if (review.status === 'RETURNED_WITH_NOTES') {
+        tenantNotes = review.notes?.trim() ?? '';
+
+        if (tenantNotes.length === 0) {
+          throw this.reviewUnavailable();
+        }
+      }
+
+      return {
+        revisionNumber: revision.revisionNumber,
+
+        submittedAt: review.createdAt.toISOString(),
+
+        tenantDecision: review.status,
+
+        tenantNotes,
+
+        decidedAt: review.decidedAt.toISOString(),
+      };
+    });
+
+    const property = latestRevision.property;
+
+    return {
+      contractId: record.id,
+      displayId: record.displayId,
+      contractName: latestRevision.contractName,
+      status: record.status,
+      revisionNumber: latestRevision.revisionNumber,
+
+      landlord: {
+        userId: record.landlord.id,
+        fullName: record.landlord.fullName,
+      },
+
+      description: latestRevision.description,
+
+      startDate: this.formatDateOnly(latestRevision.startDate),
+
+      endDate: this.formatDateOnly(latestRevision.endDate),
+
+      monthlyRent: this.toNumber(latestRevision.monthlyRent),
+
+      paymentFrequencyMonths: latestRevision.paymentFrequencyMonths,
+
+      scheduledPaymentAmount: this.toNumber(
+        latestRevision.scheduledPaymentAmount,
+      ),
+
+      upfront: {
+        received: latestRevision.upfrontReceived,
+
+        amount: this.toNumber(latestRevision.upfrontAmount),
+
+        fullMonthsCovered: latestRevision.upfrontFullMonthsCovered,
+
+        remainderAmount: this.toNumber(latestRevision.upfrontRemainderAmount),
+
+        firstDeductionDate:
+          latestRevision.firstDeductionDate === null
+            ? null
+            : this.formatDateOnly(latestRevision.firstDeductionDate),
+      },
+
+      terms: latestRevision.terms,
+      notes: latestRevision.notes,
+
+      property: {
+        name: property.name,
+        type: property.type,
+        governorate: property.governorate,
+        cityArea: property.cityArea,
+        detailedAddress: property.detailedAddress,
+
+        buildingNumber: property.buildingNumber ?? '',
+
+        floorNumber: property.floorNumber ?? '',
+
+        unitNumber: property.unitNumber ?? '',
+
+        rooms: property.rooms,
+        bathrooms: property.bathrooms,
+
+        approximateAreaSqM: this.toNumber(property.approximateAreaSqM),
+
+        furnished: property.furnished,
+
+        description: property.description ?? '',
+      },
+
+      schedule: latestRevision.schedule.map((item) => ({
+        sequence: item.sequence,
+
+        periodStart: this.formatDateOnly(item.periodStart),
+
+        periodEnd: this.formatDateOnly(item.periodEnd),
+
+        scheduledDate: this.formatDateOnly(item.scheduledDate),
+
+        amount: this.toNumber(item.amount),
+
+        status: item.status,
+      })),
+
+      revisionHistory,
+
+      permissions,
+    };
+  }
+
+  async approve(
+    contractId: string,
+    actorUserId: string,
+    dto: RentalTenantReviewDecisionDto,
+  ) {
+    const revisionNumber = this.requireRevisionNumber(dto.revisionNumber);
+
+    const result = await this.repository.decide({
+      contractId,
+      actorUserId,
+      revisionNumber,
+      decision: 'APPROVE',
+      notes: null,
+    });
+
+    return this.resolveDecisionResult(result);
+  }
+
+  async returnWithNotes(
+    contractId: string,
+    actorUserId: string,
+    dto: ReturnRentalTenantReviewDto,
+  ) {
+    const revisionNumber = this.requireRevisionNumber(dto.revisionNumber);
+
+    const notes = this.requireReturnNotes(dto.notes);
+
+    const result = await this.repository.decide({
+      contractId,
+      actorUserId,
+      revisionNumber,
+      decision: 'RETURN',
+      notes,
+    });
+
+    return this.resolveDecisionResult(result);
+  }
+
+  private resolveDecisionResult(result: RentalTenantReviewDecisionResult) {
+    switch (result.kind) {
+      case 'APPROVED':
+      case 'RETURNED':
+        return result.data;
+
+      case 'CONTRACT_NOT_FOUND':
+        throw this.contractNotFound();
+
+      case 'REVIEW_FORBIDDEN':
+        throw this.reviewForbidden();
+
+      case 'REVIEW_ALREADY_PROCESSED':
+        throw new ConflictException({
+          code: 'RENTAL_REVIEW_ALREADY_PROCESSED',
+          message: 'This contract review has already been processed.',
+          errors: [],
+        });
+
+      case 'REVISION_CONFLICT':
+        throw new ConflictException({
+          code: 'RENTAL_REVISION_CONFLICT',
+          message:
+            'A newer contract revision is available. Review the latest version.',
+          errors: [],
+        });
+
+      case 'CONTRACT_STATE_CONFLICT':
+        throw new ConflictException({
+          code: 'RENTAL_CONTRACT_STATE_CONFLICT',
+          message:
+            'The contract is no longer available for this review action.',
+          errors: [],
+        });
+
+      case 'DECISION_UNAVAILABLE':
+        throw new ServiceUnavailableException({
+          code: 'RENTAL_REVIEW_DECISION_UNAVAILABLE',
+          message:
+            'The tenant-review decision service is temporarily unavailable.',
+          errors: [],
+        });
+    }
+  }
+
+  private resolvePermissions(
+    contractStatus: string,
+    reviewStatus: string,
+  ): ReviewPermissionState {
+    if (
+      contractStatus === 'WAITING_FOR_TENANT_REVIEW' &&
+      reviewStatus === 'PENDING'
+    ) {
+      return {
+        canApprove: true,
+        canReturnWithNotes: true,
+      };
+    }
+
+    if (
+      contractStatus === 'RETURNED_WITH_NOTES' &&
+      reviewStatus === 'RETURNED_WITH_NOTES'
+    ) {
+      return {
+        canApprove: false,
+        canReturnWithNotes: false,
+      };
+    }
+
+    /*
+     * An approved review may remain readable after later
+     * lifecycle transitions, but it must never become
+     * actionable again.
+     */
+    if (
+      reviewStatus === 'APPROVED' &&
+      [
+        'APPROVED',
+        'READY_TO_START',
+        'ACTIVE',
+        'EXPIRED',
+        'TERMINATION_REQUESTED',
+        'TERMINATION_REJECTED',
+        'TERMINATED',
+      ].includes(contractStatus)
+    ) {
+      return {
+        canApprove: false,
+        canReturnWithNotes: false,
+      };
+    }
+
+    throw this.reviewUnavailable();
+  }
+
+  private validateRevisionIntegrity(
+    revision: RentalTenantReviewRevision,
+  ): void {
+    if (
+      revision.revisionNumber < 1 ||
+      !Number.isInteger(revision.revisionNumber)
+    ) {
+      throw this.reviewUnavailable();
+    }
+
+    if (
+      revision.contractName.trim().length === 0 ||
+      revision.endDate <= revision.startDate
+    ) {
+      throw this.reviewUnavailable();
+    }
+
+    if (![1, 3, 6].includes(revision.paymentFrequencyMonths)) {
+      throw this.reviewUnavailable();
+    }
+
+    const monthlyRent = this.toNumber(revision.monthlyRent);
+
+    const scheduledPaymentAmount = this.toNumber(
+      revision.scheduledPaymentAmount,
+    );
+
+    if (
+      !Number.isFinite(monthlyRent) ||
+      monthlyRent <= 0 ||
+      !Number.isFinite(scheduledPaymentAmount) ||
+      scheduledPaymentAmount <= 0
+    ) {
+      throw this.reviewUnavailable();
+    }
+
+    if (
+      this.toCents(scheduledPaymentAmount) !==
+      this.toCents(monthlyRent * revision.paymentFrequencyMonths)
+    ) {
+      throw this.reviewUnavailable();
+    }
+
+    const upfrontAmount = this.toNumber(revision.upfrontAmount);
+
+    const remainderAmount = this.toNumber(revision.upfrontRemainderAmount);
+
+    if (
+      !Number.isFinite(upfrontAmount) ||
+      upfrontAmount < 0 ||
+      !Number.isFinite(remainderAmount) ||
+      remainderAmount < 0 ||
+      !Number.isInteger(revision.upfrontFullMonthsCovered) ||
+      revision.upfrontFullMonthsCovered < 0
+    ) {
+      throw this.reviewUnavailable();
+    }
+
+    if (
+      !revision.upfrontReceived &&
+      (this.toCents(upfrontAmount) !== 0 ||
+        revision.upfrontFullMonthsCovered !== 0 ||
+        this.toCents(remainderAmount) !== 0)
+    ) {
+      throw this.reviewUnavailable();
+    }
+
+    if (revision.upfrontReceived && upfrontAmount <= 0) {
+      throw this.reviewUnavailable();
+    }
+
+    const property = revision.property;
+
+    if (property === null) {
+      throw this.reviewUnavailable();
+    }
+
+    const area = this.toNumber(property.approximateAreaSqM);
+
+    if (
+      property.name.trim().length === 0 ||
+      property.governorate.trim().length === 0 ||
+      property.cityArea.trim().length === 0 ||
+      property.detailedAddress.trim().length === 0 ||
+      !Number.isInteger(property.rooms) ||
+      property.rooms < 0 ||
+      !Number.isInteger(property.bathrooms) ||
+      property.bathrooms < 0 ||
+      !Number.isFinite(area) ||
+      area <= 0
+    ) {
+      throw this.reviewUnavailable();
+    }
+
+    for (let index = 0; index < revision.schedule.length; index += 1) {
+      const item = revision.schedule[index];
+
+      const expectedSequence = index + 1;
+
+      const amount = this.toNumber(item.amount);
+
+      if (
+        item.sequence !== expectedSequence ||
+        item.periodEnd < item.periodStart ||
+        !Number.isFinite(amount) ||
+        amount <= 0 ||
+        String(item.status).trim().length === 0
+      ) {
+        throw this.reviewUnavailable();
+      }
+    }
+  }
+
+  private requireRevisionNumber(value: unknown): number {
+    if (typeof value !== 'number' || !Number.isInteger(value) || value < 1) {
+      throw new BadRequestException({
+        code: 'INVALID_RENTAL_REVIEW_DECISION',
+        message: 'Review the information and try again.',
+        errors: [],
+      });
+    }
+
+    return value;
+  }
+
+  private requireReturnNotes(value: unknown): string {
+    if (typeof value !== 'string') {
+      throw this.invalidReturnNotes();
+    }
+
+    const normalized = value.trim();
+
+    if (normalized.length === 0) {
+      throw this.invalidReturnNotes();
+    }
+
+    return normalized;
+  }
+
+  private invalidReturnNotes(): BadRequestException {
+    return new BadRequestException({
+      code: 'INVALID_RENTAL_REVIEW_DECISION',
+      message: 'Enter notes describing the requested changes.',
+      errors: [],
+    });
+  }
+
+  private contractNotFound(): NotFoundException {
+    return new NotFoundException({
+      code: 'RENTAL_CONTRACT_NOT_FOUND',
+      message: 'Rental contract not found.',
+      errors: [],
+    });
+  }
+
+  private reviewForbidden(): ForbiddenException {
+    return new ForbiddenException({
+      code: 'RENTAL_REVIEW_FORBIDDEN',
+      message: 'You do not have permission to review this contract.',
+      errors: [],
+    });
+  }
+
+  private reviewUnavailable(): ServiceUnavailableException {
+    return new ServiceUnavailableException({
+      code: 'RENTAL_REVIEW_UNAVAILABLE',
+      message: 'The rental contract review is temporarily unavailable.',
+      errors: [],
+    });
+  }
+
+  private formatDateOnly(value: Date): string {
+    return value.toISOString().slice(0, 10);
+  }
+
+  private toNumber(value: { toString(): string }): number {
+    return Number(value.toString());
+  }
+
+  private toCents(value: number): number {
+    return Math.round(value * 100);
+  }
+}

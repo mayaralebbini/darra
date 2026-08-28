@@ -7,9 +7,9 @@ import {
 } from '@nestjs/common';
 
 import {
-  ApproveRentalLinkRequestResult,
-  RejectRentalLinkRequestResult,
-  RentalLinkVerificationRecord,
+  type ApproveRentalLinkRequestResult,
+  type RejectRentalLinkRequestResult,
+  type RentalLinkVerificationRecord,
   RentalLinkVerificationRepository,
 } from './rental-link-verification.repository';
 import { RentalLinkVerificationService } from './rental-link-verification.service';
@@ -44,11 +44,31 @@ describe('RentalLinkVerificationService', () => {
   >;
 
   beforeEach(() => {
-    findVerificationRequest = jest.fn();
+    findVerificationRequest = jest.fn<
+      Promise<RentalLinkVerificationRecord | null>,
+      [string]
+    >();
 
-    approve = jest.fn();
+    approve = jest.fn<
+      Promise<ApproveRentalLinkRequestResult>,
+      [
+        {
+          requestId: string;
+          actorUserId: string;
+        },
+      ]
+    >();
 
-    reject = jest.fn();
+    reject = jest.fn<
+      Promise<RejectRentalLinkRequestResult>,
+      [
+        {
+          requestId: string;
+          actorUserId: string;
+          reason: string | null;
+        },
+      ]
+    >();
 
     const repository = {
       findVerificationRequest,

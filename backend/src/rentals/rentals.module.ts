@@ -12,11 +12,18 @@ import { RentalLinkVerificationService } from './rental-link-verification.servic
 import { RentalsController } from './rentals.controller';
 import { RentalsRepository } from './rentals.repository';
 import { RentalsService } from './rentals.service';
+import { RentalTenantReviewController } from './rental-tenant-review.controller';
+import { RentalTenantReviewRepository } from './rental-tenant-review.repository';
+import { RentalTenantReviewService } from './rental-tenant-review.service';
 
 @Module({
   imports: [AuthTokenModule],
 
-  controllers: [RentalsController, RentalLinkVerificationController],
+  controllers: [
+    RentalsController,
+    RentalLinkVerificationController,
+    RentalTenantReviewController,
+  ],
 
   providers: [
     RentalContractCalculatorService,
@@ -28,6 +35,8 @@ import { RentalsService } from './rentals.service';
     RentalLinkVerificationService,
     RentalsRepository,
     RentalsService,
+    RentalTenantReviewRepository,
+    RentalTenantReviewService,
   ],
 
   exports: [
@@ -40,6 +49,8 @@ import { RentalsService } from './rentals.service';
     RentalLinkVerificationService,
     RentalsRepository,
     RentalsService,
+    RentalTenantReviewRepository,
+    RentalTenantReviewService,
   ],
 })
 export class RentalsModule {}
