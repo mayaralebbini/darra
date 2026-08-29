@@ -12,6 +12,12 @@ import { RentalContractEditService } from './rental-contract-edit.service';
 import { RentalLinkVerificationController } from './rental-link-verification.controller';
 import { RentalLinkVerificationRepository } from './rental-link-verification.repository';
 import { RentalLinkVerificationService } from './rental-link-verification.service';
+import {
+  RentalTerminationContractController,
+  RentalTerminationRequestController,
+} from './rental-termination.controller';
+import { RentalTerminationRepository } from './rental-termination.repository';
+import { RentalTerminationService } from './rental-termination.service';
 import { RentalsController } from './rentals.controller';
 import { RentalsRepository } from './rentals.repository';
 import { RentalsService } from './rentals.service';
@@ -27,6 +33,8 @@ import { RentalTenantReviewService } from './rental-tenant-review.service';
     RentalLinkVerificationController,
     RentalTenantReviewController,
     RentalContractDetailsController,
+    RentalTerminationContractController,
+    RentalTerminationRequestController,
   ],
 
   providers: [
@@ -39,6 +47,8 @@ import { RentalTenantReviewService } from './rental-tenant-review.service';
     RentalContractEditService,
     RentalLinkVerificationRepository,
     RentalLinkVerificationService,
+    RentalTerminationRepository,
+    RentalTerminationService,
     RentalsRepository,
     RentalsService,
     RentalTenantReviewRepository,
@@ -55,6 +65,8 @@ import { RentalTenantReviewService } from './rental-tenant-review.service';
     RentalContractEditService,
     RentalLinkVerificationRepository,
     RentalLinkVerificationService,
+    RentalTerminationRepository,
+    RentalTerminationService,
     RentalsRepository,
     RentalsService,
     RentalTenantReviewRepository,
