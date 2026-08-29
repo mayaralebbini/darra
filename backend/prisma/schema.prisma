@@ -429,6 +429,7 @@ model Payment {
   transaction        WalletTransaction?
   timelineEvents     PaymentTimelineEvent[]
 
+  @@unique([userId, sourceModule, sourceObjectId, jam3eteCycleNumber, jam3eteShareNumber], map: "payments_jam3ete_obligation_key")
   @@index([userId, dueDate])
   @@index([userId, status])
   @@index([sourceModule, sourceObjectId])

@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 
 import { AuthTokenModule } from '../auth/security/auth-token.module';
+import { PaymentExecutionRepository } from './payment-execution.repository';
+import { PaymentExecutionService } from './payment-execution.service';
 import { WalletObligationsRepository } from './wallet-obligations.repository';
 import { WalletObligationsService } from './wallet-obligations.service';
 import { WalletTransactionsController } from './wallet-transactions.controller';
@@ -18,6 +20,8 @@ import { WalletService } from './wallet.service';
     WalletService,
     WalletObligationsRepository,
     WalletObligationsService,
+    PaymentExecutionRepository,
+    PaymentExecutionService,
   ],
 
   exports: [
@@ -25,6 +29,8 @@ import { WalletService } from './wallet.service';
     WalletService,
     WalletObligationsRepository,
     WalletObligationsService,
+    PaymentExecutionRepository,
+    PaymentExecutionService,
   ],
 })
 export class WalletModule {}
