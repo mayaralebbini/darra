@@ -3,9 +3,12 @@ import { Module } from '@nestjs/common';
 import { AuthTokenModule } from '../auth/security/auth-token.module';
 import { PaymentExecutionRepository } from './payment-execution.repository';
 import { PaymentExecutionService } from './payment-execution.service';
+import { WalletLedgerPaymentsController } from './wallet-ledger-payments.controller';
+import { WalletLedgerRepository } from './wallet-ledger.repository';
+import { WalletLedgerService } from './wallet-ledger.service';
+import { WalletLedgerTransactionsController } from './wallet-ledger-transactions.controller';
 import { WalletObligationsRepository } from './wallet-obligations.repository';
 import { WalletObligationsService } from './wallet-obligations.service';
-import { WalletTransactionsController } from './wallet-transactions.controller';
 import { WalletController } from './wallet.controller';
 import { WalletRepository } from './wallet.repository';
 import { WalletService } from './wallet.service';
@@ -13,7 +16,11 @@ import { WalletService } from './wallet.service';
 @Module({
   imports: [AuthTokenModule],
 
-  controllers: [WalletController, WalletTransactionsController],
+  controllers: [
+    WalletController,
+    WalletLedgerTransactionsController,
+    WalletLedgerPaymentsController,
+  ],
 
   providers: [
     WalletRepository,
@@ -22,6 +29,8 @@ import { WalletService } from './wallet.service';
     WalletObligationsService,
     PaymentExecutionRepository,
     PaymentExecutionService,
+    WalletLedgerRepository,
+    WalletLedgerService,
   ],
 
   exports: [
@@ -31,6 +40,8 @@ import { WalletService } from './wallet.service';
     WalletObligationsService,
     PaymentExecutionRepository,
     PaymentExecutionService,
+    WalletLedgerRepository,
+    WalletLedgerService,
   ],
 })
 export class WalletModule {}
