@@ -1,12 +1,15 @@
 import { Injectable } from '@nestjs/common';
 
-import type { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../database/prisma.service';
+import type { Prisma } from '../generated/prisma/client';
 import type {
   AdminManagedUser,
   AdminManagedUserStatus,
+  AdminUserAssociationsSummary,
+  AdminUserMockCardSummary,
   AdminUsersListRepositoryInput,
   AdminUserStatusMutationResult,
+  AdminUserTransactionSummary,
 } from './admin-users.types';
 
 const managedUserSelect = {
@@ -119,6 +122,147 @@ export class AdminUsersRepository {
       items,
       total,
       totalRegisteredUsers,
+    };
+  }
+
+  async findManagedUserById(userId: string): Promise<AdminManagedUser | null> {
+    return this.prisma.user.findFirst({
+      where: {
+        id: userId,
+        role: 'USER',
+      },
+      select: managedUserSelect,
+    });
+  }
+
+  async getUserAssociations(
+    userId: string,
+  ): Promise<AdminUserAssociationsSummary> {
+    const associations = await this.prisma.association.findMany({
+      where: {
+        OR: [
+          {
+            ownerId: userId,
+          },
+          {
+            members: {
+              some: {
+                userId,
+              },
+            },
+          },
+        ],
+      },
+      orderBy: [
+        {
+          createdAt: 'desc',
+        },
+        {
+          id: 'desc',
+        },
+      ],
+      select: {
+        id: true,
+        displayId: true,
+        name: true,
+        status: true,
+        ownerId: true,
+        members: {
+          where: {
+            userId,
+          },
+          select: {
+            role: true,
+            shares: {
+              select: {
+                id: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    const items = associations.map((association) => {
+      const membership = association.members[0];
+      const shares = membership?.shares.length ?? 0;
+
+      return {
+        id: association.id,
+        displayId: association.displayId,
+        name: association.name,
+        role:
+          association.ownerId === userId
+            ? ('OWNER' as const)
+            : ('MEMBER' as const),
+        shares,
+        status: association.status,
+      };
+    });
+
+    return {
+      totalAssociations: items.length,
+      totalShares: items.reduce((sum, item) => sum + item.shares, 0),
+      items,
+    };
+  }
+
+  async getUserMockCard(
+    userId: string,
+  ): Promise<AdminUserMockCardSummary | null> {
+    const card = await this.prisma.mockPaymentCard.findUnique({
+      where: {
+        userId,
+      },
+      select: {
+        last4: true,
+        expiryMonth: true,
+        expiryYear: true,
+        status: true,
+      },
+    });
+
+    if (!card) {
+      return null;
+    }
+
+    return {
+      last4: card.last4,
+      expiryMonth: card.expiryMonth,
+      expiryYear: card.expiryYear,
+      status: 'ACTIVE',
+    };
+  }
+
+  async getUserTransactionSummary(
+    userId: string,
+  ): Promise<AdminUserTransactionSummary> {
+    const [total, completed, failed] = await Promise.all([
+      this.prisma.walletTransaction.count({
+        where: {
+          userId,
+        },
+      }),
+
+      this.prisma.walletTransaction.count({
+        where: {
+          userId,
+          status: 'COMPLETED',
+        },
+      }),
+
+      this.prisma.walletTransaction.count({
+        where: {
+          userId,
+          status: 'FAILED',
+        },
+      }),
+    ]);
+
+    return {
+      total,
+      completed,
+      failed,
     };
   }
 

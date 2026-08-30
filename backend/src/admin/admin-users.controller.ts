@@ -51,6 +51,47 @@ export class AdminUsersController {
     return this.service.listUsers(query);
   }
 
+  @Get(':userId/summary')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary:
+      'Read one registered user association, mock-card, and simulated transaction summary',
+  })
+  @ApiParam({
+    name: 'userId',
+    description: 'Registered user UUID',
+  })
+  @SuccessResponse(
+    'ADMIN_USER_SUMMARY_RETRIEVED',
+    'Administration user summary retrieved successfully.',
+  )
+  getUserSummary(
+    @Param('userId', new ParseUUIDPipe({ version: '4' }))
+    userId: string,
+  ) {
+    return this.service.getUserSummary(userId);
+  }
+
+  @Get(':userId')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Read one registered DARRA user for administrator oversight',
+  })
+  @ApiParam({
+    name: 'userId',
+    description: 'Registered user UUID',
+  })
+  @SuccessResponse(
+    'ADMIN_USER_RETRIEVED',
+    'Administration user retrieved successfully.',
+  )
+  getUser(
+    @Param('userId', new ParseUUIDPipe({ version: '4' }))
+    userId: string,
+  ) {
+    return this.service.getUser(userId);
+  }
+
   @Patch(':userId/status')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({

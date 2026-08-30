@@ -42,3 +42,54 @@ export type AdminUserStatusMutationResult =
       kind: 'UPDATED';
       user: AdminManagedUser;
     };
+
+export type AdminUserAssociationStatus =
+  | 'DRAFT'
+  | 'OPEN_FOR_JOINING'
+  | 'FULL'
+  | 'READY_TO_START'
+  | 'ACTIVE'
+  | 'COMPLETED'
+  | 'SUSPENDED'
+  | 'CANCELLED';
+
+export type AdminUserAssociationRole = 'OWNER' | 'MEMBER';
+
+export interface AdminUserAssociationItem {
+  id: string;
+  displayId: string;
+  name: string;
+  role: AdminUserAssociationRole;
+  shares: number;
+  status: AdminUserAssociationStatus;
+}
+
+export interface AdminUserAssociationsSummary {
+  totalAssociations: number;
+  totalShares: number;
+  items: AdminUserAssociationItem[];
+}
+
+export interface AdminUserMockCardSummary {
+  last4: string;
+  expiryMonth: number;
+  expiryYear: number;
+  status: 'ACTIVE';
+}
+
+export interface AdminUserTransactionSummary {
+  total: number;
+  completed: number;
+  failed: number;
+}
+
+export type AdminUserSummarySection =
+  'ASSOCIATIONS' | 'MOCK_CARD' | 'TRANSACTIONS';
+
+export interface AdminUserSummaryData {
+  partial: boolean;
+  unavailableSections: AdminUserSummarySection[];
+  associations: AdminUserAssociationsSummary | null;
+  mockCard: AdminUserMockCardSummary | null;
+  transactions: AdminUserTransactionSummary | null;
+}

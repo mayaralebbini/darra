@@ -4,13 +4,15 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
-import type { AdminUsersQueryDto } from './dto/admin-users-query.dto';
 import { AdminUsersRepository } from './admin-users.repository';
 import type {
   AdminManagedUser,
   AdminManagedUserStatus,
   AdminUsersListData,
+  AdminUserSummaryData,
+  AdminUserSummarySection,
 } from './admin-users.types';
+import type { AdminUsersQueryDto } from './dto/admin-users-query.dto';
 
 const DEFAULT_PAGE_SIZE = 6;
 const MAX_PAGE_SIZE = 50;
@@ -81,6 +83,60 @@ export class AdminUsersService {
     };
   }
 
+  async getUser(userId: string): Promise<AdminManagedUser> {
+    const user = await this.repository.findManagedUserById(userId);
+
+    if (!user) {
+      throw this.userNotFound();
+    }
+
+    return user;
+  }
+
+  async getUserSummary(userId: string): Promise<AdminUserSummaryData> {
+    const user = await this.repository.findManagedUserById(userId);
+
+    if (!user) {
+      throw this.userNotFound();
+    }
+
+    const [associationsResult, mockCardResult, transactionsResult] =
+      await Promise.allSettled([
+        this.repository.getUserAssociations(userId),
+        this.repository.getUserMockCard(userId),
+        this.repository.getUserTransactionSummary(userId),
+      ]);
+
+    const unavailableSections: AdminUserSummarySection[] = [];
+
+    if (associationsResult.status === 'rejected') {
+      unavailableSections.push('ASSOCIATIONS');
+    }
+
+    if (mockCardResult.status === 'rejected') {
+      unavailableSections.push('MOCK_CARD');
+    }
+
+    if (transactionsResult.status === 'rejected') {
+      unavailableSections.push('TRANSACTIONS');
+    }
+
+    return {
+      partial: unavailableSections.length > 0,
+      unavailableSections,
+      associations:
+        associationsResult.status === 'fulfilled'
+          ? associationsResult.value
+          : null,
+      mockCard:
+        mockCardResult.status === 'fulfilled' ? mockCardResult.value : null,
+      transactions:
+        transactionsResult.status === 'fulfilled'
+          ? transactionsResult.value
+          : null,
+    };
+  }
+
   async updateUserStatus(input: {
     actorAdminId: string;
     targetUserId: string;
@@ -103,11 +159,7 @@ export class AdminUsersService {
     });
 
     if (result.kind === 'NOT_FOUND') {
-      throw new NotFoundException({
-        code: 'ADMIN_USER_NOT_FOUND',
-        message: 'User account was not found.',
-        errors: [],
-      });
+      throw this.userNotFound();
     }
 
     return result.user;
@@ -169,6 +221,14 @@ export class AdminUsersService {
     return new BadRequestException({
       code: 'ADMIN_USERS_DATE_INVALID',
       message: `${field} must be a valid date in YYYY-MM-DD format.`,
+      errors: [],
+    });
+  }
+
+  private userNotFound(): NotFoundException {
+    return new NotFoundException({
+      code: 'ADMIN_USER_NOT_FOUND',
+      message: 'User not found.',
       errors: [],
     });
   }
