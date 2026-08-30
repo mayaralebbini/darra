@@ -1,66 +1,275 @@
-import Link from "next/link";
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  AdminDashboard,
+  AdminDashboardErrorState,
+  AdminDashboardSkeleton,
+  type AdminDashboardData,
+  type AssociationStatusKey,
+  type DashboardActivityKind,
+} from "@/components/admin/dashboard/admin-dashboard";
+import { AdminApiError } from "@/lib/api/api-error";
+import { adminServerApiRequest } from "@/lib/api/server-api";
+import { requireAdminAccessToken } from "@/lib/auth/admin-session.server";
 import { ADMIN_ROUTES } from "@/lib/navigation/admin-routes";
 
-const sections = [
+type BackendAssociationStatus =
+  | "OPEN_FOR_JOINING"
+  | "FULL"
+  | "READY_TO_START"
+  | "ACTIVE"
+  | "COMPLETED"
+  | "SUSPENDED"
+  | "CANCELLED";
+
+type BackendDashboardSection =
+  "USERS" | "ASSOCIATIONS" | "TRANSACTIONS" | "RECENT_ACTIVITY";
+
+type BackendDashboardActivityKind =
+  | "USER_REGISTERED"
+  | "ASSOCIATION_CREATED"
+  | "TRANSACTION"
+  | "FAILED_TRANSACTION";
+
+type BackendDashboardActivityTargetType =
+  "USER" | "ASSOCIATION" | "TRANSACTION";
+
+type BackendAdminDashboardData = {
+  generatedAt: string;
+  partial: boolean;
+  unavailableSections: BackendDashboardSection[];
+
+  users: {
+    total: number;
+    active: number;
+    inactive: number;
+  } | null;
+
+  associations: {
+    total: number;
+    statuses: Array<{
+      status: BackendAssociationStatus;
+      count: number;
+    }>;
+  } | null;
+
+  transactions: {
+    total: number;
+    completed: number;
+    pending: number;
+    failed: number;
+  } | null;
+
+  recentActivity: Array<{
+    id: string;
+    kind: BackendDashboardActivityKind;
+    title: string;
+    context: string;
+    occurredAt: string;
+    target: {
+      type: BackendDashboardActivityTargetType;
+      id: string;
+    };
+  }> | null;
+};
+
+const associationStatusPresentation: Record<
+  BackendAssociationStatus,
   {
-    title: "Users",
-    description:
-      "Registered-user oversight and account-status management will appear here.",
-    href: ADMIN_ROUTES.users,
+    key: AssociationStatusKey;
+    label: string;
+  }
+> = {
+  OPEN_FOR_JOINING: {
+    key: "open",
+    label: "Open for Joining",
   },
-  {
-    title: "Associations",
-    description:
-      "Jam3ete oversight, lifecycle status, members, and shares will appear here.",
-    href: ADMIN_ROUTES.associations,
+  FULL: {
+    key: "full",
+    label: "Full",
   },
-  {
-    title: "Mock Transactions",
-    description:
-      "Simulated deductions, credits, failures, retries, and source tracing will appear here.",
-    href: ADMIN_ROUTES.transactions,
+  READY_TO_START: {
+    key: "ready",
+    label: "Ready to Start",
   },
-] as const;
+  ACTIVE: {
+    key: "active",
+    label: "Active",
+  },
+  COMPLETED: {
+    key: "completed",
+    label: "Completed",
+  },
+  SUSPENDED: {
+    key: "suspended",
+    label: "Suspended",
+  },
+  CANCELLED: {
+    key: "cancelled",
+    label: "Cancelled",
+  },
+};
 
 export default function AdminDashboardShellPage() {
   return (
-    <div className="space-y-8">
-      <div>
-        <p className="text-sm font-medium text-muted-foreground">ADM-02</p>
-        <h2 className="mt-1 text-3xl font-bold tracking-tight">Dashboard</h2>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-          The protected Administration shell is ready. Dashboard metrics will be
-          connected to the authorized NestJS admin API in the next phase.
-        </p>
-      </div>
-
-      <div className="grid gap-4 md:grid-cols-3">
-        {sections.map((section) => (
-          <Link key={section.href} href={section.href} className="group">
-            <Card className="h-full transition group-hover:-translate-y-0.5 group-hover:shadow-md">
-              <CardHeader>
-                <CardTitle className="text-lg">{section.title}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm leading-6 text-muted-foreground">
-                  {section.description}
-                </p>
-              </CardContent>
-            </Card>
-          </Link>
-        ))}
-      </div>
-
-      <div className="rounded-xl border bg-card p-5">
-        <p className="font-semibold">Administration scope</p>
-        <p className="mt-2 text-sm leading-6 text-muted-foreground">
-          This training portal provides administrator oversight only. It does
-          not expose real payment processing, settlement, banking controls, or
-          unapproved Rental administration screens.
-        </p>
-      </div>
-    </div>
+    <Suspense fallback={<AdminDashboardSkeleton />}>
+      <AdminDashboardContent />
+    </Suspense>
   );
+}
+
+async function AdminDashboardContent() {
+  const accessToken = await requireAdminAccessToken();
+
+  let dashboardData: AdminDashboardData | null = null;
+
+  try {
+    const response = await adminServerApiRequest<BackendAdminDashboardData>(
+      "/admin/dashboard",
+      {
+        accessToken,
+      },
+    );
+
+    dashboardData = mapDashboardData(response.data);
+  } catch (error) {
+    if (
+      error instanceof AdminApiError &&
+      (error.status === 401 || error.status === 403)
+    ) {
+      redirect(ADMIN_ROUTES.login);
+    }
+  }
+
+  if (dashboardData === null) {
+    return <AdminDashboardErrorState />;
+  }
+
+  return <AdminDashboard data={dashboardData} />;
+}
+
+function mapDashboardData(
+  backendData: BackendAdminDashboardData,
+): AdminDashboardData {
+  return {
+    partial: backendData.partial,
+    unavailableSections: backendData.unavailableSections,
+
+    users: backendData.users,
+
+    associations:
+      backendData.associations === null
+        ? null
+        : {
+            total: backendData.associations.total,
+            statuses: backendData.associations.statuses.map((status) => {
+              const presentation = associationStatusPresentation[status.status];
+
+              return {
+                key: presentation.key,
+                label: presentation.label,
+                value: status.count,
+              };
+            }),
+          },
+
+    transactions: backendData.transactions,
+
+    recentActivity:
+      backendData.recentActivity === null
+        ? null
+        : backendData.recentActivity.map((activity) => ({
+            id: activity.id,
+            kind: mapActivityKind(activity.kind),
+            title: activity.title,
+            context: activity.context,
+            time: formatActivityTime(
+              activity.occurredAt,
+              backendData.generatedAt,
+            ),
+            href: getActivityHref(activity),
+          })),
+  };
+}
+
+function mapActivityKind(
+  kind: BackendDashboardActivityKind,
+): DashboardActivityKind {
+  switch (kind) {
+    case "USER_REGISTERED":
+      return "user";
+    case "ASSOCIATION_CREATED":
+      return "association";
+    case "FAILED_TRANSACTION":
+      return "failed";
+    case "TRANSACTION":
+      return "transaction";
+  }
+}
+
+function getActivityHref(
+  activity: NonNullable<BackendAdminDashboardData["recentActivity"]>[number],
+): string {
+  switch (activity.target.type) {
+    case "USER":
+      return ADMIN_ROUTES.users;
+
+    case "ASSOCIATION":
+      return ADMIN_ROUTES.associations;
+
+    case "TRANSACTION":
+      return activity.kind === "FAILED_TRANSACTION"
+        ? `${ADMIN_ROUTES.transactions}?status=FAILED`
+        : ADMIN_ROUTES.transactions;
+  }
+}
+
+function formatActivityTime(
+  occurredAtValue: string,
+  generatedAtValue: string,
+): string {
+  const occurredAt = new Date(occurredAtValue);
+  const generatedAt = new Date(generatedAtValue);
+
+  if (
+    Number.isNaN(occurredAt.getTime()) ||
+    Number.isNaN(generatedAt.getTime())
+  ) {
+    return "Recently";
+  }
+
+  const differenceMs = Math.max(
+    0,
+    generatedAt.getTime() - occurredAt.getTime(),
+  );
+
+  const minuteMs = 60_000;
+  const hourMs = 60 * minuteMs;
+  const dayMs = 24 * hourMs;
+
+  if (differenceMs < minuteMs) {
+    return "Just now";
+  }
+
+  if (differenceMs < hourMs) {
+    const minutes = Math.floor(differenceMs / minuteMs);
+    return `${minutes} min ago`;
+  }
+
+  if (differenceMs < dayMs) {
+    const hours = Math.floor(differenceMs / hourMs);
+    return `${hours} ${hours === 1 ? "hr" : "hrs"} ago`;
+  }
+
+  if (differenceMs < 7 * dayMs) {
+    const days = Math.floor(differenceMs / dayMs);
+    return `${days} ${days === 1 ? "day" : "days"} ago`;
+  }
+
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(occurredAt);
 }

@@ -1,3 +1,5 @@
+import "server-only";
+
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -10,9 +12,25 @@ import {
 } from "@/lib/auth/admin-session.types";
 import { ADMIN_ROUTES } from "@/lib/navigation/admin-routes";
 
-export async function getAdminSession(): Promise<AdminSessionSnapshot | null> {
+export async function getAdminAccessToken(): Promise<string | null> {
   const cookieStore = await cookies();
-  const accessToken = cookieStore.get(ADMIN_ACCESS_TOKEN_COOKIE)?.value;
+  const accessToken = cookieStore.get(ADMIN_ACCESS_TOKEN_COOKIE)?.value?.trim();
+
+  return accessToken && accessToken.length > 0 ? accessToken : null;
+}
+
+export async function requireAdminAccessToken(): Promise<string> {
+  const accessToken = await getAdminAccessToken();
+
+  if (accessToken === null) {
+    redirect(ADMIN_ROUTES.login);
+  }
+
+  return accessToken;
+}
+
+export async function getAdminSession(): Promise<AdminSessionSnapshot | null> {
+  const accessToken = await getAdminAccessToken();
 
   if (!accessToken) {
     return null;
