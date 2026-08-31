@@ -8,6 +8,9 @@ import { AdminAssociationsService } from './admin-associations.service';
 import { AdminDashboardController } from './admin-dashboard.controller';
 import { AdminDashboardRepository } from './admin-dashboard.repository';
 import { AdminDashboardService } from './admin-dashboard.service';
+import { AdminTransactionsController } from './admin-transactions.controller';
+import { AdminTransactionsRepository } from './admin-transactions.repository';
+import { AdminTransactionsService } from './admin-transactions.service';
 import { AdminUsersController } from './admin-users.controller';
 import { AdminUsersRepository } from './admin-users.repository';
 import { AdminUsersService } from './admin-users.service';
@@ -19,6 +22,7 @@ import { AdminUsersService } from './admin-users.service';
     AdminDashboardController,
     AdminUsersController,
     AdminAssociationsController,
+    AdminTransactionsController,
   ],
 
   providers: [
@@ -29,6 +33,8 @@ import { AdminUsersService } from './admin-users.service';
     AdminUsersService,
     AdminAssociationsRepository,
     AdminAssociationsService,
+    AdminTransactionsRepository,
+    AdminTransactionsService,
   ],
 
   exports: [AdminAccessGuard],
