@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ArrowLeftRight,
+  Building2,
   LayoutDashboard,
   Network,
   Users,
@@ -41,6 +42,11 @@ const navigation: readonly NavigationItem[] = [
     label: "Associations",
     href: ADMIN_ROUTES.associations,
     icon: Network,
+  },
+  {
+    label: "Rentals",
+    href: ADMIN_ROUTES.rentals,
+    icon: Building2,
   },
   {
     label: "Mock Transactions",
@@ -99,6 +105,7 @@ function SidebarContent({
             <strong className="text-sm font-medium tracking-[0.24em] text-[#101820]">
               DARRA
             </strong>
+
             <small className="truncate text-[10px] text-[#6e7b80]">
               Administration Portal
             </small>
@@ -142,6 +149,7 @@ function SidebarContent({
                 aria-hidden="true"
                 className="size-[18px] shrink-0 stroke-[1.7]"
               />
+
               <span>{item.label}</span>
             </Link>
           );
@@ -153,10 +161,12 @@ function SidebarContent({
           className="mt-1 size-[7px] shrink-0 rounded-full bg-[#6f8987] shadow-[0_0_0_4px_rgba(111,137,135,0.10)]"
           aria-hidden="true"
         />
+
         <span className="grid gap-0.5">
           <strong className="text-[10px] font-medium text-[#536167]">
             Simulated environment
           </strong>
+
           <small className="text-[9px] text-[#8a9498]">
             No real financial activity
           </small>
@@ -184,6 +194,7 @@ export function AdminSidebar({
     }
 
     document.addEventListener("keydown", handleKeyDown);
+
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [mobileOpen, onMobileOpenChange]);
 
