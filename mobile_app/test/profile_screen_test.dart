@@ -1,4 +1,7 @@
 import 'package:darra_app/core/router/app_routes.dart';
+import 'package:darra_app/features/auth/data/auth_session_storage.dart';
+import 'package:darra_app/features/auth/domain/models/auth_session_models.dart';
+import 'package:darra_app/features/auth/presentation/providers/auth_session_storage_provider.dart';
 import 'package:darra_app/features/profile/domain/models/profile_models.dart';
 import 'package:darra_app/features/profile/presentation/providers/profile_provider.dart';
 import 'package:darra_app/features/profile/presentation/screens/profile_screen.dart';
@@ -157,10 +160,20 @@ void main() {
       await tester.pumpAndSettle();
 
       final Finder logOutButtons = find.widgetWithText(FilledButton, 'Log Out');
+
+      expect(logOutButtons, findsWidgets);
+
       await tester.tap(logOutButtons.last);
-      await tester.pumpAndSettle();
+
+      // Logout now resolves through AuthSessionController.
+      // The test uses deterministic empty session storage,
+      // so bounded pumps are sufficient and avoid waiting on
+      // unrelated provider/plugin lifecycle work.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
 
       expect(router.state.uri.path, AppRoutes.login);
+
       expect(find.text('Login Destination'), findsOneWidget);
     });
 
@@ -173,11 +186,14 @@ void main() {
       );
 
       expect(find.text('Session Required'), findsOneWidget);
+
       expect(
         find.text('Your session has expired. Please sign in again.'),
         findsOneWidget,
       );
+
       expect(find.byKey(const Key('profile-content')), findsNothing);
+
       expect(find.text('Rana Khalil'), findsNothing);
       expect(find.text('Sign In'), findsOneWidget);
     });
@@ -201,13 +217,16 @@ void main() {
       );
 
       expect(find.text('Could Not Load Profile'), findsOneWidget);
+
       expect(find.text('Try Again'), findsOneWidget);
 
       await tester.tap(find.text('Try Again'));
+
       await tester.pump();
       await tester.pumpAndSettle();
 
       expect(find.text('Rana Khalil'), findsOneWidget);
+
       expect(calls, 2);
     });
   });
@@ -266,6 +285,7 @@ Future<GoRouter> _pumpProfile(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        authSessionStorageProvider.overrideWithValue(_TestAuthSessionStorage()),
         profileLoaderProvider.overrideWithValue(
           profileLoader ??
               () async {
@@ -304,4 +324,17 @@ DarraProfileSummary _profile({
     currencyCode: 'JOD',
     permissions: permissions,
   );
+}
+
+class _TestAuthSessionStorage implements AuthSessionStorage {
+  @override
+  Future<PersistedAuthSession?> readSession() async {
+    return null;
+  }
+
+  @override
+  Future<void> writeSession(PersistedAuthSession session) async {}
+
+  @override
+  Future<void> clearSession() async {}
 }

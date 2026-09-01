@@ -127,8 +127,8 @@ abstract final class LegalContent {
         'By selecting I Accept and Continue, you confirm that you have '
             'read and accepted the current version of these training '
             'Terms and Conditions.',
-        'The accepted terms version and acceptance time will be recorded '
-            'when backend integration is completed.',
+        'The accepted terms version and acceptance time are recorded '
+            'by DARRA for authenticated account workflows.',
         'A later material update may require you to review and accept a '
             'new version before continuing to use DARRA.',
       ],

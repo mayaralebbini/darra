@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:darra_app/core/network/api_failure.dart';
 import 'package:darra_app/features/auth/data/auth_repository.dart';
 import 'package:darra_app/features/auth/data/auth_session_storage.dart';
+import 'package:darra_app/features/auth/data/auth_terms_repository.dart';
 import 'package:darra_app/features/auth/domain/models/auth_request_models.dart';
 import 'package:darra_app/features/auth/domain/models/auth_session_models.dart';
 import 'package:darra_app/features/auth/presentation/providers/auth_repository_provider.dart';
 import 'package:darra_app/features/auth/presentation/providers/auth_session_storage_provider.dart';
+import 'package:darra_app/features/auth/presentation/providers/auth_terms_repository_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final AsyncNotifierProvider<AuthSessionController, PersistedAuthSession?>
@@ -20,6 +22,10 @@ class AuthSessionController extends AsyncNotifier<PersistedAuthSession?> {
 
   AuthRepository get _repository {
     return ref.read(authRepositoryProvider);
+  }
+
+  AuthTermsRepository get _termsRepository {
+    return ref.read(authTermsRepositoryProvider);
   }
 
   AuthSessionStorage get _storage {
@@ -86,7 +92,6 @@ class AuthSessionController extends AsyncNotifier<PersistedAuthSession?> {
         termsVersion: result.termsVersion,
       );
 
-      // Registration creates a normal non-remembered session.
       await _storage.clearSession();
 
       state = AsyncData<PersistedAuthSession?>(session);
@@ -94,6 +99,48 @@ class AuthSessionController extends AsyncNotifier<PersistedAuthSession?> {
       return result;
     } catch (error, stackTrace) {
       state = AsyncError<PersistedAuthSession?>(error, stackTrace);
+
+      rethrow;
+    }
+  }
+
+  Future<AuthTermsAcceptanceResult> acceptTerms(String termsVersion) async {
+    final PersistedAuthSession? session = currentSession;
+
+    if (session == null) {
+      throw const ApiFailure(
+        type: ApiFailureType.authenticationRequired,
+        code: 'AUTHENTICATION_REQUIRED',
+        message: 'Authentication is required.',
+      );
+    }
+
+    try {
+      final AuthTermsAcceptanceResult result = await _termsRepository
+          .acceptTerms(
+            accessToken: session.tokens.accessToken,
+            termsVersion: termsVersion,
+          );
+
+      final PersistedAuthSession updated = session.copyWith(
+        requiresTermsAcceptance: result.requiresTermsAcceptance,
+        termsVersion: result.termsVersion,
+      );
+
+      await _persistAccordingToRememberMe(updated);
+
+      state = AsyncData<PersistedAuthSession?>(updated);
+
+      return result;
+    } on ApiFailure catch (failure) {
+      if (failure.type == ApiFailureType.authenticationRequired) {
+        try {
+          await clearLocalSession();
+        } catch (_) {
+          // The in-memory authentication state is already cleared
+          // before secure-storage cleanup is attempted.
+        }
+      }
 
       rethrow;
     }
@@ -116,11 +163,20 @@ class AuthSessionController extends AsyncNotifier<PersistedAuthSession?> {
 
     _refreshInFlight = future;
 
-    future.whenComplete(() {
-      if (identical(_refreshInFlight, future)) {
-        _refreshInFlight = null;
-      }
-    });
+    unawaited(
+      future.then<void>(
+        (_) {
+          if (identical(_refreshInFlight, future)) {
+            _refreshInFlight = null;
+          }
+        },
+        onError: (Object error, StackTrace stackTrace) {
+          if (identical(_refreshInFlight, future)) {
+            _refreshInFlight = null;
+          }
+        },
+      ),
+    );
 
     return future;
   }
@@ -140,9 +196,9 @@ class AuthSessionController extends AsyncNotifier<PersistedAuthSession?> {
   Future<void> clearLocalSession() async {
     _refreshInFlight = null;
 
-    await _storage.clearSession();
-
     state = const AsyncData<PersistedAuthSession?>(null);
+
+    await _storage.clearSession();
   }
 
   Future<PersistedAuthSession?> _restorePersistedSession() async {
@@ -185,7 +241,15 @@ class AuthSessionController extends AsyncNotifier<PersistedAuthSession?> {
         session.tokens.refreshToken,
       );
 
-      final PersistedAuthSession latest = currentSession ?? session;
+      final PersistedAuthSession? latest = currentSession;
+
+      // Logout, another login, or another session replacement
+      // may have happened while the refresh request was in flight.
+      // Never resurrect or overwrite a newer authentication state.
+      if (latest == null ||
+          latest.tokens.refreshToken != session.tokens.refreshToken) {
+        return null;
+      }
 
       final PersistedAuthSession updated = latest.copyWith(
         tokens: refreshedTokens,
@@ -198,7 +262,13 @@ class AuthSessionController extends AsyncNotifier<PersistedAuthSession?> {
       return refreshedTokens;
     } on ApiFailure catch (failure) {
       if (failure.type == ApiFailureType.authenticationRequired) {
-        await clearLocalSession();
+        try {
+          await clearLocalSession();
+        } catch (_) {
+          // In-memory authentication is already invalidated
+          // before secure-storage cleanup is attempted.
+        }
+
         return null;
       }
 

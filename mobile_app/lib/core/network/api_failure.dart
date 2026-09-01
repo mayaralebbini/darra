@@ -65,6 +65,12 @@ class ApiFailure implements Exception {
   }
 
   factory ApiFailure.fromDioException(DioException exception) {
+    final Object? originalError = exception.error;
+
+    if (originalError is ApiFailure) {
+      return originalError;
+    }
+
     if (exception.type == DioExceptionType.cancel) {
       return const ApiFailure(
         type: ApiFailureType.cancelled,

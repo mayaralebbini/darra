@@ -1,10 +1,13 @@
 import 'package:darra_app/core/constants/app_assets.dart';
+import 'package:darra_app/core/network/api_failure.dart';
 import 'package:darra_app/core/router/app_routes.dart';
+import 'package:darra_app/features/auth/presentation/providers/auth_session_provider.dart';
 import 'package:darra_app/features/legal/data/legal_content.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-class TermsAndConditionsScreen extends StatefulWidget {
+class TermsAndConditionsScreen extends ConsumerStatefulWidget {
   const TermsAndConditionsScreen({
     required this.source,
     this.initialSection = 'terms',
@@ -15,19 +18,28 @@ class TermsAndConditionsScreen extends StatefulWidget {
   final String initialSection;
 
   @override
-  State<TermsAndConditionsScreen> createState() =>
+  ConsumerState<TermsAndConditionsScreen> createState() =>
       _TermsAndConditionsScreenState();
 }
 
-class _TermsAndConditionsScreenState extends State<TermsAndConditionsScreen> {
+class _TermsAndConditionsScreenState
+    extends ConsumerState<TermsAndConditionsScreen> {
   final GlobalKey _privacySectionKey = GlobalKey();
 
   bool _isSaving = false;
   String? _errorMessage;
 
-  bool get _isSettingsMode => widget.source == 'settings';
+  bool get _isSettingsMode {
+    return widget.source == 'settings';
+  }
 
-  bool get _isRegistrationMode => widget.source == 'register';
+  bool get _isRegistrationMode {
+    return widget.source == 'register';
+  }
+
+  bool get _isAuthenticatedOnboardingMode {
+    return !_isSettingsMode && !_isRegistrationMode;
+  }
 
   @override
   void initState() {
@@ -57,17 +69,40 @@ class _TermsAndConditionsScreenState extends State<TermsAndConditionsScreen> {
     );
   }
 
-  void _goBack() {
-    if (Navigator.of(context).canPop()) {
-      Navigator.of(context).pop(false);
+  Future<void> _goBack() async {
+    if (_isAuthenticatedOnboardingMode) {
+      await _logoutAndReturnToLogin();
       return;
     }
 
-    context.go(AppRoutes.login);
+    if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop(_isRegistrationMode ? false : null);
+      return;
+    }
+
+    if (_isRegistrationMode) {
+      context.go(AppRoutes.register);
+      return;
+    }
+
+    context.go(AppRoutes.profileSettings);
   }
 
   Future<void> _accept() async {
     if (_isSaving) {
+      return;
+    }
+
+    if (_isRegistrationMode) {
+      if (Navigator.of(context).canPop()) {
+        Navigator.of(context).pop(true);
+      }
+
+      return;
+    }
+
+    if (_isSettingsMode) {
+      await _goBack();
       return;
     }
 
@@ -76,36 +111,23 @@ class _TermsAndConditionsScreenState extends State<TermsAndConditionsScreen> {
       _errorMessage = null;
     });
 
+    String? destination;
+
     try {
-      // Temporary local delay.
-      // Replace with PATCH /api/users/me/terms-acceptance
-      // for authenticated onboarding.
-      await Future<void>.delayed(const Duration(milliseconds: 650));
+      await ref
+          .read(authSessionProvider.notifier)
+          .acceptTerms(LegalContent.termsVersion);
 
-      if (!mounted) {
-        return;
+      destination = AppRoutes.modules;
+    } on ApiFailure catch (failure) {
+      if (failure.type == ApiFailureType.authenticationRequired) {
+        destination = AppRoutes.login;
+      } else {
+        setState(() {
+          _errorMessage = _messageForFailure(failure);
+        });
       }
-
-      if (_isRegistrationMode) {
-        Navigator.of(context).pop(true);
-        return;
-      }
-
-      if (_isSettingsMode) {
-        Navigator.of(context).pop();
-        return;
-      }
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Terms and Conditions accepted.')),
-      );
-
-      context.go(AppRoutes.modules);
     } catch (_) {
-      if (!mounted) {
-        return;
-      }
-
       setState(() {
         _errorMessage =
             'We could not save your acceptance. '
@@ -117,6 +139,30 @@ class _TermsAndConditionsScreenState extends State<TermsAndConditionsScreen> {
           _isSaving = false;
         });
       }
+    }
+
+    if (!mounted || destination == null) {
+      return;
+    }
+
+    if (destination == AppRoutes.modules) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Terms and Conditions accepted.')),
+      );
+    }
+
+    context.go(destination);
+  }
+
+  String _messageForFailure(ApiFailure failure) {
+    switch (failure.code) {
+      case 'TERMS_VERSION_MISMATCH':
+        return 'The current Terms and Conditions '
+            'could not be verified. Please try again later.';
+
+      default:
+        return 'We could not save your acceptance. '
+            'Check your connection and try again.';
     }
   }
 
@@ -132,10 +178,11 @@ class _TermsAndConditionsScreenState extends State<TermsAndConditionsScreen> {
           title: const Text('Decline Terms and Conditions?'),
           content: Text(
             _isRegistrationMode
-                ? 'You cannot create an account without accepting '
-                      'the Terms and Conditions.'
-                : 'You cannot continue without accepting the '
-                      'Terms and Conditions.',
+                ? 'You cannot create an account '
+                      'without accepting the '
+                      'Terms and Conditions.'
+                : 'You cannot continue without '
+                      'accepting the Terms and Conditions.',
           ),
           actions: <Widget>[
             TextButton(
@@ -159,10 +206,41 @@ class _TermsAndConditionsScreenState extends State<TermsAndConditionsScreen> {
       return;
     }
 
-    if (_isRegistrationMode && Navigator.of(context).canPop()) {
-      Navigator.of(context).pop(false);
+    if (_isRegistrationMode) {
+      if (Navigator.of(context).canPop()) {
+        Navigator.of(context).pop(false);
+      }
+
       return;
     }
+
+    await _logoutAndReturnToLogin();
+  }
+
+  Future<void> _logoutAndReturnToLogin() async {
+    if (_isSaving) {
+      return;
+    }
+
+    setState(() {
+      _isSaving = true;
+      _errorMessage = null;
+    });
+
+    try {
+      await ref.read(authSessionProvider.notifier).logout();
+    } catch (_) {
+      // AuthSessionController performs local cleanup in finally.
+      // A backend logout failure must not trap the user on Terms.
+    }
+
+    if (!mounted) {
+      return;
+    }
+
+    setState(() {
+      _isSaving = false;
+    });
 
     context.go(AppRoutes.login);
   }
@@ -203,7 +281,7 @@ class _TermsAndConditionsScreenState extends State<TermsAndConditionsScreen> {
         isSaving: _isSaving,
         isSettingsMode: _isSettingsMode,
         errorMessage: _errorMessage,
-        onAccept: _isSettingsMode ? _goBack : _accept,
+        onAccept: _accept,
         onDecline: _decline,
       ),
       body: SelectionArea(
@@ -223,14 +301,18 @@ class _TermsAndConditionsScreenState extends State<TermsAndConditionsScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Version ${LegalContent.termsVersion} • Effective ${LegalContent.effectiveDateLabel}',
+                'Version ${LegalContent.termsVersion} '
+                '• Effective '
+                '${LegalContent.effectiveDateLabel}',
                 style: textTheme.bodyMedium?.copyWith(
                   color: const Color(0xFF676875),
                 ),
               ),
               const SizedBox(height: 10),
               Text(
-                'These are training-scope conditions and are not a substitute for production legal review.',
+                'These are training-scope conditions '
+                'and are not a substitute for '
+                'production legal review.',
                 style: textTheme.bodyMedium?.copyWith(
                   color: const Color(0xFF676875),
                   fontStyle: FontStyle.italic,
@@ -283,7 +365,8 @@ class _TrainingBanner extends StatelessWidget {
                 ),
                 SizedBox(height: 6),
                 Text(
-                  'All data and financial activity are simulated. '
+                  'All data and financial activity '
+                  'are simulated. '
                   'No real money is processed.',
                   style: TextStyle(color: Color(0xFF6A4800), height: 1.4),
                 ),

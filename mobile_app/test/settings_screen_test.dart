@@ -1,4 +1,7 @@
 import 'package:darra_app/core/router/app_routes.dart';
+import 'package:darra_app/features/auth/data/auth_session_storage.dart';
+import 'package:darra_app/features/auth/domain/models/auth_session_models.dart';
+import 'package:darra_app/features/auth/presentation/providers/auth_session_storage_provider.dart';
 import 'package:darra_app/features/profile/domain/models/settings_models.dart';
 import 'package:darra_app/features/profile/presentation/providers/settings_provider.dart';
 import 'package:darra_app/features/profile/presentation/screens/settings_screen.dart';
@@ -256,6 +259,7 @@ Future<GoRouter> _pumpSettings(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        authSessionStorageProvider.overrideWithValue(_TestAuthSessionStorage()),
         settingsLoaderProvider.overrideWithValue(
           loader ??
               () async {
@@ -289,4 +293,17 @@ DarraUserSettings _settings({
       canUpdateNotificationPreference: canUpdateNotificationPreference,
     ),
   );
+}
+
+class _TestAuthSessionStorage implements AuthSessionStorage {
+  @override
+  Future<PersistedAuthSession?> readSession() async {
+    return null;
+  }
+
+  @override
+  Future<void> writeSession(PersistedAuthSession session) async {}
+
+  @override
+  Future<void> clearSession() async {}
 }

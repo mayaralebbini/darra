@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'api_client.dart';
 import 'api_config.dart';
 
-final Provider<Dio> apiDioProvider = Provider<Dio>((Ref ref) {
+Dio createApiDio() {
   return Dio(
     BaseOptions(
       baseUrl: ApiConfig.baseUrl,
@@ -15,6 +15,16 @@ final Provider<Dio> apiDioProvider = Provider<Dio>((Ref ref) {
       responseType: ResponseType.json,
     ),
   );
+}
+
+final Provider<Dio> apiDioProvider = Provider<Dio>((Ref ref) {
+  final Dio dio = createApiDio();
+
+  ref.onDispose(() {
+    dio.close(force: true);
+  });
+
+  return dio;
 });
 
 final Provider<ApiClient> apiClientProvider = Provider<ApiClient>((Ref ref) {
