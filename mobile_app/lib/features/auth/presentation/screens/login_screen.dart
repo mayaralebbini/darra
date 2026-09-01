@@ -1,6 +1,10 @@
 import 'package:darra_app/core/constants/app_assets.dart';
 import 'package:darra_app/core/constants/app_validation.dart';
+import 'package:darra_app/core/network/api_failure.dart';
 import 'package:darra_app/core/router/app_routes.dart';
+import 'package:darra_app/features/auth/domain/models/auth_request_models.dart';
+import 'package:darra_app/features/auth/domain/models/auth_session_models.dart';
+import 'package:darra_app/features/auth/presentation/providers/auth_session_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -13,9 +17,21 @@ class LoginScreen extends ConsumerStatefulWidget {
 }
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
+  static const String _generalLoginError =
+      'We could not load this information. '
+      'Check your connection and try again.';
+
+  static const String _invalidCredentialsError =
+      'The email/mobile or password is incorrect.';
+
+  static const String _inactiveAccountError =
+      'This account is inactive. Contact the training administrator.';
+
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+
   final TextEditingController _identifierController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+
   final FocusNode _identifierFocusNode = FocusNode();
   final FocusNode _passwordFocusNode = FocusNode();
 
@@ -32,6 +48,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   void initState() {
     super.initState();
+
     _identifierController.addListener(_refreshFormState);
     _passwordController.addListener(_refreshFormState);
   }
@@ -68,7 +85,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         ? normalizedMobile.substring(1)
         : normalizedMobile;
 
-    final bool isValidMobile = RegExp(r'^\d{9,15}$').hasMatch(mobileDigits);
+    final bool isValidMobile = RegExp(r'^\d{8,15}$').hasMatch(mobileDigits);
 
     if (!isValidMobile) {
       return 'Enter a valid email address or mobile number.';
@@ -92,6 +109,39 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     return null;
   }
 
+  String _normalizedIdentifierForRequest() {
+    final String identifier = _identifierController.text.trim();
+
+    if (identifier.contains('@')) {
+      return identifier.toLowerCase();
+    }
+
+    return identifier.replaceAll(RegExp(r'[\s\-\(\)]'), '');
+  }
+
+  String _messageForFailure(ApiFailure failure) {
+    switch (failure.code) {
+      case 'INVALID_CREDENTIALS':
+        return _invalidCredentialsError;
+
+      case 'ACCOUNT_INACTIVE':
+        return _inactiveAccountError;
+
+      default:
+        return _generalLoginError;
+    }
+  }
+
+  String _termsRoute() {
+    return Uri(
+      path: AppRoutes.terms,
+      queryParameters: const <String, String>{
+        'source': 'login',
+        'section': 'terms',
+      },
+    ).toString();
+  }
+
   Future<void> _submit() async {
     FocusManager.instance.primaryFocus?.unfocus();
 
@@ -110,24 +160,56 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     });
 
     try {
-      // Temporary mock transition.
-      // Replace with AuthRepository.login during backend integration.
-      await Future<void>.delayed(const Duration(milliseconds: 700));
+      // Wait only for the controller's initial session restoration.
+      // A previous failed login leaves the provider in AsyncError, and an
+      // explicit retry must still be allowed to start a fresh login request.
+      final AsyncValue<PersistedAuthSession?> sessionState = ref.read(
+        authSessionProvider,
+      );
+
+      if (sessionState.isLoading) {
+        await ref.read(authSessionProvider.future);
+      }
+
+      final AuthSessionResult result = await ref
+          .read(authSessionProvider.notifier)
+          .login(
+            LoginRequest(
+              identifier: _normalizedIdentifierForRequest(),
+              password: _passwordController.text,
+              rememberMe: _rememberMe,
+            ),
+          );
 
       if (!mounted) {
         return;
       }
 
+      if (result.requiresTermsAcceptance) {
+        context.go(_termsRoute());
+        return;
+      }
+
       context.go(AppRoutes.modules);
+    } on ApiFailure catch (failure) {
+      if (!mounted) {
+        return;
+      }
+
+      if (failure.code == 'INVALID_CREDENTIALS') {
+        _passwordController.clear();
+      }
+
+      setState(() {
+        _formError = _messageForFailure(failure);
+      });
     } catch (_) {
       if (!mounted) {
         return;
       }
 
       setState(() {
-        _formError =
-            'We could not load this information. '
-            'Check your connection and try again.';
+        _formError = _generalLoginError;
       });
     } finally {
       if (mounted) {
@@ -143,11 +225,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     _identifierController
       ..removeListener(_refreshFormState)
       ..dispose();
+
     _passwordController
       ..removeListener(_refreshFormState)
       ..dispose();
+
     _identifierFocusNode.dispose();
     _passwordFocusNode.dispose();
+
     super.dispose();
   }
 
@@ -361,6 +446,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               SizedBox(
                                 height: 56,
                                 child: FilledButton(
+                                  key: const Key('login_submit_button'),
                                   onPressed: _isFormReady ? _submit : null,
                                   child: _isLoading
                                       ? const SizedBox(
