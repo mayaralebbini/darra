@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 
 import {
   BadRequestException,
@@ -62,6 +62,14 @@ export class AuthService {
     const userId = randomUUID();
     const sessionId = randomUUID();
 
+    const mockPaymentCardCreatedAt = new Date();
+
+    const mockPaymentCard = {
+      last4: randomInt(0, 10_000).toString().padStart(4, '0'),
+      expiryMonth: mockPaymentCardCreatedAt.getUTCMonth() + 1,
+      expiryYear: mockPaymentCardCreatedAt.getUTCFullYear() + 3,
+    };
+
     const tokens = await this.tokenService.issueTokens(
       {
         id: userId,
@@ -89,6 +97,7 @@ export class AuthService {
         termsVersion: currentTermsVersion,
         refreshTokenHash,
         sessionExpiresAt: tokens.refreshTokenExpiresAt,
+        mockPaymentCard,
       });
     } catch (error: unknown) {
       if (this.isPrismaUniqueConstraintError(error)) {

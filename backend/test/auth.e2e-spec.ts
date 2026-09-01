@@ -136,6 +136,11 @@ describe('DARRA authentication batch 4 (e2e)', () => {
           await transaction.userSettings.deleteMany({
             where: { userId: { in: userIds } },
           });
+
+          await transaction.mockPaymentCard.deleteMany({
+            where: { userId: { in: userIds } },
+          });
+
           await transaction.user.deleteMany({ where: { id: { in: userIds } } });
         });
 

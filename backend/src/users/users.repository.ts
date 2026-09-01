@@ -19,6 +19,11 @@ export interface CreateRegisteredUserInput {
   termsVersion: string;
   refreshTokenHash: string;
   sessionExpiresAt: Date;
+  mockPaymentCard: {
+    last4: string;
+    expiryMonth: number;
+    expiryYear: number;
+  };
 }
 
 export interface CreateLoginSessionInput {
@@ -130,6 +135,15 @@ export class UsersRepository {
       await transaction.userSettings.create({
         data: {
           userId: input.userId,
+        },
+      });
+
+      await transaction.mockPaymentCard.create({
+        data: {
+          userId: input.userId,
+          last4: input.mockPaymentCard.last4,
+          expiryMonth: input.mockPaymentCard.expiryMonth,
+          expiryYear: input.mockPaymentCard.expiryYear,
         },
       });
 

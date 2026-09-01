@@ -1,0 +1,216 @@
+import 'dart:async';
+
+import 'package:darra_app/core/network/api_failure.dart';
+import 'package:darra_app/features/auth/data/auth_repository.dart';
+import 'package:darra_app/features/auth/data/auth_session_storage.dart';
+import 'package:darra_app/features/auth/domain/models/auth_request_models.dart';
+import 'package:darra_app/features/auth/domain/models/auth_session_models.dart';
+import 'package:darra_app/features/auth/presentation/providers/auth_repository_provider.dart';
+import 'package:darra_app/features/auth/presentation/providers/auth_session_storage_provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+final AsyncNotifierProvider<AuthSessionController, PersistedAuthSession?>
+authSessionProvider =
+    AsyncNotifierProvider<AuthSessionController, PersistedAuthSession?>(
+      AuthSessionController.new,
+    );
+
+class AuthSessionController extends AsyncNotifier<PersistedAuthSession?> {
+  Future<AuthTokenSet?>? _refreshInFlight;
+
+  AuthRepository get _repository {
+    return ref.read(authRepositoryProvider);
+  }
+
+  AuthSessionStorage get _storage {
+    return ref.read(authSessionStorageProvider);
+  }
+
+  PersistedAuthSession? get currentSession {
+    return switch (state) {
+      AsyncData<PersistedAuthSession?>(:final value) => value,
+      _ => null,
+    };
+  }
+
+  String? get accessToken {
+    return currentSession?.tokens.accessToken;
+  }
+
+  bool get isAuthenticated {
+    return currentSession != null;
+  }
+
+  @override
+  Future<PersistedAuthSession?> build() async {
+    return _restorePersistedSession();
+  }
+
+  Future<AuthSessionResult> login(LoginRequest request) async {
+    state = const AsyncLoading<PersistedAuthSession?>();
+
+    try {
+      final AuthSessionResult result = await _repository.login(request);
+
+      final PersistedAuthSession session = PersistedAuthSession(
+        user: result.user,
+        tokens: result.tokens,
+        requiresTermsAcceptance: result.requiresTermsAcceptance,
+        rememberMe: request.rememberMe,
+        termsVersion: result.termsVersion,
+      );
+
+      await _persistAccordingToRememberMe(session);
+
+      state = AsyncData<PersistedAuthSession?>(session);
+
+      return result;
+    } catch (error, stackTrace) {
+      state = AsyncError<PersistedAuthSession?>(error, stackTrace);
+
+      rethrow;
+    }
+  }
+
+  Future<AuthSessionResult> register(RegisterRequest request) async {
+    state = const AsyncLoading<PersistedAuthSession?>();
+
+    try {
+      final AuthSessionResult result = await _repository.register(request);
+
+      final PersistedAuthSession session = PersistedAuthSession(
+        user: result.user,
+        tokens: result.tokens,
+        requiresTermsAcceptance: result.requiresTermsAcceptance,
+        rememberMe: false,
+        termsVersion: result.termsVersion,
+      );
+
+      // Registration creates a normal non-remembered session.
+      await _storage.clearSession();
+
+      state = AsyncData<PersistedAuthSession?>(session);
+
+      return result;
+    } catch (error, stackTrace) {
+      state = AsyncError<PersistedAuthSession?>(error, stackTrace);
+
+      rethrow;
+    }
+  }
+
+  Future<AuthTokenSet?> refreshAccessToken() {
+    final Future<AuthTokenSet?>? inFlight = _refreshInFlight;
+
+    if (inFlight != null) {
+      return inFlight;
+    }
+
+    final PersistedAuthSession? session = currentSession;
+
+    if (session == null) {
+      return Future<AuthTokenSet?>.value(null);
+    }
+
+    final Future<AuthTokenSet?> future = _refreshSession(session);
+
+    _refreshInFlight = future;
+
+    future.whenComplete(() {
+      if (identical(_refreshInFlight, future)) {
+        _refreshInFlight = null;
+      }
+    });
+
+    return future;
+  }
+
+  Future<void> logout() async {
+    final PersistedAuthSession? session = currentSession;
+
+    try {
+      if (session != null) {
+        await _repository.logout(session.tokens.refreshToken);
+      }
+    } finally {
+      await clearLocalSession();
+    }
+  }
+
+  Future<void> clearLocalSession() async {
+    _refreshInFlight = null;
+
+    await _storage.clearSession();
+
+    state = const AsyncData<PersistedAuthSession?>(null);
+  }
+
+  Future<PersistedAuthSession?> _restorePersistedSession() async {
+    final PersistedAuthSession? persisted = await _storage.readSession();
+
+    if (persisted == null) {
+      return null;
+    }
+
+    if (!persisted.isRestorable()) {
+      await _storage.clearSession();
+      return null;
+    }
+
+    try {
+      final AuthTokenSet refreshedTokens = await _repository.refresh(
+        persisted.tokens.refreshToken,
+      );
+
+      final PersistedAuthSession restored = persisted.copyWith(
+        tokens: refreshedTokens,
+      );
+
+      await _storage.writeSession(restored);
+
+      return restored;
+    } on ApiFailure catch (failure) {
+      if (failure.type == ApiFailureType.authenticationRequired) {
+        await _storage.clearSession();
+        return null;
+      }
+
+      rethrow;
+    }
+  }
+
+  Future<AuthTokenSet?> _refreshSession(PersistedAuthSession session) async {
+    try {
+      final AuthTokenSet refreshedTokens = await _repository.refresh(
+        session.tokens.refreshToken,
+      );
+
+      final PersistedAuthSession latest = currentSession ?? session;
+
+      final PersistedAuthSession updated = latest.copyWith(
+        tokens: refreshedTokens,
+      );
+
+      await _persistAccordingToRememberMe(updated);
+
+      state = AsyncData<PersistedAuthSession?>(updated);
+
+      return refreshedTokens;
+    } on ApiFailure catch (failure) {
+      if (failure.type == ApiFailureType.authenticationRequired) {
+        await clearLocalSession();
+        return null;
+      }
+
+      rethrow;
+    }
+  }
+
+  Future<void> _persistAccordingToRememberMe(PersistedAuthSession session) {
+    if (session.rememberMe) {
+      return _storage.writeSession(session);
+    }
+
+    return _storage.clearSession();
+  }
+}
