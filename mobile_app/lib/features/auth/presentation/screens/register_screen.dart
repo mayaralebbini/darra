@@ -1,6 +1,10 @@
 import 'package:darra_app/core/constants/app_assets.dart';
 import 'package:darra_app/core/constants/app_validation.dart';
+import 'package:darra_app/core/network/api_failure.dart';
 import 'package:darra_app/core/router/app_routes.dart';
+import 'package:darra_app/features/auth/domain/models/auth_request_models.dart';
+import 'package:darra_app/features/auth/domain/models/auth_session_models.dart';
+import 'package:darra_app/features/auth/presentation/providers/auth_session_provider.dart';
 import 'package:darra_app/features/legal/data/legal_content.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -15,6 +19,12 @@ class RegisterScreen extends ConsumerStatefulWidget {
 }
 
 class _RegisterScreenState extends ConsumerState<RegisterScreen> {
+  static const int _maximumPasswordLength = 72;
+
+  static const String _generalRegistrationError =
+      'We could not create your account. '
+      'Check your connection and try again.';
+
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
   final TextEditingController _fullNameController = TextEditingController();
@@ -57,6 +67,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   bool get _isFullNameValid {
     final String value = _fullNameController.text.trim();
+
     return value.length >= 2 && value.length <= 100;
   }
 
@@ -75,11 +86,18 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   bool get _isEmailValid {
     final String value = _emailController.text.trim();
 
-    return RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value);
+    return value.length <= 254 &&
+        RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value);
   }
 
-  bool get _isPasswordValid =>
-      _passwordController.text.length >= AppValidation.minimumPasswordLength;
+  bool get _isPasswordValid {
+    final String password = _passwordController.text;
+
+    return password.length >= AppValidation.minimumPasswordLength &&
+        password.length <= _maximumPasswordLength &&
+        RegExp(r'[A-Za-z]').hasMatch(password) &&
+        RegExp(r'[0-9]').hasMatch(password);
+  }
 
   bool get _doPasswordsMatch =>
       _confirmPasswordController.text.isNotEmpty &&
@@ -176,7 +194,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       return 'Enter your email address.';
     }
 
-    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
+    if (email.length > 254 ||
+        !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
       return 'Enter a valid email address.';
     }
 
@@ -195,6 +214,15 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           '${AppValidation.minimumPasswordLength} characters.';
     }
 
+    if (password.length > _maximumPasswordLength) {
+      return 'Password must not exceed $_maximumPasswordLength characters.';
+    }
+
+    if (!RegExp(r'[A-Za-z]').hasMatch(password) ||
+        !RegExp(r'[0-9]').hasMatch(password)) {
+      return 'Password must contain at least one letter and one number.';
+    }
+
     return null;
   }
 
@@ -210,6 +238,31 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     }
 
     return null;
+  }
+
+  String _messageForFailure(ApiFailure failure) {
+    switch (failure.code) {
+      case 'USERNAME_ALREADY_EXISTS':
+        return 'This username is already in use.';
+
+      case 'EMAIL_ALREADY_EXISTS':
+        return 'This email address is already in use.';
+
+      case 'MOBILE_NUMBER_ALREADY_EXISTS':
+        return 'This mobile number is already in use.';
+
+      case 'ACCOUNT_ALREADY_EXISTS':
+        return 'An account already exists with one of the provided identifiers.';
+
+      case 'TERMS_VERSION_MISMATCH':
+        return 'The current Terms and Conditions must be accepted.';
+
+      case 'PASSWORD_CONFIRMATION_MISMATCH':
+        return 'The passwords do not match.';
+
+      default:
+        return _generalRegistrationError;
+    }
   }
 
   Future<void> _openLegalScreen({required String section}) async {
@@ -295,55 +348,49 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     });
 
     try {
-      final Map<String, Object> registrationRequest = <String, Object>{
-        'fullName': _fullNameController.text.trim(),
-        'username': _usernameController.text.trim(),
-        'mobileNumber': _normalizedMobileNumber,
-        'email': _emailController.text.trim().toLowerCase(),
-        'password': _passwordController.text,
-        'acceptedTerms': _acceptedTerms,
-        'termsVersion': LegalContent.termsVersion,
-        'termsAcceptedAt': DateTime.now().toUtc().toIso8601String(),
-        'mockCardProfile': <String, Object>{
-          'cardholderName': _fullNameController.text.trim(),
-          'lastFourDigits': '8891',
-          'expiryMonth': 12,
-          'expiryYear': 2028,
-          'isSimulated': true,
-        },
-      };
-
-      // Keeps the request structure ready for AuthRepository.register.
-      registrationRequest.toString();
-
-      await Future<void>.delayed(const Duration(milliseconds: 900));
-
-      if (!mounted) {
-        return;
-      }
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Your DARRA training account has been created.'),
-        ),
+      final AsyncValue<PersistedAuthSession?> sessionState = ref.read(
+        authSessionProvider,
       );
 
-      await Future<void>.delayed(const Duration(milliseconds: 650));
+      if (sessionState.isLoading) {
+        await ref.read(authSessionProvider.future);
+      }
+
+      await ref
+          .read(authSessionProvider.notifier)
+          .register(
+            RegisterRequest(
+              fullName: _fullNameController.text.trim(),
+              username: _usernameController.text.trim().toLowerCase(),
+              mobileNumber: _normalizedMobileNumber,
+              email: _emailController.text.trim().toLowerCase(),
+              password: _passwordController.text,
+              confirmPassword: _confirmPasswordController.text,
+              termsAccepted: _acceptedTerms,
+              termsVersion: LegalContent.termsVersion,
+            ),
+          );
 
       if (!mounted) {
         return;
       }
 
       context.go(AppRoutes.modules);
+    } on ApiFailure catch (failure) {
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        _formError = _messageForFailure(failure);
+      });
     } catch (_) {
       if (!mounted) {
         return;
       }
 
       setState(() {
-        _formError =
-            'We could not create your account. '
-            'Check your connection and try again.';
+        _formError = _generalRegistrationError;
       });
     } finally {
       if (mounted) {
@@ -511,6 +558,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
                                     setState(() {
                                       _dialCode = value;
+                                      _formError = null;
                                     });
                                   },
                           ),
@@ -550,9 +598,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       textInputAction: TextInputAction.next,
                       autocorrect: false,
                       enableSuggestions: false,
+                      maxLength: 254,
                       validator: _validateEmail,
                       decoration: const InputDecoration(
                         hintText: 'name@example.com',
+                        counterText: '',
                         prefixIcon: Icon(Icons.mail_outline),
                       ),
                     ),
@@ -568,9 +618,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       textInputAction: TextInputAction.next,
                       autocorrect: false,
                       enableSuggestions: false,
+                      maxLength: _maximumPasswordLength,
                       validator: _validatePassword,
                       decoration: InputDecoration(
                         hintText: 'Enter your password',
+                        counterText: '',
+                        helperText:
+                            'Use 8-72 characters with at least one letter and one number.',
                         prefixIcon: const Icon(Icons.lock_outline),
                         suffixIcon: IconButton(
                           tooltip: _obscurePassword
@@ -600,9 +654,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       textInputAction: TextInputAction.done,
                       autocorrect: false,
                       enableSuggestions: false,
+                      maxLength: _maximumPasswordLength,
                       validator: _validateConfirmPassword,
                       decoration: InputDecoration(
                         hintText: 'Confirm your password',
+                        counterText: '',
                         prefixIcon: const Icon(Icons.verified_user_outlined),
                         suffixIcon: IconButton(
                           tooltip: _obscureConfirmPassword
@@ -639,8 +695,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              'This card is generated automatically '
-                              'for training. Do not enter real card data.',
+                              'A synthetic mock card is generated '
+                              'automatically after account creation. '
+                              'No real card data is collected here.',
                             ),
                           ),
                         ],
@@ -887,7 +944,7 @@ class _MockPaymentCard extends StatelessWidget {
                           alignment: Alignment.centerLeft,
                           fit: BoxFit.scaleDown,
                           child: Text(
-                            'â€¢â€¢â€¢â€¢  â€¢â€¢â€¢â€¢  â€¢â€¢â€¢â€¢  8891',
+                            '****  ****  ****  ----',
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 19,
@@ -936,7 +993,7 @@ class _MockPaymentCard extends StatelessWidget {
                                 ),
                                 SizedBox(height: 3),
                                 Text(
-                                  '12/28',
+                                  '--/--',
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 16,
@@ -956,10 +1013,10 @@ class _MockPaymentCard extends StatelessWidget {
           const SizedBox(height: 16),
           const _ReadOnlyMockValue(
             label: 'Card Number',
-            value: 'â€¢â€¢â€¢â€¢ â€¢â€¢â€¢â€¢ â€¢â€¢â€¢â€¢ 8891',
+            value: '**** **** **** ----',
           ),
           const SizedBox(height: 12),
-          const _ReadOnlyMockValue(label: 'Expiry', value: '12/28'),
+          const _ReadOnlyMockValue(label: 'Expiry', value: '--/--'),
         ],
       ),
     );
