@@ -30,7 +30,15 @@ void main() {
     });
 
     test('accepts a supported mobile identifier', () async {
-      final ProviderContainer container = _container();
+      late ForgotPasswordRequest captured;
+
+      final ProviderContainer container = _container(
+        executor: (ForgotPasswordRequest request) async {
+          captured = request;
+          return _result();
+        },
+      );
+
       addTearDown(container.dispose);
 
       final bool started = await container
@@ -40,6 +48,11 @@ void main() {
           );
 
       expect(started, isTrue);
+
+      expect(captured.identifierType, PasswordRecoveryIdentifierType.mobile);
+
+      expect(captured.compactMobileIdentifier, '0791234567');
+
       expect(container.read(passwordRecoveryContextProvider), isNotNull);
     });
 

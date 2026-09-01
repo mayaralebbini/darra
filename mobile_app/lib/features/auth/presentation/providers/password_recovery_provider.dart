@@ -1,6 +1,8 @@
+import 'package:darra_app/core/network/api_failure.dart';
+import 'package:darra_app/features/auth/data/password_recovery_repository.dart';
+import 'package:darra_app/features/auth/domain/models/password_recovery_models.dart';
+import 'package:darra_app/features/auth/presentation/providers/password_recovery_repository_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../domain/models/password_recovery_models.dart';
 
 typedef ForgotPasswordExecutor =
     Future<ForgotPasswordResult> Function(ForgotPasswordRequest request);
@@ -8,54 +10,40 @@ typedef ForgotPasswordExecutor =
 typedef ResetPasswordExecutor =
     Future<ResetPasswordResult> Function(ResetPasswordRequest request);
 
-final trainingPasswordPolicyProvider = Provider<TrainingPasswordPolicy>((ref) {
-  return const TrainingPasswordPolicy();
-});
+final Provider<TrainingPasswordPolicy> trainingPasswordPolicyProvider =
+    Provider<TrainingPasswordPolicy>((Ref ref) {
+      return const TrainingPasswordPolicy();
+    });
 
-final forgotPasswordExecutorProvider = Provider<ForgotPasswordExecutor>((ref) {
-  return (ForgotPasswordRequest request) async {
-    await Future<void>.delayed(const Duration(milliseconds: 420));
+final Provider<ForgotPasswordExecutor> forgotPasswordExecutorProvider =
+    Provider<ForgotPasswordExecutor>((Ref ref) {
+      final PasswordRecoveryRepository repository = ref.watch(
+        passwordRecoveryRepositoryProvider,
+      );
 
-    if (!request.isValid) {
-      throw PasswordRecoveryFailure.validation();
-    }
+      return (ForgotPasswordRequest request) async {
+        try {
+          return await repository.forgotPassword(request);
+        } on ApiFailure catch (failure) {
+          throw _mapForgotFailure(failure);
+        }
+      };
+    });
 
-    return ForgotPasswordResult(
-      recoveryContext: PasswordRecoveryContext(
-        recoveryId:
-            'training-recovery-${DateTime.now().microsecondsSinceEpoch}',
-        issuedAt: DateTime.now(),
-        isTraining: true,
-      ),
-    );
-  };
-});
+final Provider<ResetPasswordExecutor> resetPasswordExecutorProvider =
+    Provider<ResetPasswordExecutor>((Ref ref) {
+      final PasswordRecoveryRepository repository = ref.watch(
+        passwordRecoveryRepositoryProvider,
+      );
 
-final resetPasswordExecutorProvider = Provider<ResetPasswordExecutor>((ref) {
-  return (ResetPasswordRequest request) async {
-    await Future<void>.delayed(const Duration(milliseconds: 420));
-
-    final TrainingPasswordPolicy policy = ref.read(
-      trainingPasswordPolicyProvider,
-    );
-
-    if (!request.hasValidContext) {
-      throw PasswordRecoveryFailure.expired();
-    }
-
-    if (!request.meetsPolicy(policy)) {
-      throw PasswordRecoveryFailure.weakPassword();
-    }
-
-    if (!request.passwordsMatch()) {
-      throw PasswordRecoveryFailure.mismatch();
-    }
-
-    // Training-only executor. The password is intentionally not persisted,
-    // logged, cached, or exposed here. Real mutation belongs to NestJS.
-    return const ResetPasswordResult();
-  };
-});
+      return (ResetPasswordRequest request) async {
+        try {
+          return await repository.resetPassword(request);
+        } on ApiFailure catch (failure) {
+          throw _mapResetFailure(failure);
+        }
+      };
+    });
 
 final passwordRecoveryContextProvider =
     NotifierProvider<
@@ -66,7 +54,9 @@ final passwordRecoveryContextProvider =
 class PasswordRecoveryContextController
     extends Notifier<PasswordRecoveryContext?> {
   @override
-  PasswordRecoveryContext? build() => null;
+  PasswordRecoveryContext? build() {
+    return null;
+  }
 
   void setAuthoritativeContext(PasswordRecoveryContext context) {
     if (!context.isConsistent) {
@@ -104,6 +94,7 @@ class ForgotPasswordController
         PasswordRecoveryFailure.validation(),
         StackTrace.current,
       );
+
       return false;
     }
 
@@ -127,15 +118,18 @@ class ForgotPasswordController
           .setAuthoritativeContext(result.recoveryContext);
 
       state = AsyncData<ForgotPasswordResult?>(result);
+
       return true;
     } on PasswordRecoveryFailure catch (failure, stackTrace) {
       state = AsyncError<ForgotPasswordResult?>(failure, stackTrace);
+
       return false;
-    } catch (error, stackTrace) {
+    } catch (_, stackTrace) {
       state = AsyncError<ForgotPasswordResult?>(
-        PasswordRecoveryFailure.unknown(),
+        PasswordRecoveryFailure.forgotUnknown(),
         stackTrace,
       );
+
       return false;
     }
   }
@@ -148,6 +142,7 @@ class ForgotPasswordController
 
   void reset() {
     state = const AsyncData<ForgotPasswordResult?>(null);
+
     ref.read(passwordRecoveryContextProvider.notifier).clear();
   }
 }
@@ -178,8 +173,11 @@ class ResetPasswordController
 
     if (recoveryContext == null || !recoveryContext.isConsistent) {
       final PasswordRecoveryFailure failure = PasswordRecoveryFailure.expired();
+
       state = AsyncError<ResetPasswordResult?>(failure, StackTrace.current);
+
       ref.read(passwordRecoveryContextProvider.notifier).clear();
+
       return false;
     }
 
@@ -198,6 +196,7 @@ class ResetPasswordController
         PasswordRecoveryFailure.weakPassword(),
         StackTrace.current,
       );
+
       return false;
     }
 
@@ -206,6 +205,7 @@ class ResetPasswordController
         PasswordRecoveryFailure.mismatch(),
         StackTrace.current,
       );
+
       return false;
     }
 
@@ -223,7 +223,9 @@ class ResetPasswordController
       }
 
       ref.read(passwordRecoveryContextProvider.notifier).clear();
+
       state = AsyncData<ResetPasswordResult?>(result);
+
       return true;
     } on PasswordRecoveryFailure catch (failure, stackTrace) {
       if (failure.type == PasswordRecoveryFailureType.expired) {
@@ -231,12 +233,14 @@ class ResetPasswordController
       }
 
       state = AsyncError<ResetPasswordResult?>(failure, stackTrace);
+
       return false;
-    } catch (error, stackTrace) {
+    } catch (_, stackTrace) {
       state = AsyncError<ResetPasswordResult?>(
         PasswordRecoveryFailure.unknown(),
         stackTrace,
       );
+
       return false;
     }
   }
@@ -249,6 +253,56 @@ class ResetPasswordController
 
   void clearFlow() {
     state = const AsyncData<ResetPasswordResult?>(null);
+
     ref.read(passwordRecoveryContextProvider.notifier).clear();
   }
+}
+
+PasswordRecoveryFailure _mapForgotFailure(ApiFailure failure) {
+  return switch (failure.type) {
+    ApiFailureType.network ||
+    ApiFailureType.timeout => PasswordRecoveryFailure.network(),
+
+    ApiFailureType.unavailable ||
+    ApiFailureType.rateLimited => PasswordRecoveryFailure.unavailable(),
+
+    ApiFailureType.validation => PasswordRecoveryFailure.validation(),
+
+    ApiFailureType.invalidResponse =>
+      PasswordRecoveryFailure.inconsistentResponse(),
+
+    ApiFailureType.server => PasswordRecoveryFailure.forgotServer(),
+
+    _ => PasswordRecoveryFailure.forgotUnknown(),
+  };
+}
+
+PasswordRecoveryFailure _mapResetFailure(ApiFailure failure) {
+  switch (failure.code) {
+    case 'INVALID_RECOVERY_CONTEXT':
+      return PasswordRecoveryFailure.expired();
+
+    case 'PASSWORD_CONFIRMATION_MISMATCH':
+      return PasswordRecoveryFailure.mismatch();
+
+    case 'PASSWORD_TOO_LONG':
+      return PasswordRecoveryFailure.weakPassword();
+  }
+
+  return switch (failure.type) {
+    ApiFailureType.network ||
+    ApiFailureType.timeout => PasswordRecoveryFailure.network(),
+
+    ApiFailureType.unavailable ||
+    ApiFailureType.rateLimited => PasswordRecoveryFailure.unavailable(),
+
+    ApiFailureType.validation => PasswordRecoveryFailure.weakPassword(),
+
+    ApiFailureType.invalidResponse =>
+      PasswordRecoveryFailure.inconsistentResponse(),
+
+    ApiFailureType.server => PasswordRecoveryFailure.server(),
+
+    _ => PasswordRecoveryFailure.unknown(),
+  };
 }

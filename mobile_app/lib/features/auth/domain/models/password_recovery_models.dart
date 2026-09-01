@@ -229,6 +229,22 @@ class PasswordRecoveryFailure implements Exception {
     );
   }
 
+  factory PasswordRecoveryFailure.forgotServer() {
+    return const PasswordRecoveryFailure._(
+      type: PasswordRecoveryFailureType.server,
+      message: 'We could not start password recovery. Please try again.',
+      canRetry: true,
+    );
+  }
+
+  factory PasswordRecoveryFailure.forgotUnknown() {
+    return const PasswordRecoveryFailure._(
+      type: PasswordRecoveryFailureType.unknown,
+      message: 'We could not start password recovery. Please try again.',
+      canRetry: true,
+    );
+  }
+
   factory PasswordRecoveryFailure.unavailable() {
     return const PasswordRecoveryFailure._(
       type: PasswordRecoveryFailureType.unavailable,

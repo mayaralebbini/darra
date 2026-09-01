@@ -339,7 +339,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                 const SizedBox(width: 7),
                 Flexible(
                   child: Text(
-                    'Training recovery flow — real backend password reset is not connected yet.',
+                    'Training recovery flow — password recovery applies to DARRA training accounts only.',
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: colors.onSurfaceVariant,
