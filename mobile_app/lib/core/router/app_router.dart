@@ -1,4 +1,6 @@
 import 'package:darra_app/core/router/app_routes.dart';
+import 'package:darra_app/features/auth/domain/models/auth_session_models.dart';
+import 'package:darra_app/features/auth/presentation/providers/auth_session_provider.dart';
 
 import 'package:darra_app/features/associations/presentation/screens/association_invitations_screen.dart';
 import 'package:darra_app/features/associations/presentation/screens/create_jam3ete_screen.dart';
@@ -48,10 +50,75 @@ import 'package:darra_app/shared/navigation/darra_app_shell.dart';
 import 'package:darra_app/shared/widgets/feature_placeholder_screen.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-final GoRouter appRouter = GoRouter(
-  initialLocation: AppRoutes.splash,
+typedef AuthSessionStateReader =
+    AsyncValue<PersistedAuthSession?> Function();
+
+final GoRouter appRouter = createAppRouter();
+
+final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
+  final ValueNotifier<AsyncValue<PersistedAuthSession?>> authStateNotifier =
+      ValueNotifier<AsyncValue<PersistedAuthSession?>>(
+        ref.read(authSessionProvider),
+      );
+
+  ref.listen(
+    authSessionProvider,
+    (
+      AsyncValue<PersistedAuthSession?>? previous,
+      AsyncValue<PersistedAuthSession?> next,
+    ) {
+      // Login/Register intentionally use AsyncLoading while the request
+      // is running. Do not redirect away from those screens mid-request.
+      if (!next.isLoading) {
+        authStateNotifier.value = next;
+      }
+    },
+  );
+
+  final GoRouter router = createAppRouter(
+    enableAuthGuard: true,
+    authStateReader: () => authStateNotifier.value,
+    refreshListenable: authStateNotifier,
+  );
+
+  ref.onDispose(() {
+    router.dispose();
+    authStateNotifier.dispose();
+  });
+
+  return router;
+});
+
+GoRouter createAppRouter({
+  String initialLocation = AppRoutes.splash,
+  bool enableAuthGuard = false,
+  AuthSessionStateReader? authStateReader,
+  Listenable? refreshListenable,
+}) {
+  assert(
+    !enableAuthGuard || authStateReader != null,
+    'authStateReader is required when auth guards are enabled.',
+  );
+
+  return GoRouter(
+    initialLocation: initialLocation,
+    refreshListenable: refreshListenable,
+    redirect: (
+      BuildContext context,
+      GoRouterState state,
+    ) {
+      if (!enableAuthGuard) {
+        return null;
+      }
+
+      return resolveAuthRedirect(
+        authStateReader!(),
+        state.uri,
+      );
+    },
   routes: <RouteBase>[
     GoRoute(
       path: AppRoutes.splash,
@@ -517,13 +584,94 @@ final GoRouter appRouter = GoRouter(
       ],
     ),
   ],
-  errorBuilder: (BuildContext context, GoRouterState state) {
-    return const FeaturePlaceholderScreen(
-      title: 'Page Not Found',
-      message: 'The requested page could not be found.',
-    );
-  },
-);
+    errorBuilder: (BuildContext context, GoRouterState state) {
+      return const FeaturePlaceholderScreen(
+        title: 'Page Not Found',
+        message: 'The requested page could not be found.',
+      );
+    },
+  );
+}
+
+String? resolveAuthRedirect(
+  AsyncValue<PersistedAuthSession?> authState,
+  Uri location,
+) {
+  final String path = location.path;
+
+  if (path == AppRoutes.splash) {
+    return null;
+  }
+
+  if (authState.isLoading) {
+    if (_isPublicPath(path)) {
+      return null;
+    }
+
+    return AppRoutes.splash;
+  }
+
+  if (authState.hasError) {
+    if (_isPublicPath(path)) {
+      return null;
+    }
+
+    return AppRoutes.login;
+  }
+
+  final PersistedAuthSession? session = switch (authState) {
+    AsyncData<PersistedAuthSession?>(:final value) => value,
+    _ => null,
+  };
+
+  if (session == null) {
+    if (_isPublicPath(path)) {
+      return null;
+    }
+
+    return AppRoutes.login;
+  }
+
+  if (session.requiresTermsAcceptance) {
+    if (path == AppRoutes.terms) {
+      return null;
+    }
+
+    return _requiredTermsLocation();
+  }
+
+  if (_isAuthenticationEntryPath(path)) {
+    return AppRoutes.modules;
+  }
+
+  return null;
+}
+
+bool _isPublicPath(String path) {
+  return path == AppRoutes.splash ||
+      path == AppRoutes.login ||
+      path == AppRoutes.register ||
+      path == AppRoutes.forgotPassword ||
+      path == AppRoutes.resetPassword ||
+      path == AppRoutes.terms;
+}
+
+bool _isAuthenticationEntryPath(String path) {
+  return path == AppRoutes.login ||
+      path == AppRoutes.register ||
+      path == AppRoutes.forgotPassword ||
+      path == AppRoutes.resetPassword;
+}
+
+String _requiredTermsLocation() {
+  return Uri(
+    path: AppRoutes.terms,
+    queryParameters: const <String, String>{
+      'source': 'login',
+      'section': 'terms',
+    },
+  ).toString();
+}
 
 class _ShellPlaceholderScreen extends StatelessWidget {
   const _ShellPlaceholderScreen({

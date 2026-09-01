@@ -1,16 +1,19 @@
 import 'package:darra_app/core/constants/app_assets.dart';
 import 'package:darra_app/core/router/app_routes.dart';
+import 'package:darra_app/features/auth/domain/models/auth_session_models.dart';
+import 'package:darra_app/features/auth/presentation/providers/auth_session_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-class SplashScreen extends StatefulWidget {
+class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
   @override
-  State<SplashScreen> createState() => _SplashScreenState();
+  ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen>
+class _SplashScreenState extends ConsumerState<SplashScreen>
     with TickerProviderStateMixin {
   late final AnimationController _entranceController;
   late final AnimationController _pulseController;
@@ -58,7 +61,7 @@ class _SplashScreenState extends State<SplashScreen>
         .animate(
           CurvedAnimation(
             parent: _entranceController,
-curve: const Interval(0.0, 0.75, curve: Curves.easeOutCubic),
+            curve: const Interval(0.0, 0.75, curve: Curves.easeOutCubic),
           ),
         );
 
@@ -81,10 +84,26 @@ curve: const Interval(0.0, 0.75, curve: Curves.easeOutCubic),
     _resolveSession();
   }
 
+  String _termsRoute() {
+    return Uri(
+      path: AppRoutes.terms,
+      queryParameters: const <String, String>{
+        'source': 'login',
+        'section': 'terms',
+      },
+    ).toString();
+  }
+
   Future<void> _resolveSession() async {
-    // Temporary session-resolution duration.
-    // This will later be replaced by the real secure-session check.
-    await Future.delayed(const Duration(milliseconds: 900));
+    PersistedAuthSession? session;
+
+    try {
+      session = await ref.read(authSessionProvider.future);
+    } catch (_) {
+      // A startup transport failure must not expose protected routes.
+      // The user can retry authentication from Login.
+      session = null;
+    }
 
     if (!mounted) {
       return;
@@ -96,8 +115,17 @@ curve: const Interval(0.0, 0.75, curve: Curves.easeOutCubic),
       return;
     }
 
-    // Temporary behavior until secure session handling is connected.
-    context.go(AppRoutes.login);
+    if (session == null) {
+      context.go(AppRoutes.login);
+      return;
+    }
+
+    if (session.requiresTermsAcceptance) {
+      context.go(_termsRoute());
+      return;
+    }
+
+    context.go(AppRoutes.modules);
   }
 
   @override
@@ -105,6 +133,7 @@ curve: const Interval(0.0, 0.75, curve: Curves.easeOutCubic),
     _entranceController.dispose();
     _pulseController.dispose();
     _exitController.dispose();
+
     super.dispose();
   }
 
@@ -115,7 +144,7 @@ curve: const Interval(0.0, 0.75, curve: Curves.easeOutCubic),
     return Scaffold(
       body: AnimatedBuilder(
         animation: _exitController,
-        builder: (context, child) {
+        builder: (BuildContext context, Widget? child) {
           final double opacity = 1 - _exitController.value;
 
           return Opacity(opacity: opacity, child: child);
@@ -127,30 +156,30 @@ curve: const Interval(0.0, 0.75, curve: Curves.easeOutCubic),
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [
+              colors: <Color>[
                 colorScheme.surface,
                 colorScheme.primary.withValues(alpha: 0.055),
                 colorScheme.surface,
               ],
-              stops: const [0, 0.52, 1],
+              stops: const <double>[0, 0.52, 1],
             ),
           ),
           child: SafeArea(
             child: Stack(
-              children: [
+              children: <Widget>[
                 _BackgroundGlow(color: colorScheme.primary),
                 Center(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 32),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
-                      children: [
+                      children: <Widget>[
                         SizedBox(
                           width: 190,
                           height: 190,
                           child: Stack(
                             alignment: Alignment.center,
-                            children: [
+                            children: <Widget>[
                               _AnimatedPulseRing(
                                 animation: _pulseController,
                                 color: colorScheme.primary,
@@ -171,7 +200,7 @@ curve: const Interval(0.0, 0.75, curve: Curves.easeOutCubic),
                                         decoration: BoxDecoration(
                                           color: colorScheme.surface,
                                           shape: BoxShape.circle,
-                                          boxShadow: [
+                                          boxShadow: <BoxShadow>[
                                             BoxShadow(
                                               color: colorScheme.primary
                                                   .withValues(alpha: 0.14),
@@ -236,8 +265,9 @@ class _AnimatedPulseRing extends StatelessWidget {
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: animation,
-      builder: (context, child) {
+      builder: (BuildContext context, Widget? child) {
         final double progress = Curves.easeOut.transform(animation.value);
+
         final double scale = 0.8 + (progress * 0.42);
         final double opacity = (1 - progress) * 0.22;
 
@@ -273,10 +303,10 @@ class _LoadingIndicator extends StatelessWidget {
       height: 18,
       child: AnimatedBuilder(
         animation: animation,
-        builder: (context, child) {
+        builder: (BuildContext context, Widget? child) {
           return Row(
             mainAxisAlignment: MainAxisAlignment.center,
-            children: List.generate(3, (index) {
+            children: List<Widget>.generate(3, (int index) {
               final double phase = (animation.value + (index * 0.18)) % 1.0;
 
               final double distanceFromMiddle = (phase - 0.5).abs() * 2;
@@ -315,7 +345,7 @@ class _BackgroundGlow extends StatelessWidget {
   Widget build(BuildContext context) {
     return IgnorePointer(
       child: Stack(
-        children: [
+        children: <Widget>[
           Positioned(
             top: -120,
             right: -110,
