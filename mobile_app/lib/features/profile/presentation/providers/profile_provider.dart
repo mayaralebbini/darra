@@ -1,6 +1,9 @@
+import 'package:darra_app/core/network/api_failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/profile_repository.dart';
 import '../../domain/models/profile_models.dart';
+import 'profile_repository_provider.dart';
 
 typedef ProfileLoader = Future<DarraProfileSummary> Function();
 
@@ -9,10 +12,15 @@ final profileSimulationStoreProvider = Provider<ProfileSimulationStore>((ref) {
 });
 
 final profileLoaderProvider = Provider<ProfileLoader>((ref) {
-  final ProfileSimulationStore store = ref.watch(
-    profileSimulationStoreProvider,
-  );
-  return store.load;
+  final ProfileRepository repository = ref.watch(profileRepositoryProvider);
+
+  return () async {
+    try {
+      return await repository.getMyProfile();
+    } on ApiFailure catch (failure) {
+      throw _mapProfileFailure(failure);
+    }
+  };
 });
 
 final profileProvider =
@@ -76,6 +84,29 @@ class ProfileController extends AsyncNotifier<DarraProfileSummary> {
   }
 }
 
+DarraProfileFailure _mapProfileFailure(ApiFailure failure) {
+  return switch (failure.type) {
+    ApiFailureType.authenticationRequired =>
+      DarraProfileFailure.authenticationRequired(),
+
+    ApiFailureType.forbidden => DarraProfileFailure.forbidden(),
+
+    ApiFailureType.network ||
+    ApiFailureType.timeout => DarraProfileFailure.network(),
+
+    ApiFailureType.unavailable ||
+    ApiFailureType.rateLimited ||
+    ApiFailureType.notFound => DarraProfileFailure.unavailable(),
+
+    ApiFailureType.invalidResponse ||
+    ApiFailureType.badResponse => DarraProfileFailure.inconsistentResponse(),
+
+    ApiFailureType.server => DarraProfileFailure.server(),
+
+    _ => DarraProfileFailure.unknown(),
+  };
+}
+
 class ProfileSimulationStore {
   ProfileSimulationStore._(this._profile);
 
@@ -102,6 +133,7 @@ class ProfileSimulationStore {
 
   Future<DarraProfileSummary> load() async {
     await Future<void>.delayed(const Duration(milliseconds: 260));
+
     return _profile;
   }
 

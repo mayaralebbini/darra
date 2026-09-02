@@ -2,7 +2,9 @@ import { randomUUID } from 'node:crypto';
 
 import { Test } from '@nestjs/testing';
 
+import { WalletService } from '../wallet/wallet.service';
 import { UsersRepository } from './users.repository';
+import { UserProfileRepository } from './user-profile.repository';
 import { UsersService } from './users.service';
 
 describe('UsersService batch 5', () => {
@@ -66,6 +68,18 @@ describe('UsersService batch 5', () => {
     const module = await Test.createTestingModule({
       providers: [
         UsersService,
+        {
+          provide: UserProfileRepository,
+          useValue: {
+            getParticipationCounts: jest.fn(),
+          },
+        },
+        {
+          provide: WalletService,
+          useValue: {
+            getWalletSummary: jest.fn(),
+          },
+        },
         {
           provide: UsersRepository,
           useValue: repository,

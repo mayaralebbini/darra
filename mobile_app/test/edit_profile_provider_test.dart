@@ -230,32 +230,43 @@ void main() {
       },
     );
 
-    test('simulation store preserves saved identity across refresh', () async {
-      final ProviderContainer container = ProviderContainer();
-      addTearDown(container.dispose);
+    test(
+      'simulation edit seam preserves saved identity across refresh',
+      () async {
+        final ProfileSimulationStore store = ProfileSimulationStore.seeded();
 
-      await container.read(profileProvider.future);
+        final ProviderContainer container = ProviderContainer(
+          overrides: [
+            profileSimulationStoreProvider.overrideWithValue(store),
+            profileLoaderProvider.overrideWithValue(store.load),
+          ],
+        );
 
-      final bool saved = await container
-          .read(editProfileProvider.notifier)
-          .save(
-            const EditProfileRequest(
-              fullName: 'Rana K.',
-              username: 'rana.updated',
-            ),
-          );
+        addTearDown(container.dispose);
 
-      expect(saved, isTrue);
+        await container.read(profileProvider.future);
 
-      await container.read(profileProvider.notifier).refresh();
+        final bool saved = await container
+            .read(editProfileProvider.notifier)
+            .save(
+              const EditProfileRequest(
+                fullName: 'Rana K.',
+                username: 'rana.updated',
+              ),
+            );
 
-      final DarraProfileSummary refreshed = container
-          .read(profileProvider)
-          .requireValue;
+        expect(saved, isTrue);
 
-      expect(refreshed.normalizedFullName, 'Rana K.');
-      expect(refreshed.normalizedUsername, 'rana.updated');
-    });
+        await container.read(profileProvider.notifier).refresh();
+
+        final DarraProfileSummary refreshed = container
+            .read(profileProvider)
+            .requireValue;
+
+        expect(refreshed.normalizedFullName, 'Rana K.');
+        expect(refreshed.normalizedUsername, 'rana.updated');
+      },
+    );
   });
 }
 

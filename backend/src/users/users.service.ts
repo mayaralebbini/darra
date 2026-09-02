@@ -8,15 +8,27 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 
+import { WalletService } from '../wallet/wallet.service';
 import { UpdateSettingsDto } from './dto/update-settings.dto';
+import { UserProfileRepository } from './user-profile.repository';
 import { UsersRepository } from './users.repository';
 
 @Injectable()
 export class UsersService {
-  constructor(private readonly usersRepository: UsersRepository) {}
+  constructor(
+    private readonly usersRepository: UsersRepository,
+    private readonly userProfileRepository: UserProfileRepository,
+    private readonly walletService: WalletService,
+  ) {}
 
   async getMyProfile(userId: string) {
-    const user = await this.usersRepository.findById(userId);
+    let user: Awaited<ReturnType<UsersRepository['findById']>>;
+
+    try {
+      user = await this.usersRepository.findById(userId);
+    } catch {
+      throw this.profileUnavailableException();
+    }
 
     if (!user) {
       throw new NotFoundException({
@@ -26,17 +38,41 @@ export class UsersService {
       });
     }
 
-    return {
-      id: user.id,
-      fullName: user.fullName,
-      username: user.username,
-      mobileNumber: user.mobileNumber,
-      email: user.email,
-      role: user.role,
-      status: user.status,
-      createdAt: user.createdAt,
-      updatedAt: user.updatedAt,
-    };
+    if (user.status !== 'ACTIVE') {
+      throw this.profileAccessForbiddenException();
+    }
+
+    try {
+      const [participation, wallet] = await Promise.all([
+        this.userProfileRepository.getParticipationCounts(userId),
+        this.walletService.getWalletSummary(userId),
+      ]);
+
+      return {
+        userId: user.id,
+        fullName: user.fullName.trim(),
+        username: user.username.trim(),
+
+        summary: {
+          jam3eteCount: participation.jam3eteCount,
+          rentalContractsCount: participation.rentalContractsCount,
+          walletBalance: wallet.lifetime.totalBalance,
+          currencyCode: wallet.currencyCode,
+        },
+
+        permissions: {
+          canEditProfile: true,
+          canManageMockCard: wallet.permissions.canManageMockCard,
+          canOpenSettings: true,
+        },
+      };
+    } catch (error) {
+      if (error instanceof ForbiddenException) {
+        throw this.profileAccessForbiddenException();
+      }
+
+      throw this.profileUnavailableException();
+    }
   }
 
   async getMySettings(userId: string) {
@@ -175,6 +211,22 @@ export class UsersService {
       expiryYear: card.expiryYear,
       createdAt: card.createdAt,
     };
+  }
+
+  private profileAccessForbiddenException(): ForbiddenException {
+    return new ForbiddenException({
+      code: 'PROFILE_ACCESS_FORBIDDEN',
+      message: 'You are not allowed to access this profile.',
+      errors: [],
+    });
+  }
+
+  private profileUnavailableException(): ServiceUnavailableException {
+    return new ServiceUnavailableException({
+      code: 'PROFILE_UNAVAILABLE',
+      message: 'Profile information is temporarily unavailable.',
+      errors: [],
+    });
   }
 
   private settingsUnavailableException(): ServiceUnavailableException {
