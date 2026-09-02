@@ -1,7 +1,10 @@
+import 'package:darra_app/core/network/api_failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/notifications_repository.dart';
 import '../../domain/models/notification_models.dart';
 import 'notification_unread_count_provider.dart';
+import 'notifications_repository_provider.dart';
 
 typedef NotificationsPageLoader =
     Future<DarraNotificationsPage> Function(DarraNotificationsQuery query);
@@ -12,39 +15,51 @@ typedef NotificationMarkReadLoader =
 typedef NotificationsMarkAllReadLoader =
     Future<DarraNotificationsReadAllResult> Function();
 
-final _notificationsMockStoreProvider = Provider<_NotificationsMockStore>((
-  ref,
-) {
-  return _NotificationsMockStore(now: DateTime.now());
-});
-
 final notificationsPageLoaderProvider = Provider<NotificationsPageLoader>((
-  ref,
+  Ref ref,
 ) {
-  final _NotificationsMockStore store = ref.watch(
-    _notificationsMockStoreProvider,
+  final NotificationsRepository repository = ref.watch(
+    notificationsRepositoryProvider,
   );
 
-  return store.loadPage;
+  return (DarraNotificationsQuery query) async {
+    try {
+      return await repository.getNotifications(query);
+    } on ApiFailure catch (failure) {
+      throw _mapNotificationsFailure(failure);
+    }
+  };
 });
 
 final notificationMarkReadLoaderProvider = Provider<NotificationMarkReadLoader>(
-  (ref) {
-    final _NotificationsMockStore store = ref.watch(
-      _notificationsMockStoreProvider,
+  (Ref ref) {
+    final NotificationsRepository repository = ref.watch(
+      notificationsRepositoryProvider,
     );
 
-    return store.markRead;
+    return (String notificationId) async {
+      try {
+        return await repository.markRead(notificationId);
+      } on ApiFailure catch (failure) {
+        throw _mapNotificationsFailure(failure);
+      }
+    };
   },
 );
 
 final notificationsMarkAllReadLoaderProvider =
-    Provider<NotificationsMarkAllReadLoader>((ref) {
-      final _NotificationsMockStore store = ref.watch(
-        _notificationsMockStoreProvider,
+    Provider<NotificationsMarkAllReadLoader>((Ref ref) {
+      final NotificationsRepository repository = ref.watch(
+        notificationsRepositoryProvider,
       );
 
-      return store.markAllRead;
+      return () async {
+        try {
+          return await repository.markAllRead();
+        } on ApiFailure catch (failure) {
+          throw _mapNotificationsFailure(failure);
+        }
+      };
     });
 
 final notificationsProvider =
@@ -820,372 +835,37 @@ void _validateReadAllResult(
   }
 }
 
-class _NotificationsMockStore {
-  _NotificationsMockStore({required DateTime now})
-    : _records = List<DarraNotificationRecord>.of(_buildMockNotifications(now));
-
-  final List<DarraNotificationRecord> _records;
-
-  Future<DarraNotificationsPage> loadPage(DarraNotificationsQuery query) async {
-    await Future<void>.delayed(const Duration(milliseconds: 260));
-
-    if (!query.isConsistent) {
-      throw DarraNotificationsFailure.inconsistentResponse();
-    }
-
-    final List<DarraNotificationRecord> filtered =
-        _records
-            .where((DarraNotificationRecord notification) {
-              return query.filter.matches(notification.module);
-            })
-            .toList(growable: false)
-          ..sort((DarraNotificationRecord left, DarraNotificationRecord right) {
-            return right.createdAt.compareTo(left.createdAt);
-          });
-
-    final int offset = _parseCursor(query.cursor);
-
-    if (offset > filtered.length) {
-      throw DarraNotificationsFailure.inconsistentResponse();
-    }
-
-    final int requestedEnd = offset + query.limit;
-
-    final int end = requestedEnd > filtered.length
-        ? filtered.length
-        : requestedEnd;
-
-    final List<DarraNotificationRecord> pageItems = filtered.sublist(
-      offset,
-      end,
-    );
-
-    final bool hasMore = end < filtered.length;
-
-    return DarraNotificationsPage(
-      notifications: List<DarraNotificationRecord>.unmodifiable(pageItems),
-      unreadCount: _globalUnreadCount,
-      hasMore: hasMore,
-      nextCursor: hasMore ? 'offset:$end' : null,
-    );
-  }
-
-  Future<DarraNotificationReadResult> markRead(String notificationId) async {
-    await Future<void>.delayed(const Duration(milliseconds: 180));
-
-    final String normalizedId = notificationId.trim();
-
-    final int index = _records.indexWhere((
-      DarraNotificationRecord notification,
-    ) {
-      return notification.normalizedNotificationId == normalizedId;
-    });
-
-    if (index < 0) {
-      throw DarraNotificationsFailure.unavailable();
-    }
-
-    final DarraNotificationRecord current = _records[index];
-
-    if (current.isRead) {
-      return DarraNotificationReadResult(
-        notificationId: current.notificationId,
-        readAt: current.readAt!,
-        unreadCount: _globalUnreadCount,
-      );
-    }
-
-    final DateTime readAt = _notBefore(DateTime.now(), current.createdAt);
-
-    _records[index] = current.copyWith(readAt: readAt);
-
-    return DarraNotificationReadResult(
-      notificationId: current.notificationId,
-      readAt: readAt,
-      unreadCount: _globalUnreadCount,
-    );
-  }
-
-  Future<DarraNotificationsReadAllResult> markAllRead() async {
-    await Future<void>.delayed(const Duration(milliseconds: 220));
-
-    final DateTime now = DateTime.now();
-
-    for (int index = 0; index < _records.length; index++) {
-      final DarraNotificationRecord notification = _records[index];
-
-      if (notification.isRead) {
-        continue;
-      }
-
-      _records[index] = notification.copyWith(
-        readAt: _notBefore(now, notification.createdAt),
-      );
-    }
-
-    return DarraNotificationsReadAllResult(
-      readAt: now,
-      unreadCount: _globalUnreadCount,
-    );
-  }
-
-  int get _globalUnreadCount {
-    return _records.where((DarraNotificationRecord notification) {
-      return notification.isUnread;
-    }).length;
-  }
-}
-
-int _parseCursor(String? cursor) {
-  if (cursor == null) {
-    return 0;
-  }
-
-  final String normalized = cursor.trim();
-
-  if (!normalized.startsWith('offset:')) {
-    throw DarraNotificationsFailure.inconsistentResponse();
-  }
-
-  final int? offset = int.tryParse(normalized.substring('offset:'.length));
-
-  if (offset == null || offset < 0) {
-    throw DarraNotificationsFailure.inconsistentResponse();
-  }
-
-  return offset;
-}
-
-List<DarraNotificationRecord> _buildMockNotifications(DateTime now) {
-  final List<DarraNotificationRecord> records = <DarraNotificationRecord>[
-    DarraNotificationRecord(
-      notificationId: 'notification-1001',
-      module: DarraNotificationModule.jam3ete,
-      type: DarraNotificationType.associationInvitation,
-      title: 'New Jam3ete Invitation',
-      message: 'Rana Khalil invited you to Family Circle.',
-      createdAt: now.subtract(const Duration(hours: 2)),
-      target: const AssociationInvitationsNotificationTarget(available: true),
-    ),
-    DarraNotificationRecord(
-      notificationId: 'notification-1002',
-      module: DarraNotificationModule.wallet,
-      type: DarraNotificationType.paymentReceived,
-      title: 'Payment Received',
-      message: 'A simulated rent payment of 1,200.00 JOD was received.',
-      createdAt: now.subtract(const Duration(hours: 5)),
-      target: const PaymentDetailsNotificationTarget(
-        paymentId: 'wallet-payment-2000',
-        available: true,
-      ),
-    ),
-    DarraNotificationRecord(
-      notificationId: 'notification-1003',
-      module: DarraNotificationModule.rentals,
-      type: DarraNotificationType.rentalTerminationRequested,
-      title: 'Termination Requested',
-      message: 'A termination request for Shmeisani Studio needs your review.',
-      createdAt: now.subtract(const Duration(hours: 9)),
-      target: const RentalTerminationReviewNotificationTarget(
-        contractId: 'rental-contract-004',
-        requestId: 'rental-termination-request-001',
-        available: true,
-      ),
-    ),
-    _readNotification(
-      notificationId: 'notification-1004',
-      module: DarraNotificationModule.jam3ete,
-      type: DarraNotificationType.associationJoinRequestApproved,
-      title: 'Join Request Approved',
-      message: 'Your request to join Family Circle was approved.',
-      createdAt: now.subtract(const Duration(days: 1)),
-      target: const AssociationDetailsNotificationTarget(
-        associationId: 'association-001',
-        available: true,
-      ),
-    ),
-    _readNotification(
-      notificationId: 'notification-1005',
-      module: DarraNotificationModule.rentals,
-      type: DarraNotificationType.rentalTenantVerification,
-      title: 'Tenant Verification Required',
-      message: 'A tenant verification request is waiting for your review.',
-      createdAt: now.subtract(const Duration(days: 2, hours: 1)),
-      target: const RentalVerificationRequestNotificationTarget(
-        requestId: 'rental-link-request-001',
-        available: true,
-      ),
-    ),
-    _readNotification(
-      notificationId: 'notification-1006',
-      module: DarraNotificationModule.rentals,
-      type: DarraNotificationType.rentalContractReview,
-      title: 'Contract Review Required',
-      message: 'Dabouq Home Rental is ready for your review.',
-      createdAt: now.subtract(const Duration(days: 3, hours: 2)),
-      target: const RentalTenantReviewNotificationTarget(
-        contractId: 'rental-contract-002',
-        available: true,
-      ),
-    ),
-    _readNotification(
-      notificationId: 'notification-1007',
-      module: DarraNotificationModule.wallet,
-      type: DarraNotificationType.transactionUpdated,
-      title: 'Transaction Updated',
-      message: 'A simulated wallet transaction has been updated.',
-      createdAt: now.subtract(const Duration(days: 4, hours: 3)),
-      target: const TransactionDetailsNotificationTarget(
-        transactionId: 'wallet-transaction-1002',
-        available: true,
-      ),
-    ),
-    _readNotification(
-      notificationId: 'notification-1008',
-      module: DarraNotificationModule.system,
-      type: DarraNotificationType.systemUpdate,
-      title: 'DARRA Training Update',
-      message:
-          'A simulated system update is available in the training environment.',
-      createdAt: now.subtract(const Duration(days: 5, hours: 4)),
-    ),
-  ];
-
-  for (int index = 8; index < 26; index++) {
-    final int template = index % 8;
-
-    final DateTime createdAt = now.subtract(
-      Duration(days: index - 2, hours: template + 1),
-    );
-
-    records.add(switch (template) {
-      0 => _readNotification(
-        notificationId: 'notification-${1001 + index}',
-        module: DarraNotificationModule.jam3ete,
-        type: DarraNotificationType.associationUpdate,
-        title: 'Jam3ete Updated',
-        message: 'Family Circle has a new simulated update.',
-        createdAt: createdAt,
-        target: const AssociationDetailsNotificationTarget(
-          associationId: 'association-001',
-          available: true,
-        ),
-      ),
-      1 => _readNotification(
-        notificationId: 'notification-${1001 + index}',
-        module: DarraNotificationModule.wallet,
-        type: DarraNotificationType.paymentUpdated,
-        title: 'Payment Updated',
-        message: 'A simulated payment record was updated.',
-        createdAt: createdAt,
-        target: const PaymentDetailsNotificationTarget(
-          paymentId: 'wallet-payment-2000',
-          available: true,
-        ),
-      ),
-      2 => _readNotification(
-        notificationId: 'notification-${1001 + index}',
-        module: DarraNotificationModule.rentals,
-        type: DarraNotificationType.rentalUpdate,
-        title: 'Rental Contract Updated',
-        message: 'Jubeiha Apartment Rental has a new simulated update.',
-        createdAt: createdAt,
-        target: const RentalDetailsNotificationTarget(
-          contractId: 'rental-contract-003',
-          available: true,
-        ),
-      ),
-      3 => _readNotification(
-        notificationId: 'notification-${1001 + index}',
-        module: DarraNotificationModule.jam3ete,
-        type: DarraNotificationType.associationJoinRequest,
-        title: 'Join Request Received',
-        message: 'A new simulated Jam3ete join request was received.',
-        createdAt: createdAt,
-        target: AssociationJoinRequestNotificationTarget(
-          requestId: 'association-join-request-${index + 1}',
-          available: index != 11,
-        ),
-      ),
-      4 => _readNotification(
-        notificationId: 'notification-${1001 + index}',
-        module: DarraNotificationModule.wallet,
-        type: DarraNotificationType.paymentDue,
-        title: 'Payment Due',
-        message: 'A simulated payment is due soon.',
-        createdAt: createdAt,
-        target: const PaymentDetailsNotificationTarget(
-          paymentId: 'wallet-payment-2004',
-          available: true,
-        ),
-      ),
-      5 => _readNotification(
-        notificationId: 'notification-${1001 + index}',
-        module: DarraNotificationModule.rentals,
-        type: DarraNotificationType.rentalTerminationUpdated,
-        title: 'Termination Request Updated',
-        message: 'A simulated rental termination request was updated.',
-        createdAt: createdAt,
-        target: const RentalDetailsNotificationTarget(
-          contractId: 'rental-contract-004',
-          available: true,
-        ),
-      ),
-      6 => _readNotification(
-        notificationId: 'notification-${1001 + index}',
-        module: DarraNotificationModule.wallet,
-        type: DarraNotificationType.transactionUpdated,
-        title: 'Transaction Updated',
-        message: 'A simulated wallet transaction was updated.',
-        createdAt: createdAt,
-        target: const TransactionDetailsNotificationTarget(
-          transactionId: 'wallet-transaction-1006',
-          available: true,
-        ),
-      ),
-      _ => _readNotification(
-        notificationId: 'notification-${1001 + index}',
-        module: DarraNotificationModule.system,
-        type: DarraNotificationType.systemUpdate,
-        title: 'Training Environment Update',
-        message: 'A simulated DARRA training update is available.',
-        createdAt: createdAt,
-      ),
-    });
-  }
-
-  records.sort((DarraNotificationRecord left, DarraNotificationRecord right) {
-    return right.createdAt.compareTo(left.createdAt);
-  });
-
-  return List<DarraNotificationRecord>.unmodifiable(records);
-}
-
-DarraNotificationRecord _readNotification({
-  required String notificationId,
-  required DarraNotificationModule module,
-  required DarraNotificationType type,
-  required String title,
-  required String message,
-  required DateTime createdAt,
-  DarraNotificationTarget? target,
-}) {
-  return DarraNotificationRecord(
-    notificationId: notificationId,
-    module: module,
-    type: type,
-    title: title,
-    message: message,
-    createdAt: createdAt,
-    readAt: createdAt.add(const Duration(minutes: 10)),
-    target: target,
-  );
-}
-
 DateTime _notBefore(DateTime value, DateTime minimum) {
   if (value.isBefore(minimum)) {
     return minimum;
   }
 
   return value;
+}
+
+DarraNotificationsFailure _mapNotificationsFailure(ApiFailure failure) {
+  return switch (failure.type) {
+    ApiFailureType.authenticationRequired =>
+      DarraNotificationsFailure.authenticationRequired(),
+
+    ApiFailureType.forbidden => DarraNotificationsFailure.forbidden(),
+
+    ApiFailureType.network ||
+    ApiFailureType.timeout => DarraNotificationsFailure.network(),
+
+    ApiFailureType.unavailable ||
+    ApiFailureType.rateLimited ||
+    ApiFailureType.notFound => DarraNotificationsFailure.unavailable(),
+
+    ApiFailureType.server => DarraNotificationsFailure.server(),
+
+    ApiFailureType.validation ||
+    ApiFailureType.conflict ||
+    ApiFailureType.invalidResponse ||
+    ApiFailureType.badResponse =>
+      DarraNotificationsFailure.inconsistentResponse(),
+
+    ApiFailureType.cancelled ||
+    ApiFailureType.unknown => DarraNotificationsFailure.unknown(),
+  };
 }
