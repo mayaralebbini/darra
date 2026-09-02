@@ -187,6 +187,82 @@ void main() {
         );
       },
     );
+
+    test(
+      'PATCH users/me/profile sends approved identity fields and decodes projection',
+      () async {
+        late RequestOptions capturedRequest;
+
+        final Dio dio = Dio(BaseOptions(baseUrl: 'http://localhost/api/'));
+
+        dio.interceptors.add(
+          InterceptorsWrapper(
+            onRequest:
+                (RequestOptions options, RequestInterceptorHandler handler) {
+                  capturedRequest = options;
+
+                  handler.resolve(
+                    Response<Object?>(
+                      requestOptions: options,
+                      statusCode: 200,
+                      data: <String, dynamic>{
+                        'success': true,
+                        'code': 'PROFILE_UPDATED',
+                        'message': 'Profile updated successfully.',
+                        'data': <String, dynamic>{
+                          'userId': 'user-001',
+                          'fullName': 'Rana Ahmad Khalil',
+                          'username': 'rana.updated',
+                          'summary': <String, dynamic>{
+                            'jam3eteCount': 3,
+                            'rentalContractsCount': 1,
+                            'walletBalance': 1200,
+                            'currencyCode': 'JOD',
+                          },
+                          'permissions': <String, dynamic>{
+                            'canEditProfile': true,
+                            'canManageMockCard': true,
+                            'canOpenSettings': true,
+                          },
+                        },
+                      },
+                    ),
+                  );
+                },
+          ),
+        );
+
+        addTearDown(() {
+          dio.close(force: true);
+        });
+
+        final ProfileRepository repository = DioProfileRepository(
+          ApiClient(dio),
+        );
+
+        final DarraProfileSummary profile = await repository.updateMyProfile(
+          fullName: 'Rana Ahmad Khalil',
+          username: 'rana.updated',
+        );
+
+        expect(capturedRequest.method, 'PATCH');
+        expect(capturedRequest.path, 'users/me/profile');
+
+        expect(capturedRequest.data, <String, dynamic>{
+          'fullName': 'Rana Ahmad Khalil',
+          'username': 'rana.updated',
+        });
+
+        expect((capturedRequest.data as Map).keys.toSet(), <String>{
+          'fullName',
+          'username',
+        });
+
+        expect(profile.normalizedFullName, 'Rana Ahmad Khalil');
+
+        expect(profile.normalizedUsername, 'rana.updated');
+      },
+    );
   });
 }
 

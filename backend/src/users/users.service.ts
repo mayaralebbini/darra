@@ -1,17 +1,31 @@
 import { randomInt } from 'node:crypto';
 
 import {
+  BadRequestException,
   ConflictException,
   ForbiddenException,
   Injectable,
+  InternalServerErrorException,
   NotFoundException,
   ServiceUnavailableException,
+  UnprocessableEntityException,
 } from '@nestjs/common';
 
 import { WalletService } from '../wallet/wallet.service';
+import { UpdateProfileDto } from './dto/update-profile.dto';
 import { UpdateSettingsDto } from './dto/update-settings.dto';
-import { UserProfileRepository } from './user-profile.repository';
+import {
+  ProfileIdentityRecord,
+  UserProfileRepository,
+} from './user-profile.repository';
 import { UsersRepository } from './users.repository';
+
+type ProfileProjectionMode = 'READ' | 'UPDATE';
+
+interface ProfileValidationError {
+  field: string;
+  message: string;
+}
 
 @Injectable()
 export class UsersService {
@@ -42,37 +56,46 @@ export class UsersService {
       throw this.profileAccessForbiddenException();
     }
 
+    return this.buildProfileProjection(user, 'READ');
+  }
+
+  async updateMyProfile(userId: string, rawBody: unknown) {
+    const dto = this.parseProfileUpdate(rawBody);
+
+    let result: Awaited<ReturnType<UserProfileRepository['updateIdentity']>>;
+
     try {
-      const [participation, wallet] = await Promise.all([
-        this.userProfileRepository.getParticipationCounts(userId),
-        this.walletService.getWalletSummary(userId),
-      ]);
-
-      return {
-        userId: user.id,
-        fullName: user.fullName.trim(),
-        username: user.username.trim(),
-
-        summary: {
-          jam3eteCount: participation.jam3eteCount,
-          rentalContractsCount: participation.rentalContractsCount,
-          walletBalance: wallet.lifetime.totalBalance,
-          currencyCode: wallet.currencyCode,
-        },
-
-        permissions: {
-          canEditProfile: true,
-          canManageMockCard: wallet.permissions.canManageMockCard,
-          canOpenSettings: true,
-        },
-      };
-    } catch (error) {
-      if (error instanceof ForbiddenException) {
-        throw this.profileAccessForbiddenException();
-      }
-
-      throw this.profileUnavailableException();
+      result = await this.userProfileRepository.updateIdentity({
+        userId,
+        fullName: dto.fullName,
+        username: dto.username,
+      });
+    } catch {
+      throw this.profileUpdateFailedException();
     }
+
+    if (result.kind === 'USERNAME_TAKEN') {
+      throw new ConflictException({
+        code: 'USERNAME_TAKEN',
+        message: 'That username is already in use.',
+        errors: [
+          {
+            field: 'username',
+            message: 'That username is already in use.',
+          },
+        ],
+      });
+    }
+
+    if (result.kind === 'FORBIDDEN') {
+      throw this.profileUpdateForbiddenException();
+    }
+
+    if (result.kind === 'UNAVAILABLE') {
+      throw this.profileUpdateFailedException();
+    }
+
+    return this.buildProfileProjection(result.user, 'UPDATE');
   }
 
   async getMySettings(userId: string) {
@@ -182,6 +205,144 @@ export class UsersService {
     };
   }
 
+  private async buildProfileProjection(
+    user: ProfileIdentityRecord,
+    mode: ProfileProjectionMode,
+  ) {
+    if (user.status !== 'ACTIVE') {
+      if (mode === 'UPDATE') {
+        throw this.profileUpdateForbiddenException();
+      }
+
+      throw this.profileAccessForbiddenException();
+    }
+
+    try {
+      const [participation, wallet] = await Promise.all([
+        this.userProfileRepository.getParticipationCounts(user.id),
+        this.walletService.getWalletSummary(user.id),
+      ]);
+
+      return {
+        userId: user.id,
+        fullName: user.fullName.trim(),
+        username: user.username.trim(),
+
+        summary: {
+          jam3eteCount: participation.jam3eteCount,
+          rentalContractsCount: participation.rentalContractsCount,
+          walletBalance: wallet.lifetime.totalBalance,
+          currencyCode: wallet.currencyCode,
+        },
+
+        permissions: {
+          canEditProfile: true,
+          canManageMockCard: wallet.permissions.canManageMockCard,
+          canOpenSettings: true,
+        },
+      };
+    } catch (error) {
+      if (error instanceof ForbiddenException) {
+        if (mode === 'UPDATE') {
+          throw this.profileUpdateForbiddenException();
+        }
+
+        throw this.profileAccessForbiddenException();
+      }
+
+      if (mode === 'UPDATE') {
+        throw this.profileUpdateFailedException();
+      }
+
+      throw this.profileUnavailableException();
+    }
+  }
+
+  private parseProfileUpdate(rawBody: unknown): UpdateProfileDto {
+    if (
+      typeof rawBody !== 'object' ||
+      rawBody === null ||
+      Array.isArray(rawBody)
+    ) {
+      throw this.invalidProfileUpdateException();
+    }
+
+    const body = rawBody as Record<string, unknown>;
+    const keys = Object.keys(body);
+
+    const hasFullName = Object.prototype.hasOwnProperty.call(body, 'fullName');
+
+    const hasUsername = Object.prototype.hasOwnProperty.call(body, 'username');
+
+    const containsUnsupportedField = keys.some(
+      (key) => key !== 'fullName' && key !== 'username',
+    );
+
+    if (
+      keys.length !== 2 ||
+      !hasFullName ||
+      !hasUsername ||
+      containsUnsupportedField
+    ) {
+      throw this.invalidProfileUpdateException();
+    }
+
+    const errors: ProfileValidationError[] = [];
+
+    let fullName = '';
+    let username = '';
+
+    if (typeof body.fullName !== 'string') {
+      errors.push({
+        field: 'fullName',
+        message: 'Full name must be a string.',
+      });
+    } else {
+      fullName = body.fullName.trim().replace(/\s+/g, ' ');
+
+      if (fullName.length < 2 || fullName.length > 80) {
+        errors.push({
+          field: 'fullName',
+          message: 'Full name must be between 2 and 80 characters.',
+        });
+      }
+    }
+
+    if (typeof body.username !== 'string') {
+      errors.push({
+        field: 'username',
+        message: 'Username must be a string.',
+      });
+    } else {
+      username = body.username.trim().toLowerCase();
+
+      if (username.startsWith('@')) {
+        username = username.substring(1);
+      }
+
+      if (
+        username.length < 3 ||
+        username.length > 30 ||
+        !/^[a-z0-9._]+$/.test(username)
+      ) {
+        errors.push({
+          field: 'username',
+          message:
+            'Username must be 3 to 30 characters using only lowercase letters, numbers, periods, or underscores.',
+        });
+      }
+    }
+
+    if (errors.length > 0) {
+      throw this.profileValidationFailedException(errors);
+    }
+
+    return {
+      fullName,
+      username,
+    };
+  }
+
   private buildSettingsProjection(
     inAppNotificationsEnabled: boolean,
     canUpdateNotificationPreference: boolean,
@@ -211,6 +372,40 @@ export class UsersService {
       expiryYear: card.expiryYear,
       createdAt: card.createdAt,
     };
+  }
+
+  private invalidProfileUpdateException(): BadRequestException {
+    return new BadRequestException({
+      code: 'INVALID_PROFILE_UPDATE',
+      message: 'The profile update request is invalid.',
+      errors: [],
+    });
+  }
+
+  private profileValidationFailedException(
+    errors: ProfileValidationError[],
+  ): UnprocessableEntityException {
+    return new UnprocessableEntityException({
+      code: 'PROFILE_VALIDATION_FAILED',
+      message: 'One or more profile fields are invalid.',
+      errors,
+    });
+  }
+
+  private profileUpdateForbiddenException(): ForbiddenException {
+    return new ForbiddenException({
+      code: 'PROFILE_UPDATE_FORBIDDEN',
+      message: 'You are not allowed to edit this profile.',
+      errors: [],
+    });
+  }
+
+  private profileUpdateFailedException(): InternalServerErrorException {
+    return new InternalServerErrorException({
+      code: 'PROFILE_UPDATE_FAILED',
+      message: 'The profile could not be updated.',
+      errors: [],
+    });
   }
 
   private profileAccessForbiddenException(): ForbiddenException {

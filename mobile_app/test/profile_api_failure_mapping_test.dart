@@ -121,4 +121,12 @@ class _FailureProfileRepository implements ProfileRepository {
   Future<DarraProfileSummary> getMyProfile() async {
     throw failure;
   }
+
+  @override
+  Future<DarraProfileSummary> updateMyProfile({
+    required String fullName,
+    required String username,
+  }) async {
+    throw failure;
+  }
 }

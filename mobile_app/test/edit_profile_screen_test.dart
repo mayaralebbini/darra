@@ -305,7 +305,18 @@ Future<GoRouter> _pumpEditProfile(
 
           return profile ?? _profile();
         }),
-        if (updater != null) profileUpdaterProvider.overrideWithValue(updater),
+        profileUpdaterProvider.overrideWithValue(
+          updater ??
+              (
+                DarraProfileSummary currentProfile,
+                EditProfileRequest request,
+              ) async {
+                return currentProfile.copyWith(
+                  fullName: request.normalizedFullName,
+                  username: request.normalizedUsername,
+                );
+              },
+        ),
       ],
       child: MaterialApp.router(routerConfig: router),
     ),

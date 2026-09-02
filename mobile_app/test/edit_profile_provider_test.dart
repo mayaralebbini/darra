@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:darra_app/features/profile/domain/models/edit_profile_models.dart';
 import 'package:darra_app/features/profile/domain/models/profile_models.dart';
 import 'package:darra_app/features/profile/presentation/providers/edit_profile_provider.dart';
@@ -230,43 +232,51 @@ void main() {
       },
     );
 
-    test(
-      'simulation edit seam preserves saved identity across refresh',
-      () async {
-        final ProfileSimulationStore store = ProfileSimulationStore.seeded();
+    test('prevents duplicate save while update is in flight', () async {
+      final Completer<DarraProfileSummary> completer =
+          Completer<DarraProfileSummary>();
 
-        final ProviderContainer container = ProviderContainer(
-          overrides: [
-            profileSimulationStoreProvider.overrideWithValue(store),
-            profileLoaderProvider.overrideWithValue(store.load),
-          ],
-        );
+      int updaterCalls = 0;
 
-        addTearDown(container.dispose);
+      final ProviderContainer container = _container(
+        updater: (currentProfile, request) {
+          updaterCalls++;
+          return completer.future;
+        },
+      );
 
-        await container.read(profileProvider.future);
+      addTearDown(container.dispose);
 
-        final bool saved = await container
-            .read(editProfileProvider.notifier)
-            .save(
-              const EditProfileRequest(
-                fullName: 'Rana K.',
-                username: 'rana.updated',
-              ),
-            );
+      await container.read(profileProvider.future);
 
-        expect(saved, isTrue);
+      final Future<bool> firstSave = container
+          .read(editProfileProvider.notifier)
+          .save(
+            const EditProfileRequest(
+              fullName: 'Rana Khalil',
+              username: 'rana.updated',
+            ),
+          );
 
-        await container.read(profileProvider.notifier).refresh();
+      await Future<void>.delayed(Duration.zero);
 
-        final DarraProfileSummary refreshed = container
-            .read(profileProvider)
-            .requireValue;
+      final bool duplicateSave = await container
+          .read(editProfileProvider.notifier)
+          .save(
+            const EditProfileRequest(
+              fullName: 'Rana Khalil',
+              username: 'rana.second',
+            ),
+          );
 
-        expect(refreshed.normalizedFullName, 'Rana K.');
-        expect(refreshed.normalizedUsername, 'rana.updated');
-      },
-    );
+      expect(duplicateSave, isFalse);
+      expect(updaterCalls, 1);
+
+      completer.complete(_profile().copyWith(username: 'rana.updated'));
+
+      expect(await firstSave, isTrue);
+      expect(updaterCalls, 1);
+    });
   });
 }
 
@@ -279,7 +289,18 @@ ProviderContainer _container({
       profileLoaderProvider.overrideWithValue(
         () async => profile ?? _profile(),
       ),
-      if (updater != null) profileUpdaterProvider.overrideWithValue(updater),
+      profileUpdaterProvider.overrideWithValue(
+        updater ??
+            (
+              DarraProfileSummary currentProfile,
+              EditProfileRequest request,
+            ) async {
+              return currentProfile.copyWith(
+                fullName: request.normalizedFullName,
+                username: request.normalizedUsername,
+              );
+            },
+      ),
     ],
   );
 }

@@ -4,6 +4,11 @@ import 'package:darra_app/features/profile/domain/models/profile_models.dart';
 
 abstract interface class ProfileRepository {
   Future<DarraProfileSummary> getMyProfile();
+
+  Future<DarraProfileSummary> updateMyProfile({
+    required String fullName,
+    required String username,
+  });
 }
 
 class DioProfileRepository implements ProfileRepository {
@@ -16,6 +21,21 @@ class DioProfileRepository implements ProfileRepository {
     final ApiSuccessEnvelope<DarraProfileSummary> response = await _apiClient
         .get<DarraProfileSummary>(
           'users/me/profile',
+          decodeData: _decodeProfile,
+        );
+
+    return response.data;
+  }
+
+  @override
+  Future<DarraProfileSummary> updateMyProfile({
+    required String fullName,
+    required String username,
+  }) async {
+    final ApiSuccessEnvelope<DarraProfileSummary> response = await _apiClient
+        .patch<DarraProfileSummary>(
+          'users/me/profile',
+          data: <String, dynamic>{'fullName': fullName, 'username': username},
           decodeData: _decodeProfile,
         );
 

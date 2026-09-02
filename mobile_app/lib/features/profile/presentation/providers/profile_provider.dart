@@ -7,10 +7,6 @@ import 'profile_repository_provider.dart';
 
 typedef ProfileLoader = Future<DarraProfileSummary> Function();
 
-final profileSimulationStoreProvider = Provider<ProfileSimulationStore>((ref) {
-  return ProfileSimulationStore.seeded();
-});
-
 final profileLoaderProvider = Provider<ProfileLoader>((ref) {
   final ProfileRepository repository = ref.watch(profileRepositoryProvider);
 
@@ -105,39 +101,4 @@ DarraProfileFailure _mapProfileFailure(ApiFailure failure) {
 
     _ => DarraProfileFailure.unknown(),
   };
-}
-
-class ProfileSimulationStore {
-  ProfileSimulationStore._(this._profile);
-
-  factory ProfileSimulationStore.seeded() {
-    return ProfileSimulationStore._(
-      const DarraProfileSummary(
-        userId: 'user-001',
-        fullName: 'Rana Khalil',
-        username: 'ranakh',
-        jam3eteCount: 3,
-        rentalContractsCount: 1,
-        walletBalance: 1200,
-        currencyCode: 'JOD',
-        permissions: DarraProfilePermissions(
-          canEditProfile: true,
-          canManageMockCard: true,
-          canOpenSettings: true,
-        ),
-      ),
-    );
-  }
-
-  DarraProfileSummary _profile;
-
-  Future<DarraProfileSummary> load() async {
-    await Future<void>.delayed(const Duration(milliseconds: 260));
-
-    return _profile;
-  }
-
-  Future<void> replace(DarraProfileSummary profile) async {
-    _profile = profile;
-  }
 }

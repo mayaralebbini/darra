@@ -146,6 +146,59 @@ class AuthSessionController extends AsyncNotifier<PersistedAuthSession?> {
     }
   }
 
+  Future<bool> synchronizeProfileIdentity({
+    required String userId,
+    required String fullName,
+    required String username,
+  }) async {
+    final String normalizedUserId = userId.trim();
+
+    final String normalizedFullName = fullName.trim().replaceAll(
+      RegExp(r'\s+'),
+      ' ',
+    );
+
+    String normalizedUsername = username.trim().toLowerCase();
+
+    if (normalizedUsername.startsWith('@')) {
+      normalizedUsername = normalizedUsername.substring(1);
+    }
+
+    if (normalizedUserId.isEmpty ||
+        normalizedFullName.isEmpty ||
+        normalizedUsername.isEmpty) {
+      return false;
+    }
+
+    final PersistedAuthSession? session = currentSession;
+
+    if (session == null || session.user.id.trim() != normalizedUserId) {
+      return false;
+    }
+
+    final AuthUser updatedUser = AuthUser(
+      id: session.user.id,
+      fullName: normalizedFullName,
+      username: normalizedUsername,
+      mobileNumber: session.user.mobileNumber,
+      email: session.user.email,
+      role: session.user.role,
+      status: session.user.status,
+    );
+
+    final PersistedAuthSession updatedSession = session.copyWith(
+      user: updatedUser,
+    );
+
+    state = AsyncData<PersistedAuthSession?>(updatedSession);
+
+    await _persistSessionSnapshotBestEffort(updatedSession);
+
+    final PersistedAuthSession? latest = currentSession;
+
+    return latest != null && latest.user.id.trim() == normalizedUserId;
+  }
+
   Future<AuthTokenSet?> refreshAccessToken() {
     final Future<AuthTokenSet?>? inFlight = _refreshInFlight;
 
@@ -273,6 +326,37 @@ class AuthSessionController extends AsyncNotifier<PersistedAuthSession?> {
       }
 
       rethrow;
+    }
+  }
+
+  Future<void> _persistSessionSnapshotBestEffort(
+    PersistedAuthSession snapshot,
+  ) async {
+    bool persisted = false;
+
+    try {
+      await _persistAccordingToRememberMe(snapshot);
+      persisted = true;
+    } catch (_) {
+      // Backend profile mutation has already succeeded.
+      // Local persistence failure must not report a false save failure.
+    }
+
+    final PersistedAuthSession? latest = currentSession;
+
+    if (persisted && identical(latest, snapshot)) {
+      return;
+    }
+
+    try {
+      if (latest == null) {
+        await _storage.clearSession();
+      } else {
+        await _persistAccordingToRememberMe(latest);
+      }
+    } catch (_) {
+      // Keep the latest in-memory authentication state authoritative
+      // for the current application process.
     }
   }
 

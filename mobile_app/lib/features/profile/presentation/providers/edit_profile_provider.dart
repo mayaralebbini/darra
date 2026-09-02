@@ -1,8 +1,12 @@
+import 'package:darra_app/core/network/api_failure.dart';
+import 'package:darra_app/features/auth/presentation/providers/auth_session_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/profile_repository.dart';
 import '../../domain/models/edit_profile_models.dart';
 import '../../domain/models/profile_models.dart';
 import 'profile_provider.dart';
+import 'profile_repository_provider.dart';
 
 typedef ProfileUpdater =
     Future<DarraProfileSummary> Function(
@@ -11,26 +15,52 @@ typedef ProfileUpdater =
     );
 
 final profileUpdaterProvider = Provider<ProfileUpdater>((ref) {
-  final ProfileSimulationStore store = ref.watch(
-    profileSimulationStoreProvider,
-  );
+  final ProfileRepository repository = ref.watch(profileRepositoryProvider);
 
   return (
     DarraProfileSummary currentProfile,
     EditProfileRequest request,
   ) async {
-    await Future<void>.delayed(const Duration(milliseconds: 420));
-
     if (!request.isValid) {
       throw EditProfileFailure.validation();
     }
 
-    final DarraProfileSummary updatedProfile = currentProfile.copyWith(
-      fullName: request.normalizedFullName,
-      username: request.normalizedUsername,
-    );
+    final authSessionController = ref.read(authSessionProvider.notifier);
 
-    await store.replace(updatedProfile);
+    final currentSession = authSessionController.currentSession;
+
+    if (currentSession == null ||
+        currentSession.user.id.trim() != currentProfile.normalizedUserId) {
+      throw EditProfileFailure.authenticationRequired();
+    }
+
+    late DarraProfileSummary updatedProfile;
+
+    try {
+      updatedProfile = await repository.updateMyProfile(
+        fullName: request.normalizedFullName,
+        username: request.normalizedUsername,
+      );
+    } on ApiFailure catch (failure) {
+      throw _mapEditProfileFailure(failure);
+    }
+
+    if (!updatedProfile.isConsistent ||
+        updatedProfile.normalizedUserId != currentProfile.normalizedUserId) {
+      throw EditProfileFailure.server();
+    }
+
+    final bool sessionSynchronized = await authSessionController
+        .synchronizeProfileIdentity(
+          userId: updatedProfile.normalizedUserId,
+          fullName: updatedProfile.normalizedFullName,
+          username: updatedProfile.normalizedUsername,
+        );
+
+    if (!sessionSynchronized) {
+      throw EditProfileFailure.authenticationRequired();
+    }
+
     return updatedProfile;
   };
 });
@@ -114,7 +144,7 @@ class EditProfileController extends Notifier<AsyncValue<void>> {
 
       state = AsyncError<void>(failure, stackTrace);
       return false;
-    } catch (error, stackTrace) {
+    } catch (_, stackTrace) {
       state = AsyncError<void>(EditProfileFailure.unknown(), stackTrace);
       return false;
     }
@@ -125,4 +155,31 @@ class EditProfileController extends Notifier<AsyncValue<void>> {
       state = const AsyncData<void>(null);
     }
   }
+}
+
+EditProfileFailure _mapEditProfileFailure(ApiFailure failure) {
+  if (failure.type == ApiFailureType.conflict &&
+      failure.code == 'USERNAME_TAKEN') {
+    return EditProfileFailure.usernameTaken();
+  }
+
+  return switch (failure.type) {
+    ApiFailureType.authenticationRequired =>
+      EditProfileFailure.authenticationRequired(),
+
+    ApiFailureType.forbidden => EditProfileFailure.forbidden(),
+
+    ApiFailureType.validation => EditProfileFailure.validation(),
+
+    ApiFailureType.network ||
+    ApiFailureType.timeout => EditProfileFailure.network(),
+
+    ApiFailureType.server ||
+    ApiFailureType.unavailable ||
+    ApiFailureType.rateLimited ||
+    ApiFailureType.invalidResponse ||
+    ApiFailureType.badResponse => EditProfileFailure.server(),
+
+    _ => EditProfileFailure.unknown(),
+  };
 }
