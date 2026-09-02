@@ -13,33 +13,23 @@ class MainModuleSelectionScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AsyncValue<HomeSummary> summaryAsync = ref.watch(homeSummaryProvider);
 
-    final HomeSummary summary = summaryAsync.when(
+    final HomeSummary? summary = summaryAsync.when(
       data: (HomeSummary value) => value,
-      loading: () => const HomeSummary(
-        displayName: 'Demo User',
-        activeJam3eteCycles: 0,
-        rentalPaymentsDueSoon: 0,
-        unreadNotifications: 0,
-      ),
-      error: (_, _) => const HomeSummary(
-        displayName: 'Demo User',
-        activeJam3eteCycles: 0,
-        rentalPaymentsDueSoon: 0,
-        unreadNotifications: 0,
-      ),
+      loading: () => null,
+      error: (_, _) => null,
     );
 
     final String jam3eteStatus = summaryAsync.isLoading
         ? 'Loading summary'
         : summaryAsync.hasError
         ? 'Summary unavailable'
-        : _activeCyclesLabel(summary.activeJam3eteCycles);
+        : _activeCyclesLabel(summary!.activeJam3eteCycles);
 
     final String rentalsStatus = summaryAsync.isLoading
         ? 'Loading summary'
         : summaryAsync.hasError
         ? 'Summary unavailable'
-        : _paymentsDueLabel(summary.rentalPaymentsDueSoon);
+        : _paymentsDueLabel(summary!.rentalPaymentsDueSoon);
 
     return RefreshIndicator(
       onRefresh: () async {
@@ -58,7 +48,7 @@ class MainModuleSelectionScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  _GreetingSection(displayName: summary.displayName),
+                  _GreetingSection(displayName: summary?.normalizedDisplayName),
                   if (summaryAsync.hasError) ...<Widget>[
                     const SizedBox(height: 18),
                     _SummaryErrorBanner(
@@ -147,25 +137,33 @@ class MainModuleSelectionScreen extends ConsumerWidget {
 
   String _paymentsDueLabel(int count) {
     if (count == 0) {
-      return 'No Payments Due Soon';
+      return 'No Payments Due';
     }
 
     if (count == 1) {
-      return '1 Payment Due Soon';
+      return '1 Payment Due';
     }
 
-    return '$count Payments Due Soon';
+    return '$count Payments Due';
   }
 }
 
 class _GreetingSection extends StatelessWidget {
   const _GreetingSection({required this.displayName});
 
-  final String displayName;
+  final String? displayName;
 
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+
+    final String normalizedDisplayName = displayName?.trim() ?? '';
+
+    final String greeting = _greetingForCurrentTime();
+
+    final String greetingText = normalizedDisplayName.isEmpty
+        ? greeting
+        : '$greeting, $normalizedDisplayName';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -192,7 +190,7 @@ class _GreetingSection extends StatelessWidget {
         ),
         const SizedBox(height: 7),
         Text(
-          '${_greetingForCurrentTime()}, $displayName',
+          greetingText,
           style: theme.textTheme.headlineSmall?.copyWith(
             color: theme.colorScheme.onSurface,
             fontWeight: FontWeight.w700,

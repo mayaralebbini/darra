@@ -21,10 +21,13 @@ import 'package:darra_app/features/auth/presentation/screens/register_screen.dar
 import 'package:darra_app/features/auth/presentation/screens/splash_screen.dart';
 
 import 'package:darra_app/features/home/presentation/screens/main_module_selection_screen.dart';
+import 'package:darra_app/features/home/presentation/providers/home_summary_provider.dart';
 import 'package:darra_app/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:darra_app/features/legal/presentation/screens/terms_and_conditions_screen.dart';
 
 import 'package:darra_app/features/notifications/presentation/screens/notifications_screen.dart';
+import 'package:darra_app/features/notifications/presentation/providers/notification_unread_count_provider.dart';
+import 'package:darra_app/features/notifications/presentation/providers/notifications_provider.dart';
 
 import 'package:darra_app/features/profile/presentation/screens/edit_profile_screen.dart';
 import 'package:darra_app/features/profile/presentation/screens/profile_screen.dart';
@@ -67,12 +70,24 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
   ref.listen(
     authSessionProvider,
     (
-      AsyncValue<PersistedAuthSession?>? previous,
+      _,
       AsyncValue<PersistedAuthSession?> next,
     ) {
-      // Login/Register intentionally use AsyncLoading while the request
-      // is running. Do not redirect away from those screens mid-request.
+      // Login/Register and token refresh may temporarily use AsyncLoading.
+      // Compare identities only between stable session snapshots.
       if (!next.isLoading) {
+        final String? previousUserId = _authenticatedUserId(
+          authStateNotifier.value,
+        );
+
+        final String? nextUserId = _authenticatedUserId(next);
+
+        if (previousUserId != nextUserId) {
+          ref.invalidate(homeSummaryProvider);
+          ref.invalidate(notificationsProvider);
+          ref.read(notificationUnreadCountProvider.notifier).reset();
+        }
+
         authStateNotifier.value = next;
       }
     },
@@ -91,6 +106,15 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
 
   return router;
 });
+
+String? _authenticatedUserId(
+  AsyncValue<PersistedAuthSession?> state,
+) {
+  return switch (state) {
+    AsyncData<PersistedAuthSession?>(:final value) => value?.user.id,
+    _ => null,
+  };
+}
 
 GoRouter createAppRouter({
   String initialLocation = AppRoutes.splash,
