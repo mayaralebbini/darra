@@ -1,31 +1,36 @@
+import 'package:darra_app/core/network/api_failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/settings_repository.dart';
 import '../../domain/models/settings_models.dart';
+import 'settings_repository_provider.dart';
 
 typedef SettingsLoader = Future<DarraUserSettings> Function();
 typedef SettingsUpdater =
     Future<DarraUserSettings> Function(DarraSettingsUpdateRequest request);
 
-final settingsSimulationStoreProvider = Provider<SettingsSimulationStore>((
-  ref,
-) {
-  return SettingsSimulationStore.seeded();
-});
-
 final settingsLoaderProvider = Provider<SettingsLoader>((ref) {
-  final SettingsSimulationStore store = ref.watch(
-    settingsSimulationStoreProvider,
-  );
+  final SettingsRepository repository = ref.watch(settingsRepositoryProvider);
 
-  return store.load;
+  return () async {
+    try {
+      return await repository.getMySettings();
+    } on ApiFailure catch (failure) {
+      throw _mapSettingsLoadFailure(failure);
+    }
+  };
 });
 
 final settingsUpdaterProvider = Provider<SettingsUpdater>((ref) {
-  final SettingsSimulationStore store = ref.watch(
-    settingsSimulationStoreProvider,
-  );
+  final SettingsRepository repository = ref.watch(settingsRepositoryProvider);
 
-  return store.update;
+  return (DarraSettingsUpdateRequest request) async {
+    try {
+      return await repository.updateMySettings(request);
+    } on ApiFailure catch (failure) {
+      throw _mapSettingsUpdateFailure(failure);
+    }
+  };
 });
 
 final settingsProvider =
@@ -70,9 +75,11 @@ class SettingsController extends AsyncNotifier<DarraSettingsViewState> {
     );
 
     try {
-      final DarraUserSettings authoritative = await ref.read(
-        settingsUpdaterProvider,
-      )(DarraSettingsUpdateRequest(inAppNotificationsEnabled: enabled));
+      final SettingsUpdater updater = ref.read(settingsUpdaterProvider);
+
+      final DarraUserSettings authoritative = await updater(
+        DarraSettingsUpdateRequest(inAppNotificationsEnabled: enabled),
+      );
 
       _validateSettings(authoritative);
 
@@ -140,39 +147,49 @@ class SettingsController extends AsyncNotifier<DarraSettingsViewState> {
   }
 }
 
-class SettingsSimulationStore {
-  SettingsSimulationStore._(this._settings);
+DarraSettingsFailure _mapSettingsLoadFailure(ApiFailure failure) {
+  return switch (failure.type) {
+    ApiFailureType.authenticationRequired =>
+      DarraSettingsFailure.authenticationRequired(),
 
-  factory SettingsSimulationStore.seeded() {
-    return SettingsSimulationStore._(
-      const DarraUserSettings(
-        languageCode: 'en',
-        inAppNotificationsEnabled: true,
-        permissions: DarraSettingsPermissions(
-          canUpdateNotificationPreference: true,
-        ),
-      ),
-    );
-  }
+    ApiFailureType.forbidden => DarraSettingsFailure.forbidden(),
 
-  DarraUserSettings _settings;
+    ApiFailureType.network ||
+    ApiFailureType.timeout => DarraSettingsFailure.network(),
 
-  Future<DarraUserSettings> load() async {
-    await Future<void>.delayed(const Duration(milliseconds: 220));
-    return _settings;
-  }
+    ApiFailureType.unavailable ||
+    ApiFailureType.rateLimited ||
+    ApiFailureType.notFound ||
+    ApiFailureType.server => DarraSettingsFailure.unavailable(),
 
-  Future<DarraUserSettings> update(DarraSettingsUpdateRequest request) async {
-    await Future<void>.delayed(const Duration(milliseconds: 340));
+    ApiFailureType.invalidResponse ||
+    ApiFailureType.badResponse => DarraSettingsFailure.inconsistentResponse(),
 
-    if (!_settings.permissions.canUpdateNotificationPreference) {
-      throw DarraSettingsFailure.forbidden();
-    }
+    _ => DarraSettingsFailure.unknown(),
+  };
+}
 
-    _settings = _settings.copyWith(
-      inAppNotificationsEnabled: request.inAppNotificationsEnabled,
-    );
+DarraSettingsFailure _mapSettingsUpdateFailure(ApiFailure failure) {
+  return switch (failure.type) {
+    ApiFailureType.authenticationRequired =>
+      DarraSettingsFailure.authenticationRequired(),
 
-    return _settings;
-  }
+    ApiFailureType.forbidden => DarraSettingsFailure.forbidden(),
+
+    ApiFailureType.network ||
+    ApiFailureType.timeout => DarraSettingsFailure.network(),
+
+    ApiFailureType.unavailable ||
+    ApiFailureType.rateLimited ||
+    ApiFailureType.notFound => DarraSettingsFailure.unavailable(),
+
+    ApiFailureType.server => DarraSettingsFailure.server(),
+
+    ApiFailureType.validation ||
+    ApiFailureType.conflict ||
+    ApiFailureType.invalidResponse ||
+    ApiFailureType.badResponse => DarraSettingsFailure.inconsistentResponse(),
+
+    _ => DarraSettingsFailure.unknown(),
+  };
 }

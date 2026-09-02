@@ -197,6 +197,88 @@ describe('UsersService batch 5', () => {
     });
   });
 
+  it('returns the authoritative settings projection for an unchanged assignment', async () => {
+    repository.updateInAppNotificationsPreference.mockResolvedValue({
+      kind: 'UNCHANGED',
+      settings,
+    });
+
+    await expect(
+      service.updateMySettings(userId, {
+        inAppNotificationsEnabled: true,
+      }),
+    ).resolves.toEqual({
+      languageCode: 'en',
+      inAppNotificationsEnabled: true,
+      permissions: {
+        canUpdateNotificationPreference: true,
+      },
+    });
+  });
+
+  it('rejects unsupported settings fields before persistence', async () => {
+    await expect(
+      service.updateMySettings(userId, {
+        inAppNotificationsEnabled: true,
+        languageCode: 'en',
+      }),
+    ).rejects.toMatchObject({
+      status: 400,
+      response: {
+        code: 'INVALID_SETTINGS_UPDATE',
+      },
+    });
+
+    expect(
+      repository.updateInAppNotificationsPreference,
+    ).not.toHaveBeenCalled();
+  });
+
+  it('rejects a non-boolean notification preference with settings validation code', async () => {
+    await expect(
+      service.updateMySettings(userId, {
+        inAppNotificationsEnabled: 'false',
+      }),
+    ).rejects.toMatchObject({
+      status: 422,
+      response: {
+        code: 'SETTINGS_VALIDATION_FAILED',
+      },
+    });
+
+    expect(
+      repository.updateInAppNotificationsPreference,
+    ).not.toHaveBeenCalled();
+  });
+
+  it('maps settings read infrastructure failure to SETTINGS_UNAVAILABLE', async () => {
+    repository.findById.mockRejectedValue(new Error('synthetic read failure'));
+
+    await expect(service.getMySettings(userId)).rejects.toMatchObject({
+      status: 503,
+      response: {
+        code: 'SETTINGS_UNAVAILABLE',
+      },
+    });
+  });
+
+  it('maps unexpected settings mutation failure to SETTINGS_UPDATE_FAILED', async () => {
+    repository.updateInAppNotificationsPreference.mockRejectedValue(
+      new Error('synthetic mutation failure'),
+    );
+
+    await expect(
+      service.updateMySettings(userId, {
+        inAppNotificationsEnabled: false,
+      }),
+    ).rejects.toMatchObject({
+      status: 500,
+      response: {
+        code: 'SETTINGS_UPDATE_FAILED',
+      },
+    });
+  });
+
   it('returns card null when no mock payment card exists', async () => {
     repository.findMockPaymentCard.mockResolvedValue(null);
 

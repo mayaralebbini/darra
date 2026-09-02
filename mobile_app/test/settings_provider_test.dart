@@ -193,33 +193,51 @@ void main() {
       },
     );
 
-    test(
-      'simulation store preserves updated preference across refresh',
-      () async {
-        final ProviderContainer container = ProviderContainer();
-        addTearDown(container.dispose);
+    test('refresh adopts the latest authoritative settings value', () async {
+      bool authoritativeValue = true;
 
-        await container.read(settingsProvider.future);
+      final ProviderContainer container = _container(
+        loader: () async {
+          return _settings(inAppNotificationsEnabled: authoritativeValue);
+        },
+        updater: (DarraSettingsUpdateRequest request) async {
+          authoritativeValue = request.inAppNotificationsEnabled;
 
-        expect(
-          await container
-              .read(settingsProvider.notifier)
-              .updateInAppNotifications(false),
-          isTrue,
-        );
+          return _settings(inAppNotificationsEnabled: authoritativeValue);
+        },
+      );
 
-        await container.read(settingsProvider.notifier).refresh();
+      addTearDown(container.dispose);
 
-        expect(
-          container
-              .read(settingsProvider)
-              .requireValue
-              .settings
-              .inAppNotificationsEnabled,
-          isFalse,
-        );
-      },
-    );
+      await container.read(settingsProvider.future);
+
+      expect(
+        container
+            .read(settingsProvider)
+            .requireValue
+            .settings
+            .inAppNotificationsEnabled,
+        isTrue,
+      );
+
+      expect(
+        await container
+            .read(settingsProvider.notifier)
+            .updateInAppNotifications(false),
+        isTrue,
+      );
+
+      await container.read(settingsProvider.notifier).refresh();
+
+      expect(
+        container
+            .read(settingsProvider)
+            .requireValue
+            .settings
+            .inAppNotificationsEnabled,
+        isFalse,
+      );
+    });
   });
 }
 

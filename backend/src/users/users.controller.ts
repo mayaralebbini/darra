@@ -69,12 +69,15 @@ export class UsersController {
   @ApiOperation({
     summary: 'Update the in-app notification preference',
   })
+  @ApiBody({
+    type: UpdateSettingsDto,
+  })
   @SuccessResponse('SETTINGS_UPDATED', 'Settings updated successfully.')
   updateMySettings(
     @CurrentUser() user: AuthenticatedUser,
-    @Body() dto: UpdateSettingsDto,
+    @Body() body: unknown,
   ) {
-    return this.usersService.updateMySettings(user.id, dto);
+    return this.usersService.updateMySettings(user.id, body);
   }
 
   @Get('me/mock-payment-card')

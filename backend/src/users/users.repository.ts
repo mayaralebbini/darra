@@ -423,43 +423,33 @@ export class UsersRepository {
     inAppNotificationsEnabled: boolean,
   ) {
     return this.prisma.$transaction(async (transaction) => {
-      const user = await transaction.user.findUnique({
-        where: {
-          id: userId,
-        },
-        select: {
-          status: true,
-        },
-      });
+      const lockedUsers = await transaction.$queryRaw<
+        Array<{
+          id: string;
+          status: string;
+        }>
+      >`
+        SELECT
+          id,
+          status::text AS status
+        FROM users
+        WHERE id = ${userId}::uuid
+        FOR NO KEY UPDATE
+      `;
 
-      if (!user) {
+      if (lockedUsers.length !== 1) {
         return {
           kind: 'UNAVAILABLE' as const,
         };
       }
 
-      if (user.status !== 'ACTIVE') {
+      if (lockedUsers[0].status !== 'ACTIVE') {
         return {
           kind: 'FORBIDDEN' as const,
         };
       }
 
-      const updated = await transaction.userSettings.updateMany({
-        where: {
-          userId,
-        },
-        data: {
-          inAppNotificationsEnabled,
-        },
-      });
-
-      if (updated.count !== 1) {
-        return {
-          kind: 'UNAVAILABLE' as const,
-        };
-      }
-
-      const settings = await transaction.userSettings.findUniqueOrThrow({
+      const current = await transaction.userSettings.findUnique({
         where: {
           userId,
         },
@@ -468,6 +458,47 @@ export class UsersRepository {
           inAppNotificationsEnabled: true,
           createdAt: true,
           updatedAt: true,
+        },
+      });
+
+      if (!current) {
+        return {
+          kind: 'UNAVAILABLE' as const,
+        };
+      }
+
+      if (current.inAppNotificationsEnabled === inAppNotificationsEnabled) {
+        return {
+          kind: 'UNCHANGED' as const,
+          settings: current,
+        };
+      }
+
+      const settings = await transaction.userSettings.update({
+        where: {
+          userId,
+        },
+        data: {
+          inAppNotificationsEnabled,
+        },
+        select: {
+          userId: true,
+          inAppNotificationsEnabled: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      });
+
+      await transaction.auditEvent.create({
+        data: {
+          actorType: 'USER',
+          actorUserId: userId,
+          action: 'USER_SETTINGS_UPDATED',
+          entityType: 'UserSettings',
+          entityId: userId,
+          metadata: {
+            changedFields: ['inAppNotificationsEnabled'],
+          },
         },
       });
 

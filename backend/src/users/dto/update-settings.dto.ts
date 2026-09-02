@@ -1,6 +1,10 @@
-import { IsBoolean } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
 
 export class UpdateSettingsDto {
-  @IsBoolean()
+  @ApiProperty({
+    example: false,
+    description:
+      'Controls the authenticated user in-app notification preference.',
+  })
   inAppNotificationsEnabled!: boolean;
 }

@@ -99,13 +99,24 @@ export class UsersService {
   }
 
   async getMySettings(userId: string) {
-    const user = await this.usersRepository.findById(userId);
+    let user: Awaited<ReturnType<UsersRepository['findById']>>;
+    let settings: Awaited<ReturnType<UsersRepository['findUserSettings']>>;
 
-    if (!user) {
+    try {
+      user = await this.usersRepository.findById(userId);
+
+      if (!user) {
+        throw this.settingsUnavailableException();
+      }
+
+      settings = await this.usersRepository.findUserSettings(userId);
+    } catch (error) {
+      if (error instanceof ServiceUnavailableException) {
+        throw error;
+      }
+
       throw this.settingsUnavailableException();
     }
-
-    const settings = await this.usersRepository.findUserSettings(userId);
 
     if (!settings) {
       throw this.settingsUnavailableException();
@@ -117,12 +128,21 @@ export class UsersService {
     );
   }
 
-  async updateMySettings(userId: string, dto: UpdateSettingsDto) {
-    const result =
-      await this.usersRepository.updateInAppNotificationsPreference(
+  async updateMySettings(userId: string, rawBody: unknown) {
+    const dto = this.parseSettingsUpdate(rawBody);
+
+    let result: Awaited<
+      ReturnType<UsersRepository['updateInAppNotificationsPreference']>
+    >;
+
+    try {
+      result = await this.usersRepository.updateInAppNotificationsPreference(
         userId,
         dto.inAppNotificationsEnabled,
       );
+    } catch {
+      throw this.settingsUpdateFailedException();
+    }
 
     if (result.kind === 'FORBIDDEN') {
       throw new ForbiddenException({
@@ -343,6 +363,40 @@ export class UsersService {
     };
   }
 
+  private parseSettingsUpdate(rawBody: unknown): UpdateSettingsDto {
+    if (
+      typeof rawBody !== 'object' ||
+      rawBody === null ||
+      Array.isArray(rawBody)
+    ) {
+      throw this.invalidSettingsUpdateException();
+    }
+
+    const body = rawBody as Record<string, unknown>;
+    const keys = Object.keys(body);
+
+    const hasPreference = Object.prototype.hasOwnProperty.call(
+      body,
+      'inAppNotificationsEnabled',
+    );
+
+    if (
+      keys.length !== 1 ||
+      !hasPreference ||
+      keys[0] !== 'inAppNotificationsEnabled'
+    ) {
+      throw this.invalidSettingsUpdateException();
+    }
+
+    if (typeof body.inAppNotificationsEnabled !== 'boolean') {
+      throw this.settingsValidationFailedException();
+    }
+
+    return {
+      inAppNotificationsEnabled: body.inAppNotificationsEnabled,
+    };
+  }
+
   private buildSettingsProjection(
     inAppNotificationsEnabled: boolean,
     canUpdateNotificationPreference: boolean,
@@ -420,6 +474,35 @@ export class UsersService {
     return new ServiceUnavailableException({
       code: 'PROFILE_UNAVAILABLE',
       message: 'Profile information is temporarily unavailable.',
+      errors: [],
+    });
+  }
+
+  private invalidSettingsUpdateException(): BadRequestException {
+    return new BadRequestException({
+      code: 'INVALID_SETTINGS_UPDATE',
+      message: 'The settings update request is invalid.',
+      errors: [],
+    });
+  }
+
+  private settingsValidationFailedException(): UnprocessableEntityException {
+    return new UnprocessableEntityException({
+      code: 'SETTINGS_VALIDATION_FAILED',
+      message: 'One or more settings values are invalid.',
+      errors: [
+        {
+          field: 'inAppNotificationsEnabled',
+          message: 'In-app notifications preference must be a boolean.',
+        },
+      ],
+    });
+  }
+
+  private settingsUpdateFailedException(): InternalServerErrorException {
+    return new InternalServerErrorException({
+      code: 'SETTINGS_UPDATE_FAILED',
+      message: 'The settings could not be updated.',
       errors: [],
     });
   }
