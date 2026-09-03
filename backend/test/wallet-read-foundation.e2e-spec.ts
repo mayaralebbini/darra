@@ -1109,6 +1109,12 @@ describe('DARRA Wallet batch 8.1 read foundation (e2e)', () => {
       },
     });
 
+    await prisma.mockPaymentCard.delete({
+      where: {
+        userId: walletUser.id,
+      },
+    });
+
     const emptyResponse = await request(httpServer)
       .get('/api/users/me/mock-payment-card')
       .set('Authorization', `Bearer ${walletUser.accessToken}`)

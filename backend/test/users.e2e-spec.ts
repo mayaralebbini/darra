@@ -361,7 +361,7 @@ describe('DARRA users batch 5 (e2e)', () => {
         inAppNotificationsEnabled: 'false',
       });
 
-    expect(invalidType.status).toBe(400);
+    expect(invalidType.status).toBe(422);
     expect((invalidType.body as { success: boolean }).success).toBe(false);
     const stored = await prisma.userSettings.findUniqueOrThrow({
       where: {
@@ -388,7 +388,7 @@ describe('DARRA users batch 5 (e2e)', () => {
     expectError(response, 503, 'SETTINGS_UNAVAILABLE');
   });
 
-  it('returns card null before a mock payment card is created', async () => {
+  it('returns the backend-provisioned synthetic mock card after registration', async () => {
     const account = await createAccount();
 
     const response = await request(httpServer)
@@ -396,18 +396,44 @@ describe('DARRA users batch 5 (e2e)', () => {
       .set('Authorization', bearer(account))
       .expect(200);
 
-    expect(response.body).toEqual({
-      success: true,
-      code: 'MOCK_PAYMENT_CARD_RETRIEVED',
-      message: 'Mock payment card retrieved successfully.',
-      data: {
-        card: null,
+    const body = response.body as SuccessEnvelope<MockCardData>;
+
+    expect(body.success).toBe(true);
+    expect(body.code).toBe('MOCK_PAYMENT_CARD_RETRIEVED');
+    expect(body.message).toBe('Mock payment card retrieved successfully.');
+    expect(body.data.card).not.toBeNull();
+
+    const card = body.data.card!;
+
+    expect(card.mockCardId).toEqual(expect.any(String));
+    expect(card.status).toBe('ACTIVE');
+    expect(card.last4).toMatch(/^[0-9]{4}$/);
+    expect(card.expiryMonth).toBeGreaterThanOrEqual(1);
+    expect(card.expiryMonth).toBeLessThanOrEqual(12);
+    expect(card.expiryYear).toBe(new Date().getUTCFullYear() + 3);
+    expect(Date.parse(card.createdAt)).not.toBeNaN();
+
+    const stored = await prisma.mockPaymentCard.findUniqueOrThrow({
+      where: {
+        userId: account.id,
       },
     });
+
+    expect(stored.id).toBe(card.mockCardId);
+    expect(stored.status).toBe('ACTIVE');
+    expect(stored.last4.trim()).toBe(card.last4);
+    expect(stored.expiryMonth).toBe(card.expiryMonth);
+    expect(stored.expiryYear).toBe(card.expiryYear);
   });
 
-  it('rejects client-supplied payment card fields', async () => {
+  it('rejects client-supplied payment card fields without changing the provisioned card', async () => {
     const account = await createAccount();
+
+    const before = await prisma.mockPaymentCard.findUniqueOrThrow({
+      where: {
+        userId: account.id,
+      },
+    });
 
     const response = await request(httpServer)
       .post('/api/users/me/mock-payment-card')
@@ -420,17 +446,35 @@ describe('DARRA users batch 5 (e2e)', () => {
 
     expect(response.status).toBe(400);
     expect((response.body as { success: boolean }).success).toBe(false);
+
+    const after = await prisma.mockPaymentCard.findUniqueOrThrow({
+      where: {
+        userId: account.id,
+      },
+    });
+
+    expect(after.id).toBe(before.id);
+    expect(after.last4).toBe(before.last4);
+    expect(after.expiryMonth).toBe(before.expiryMonth);
+    expect(after.expiryYear).toBe(before.expiryYear);
+
     expect(
       await prisma.mockPaymentCard.count({
         where: {
           userId: account.id,
         },
       }),
-    ).toBe(0);
+    ).toBe(1);
   });
 
   it('creates and retrieves one backend-generated synthetic mock card', async () => {
     const account = await createAccount();
+
+    await prisma.mockPaymentCard.delete({
+      where: {
+        userId: account.id,
+      },
+    });
 
     const response = await request(httpServer)
       .post('/api/users/me/mock-payment-card')
@@ -484,12 +528,6 @@ describe('DARRA users batch 5 (e2e)', () => {
   it('rejects a second mock card creation for the same user', async () => {
     const account = await createAccount();
 
-    await request(httpServer)
-      .post('/api/users/me/mock-payment-card')
-      .set('Authorization', bearer(account))
-      .send({})
-      .expect(201);
-
     const duplicate = await request(httpServer)
       .post('/api/users/me/mock-payment-card')
       .set('Authorization', bearer(account))
@@ -508,6 +546,12 @@ describe('DARRA users batch 5 (e2e)', () => {
 
   it('allows only one concurrent mock card creation', async () => {
     const account = await createAccount();
+
+    await prisma.mockPaymentCard.delete({
+      where: {
+        userId: account.id,
+      },
+    });
 
     const create = () =>
       request(httpServer)
@@ -538,13 +582,14 @@ describe('DARRA users batch 5 (e2e)', () => {
   it('removes the mock card without creating a replacement or side effect', async () => {
     const account = await createAccount();
 
-    const created = await request(httpServer)
-      .post('/api/users/me/mock-payment-card')
+    const current = await request(httpServer)
+      .get('/api/users/me/mock-payment-card')
       .set('Authorization', bearer(account))
-      .send({})
-      .expect(201);
+      .expect(200);
 
-    const card = (created.body as SuccessEnvelope<MockCardData>).data.card!;
+    const card = (current.body as SuccessEnvelope<MockCardData>).data.card!;
+
+    expect(card).not.toBeNull();
 
     const paymentsBefore = await prisma.payment.count({
       where: {
@@ -608,12 +653,6 @@ describe('DARRA users batch 5 (e2e)', () => {
     const account = await createAccount();
 
     await request(httpServer)
-      .post('/api/users/me/mock-payment-card')
-      .set('Authorization', bearer(account))
-      .send({})
-      .expect(201);
-
-    await request(httpServer)
       .delete('/api/users/me/mock-payment-card')
       .set('Authorization', bearer(account))
       .expect(200);
@@ -627,12 +666,6 @@ describe('DARRA users batch 5 (e2e)', () => {
 
   it('allows only one concurrent mock card removal', async () => {
     const account = await createAccount();
-
-    await request(httpServer)
-      .post('/api/users/me/mock-payment-card')
-      .set('Authorization', bearer(account))
-      .send({})
-      .expect(201);
 
     const remove = () =>
       request(httpServer)
