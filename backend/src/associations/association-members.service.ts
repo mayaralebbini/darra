@@ -41,7 +41,10 @@ export class AssociationMembersService {
         });
 
       case 'LOADED': {
-        const editable = this.isMemberMutationLifecycle(result.record.status);
+        const isOwner = result.record.actorRole === 'OWNER';
+
+        const editable =
+          isOwner && this.isMemberMutationLifecycle(result.record.status);
 
         return {
           associationId: result.record.associationId,
@@ -55,6 +58,7 @@ export class AssociationMembersService {
             canManage: true,
             canManageMembers: true,
             canInviteMembers:
+              isOwner &&
               result.record.visibility === 'PRIVATE' &&
               result.record.status === 'OPEN_FOR_JOINING',
           },

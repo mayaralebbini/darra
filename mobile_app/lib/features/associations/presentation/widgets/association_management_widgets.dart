@@ -282,6 +282,8 @@ class AssociationManagementInsightCard extends StatelessWidget {
         Icons.group_add_outlined,
       AssociationManagementInsightType.readyToStart =>
         Icons.fact_check_outlined,
+      AssociationManagementInsightType.readinessIncomplete =>
+        Icons.warning_amber_rounded,
       AssociationManagementInsightType.activeCycle => Icons.autorenew_rounded,
       AssociationManagementInsightType.none => Icons.info_outline_rounded,
     };

@@ -38,6 +38,7 @@ export interface AssociationScheduleTurnRecord {
 
 export interface AssociationScheduleRecord {
   associationId: string;
+  actorRole: AssociationScheduleMemberRole;
   displayId: string;
   status: string;
   totalShares: number;
@@ -226,7 +227,16 @@ export class AssociationScheduleRepository {
       };
     }
 
-    if (association.ownerId !== input.actorUserId) {
+    const actorRole: AssociationScheduleMemberRole | null =
+      association.ownerId === input.actorUserId
+        ? 'OWNER'
+        : association.members.some(
+              (member) => member.userId === input.actorUserId,
+            )
+          ? 'MEMBER'
+          : null;
+
+    if (actorRole === null) {
       return {
         kind: 'ASSOCIATION_SCHEDULE_FORBIDDEN',
       };
@@ -289,6 +299,7 @@ export class AssociationScheduleRepository {
       kind: 'LOADED',
       record: {
         associationId: association.id,
+        actorRole,
         displayId: association.displayId,
         status: association.status,
         totalShares: association.totalShares,

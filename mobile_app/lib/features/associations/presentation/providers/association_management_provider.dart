@@ -1,9 +1,8 @@
-import 'package:darra_app/features/associations/data/mock/association_management_mock_catalog.dart';
+import 'package:darra_app/core/network/api_failure.dart';
+import 'package:darra_app/features/associations/data/associations_repository.dart';
 import 'package:darra_app/features/associations/domain/models/association_management_models.dart';
-import 'package:darra_app/features/associations/domain/models/association_members_models.dart';
 import 'package:darra_app/features/associations/domain/models/jam3ete_creation_result_models.dart';
-import 'package:darra_app/features/associations/presentation/providers/association_members_provider.dart';
-import 'package:darra_app/features/associations/presentation/providers/jam3ete_creation_provider.dart';
+import 'package:darra_app/features/associations/presentation/providers/associations_repository_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 typedef AssociationManagementLoader =
@@ -13,8 +12,17 @@ typedef AssociationManagementLoader =
     });
 
 final associationManagementLoaderProvider =
-    Provider<AssociationManagementLoader>((ref) {
-      return _mockLoadAssociationManagement;
+    Provider<AssociationManagementLoader>((Ref ref) {
+      final AssociationsRepository repository = ref.watch(
+        associationsRepositoryProvider,
+      );
+
+      return ({
+        required String associationId,
+        required Jam3eteCreationResult? createdResult,
+      }) {
+        return repository.getManagement(associationId);
+      };
     });
 
 class AssociationManagementStoreEntry {
@@ -42,14 +50,12 @@ class AssociationManagementStoreNotifier
     required String associationId,
     required int pendingJoinRequestsCount,
   }) {
-    final int normalizedCount = pendingJoinRequestsCount < 0
-        ? 0
-        : pendingJoinRequestsCount;
-
     state = <String, AssociationManagementStoreEntry>{
       ...state,
       associationId: AssociationManagementStoreEntry(
-        pendingJoinRequestsCount: normalizedCount,
+        pendingJoinRequestsCount: pendingJoinRequestsCount < 0
+            ? 0
+            : pendingJoinRequestsCount,
       ),
     };
   }
@@ -63,7 +69,6 @@ class AssociationManagementStoreNotifier
         <String, AssociationManagementStoreEntry>{...state};
 
     updated.remove(associationId);
-
     state = updated;
   }
 
@@ -74,187 +79,122 @@ class AssociationManagementStoreNotifier
 
 final associationManagementProvider = FutureProvider.autoDispose
     .family<AssociationManagementData, String>((
-      ref,
+      Ref ref,
       String associationId,
     ) async {
-      final AssociationMembersData? storedMembers = ref.watch(
-        associationMembersStoreProvider.select((
-          Map<String, AssociationMembersData> values,
-        ) {
-          return values[associationId];
-        }),
-      );
-
-      final AssociationManagementStoreEntry? storedManagement = ref.watch(
-        associationManagementStoreProvider.select((
-          Map<String, AssociationManagementStoreEntry> values,
-        ) {
-          return values[associationId];
-        }),
-      );
-
       final AssociationManagementLoader loader = ref.watch(
         associationManagementLoaderProvider,
       );
 
-      final Jam3eteCreationSubmissionState creationState = ref.watch(
-        jam3eteCreationProvider,
-      );
-
-      AssociationManagementData management = await loader(
-        associationId: associationId,
-        createdResult: creationState.result,
-      );
-
-      if (storedManagement != null) {
-        management = _synchronizeManagementPendingRequests(
-          management: management,
-          pendingJoinRequestsCount: storedManagement.pendingJoinRequestsCount,
-        );
+      try {
+        return await loader(associationId: associationId, createdResult: null);
+      } on AssociationManagementLoadFailure {
+        rethrow;
+      } on ApiFailure catch (error) {
+        throw _mapManagementLoadFailure(error);
+      } on FormatException {
+        throw const AssociationManagementLoadFailure.unknown();
+      } catch (_) {
+        throw const AssociationManagementLoadFailure.unknown();
       }
-
-      if (storedMembers != null) {
-        management = _synchronizeManagementWithMembers(
-          management: management,
-          members: storedMembers,
-        );
-      }
-
-      return _synchronizeManagementInsight(management);
     }, retry: (int retryCount, Object error) => null);
 
-Future<AssociationManagementData> _mockLoadAssociationManagement({
-  required String associationId,
-  required Jam3eteCreationResult? createdResult,
-}) async {
-  await Future<void>.delayed(const Duration(milliseconds: 450));
+class AssociationManagementActions {
+  const AssociationManagementActions(this.ref, this.repository);
 
-  switch (associationId) {
-    case 'management-permission-denied':
-      throw const AssociationManagementLoadFailure.permissionDenied();
+  final Ref ref;
+  final AssociationsRepository repository;
 
-    case 'management-disabled':
-      throw const AssociationManagementLoadFailure.managementDisabled();
+  Future<AssociationWithdrawalResult> withdrawShares({
+    required String associationId,
+    required List<String> shareIds,
+  }) async {
+    try {
+      final AssociationWithdrawalResult result = await repository
+          .withdrawAssociationShares(
+            associationId: associationId,
+            shareIds: shareIds,
+          );
 
-    case 'management-unavailable':
-      throw const AssociationManagementLoadFailure.unavailable();
+      if (!result.membershipEnded) {
+        ref.invalidate(associationManagementProvider(associationId));
+      }
+
+      return result;
+    } on ApiFailure catch (error) {
+      throw _mapManagementActionFailure(error);
+    }
   }
 
-  final AssociationManagementData? management =
-      AssociationManagementMockCatalog.managementById(
-        associationId: associationId,
-        now: DateTime.now(),
-        createdResult: createdResult,
+  Future<void> cancelAssociation(String associationId) async {
+    try {
+      await repository.cancelAssociation(associationId);
+
+      ref.invalidate(associationManagementProvider(associationId));
+    } on ApiFailure catch (error) {
+      throw _mapManagementActionFailure(error);
+    }
+  }
+}
+
+final associationManagementActionsProvider =
+    Provider<AssociationManagementActions>((Ref ref) {
+      return AssociationManagementActions(
+        ref,
+        ref.watch(associationsRepositoryProvider),
+      );
+    });
+
+AssociationManagementLoadFailure _mapManagementLoadFailure(ApiFailure failure) {
+  switch (failure.code) {
+    case 'ASSOCIATION_NOT_FOUND':
+      return const AssociationManagementLoadFailure.notFound();
+
+    case 'ASSOCIATION_MANAGEMENT_FORBIDDEN':
+      return const AssociationManagementLoadFailure.permissionDenied();
+
+    case 'ASSOCIATION_MANAGEMENT_DISABLED':
+      return const AssociationManagementLoadFailure.managementDisabled();
+
+    default:
+      return const AssociationManagementLoadFailure.unavailable();
+  }
+}
+
+AssociationManagementActionFailure _mapManagementActionFailure(
+  ApiFailure failure,
+) {
+  switch (failure.code) {
+    case 'ASSOCIATION_WITHDRAWAL_FORBIDDEN':
+    case 'ASSOCIATION_CANCELLATION_FORBIDDEN':
+      return const AssociationManagementActionFailure(
+        'You do not have permission to perform this action.',
       );
 
-  if (management == null) {
-    throw const AssociationManagementLoadFailure.notFound();
+    case 'ASSOCIATION_WITHDRAWAL_NOT_ALLOWED':
+      return const AssociationManagementActionFailure(
+        'Withdrawal is not allowed after the association starts.',
+      );
+
+    case 'ASSOCIATION_SHARE_NOT_OWNED':
+      return const AssociationManagementActionFailure(
+        'One or more selected shares are no longer available to withdraw.',
+      );
+
+    case 'ASSOCIATION_CANCELLATION_NOT_ALLOWED':
+      return const AssociationManagementActionFailure(
+        'This association can no longer be cancelled.',
+      );
+
+    case 'ASSOCIATION_WITHDRAWAL_CONFLICT':
+    case 'ASSOCIATION_CANCELLATION_CONFLICT':
+      return const AssociationManagementActionFailure(
+        'The association changed. Refresh and try again.',
+      );
+
+    default:
+      return const AssociationManagementActionFailure(
+        'We could not complete this action. Check your connection and try again.',
+      );
   }
-
-  return management;
-}
-
-AssociationManagementData _synchronizeManagementPendingRequests({
-  required AssociationManagementData management,
-  required int pendingJoinRequestsCount,
-}) {
-  return AssociationManagementData(
-    associationId: management.associationId,
-    displayId: management.displayId,
-    name: management.name,
-    visibility: management.visibility,
-    status: management.status,
-    totalShares: management.totalShares,
-    filledShares: management.filledShares,
-    availableShares: management.availableShares,
-    activeMembersCount: management.activeMembersCount,
-    pendingJoinRequestsCount: pendingJoinRequestsCount,
-    startDate: management.startDate,
-    receivingDay: management.receivingDay,
-    permissions: management.permissions,
-    privateAccess: management.privateAccess,
-    insight: management.insight,
-  );
-}
-
-AssociationManagementData _synchronizeManagementWithMembers({
-  required AssociationManagementData management,
-  required AssociationMembersData members,
-}) {
-  return AssociationManagementData(
-    associationId: management.associationId,
-    displayId: management.displayId,
-    name: management.name,
-    visibility: management.visibility,
-    status: management.status,
-    totalShares: members.totalShares,
-    filledShares: members.filledShares,
-    availableShares: members.availableShares,
-    activeMembersCount: members.totalMembers,
-    pendingJoinRequestsCount: management.pendingJoinRequestsCount,
-    startDate: management.startDate,
-    receivingDay: management.receivingDay,
-    permissions: management.permissions,
-    privateAccess: management.privateAccess,
-    insight: management.insight,
-  );
-}
-
-AssociationManagementData _synchronizeManagementInsight(
-  AssociationManagementData management,
-) {
-  return AssociationManagementData(
-    associationId: management.associationId,
-    displayId: management.displayId,
-    name: management.name,
-    visibility: management.visibility,
-    status: management.status,
-    totalShares: management.totalShares,
-    filledShares: management.filledShares,
-    availableShares: management.availableShares,
-    activeMembersCount: management.activeMembersCount,
-    pendingJoinRequestsCount: management.pendingJoinRequestsCount,
-    startDate: management.startDate,
-    receivingDay: management.receivingDay,
-    permissions: management.permissions,
-    privateAccess: management.privateAccess,
-    insight: _synchronizedInsight(management),
-  );
-}
-
-AssociationManagementInsight _synchronizedInsight(
-  AssociationManagementData management,
-) {
-  if (management.pendingJoinRequestsCount > 0) {
-    return AssociationManagementInsight(
-      type: AssociationManagementInsightType.pendingJoinRequests,
-      title: management.pendingJoinRequestsCount == 1
-          ? '1 join request needs your review'
-          : '${management.pendingJoinRequestsCount} join requests '
-                'need your review',
-      message:
-          'Review them before the planned start date '
-          'to keep your Jam3ete on schedule.',
-    );
-  }
-
-  if (management.availableShares > 0) {
-    return AssociationManagementInsight(
-      type: AssociationManagementInsightType.availableShares,
-      title: management.availableShares == 1
-          ? '1 share is still available'
-          : '${management.availableShares} shares are still available',
-      message:
-          'Invite members to complete your Jam3ete before '
-          'the planned start date.',
-    );
-  }
-
-  return const AssociationManagementInsight(
-    type: AssociationManagementInsightType.readyToStart,
-    title: 'All shares are filled',
-    message:
-        'Review the receiving schedule before activating '
-        'your Jam3ete.',
-  );
 }

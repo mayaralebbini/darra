@@ -36,6 +36,7 @@ describe('AssociationMembersService', () => {
         kind: 'LOADED',
         record: {
           associationId: 'association-1',
+          actorRole: 'OWNER',
           displayId: 'DR-9921',
           visibility: 'PRIVATE',
           status: 'OPEN_FOR_JOINING',
@@ -117,11 +118,55 @@ describe('AssociationMembersService', () => {
       });
     });
 
+    it('returns the members view without mutation actions for a member', async () => {
+      repository.getManagementMembers.mockResolvedValue({
+        kind: 'LOADED',
+        record: {
+          associationId: 'association-1',
+          actorRole: 'MEMBER',
+          displayId: 'DR-9921',
+          visibility: 'PRIVATE',
+          status: 'OPEN_FOR_JOINING',
+          totalMembers: 1,
+          totalShares: 5,
+          filledShares: 1,
+          availableShares: 4,
+          members: [
+            {
+              memberId: 'member-1',
+              fullName: 'Rana Khalil',
+              role: 'MEMBER',
+              sharesCount: 1,
+              receivingTurns: [2],
+            },
+          ],
+        },
+      });
+
+      const result = await service.getManagementMembers(
+        'association-1',
+        'member-user-1',
+      );
+
+      expect(result.permissions).toEqual({
+        canManage: true,
+        canManageMembers: true,
+        canInviteMembers: false,
+      });
+
+      expect(result.members[0].permissions).toEqual({
+        canAdjustShares: false,
+        canAssignTurns: false,
+        canRemoveMember: false,
+      });
+    });
+
     it('does not allow invitations from the members view for a public Jam3ete', async () => {
       repository.getManagementMembers.mockResolvedValue({
         kind: 'LOADED',
         record: {
           associationId: 'association-public',
+          actorRole: 'OWNER',
           displayId: 'DR-PUBLIC',
           visibility: 'PUBLIC',
           status: 'OPEN_FOR_JOINING',
@@ -154,6 +199,7 @@ describe('AssociationMembersService', () => {
         kind: 'LOADED',
         record: {
           associationId: 'association-1',
+          actorRole: 'OWNER',
           displayId: 'DR-9921',
           visibility: 'PRIVATE',
           status: 'ACTIVE',
@@ -223,13 +269,13 @@ describe('AssociationMembersService', () => {
       }
     });
 
-    it('throws ASSOCIATION_MEMBERS_FORBIDDEN for a non-owner', async () => {
+    it('throws ASSOCIATION_MEMBERS_FORBIDDEN for a non-member', async () => {
       repository.getManagementMembers.mockResolvedValue({
         kind: 'ASSOCIATION_MEMBERS_FORBIDDEN',
       });
 
       try {
-        await service.getManagementMembers('association-1', 'member-user-1');
+        await service.getManagementMembers('association-1', 'stranger-user-1');
 
         fail('Expected getManagementMembers to throw.');
       } catch (error) {

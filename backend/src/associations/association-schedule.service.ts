@@ -65,6 +65,7 @@ export class AssociationScheduleService {
           permissions: {
             canManage: true,
             canManageSchedule: true,
+            canEditSchedule: result.record.actorRole === 'OWNER',
           },
 
           turns: result.record.turns.map((turn) => ({

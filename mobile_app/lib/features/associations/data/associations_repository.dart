@@ -3,6 +3,7 @@ import 'package:darra_app/features/associations/domain/models/association_detail
 import 'package:darra_app/features/associations/domain/models/association_home_models.dart';
 import 'package:darra_app/features/associations/domain/models/association_invitations_models.dart';
 import 'package:darra_app/features/associations/domain/models/association_join_requests_models.dart';
+import 'package:darra_app/features/associations/domain/models/association_management_models.dart';
 import 'package:darra_app/features/associations/domain/models/association_members_models.dart';
 import 'package:darra_app/features/associations/domain/models/association_schedule_models.dart';
 import 'package:darra_app/features/associations/domain/models/jam3ete_creation_models.dart';
@@ -27,6 +28,15 @@ abstract interface class AssociationsRepository {
   });
 
   Future<void> cancelJoinRequest(String requestId);
+
+  Future<AssociationManagementData> getManagement(String associationId);
+
+  Future<AssociationWithdrawalResult> withdrawAssociationShares({
+    required String associationId,
+    required List<String> shareIds,
+  });
+
+  Future<void> cancelAssociation(String associationId);
 
   Future<AssociationJoinRequestsData> getManagementJoinRequests(
     String associationId,
@@ -246,6 +256,118 @@ class DioAssociationsRepository implements AssociationsRepository {
                 'CANCELLED') {
           throw const FormatException(
             'The join request cancellation response is inconsistent.',
+          );
+        }
+      },
+    );
+  }
+
+  @override
+  Future<AssociationManagementData> getManagement(String associationId) async {
+    final String normalizedId = associationId.trim();
+
+    if (normalizedId.isEmpty) {
+      throw const FormatException('The association id is required.');
+    }
+
+    final response = await _apiClient.get<AssociationManagementData>(
+      'associations/${Uri.encodeComponent(normalizedId)}/management',
+      decodeData: _decodeAssociationManagement,
+    );
+
+    if (response.data.associationId != normalizedId) {
+      throw const FormatException(
+        'The management response does not match the requested association.',
+      );
+    }
+
+    return response.data;
+  }
+
+  @override
+  Future<AssociationWithdrawalResult> withdrawAssociationShares({
+    required String associationId,
+    required List<String> shareIds,
+  }) async {
+    final String normalizedId = associationId.trim();
+
+    if (normalizedId.isEmpty || shareIds.isEmpty) {
+      throw const FormatException(
+        'An association and at least one share are required.',
+      );
+    }
+
+    final List<String> normalizedShareIds = shareIds
+        .map((String value) => value.trim())
+        .where((String value) => value.isNotEmpty)
+        .toList(growable: false);
+
+    if (normalizedShareIds.length != shareIds.length) {
+      throw const FormatException('The selected shares are invalid.');
+    }
+
+    final response = await _apiClient.patch<AssociationWithdrawalResult>(
+      'associations/${Uri.encodeComponent(normalizedId)}/withdraw-shares',
+      data: <String, dynamic>{'shareIds': normalizedShareIds},
+      decodeData: (Object? value) {
+        final Map<String, dynamic> json = _requireObject(
+          value,
+          'association withdrawal',
+        );
+
+        if (_requireString(json['associationId'], 'associationId') !=
+            normalizedId) {
+          throw const FormatException(
+            'The withdrawal response is inconsistent.',
+          );
+        }
+
+        final int remainingShares = _requireInt(
+          json['remainingShares'],
+          'remainingShares',
+        );
+
+        final String membershipStatus = _requireString(
+          json['membershipStatus'],
+          'membershipStatus',
+        );
+
+        if (remainingShares < 0 ||
+            (membershipStatus != 'ACTIVE' && membershipStatus != 'WITHDRAWN')) {
+          throw const FormatException('The withdrawal response is invalid.');
+        }
+
+        return AssociationWithdrawalResult(
+          remainingShares: remainingShares,
+          membershipStatus: membershipStatus,
+        );
+      },
+    );
+
+    return response.data;
+  }
+
+  @override
+  Future<void> cancelAssociation(String associationId) async {
+    final String normalizedId = associationId.trim();
+
+    if (normalizedId.isEmpty) {
+      throw const FormatException('The association id is required.');
+    }
+
+    await _apiClient.patch<void>(
+      'associations/${Uri.encodeComponent(normalizedId)}/cancel',
+      decodeData: (Object? value) {
+        final Map<String, dynamic> json = _requireObject(
+          value,
+          'association cancellation',
+        );
+
+        if (_requireString(json['associationId'], 'associationId') !=
+                normalizedId ||
+            _requireString(json['status'], 'status') != 'CANCELLED') {
+          throw const FormatException(
+            'The cancellation response is inconsistent.',
           );
         }
       },
@@ -1225,6 +1347,10 @@ AssociationScheduleData _decodeManagementSchedule(Object? value) {
         permissions['canManageSchedule'],
         'canManageSchedule',
       ),
+      canEditSchedule: _requireBool(
+        permissions['canEditSchedule'],
+        'canEditSchedule',
+      ),
     ),
     turns: List<AssociationScheduleTurn>.unmodifiable(turns),
     members: List<AssociationScheduleMemberOption>.unmodifiable(members),
@@ -1237,6 +1363,262 @@ AssociationScheduleData _decodeManagementSchedule(Object? value) {
   }
 
   return data;
+}
+
+AssociationManagementData _decodeAssociationManagement(Object? value) {
+  final Map<String, dynamic> json = _requireObject(
+    value,
+    'association management',
+  );
+
+  final Map<String, dynamic> permissions = _requireObject(
+    json['permissions'],
+    'permissions',
+  );
+
+  final Map<String, dynamic> insight = _requireObject(
+    json['insight'],
+    'insight',
+  );
+
+  final AssociationVisibility visibility = switch (_requireString(
+    json['visibility'],
+    'visibility',
+  )) {
+    'PUBLIC' => AssociationVisibility.public,
+    'PRIVATE' => AssociationVisibility.private,
+    final String other => throw FormatException(
+      'Unsupported association visibility: $other',
+    ),
+  };
+
+  final Object? privateAccessValue = json['privateAccess'];
+
+  final AssociationManagementPrivateAccess? privateAccess =
+      privateAccessValue == null
+      ? null
+      : (() {
+          final Map<String, dynamic> privateAccessJson = _requireObject(
+            privateAccessValue,
+            'privateAccess',
+          );
+
+          return AssociationManagementPrivateAccess(
+            joinCodeAvailable: _requireBool(
+              privateAccessJson['joinCodeAvailable'],
+              'joinCodeAvailable',
+            ),
+            invitationsAvailable: _requireBool(
+              privateAccessJson['invitationsAvailable'],
+              'invitationsAvailable',
+            ),
+          );
+        })();
+
+  final AssociationManagementActorRole actorRole = switch (_requireString(
+    json['actorRole'],
+    'actorRole',
+  )) {
+    'OWNER' => AssociationManagementActorRole.owner,
+    'MEMBER' => AssociationManagementActorRole.member,
+    final String other => throw FormatException(
+      'Unsupported management actor role: $other',
+    ),
+  };
+
+  final Map<String, dynamic> readinessJson = _requireObject(
+    json['readiness'],
+    'readiness',
+  );
+
+  final Object? missingItemsValue = readinessJson['missingItems'];
+
+  if (missingItemsValue is! List ||
+      missingItemsValue.any((Object? item) => item is! String)) {
+    throw const FormatException(
+      'The association readiness information is invalid.',
+    );
+  }
+
+  final AssociationManagementReadiness readiness =
+      AssociationManagementReadiness(
+        isComplete: _requireBool(
+          readinessJson['isComplete'],
+          'readiness.isComplete',
+        ),
+        sharesAssigned: _requireBool(
+          readinessJson['sharesAssigned'],
+          'readiness.sharesAssigned',
+        ),
+        membersApproved: _requireBool(
+          readinessJson['membersApproved'],
+          'readiness.membersApproved',
+        ),
+        invitationsResolved: _requireBool(
+          readinessJson['invitationsResolved'],
+          'readiness.invitationsResolved',
+        ),
+        turnsAssigned: _requireBool(
+          readinessJson['turnsAssigned'],
+          'readiness.turnsAssigned',
+        ),
+        paymentCardsReady: _requireBool(
+          readinessJson['paymentCardsReady'],
+          'readiness.paymentCardsReady',
+        ),
+        missingItems: List<String>.unmodifiable(
+          missingItemsValue.cast<String>(),
+        ),
+      );
+
+  final Object? ownedSharesValue = json['ownedShares'];
+
+  if (ownedSharesValue is! List) {
+    throw const FormatException('The owned shares information is invalid.');
+  }
+
+  final List<AssociationOwnedShare> ownedShares = ownedSharesValue
+      .map<AssociationOwnedShare>((Object? item) {
+        final Map<String, dynamic> shareJson = _requireObject(
+          item,
+          'owned share',
+        );
+
+        final Object? receivingTurnValue = shareJson['receivingTurnNumber'];
+
+        if (receivingTurnValue != null && receivingTurnValue is! int) {
+          throw const FormatException(
+            'The owned share receiving turn is invalid.',
+          );
+        }
+
+        return AssociationOwnedShare(
+          shareId: _requireString(shareJson['shareId'], 'shareId'),
+          shareNumber: _requireInt(shareJson['shareNumber'], 'shareNumber'),
+          receivingTurnNumber: receivingTurnValue as int?,
+        );
+      })
+      .toList(growable: false);
+
+  final AssociationManagementInsightType insightType = switch (_requireString(
+    insight['type'],
+    'insight.type',
+  )) {
+    'NONE' => AssociationManagementInsightType.none,
+    'PENDING_JOIN_REQUESTS' =>
+      AssociationManagementInsightType.pendingJoinRequests,
+    'AVAILABLE_SHARES' => AssociationManagementInsightType.availableShares,
+    'READY_TO_START' => AssociationManagementInsightType.readyToStart,
+    'READINESS_INCOMPLETE' =>
+      AssociationManagementInsightType.readinessIncomplete,
+    'ACTIVE_CYCLE' => AssociationManagementInsightType.activeCycle,
+    final String other => throw FormatException(
+      'Unsupported management insight: $other',
+    ),
+  };
+
+  final Object? titleValue = insight['title'];
+  final Object? messageValue = insight['message'];
+
+  if (titleValue is! String || messageValue is! String) {
+    throw const FormatException('The management insight is invalid.');
+  }
+
+  final int totalShares = _requireInt(json['totalShares'], 'totalShares');
+
+  final int filledShares = _requireInt(json['filledShares'], 'filledShares');
+
+  final int availableShares = _requireInt(
+    json['availableShares'],
+    'availableShares',
+  );
+
+  final int activeMembersCount = _requireInt(
+    json['activeMembersCount'],
+    'activeMembersCount',
+  );
+
+  final int pendingJoinRequestsCount = _requireInt(
+    json['pendingJoinRequestsCount'],
+    'pendingJoinRequestsCount',
+  );
+
+  final int receivingDay = _requireInt(json['receivingDay'], 'receivingDay');
+
+  if (totalShares <= 0 ||
+      filledShares < 0 ||
+      availableShares < 0 ||
+      filledShares + availableShares != totalShares ||
+      activeMembersCount < 0 ||
+      pendingJoinRequestsCount < 0 ||
+      receivingDay < 1 ||
+      receivingDay > 31) {
+    throw const FormatException('The association management data is invalid.');
+  }
+
+  if (visibility == AssociationVisibility.public && privateAccess != null) {
+    throw const FormatException(
+      'Public association management must not expose private access.',
+    );
+  }
+
+  if (insightType != AssociationManagementInsightType.none &&
+      (titleValue.trim().isEmpty || messageValue.trim().isEmpty)) {
+    throw const FormatException('The management insight is incomplete.');
+  }
+
+  return AssociationManagementData(
+    associationId: _requireString(json['associationId'], 'associationId'),
+    actorRole: actorRole,
+    displayId: _requireString(json['displayId'], 'displayId'),
+    name: _requireString(json['name'], 'name'),
+    visibility: visibility,
+    status: _decodeLifecycleStatus(_requireString(json['status'], 'status')),
+    totalShares: totalShares,
+    filledShares: filledShares,
+    availableShares: availableShares,
+    activeMembersCount: activeMembersCount,
+    pendingJoinRequestsCount: pendingJoinRequestsCount,
+    startDate: _requireDate(json['startDate'], 'startDate'),
+    receivingDay: receivingDay,
+    readiness: readiness,
+    ownedShares: List<AssociationOwnedShare>.unmodifiable(ownedShares),
+    permissions: AssociationManagementPermissions(
+      canManage: _requireBool(permissions['canManage'], 'canManage'),
+      canManageMembers: _requireBool(
+        permissions['canManageMembers'],
+        'canManageMembers',
+      ),
+      canManageSchedule: _requireBool(
+        permissions['canManageSchedule'],
+        'canManageSchedule',
+      ),
+      canReviewJoinRequests: _requireBool(
+        permissions['canReviewJoinRequests'],
+        'canReviewJoinRequests',
+      ),
+      canInviteMembers: _requireBool(
+        permissions['canInviteMembers'],
+        'canInviteMembers',
+      ),
+      canWithdrawShares: _requireBool(
+        permissions['canWithdrawShares'],
+        'canWithdrawShares',
+      ),
+      canCancelAssociation: _requireBool(
+        permissions['canCancelAssociation'],
+        'canCancelAssociation',
+      ),
+    ),
+    privateAccess: privateAccess,
+    insight: insightType == AssociationManagementInsightType.none
+        ? const AssociationManagementInsight.hidden()
+        : AssociationManagementInsight(
+            type: insightType,
+            title: titleValue,
+            message: messageValue,
+          ),
+  );
 }
 
 AssociationLifecycleStatus _decodeLifecycleStatus(String value) {

@@ -39,6 +39,7 @@ describe('AssociationScheduleService', () => {
       kind: 'LOADED',
       record: {
         associationId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+        actorRole: 'OWNER',
         displayId: 'DR-9921',
         status: 'OPEN_FOR_JOINING',
         totalShares: 3,
@@ -109,6 +110,7 @@ describe('AssociationScheduleService', () => {
       permissions: {
         canManage: true,
         canManageSchedule: true,
+        canEditSchedule: true,
       },
       turns: [
         {
@@ -168,6 +170,69 @@ describe('AssociationScheduleService', () => {
     });
   });
 
+  it('maps a read-only schedule response for a member', async () => {
+    repository.getManagementSchedule.mockResolvedValue({
+      kind: 'LOADED',
+      record: {
+        associationId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+        actorRole: 'MEMBER',
+        displayId: 'DR-9921',
+        status: 'OPEN_FOR_JOINING',
+        totalShares: 2,
+        startDate: new Date('2026-10-05T00:00:00.000Z'),
+        ownerReceivingTurn: 1,
+        version: 4,
+        members: [
+          {
+            memberId: ownerMemberId,
+            fullName: 'Current User',
+            role: 'OWNER',
+            sharesCount: 1,
+            assignedTurnsCount: 1,
+          },
+          {
+            memberId,
+            fullName: 'Sami Jaber',
+            role: 'MEMBER',
+            sharesCount: 1,
+            assignedTurnsCount: 0,
+          },
+        ],
+        turns: [
+          {
+            turnNumber: 1,
+            scheduledDate: new Date('2026-10-05T00:00:00.000Z'),
+            ownerReserved: true,
+            completedAt: null,
+            memberId: ownerMemberId,
+            memberName: 'Current User',
+            memberRole: 'OWNER',
+          },
+          {
+            turnNumber: 2,
+            scheduledDate: new Date('2026-11-05T00:00:00.000Z'),
+            ownerReserved: false,
+            completedAt: null,
+            memberId: null,
+            memberName: null,
+            memberRole: null,
+          },
+        ],
+      },
+    });
+
+    const result = await service.getManagementSchedule(
+      'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+      memberId,
+    );
+
+    expect(result.permissions).toEqual({
+      canManage: true,
+      canManageSchedule: true,
+      canEditSchedule: false,
+    });
+  });
+
   it('maps a missing Jam3ete to 404', async () => {
     repository.getManagementSchedule.mockResolvedValue({
       kind: 'ASSOCIATION_NOT_FOUND',
@@ -194,7 +259,7 @@ describe('AssociationScheduleService', () => {
     ).rejects.toBeInstanceOf(NotFoundException);
   });
 
-  it('blocks schedule read for a non-owner', async () => {
+  it('blocks schedule read for a non-member', async () => {
     repository.getManagementSchedule.mockResolvedValue({
       kind: 'ASSOCIATION_SCHEDULE_FORBIDDEN',
     });
@@ -202,7 +267,7 @@ describe('AssociationScheduleService', () => {
     await expect(
       service.getManagementSchedule(
         'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
-        ownerId,
+        '44444444-4444-4444-8444-444444444444',
       ),
     ).rejects.toBeInstanceOf(ForbiddenException);
   });
@@ -242,6 +307,28 @@ describe('AssociationScheduleService', () => {
     ).rejects.toBeInstanceOf(BadRequestException);
 
     expect(repository.updateManagementSchedule).not.toHaveBeenCalled();
+  });
+
+  it('blocks schedule updates for a member', async () => {
+    repository.updateManagementSchedule.mockResolvedValue({
+      kind: 'ASSOCIATION_SCHEDULE_UPDATE_FORBIDDEN',
+    });
+
+    await expect(
+      service.updateManagementSchedule(
+        'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+        {
+          version: 1,
+          assignments: [
+            {
+              turnNumber: 1,
+              memberId: ownerMemberId,
+            },
+          ],
+        },
+        memberId,
+      ),
+    ).rejects.toBeInstanceOf(ForbiddenException);
   });
 
   it('returns the new authoritative version after save', async () => {

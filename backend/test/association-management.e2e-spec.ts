@@ -563,7 +563,7 @@ describe('DARRA Jam3ete management finalization batch 6G (e2e)', () => {
     expectError(response, 401, 'AUTHENTICATION_REQUIRED');
   });
 
-  it('returns authoritative private management data to the owner and forbids non-owner access', async () => {
+  it('returns authoritative private management data to the owner and read-only management data to a member', async () => {
     const association = await seedAssociation({
       visibility: 'PRIVATE',
       totalShares: 4,
@@ -611,7 +611,24 @@ describe('DARRA Jam3ete management finalization batch 6G (e2e)', () => {
       .get(`/api/associations/${association.associationId}/management`)
       .set('Authorization', `Bearer ${member.accessToken}`);
 
-    expectError(forbidden, 403, 'ASSOCIATION_MANAGEMENT_FORBIDDEN');
+    expect(forbidden.status).toBe(200);
+
+    const memberBody = forbidden.body as SuccessEnvelope<ManagementData>;
+
+    expect(memberBody.success).toBe(true);
+
+    expect(memberBody.data.permissions).toEqual({
+      canManage: true,
+      canManageMembers: true,
+      canManageSchedule: true,
+      canReviewJoinRequests: false,
+      canInviteMembers: false,
+      canWithdrawShares: true,
+      canCancelAssociation: false,
+    });
+
+    expect(memberBody.data.pendingJoinRequestsCount).toBe(0);
+    expect(memberBody.data.privateAccess).toBeNull();
   });
 
   it('never exposes private Join Code availability for a Public Jam3ete', async () => {
@@ -624,6 +641,7 @@ describe('DARRA Jam3ete management finalization batch 6G (e2e)', () => {
 
     expect(data.visibility).toBe('PUBLIC');
     expect(data.privateAccess).toBeNull();
+    expect(data.permissions.canInviteMembers).toBe(false);
 
     expect(data).toMatchObject({
       totalShares: 3,

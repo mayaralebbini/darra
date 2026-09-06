@@ -32,6 +32,7 @@ describe('AssociationManagementService', () => {
   ): AssociationManagementRecord {
     return {
       associationId: 'association-1',
+      actorRole: 'OWNER',
       displayId: 'DR-9921',
       name: 'Family Circle',
       visibility: 'PRIVATE',
@@ -48,6 +49,22 @@ describe('AssociationManagementService', () => {
 
       hasUsablePrivateJoinCode: true,
 
+      readiness: {
+        isComplete: false,
+        sharesAssigned: false,
+        membersApproved: true,
+        invitationsResolved: true,
+        turnsAssigned: false,
+        paymentCardsReady: false,
+        missingItems: [
+          'Assign all association shares.',
+          'Assign every receiving turn.',
+          'Ensure every active member has an active mock payment card.',
+        ],
+      },
+
+      ownedShares: [],
+
       ...overrides,
     };
   }
@@ -62,6 +79,7 @@ describe('AssociationManagementService', () => {
       service.getManagement('association-1', 'owner-user-1'),
     ).resolves.toEqual({
       associationId: 'association-1',
+      actorRole: 'OWNER',
       displayId: 'DR-9921',
       name: 'Family Circle',
 
@@ -78,6 +96,22 @@ describe('AssociationManagementService', () => {
       startDate: '2026-10-05',
       receivingDay: 5,
 
+      readiness: {
+        isComplete: false,
+        sharesAssigned: false,
+        membersApproved: true,
+        invitationsResolved: true,
+        turnsAssigned: false,
+        paymentCardsReady: false,
+        missingItems: [
+          'Assign all association shares.',
+          'Assign every receiving turn.',
+          'Ensure every active member has an active mock payment card.',
+        ],
+      },
+
+      ownedShares: [],
+
       privateAccess: {
         joinCodeAvailable: true,
         invitationsAvailable: true,
@@ -89,6 +123,8 @@ describe('AssociationManagementService', () => {
         canManageSchedule: true,
         canReviewJoinRequests: true,
         canInviteMembers: true,
+        canWithdrawShares: false,
+        canCancelAssociation: true,
       },
 
       insight: {
@@ -105,7 +141,7 @@ describe('AssociationManagementService', () => {
     });
   });
 
-  it('keeps Public Jam3ete sharing available without exposing private access', async () => {
+  it('does not expose invitation management for a Public Jam3ete', async () => {
     repository.getManagement.mockResolvedValue({
       kind: 'LOADED',
       record: record({
@@ -123,8 +159,37 @@ describe('AssociationManagementService', () => {
       canManageMembers: true,
       canManageSchedule: true,
       canReviewJoinRequests: true,
-      canInviteMembers: true,
+      canInviteMembers: false,
+      canWithdrawShares: false,
+      canCancelAssociation: true,
     });
+  });
+
+  it('returns management access without owner-only actions for a Jam3ete member', async () => {
+    repository.getManagement.mockResolvedValue({
+      kind: 'LOADED',
+      record: record({
+        actorRole: 'MEMBER',
+      }),
+    });
+
+    const result = await service.getManagement(
+      'association-1',
+      'member-user-1',
+    );
+
+    expect(result.permissions).toEqual({
+      canManage: true,
+      canManageMembers: true,
+      canManageSchedule: true,
+      canReviewJoinRequests: false,
+      canInviteMembers: false,
+      canWithdrawShares: false,
+      canCancelAssociation: false,
+    });
+
+    expect(result.pendingJoinRequestsCount).toBe(0);
+    expect(result.privateAccess).toBeNull();
   });
 
   it('prioritizes available-share insight when there are no pending join requests', async () => {
@@ -172,6 +237,15 @@ describe('AssociationManagementService', () => {
         filledShares: 10,
         availableShares: 0,
         pendingJoinRequestsCount: 0,
+        readiness: {
+          isComplete: true,
+          sharesAssigned: true,
+          membersApproved: true,
+          invitationsResolved: true,
+          turnsAssigned: true,
+          paymentCardsReady: true,
+          missingItems: [],
+        },
       }),
     });
 
@@ -185,6 +259,8 @@ describe('AssociationManagementService', () => {
       canManageSchedule: true,
       canReviewJoinRequests: false,
       canInviteMembers: false,
+      canWithdrawShares: false,
+      canCancelAssociation: true,
     });
 
     expect(result.privateAccess).toEqual({
@@ -194,8 +270,9 @@ describe('AssociationManagementService', () => {
 
     expect(result.insight).toEqual({
       type: 'READY_TO_START',
-      title: 'All shares are filled',
-      message: 'Review the receiving schedule before activating your Jam3ete.',
+      title: 'Ready to start',
+      message:
+        'All readiness requirements are complete. The backend will activate this Jam3ete on its official start date.',
     });
   });
 
@@ -223,6 +300,8 @@ describe('AssociationManagementService', () => {
       canManageSchedule: true,
       canReviewJoinRequests: false,
       canInviteMembers: false,
+      canWithdrawShares: false,
+      canCancelAssociation: false,
     });
 
     expect(result.insight).toEqual({
@@ -252,13 +331,13 @@ describe('AssociationManagementService', () => {
     }
   });
 
-  it('throws ASSOCIATION_MANAGEMENT_FORBIDDEN for a non-owner', async () => {
+  it('throws ASSOCIATION_MANAGEMENT_FORBIDDEN for a non-member', async () => {
     repository.getManagement.mockResolvedValue({
       kind: 'ASSOCIATION_MANAGEMENT_FORBIDDEN',
     });
 
     try {
-      await service.getManagement('association-1', 'member-user-1');
+      await service.getManagement('association-1', 'stranger-user-1');
 
       fail('Expected getManagement to throw.');
     } catch (error) {
@@ -266,7 +345,8 @@ describe('AssociationManagementService', () => {
 
       expect((error as ForbiddenException).getResponse()).toEqual({
         code: 'ASSOCIATION_MANAGEMENT_FORBIDDEN',
-        message: 'Only the Jam3ete owner can access this management area.',
+        message:
+          'You are not authorized to access this Jam3ete management area.',
         errors: [],
       });
     }

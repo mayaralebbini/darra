@@ -31,10 +31,12 @@ class AssociationSchedulePermissions {
   const AssociationSchedulePermissions({
     required this.canManage,
     required this.canManageSchedule,
+    this.canEditSchedule = true,
   });
 
   final bool canManage;
   final bool canManageSchedule;
+  final bool canEditSchedule;
 
   bool get canOpenSchedule {
     return canManage && canManageSchedule;
@@ -43,10 +45,12 @@ class AssociationSchedulePermissions {
   AssociationSchedulePermissions copyWith({
     bool? canManage,
     bool? canManageSchedule,
+    bool? canEditSchedule,
   }) {
     return AssociationSchedulePermissions(
       canManage: canManage ?? this.canManage,
       canManageSchedule: canManageSchedule ?? this.canManageSchedule,
+      canEditSchedule: canEditSchedule ?? this.canEditSchedule,
     );
   }
 }
@@ -335,7 +339,9 @@ class AssociationScheduleData {
   }
 
   bool get canEditSchedule {
-    return canOpenSchedule && !isReadOnlyLifecycle;
+    return canOpenSchedule &&
+        permissions.canEditSchedule &&
+        !isReadOnlyLifecycle;
   }
 
   int get assignedTurnsCount {

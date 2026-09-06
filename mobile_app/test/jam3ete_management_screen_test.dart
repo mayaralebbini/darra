@@ -142,7 +142,7 @@ void main() {
     expect(inviteTile.onTap, isNull);
   });
 
-  testWidgets('ASC-08 supports public Jam3ete sharing', (
+  testWidgets('ASC-08 disables invitation management for a public Jam3ete', (
     WidgetTester tester,
   ) async {
     final AssociationManagementData data = _managementData(
@@ -159,7 +159,7 @@ void main() {
       find.byKey(const Key('management-invite-members-tile')),
     );
 
-    expect(inviteTile.onTap, isNotNull);
+    expect(inviteTile.onTap, isNull);
   });
 
   testWidgets('ASC-08 blocks management when canManage is false', (

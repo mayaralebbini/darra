@@ -534,7 +534,7 @@ describe('DARRA Jam3ete receiving schedule batch 6F (e2e)', () => {
     expectError(saveResponse, 401, 'AUTHENTICATION_REQUIRED');
   });
 
-  it('returns the authoritative schedule to the owner and forbids non-owner management access', async () => {
+  it('returns the authoritative schedule to the owner and a read-only schedule to a member', async () => {
     const association = await seedAssociation({
       totalShares: 4,
       memberShares: 2,
@@ -596,11 +596,22 @@ describe('DARRA Jam3ete receiving schedule batch 6F (e2e)', () => {
       assignedTurnsCount: 0,
     });
 
-    const forbidden = await request(httpServer)
+    const memberResponse = await request(httpServer)
       .get(`/api/associations/${association.associationId}/management/schedule`)
       .set('Authorization', `Bearer ${member.accessToken}`);
 
-    expectError(forbidden, 403, 'ASSOCIATION_SCHEDULE_FORBIDDEN');
+    expect(memberResponse.status).toBe(200);
+
+    const memberBody =
+      memberResponse.body as SuccessEnvelope<ManagementScheduleData>;
+
+    expect(memberBody.success).toBe(true);
+
+    expect(memberBody.data.permissions).toEqual({
+      canManage: true,
+      canManageSchedule: true,
+      canEditSchedule: false,
+    });
   });
 
   it('saves a partial schedule atomically, increments version, audits the change, and synchronizes the read model', async () => {

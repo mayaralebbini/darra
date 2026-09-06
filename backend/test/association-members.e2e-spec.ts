@@ -633,7 +633,7 @@ describe('DARRA Jam3ete members and shares batch 6E (e2e)', () => {
     expectError(removeResponse, 401, 'AUTHENTICATION_REQUIRED');
   });
 
-  it('returns the authoritative approved-member directory to the owner and forbids member management access', async () => {
+  it('returns the authoritative approved-member directory to the owner and a read-only directory to a member', async () => {
     const owner = await createAccount('Batch Six E Directory Owner');
     const member = await createAccount('Batch Six E Directory Member');
 
@@ -712,11 +712,30 @@ describe('DARRA Jam3ete members and shares batch 6E (e2e)', () => {
       },
     });
 
-    const forbiddenRead = await request(httpServer)
+    const memberResponse = await request(httpServer)
       .get(`/api/associations/${association.associationId}/management/members`)
       .set('Authorization', `Bearer ${member.accessToken}`);
 
-    expectError(forbiddenRead, 403, 'ASSOCIATION_MEMBERS_FORBIDDEN');
+    expect(memberResponse.status).toBe(200);
+
+    const memberBody =
+      memberResponse.body as SuccessEnvelope<ManagementMembersData>;
+
+    expect(memberBody.success).toBe(true);
+
+    expect(memberBody.data.permissions).toEqual({
+      canManage: true,
+      canManageMembers: true,
+      canInviteMembers: false,
+    });
+
+    for (const item of memberBody.data.members) {
+      expect(item.permissions).toEqual({
+        canAdjustShares: false,
+        canAssignTurns: false,
+        canRemoveMember: false,
+      });
+    }
 
     const forbiddenUpdate = await request(httpServer)
       .patch(

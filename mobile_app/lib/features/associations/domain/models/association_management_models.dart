@@ -1,10 +1,13 @@
 import 'association_details_models.dart';
 
+enum AssociationManagementActorRole { owner, member }
+
 enum AssociationManagementInsightType {
   none,
   pendingJoinRequests,
   availableShares,
   readyToStart,
+  readinessIncomplete,
   activeCycle,
 }
 
@@ -16,6 +19,61 @@ enum AssociationManagementFailureType {
   unknown,
 }
 
+class AssociationManagementReadiness {
+  const AssociationManagementReadiness({
+    required this.isComplete,
+    required this.sharesAssigned,
+    required this.membersApproved,
+    required this.invitationsResolved,
+    required this.turnsAssigned,
+    required this.paymentCardsReady,
+    required this.missingItems,
+  });
+
+  const AssociationManagementReadiness.empty()
+    : isComplete = false,
+      sharesAssigned = false,
+      membersApproved = false,
+      invitationsResolved = false,
+      turnsAssigned = false,
+      paymentCardsReady = false,
+      missingItems = const <String>[];
+
+  final bool isComplete;
+  final bool sharesAssigned;
+  final bool membersApproved;
+  final bool invitationsResolved;
+  final bool turnsAssigned;
+  final bool paymentCardsReady;
+  final List<String> missingItems;
+}
+
+class AssociationOwnedShare {
+  const AssociationOwnedShare({
+    required this.shareId,
+    required this.shareNumber,
+    required this.receivingTurnNumber,
+  });
+
+  final String shareId;
+  final int shareNumber;
+  final int? receivingTurnNumber;
+}
+
+class AssociationWithdrawalResult {
+  const AssociationWithdrawalResult({
+    required this.remainingShares,
+    required this.membershipStatus,
+  });
+
+  final int remainingShares;
+  final String membershipStatus;
+
+  bool get membershipEnded {
+    return membershipStatus == 'WITHDRAWN';
+  }
+}
+
 class AssociationManagementPermissions {
   const AssociationManagementPermissions({
     required this.canManage,
@@ -23,6 +81,8 @@ class AssociationManagementPermissions {
     required this.canManageSchedule,
     required this.canReviewJoinRequests,
     required this.canInviteMembers,
+    this.canWithdrawShares = false,
+    this.canCancelAssociation = false,
   });
 
   final bool canManage;
@@ -30,14 +90,12 @@ class AssociationManagementPermissions {
   final bool canManageSchedule;
   final bool canReviewJoinRequests;
   final bool canInviteMembers;
+  final bool canWithdrawShares;
+  final bool canCancelAssociation;
 
-  bool get canOpenMembers {
-    return canManage && canManageMembers;
-  }
+  bool get canOpenMembers => canManage && canManageMembers;
 
-  bool get canOpenSchedule {
-    return canManage && canManageSchedule;
-  }
+  bool get canOpenSchedule => canManage && canManageSchedule;
 
   bool get canOpenJoinRequests {
     return canManage && canReviewJoinRequests;
@@ -51,7 +109,9 @@ class AssociationManagementPermissions {
     return canOpenMembers ||
         canOpenSchedule ||
         canOpenJoinRequests ||
-        canOpenInvitations;
+        canOpenInvitations ||
+        canWithdrawShares ||
+        canCancelAssociation;
   }
 }
 
@@ -108,10 +168,14 @@ class AssociationManagementData {
     required this.receivingDay,
     required this.permissions,
     required this.insight,
+    this.actorRole = AssociationManagementActorRole.owner,
+    this.readiness = const AssociationManagementReadiness.empty(),
+    this.ownedShares = const <AssociationOwnedShare>[],
     this.privateAccess,
   });
 
   final String associationId;
+  final AssociationManagementActorRole actorRole;
   final String displayId;
   final String name;
 
@@ -127,9 +191,16 @@ class AssociationManagementData {
   final DateTime startDate;
   final int receivingDay;
 
+  final AssociationManagementReadiness readiness;
+  final List<AssociationOwnedShare> ownedShares;
+
   final AssociationManagementPermissions permissions;
   final AssociationManagementInsight insight;
   final AssociationManagementPrivateAccess? privateAccess;
+
+  bool get isOwner => actorRole == AssociationManagementActorRole.owner;
+
+  bool get isMember => actorRole == AssociationManagementActorRole.member;
 
   double get filledSharesProgress {
     if (totalShares <= 0) {
@@ -143,24 +214,21 @@ class AssociationManagementData {
     return visibility == AssociationVisibility.private;
   }
 
-  bool get hasAvailableShares {
-    return availableShares > 0;
-  }
+  bool get hasAvailableShares => availableShares > 0;
 
-  bool get hasPendingJoinRequests {
-    return pendingJoinRequestsCount > 0;
+  bool get hasPendingJoinRequests => pendingJoinRequestsCount > 0;
+
+  bool get showReadiness {
+    return status == AssociationLifecycleStatus.draft ||
+        status == AssociationLifecycleStatus.openForJoining ||
+        status == AssociationLifecycleStatus.full ||
+        status == AssociationLifecycleStatus.readyToStart;
   }
 
   bool get canShareInvitation {
-    if (!permissions.canOpenInvitations) {
-      return false;
-    }
-
-    if (visibility == AssociationVisibility.public) {
-      return true;
-    }
-
-    return privateAccess?.canSharePrivateInvitation ?? false;
+    return isPrivate &&
+        permissions.canOpenInvitations &&
+        (privateAccess?.canSharePrivateInvitation ?? false);
   }
 }
 
@@ -178,7 +246,8 @@ class AssociationManagementLoadFailure implements Exception {
 
   const AssociationManagementLoadFailure.permissionDenied()
     : type = AssociationManagementFailureType.permissionDenied,
-      message = 'Only the Jam3ete owner can access this management area.',
+      message =
+          'You are not authorized to access this Jam3ete management area.',
       canRetry = false;
 
   const AssociationManagementLoadFailure.managementDisabled()
@@ -201,7 +270,14 @@ class AssociationManagementLoadFailure implements Exception {
   final bool canRetry;
 
   @override
-  String toString() {
-    return message;
-  }
+  String toString() => message;
+}
+
+class AssociationManagementActionFailure implements Exception {
+  const AssociationManagementActionFailure(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
 }

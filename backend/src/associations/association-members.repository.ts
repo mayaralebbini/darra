@@ -21,6 +21,7 @@ export interface AssociationMemberRecord {
 
 export interface AssociationMembersManagementRecord {
   associationId: string;
+  actorRole: AssociationMemberRoleValue;
   displayId: string;
   visibility: string;
   status: string;
@@ -151,7 +152,28 @@ export class AssociationMembersRepository {
       };
     }
 
-    if (association.ownerId !== input.actorUserId) {
+    let actorRole: AssociationMemberRoleValue | null = null;
+
+    if (association.ownerId === input.actorUserId) {
+      actorRole = 'OWNER';
+    } else {
+      const actorMembership = await this.prisma.associationMember.findFirst({
+        where: {
+          associationId: input.associationId,
+          userId: input.actorUserId,
+          status: 'ACTIVE',
+        },
+        select: {
+          role: true,
+        },
+      });
+
+      if (actorMembership?.role === 'MEMBER') {
+        actorRole = 'MEMBER';
+      }
+    }
+
+    if (actorRole === null) {
       return {
         kind: 'ASSOCIATION_MEMBERS_FORBIDDEN',
       };
@@ -237,6 +259,7 @@ export class AssociationMembersRepository {
       kind: 'LOADED',
       record: {
         associationId: association.id,
+        actorRole,
         displayId: association.displayId,
         visibility: association.visibility,
         status: association.status,

@@ -1,6 +1,7 @@
 import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/associations/domain/models/association_management_models.dart';
 import 'package:darra_app/features/associations/presentation/providers/association_management_provider.dart';
+import 'package:darra_app/features/associations/presentation/widgets/association_management_finalization_panel.dart';
 import 'package:darra_app/features/associations/presentation/widgets/association_management_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -45,8 +46,10 @@ class Jam3eteManagementScreen extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
             children: <Widget>[
               AssociationManagementSummaryCard(data: data),
+              const SizedBox(height: 16),
+              AssociationManagementFinalizationPanel(data: data),
               const SizedBox(height: 24),
-              _ManagementHubHeader(),
+              _ManagementHubHeader(data: data),
               const SizedBox(height: 14),
               _ManagementHubGrid(
                 data: data,
@@ -161,6 +164,10 @@ class Jam3eteManagementScreen extends ConsumerWidget {
 }
 
 class _ManagementHubHeader extends StatelessWidget {
+  const _ManagementHubHeader({required this.data});
+
+  final AssociationManagementData data;
+
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
@@ -184,7 +191,7 @@ class _ManagementHubHeader extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
           ),
           child: Text(
-            'OWNER VIEW',
+            data.isOwner ? 'OWNER VIEW' : 'MEMBER VIEW',
             style: theme.textTheme.labelSmall?.copyWith(
               color: colors.onPrimaryContainer,
               fontWeight: FontWeight.w900,
