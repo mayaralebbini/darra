@@ -1,4 +1,10 @@
-enum JoinCodeValidationStatus { valid, invalid, expired, alreadyUsed }
+enum JoinCodeValidationStatus {
+  valid,
+  invalid,
+  expired,
+  alreadyUsed,
+  unavailable,
+}
 
 extension JoinCodeValidationStatusLabel on JoinCodeValidationStatus {
   String get label {
@@ -7,6 +13,7 @@ extension JoinCodeValidationStatusLabel on JoinCodeValidationStatus {
       JoinCodeValidationStatus.invalid => 'Invalid Code',
       JoinCodeValidationStatus.expired => 'Code Expired',
       JoinCodeValidationStatus.alreadyUsed => 'Code Already Used',
+      JoinCodeValidationStatus.unavailable => 'Code Unavailable',
     };
   }
 }
@@ -91,6 +98,12 @@ class JoinCodeValidationResult {
     : this._(
         status: JoinCodeValidationStatus.alreadyUsed,
         message: 'This code has already been used and cannot be used again.',
+      );
+
+  const JoinCodeValidationResult.unavailable()
+    : this._(
+        status: JoinCodeValidationStatus.unavailable,
+        message: 'This Jam3ete code cannot currently be used.',
       );
 
   final JoinCodeValidationStatus status;

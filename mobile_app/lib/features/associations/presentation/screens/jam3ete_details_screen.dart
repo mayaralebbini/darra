@@ -77,26 +77,43 @@ class _Jam3eteDetailsScreenState extends ConsumerState<Jam3eteDetailsScreen> {
       _isBusy = true;
     });
 
-    // Temporary simulated mutation.
-    //
-    // Replace with:
-    // POST /api/associations/:id/join
-    await Future<void>.delayed(const Duration(milliseconds: 500));
+    final bool success = await ref
+        .read(associationMembershipRequestActionProvider.notifier)
+        .submit(
+          associationId: widget.associationId,
+          requestedShares: requestedShares,
+          joinCode: GoRouterState.of(context).uri.queryParameters['joinCode'],
+        );
 
     if (!mounted) {
       return;
     }
 
     setState(() {
-      _relationshipOverride = AssociationUserRelationship.pendingRequester;
-      _pendingRequestedShares = requestedShares;
+      _relationshipOverride = null;
+      _pendingRequestedShares = null;
       _isBusy = false;
     });
 
+    if (!success) {
+      _showMembershipRequestFailure();
+      return;
+    }
+
     _showMessage('Your join request was sent to the Jam3ete owner.');
+    ref
+        .read(associationMembershipRequestActionProvider.notifier)
+        .clearFeedback();
   }
 
-  Future<void> _cancelJoinRequest() async {
+  Future<void> _cancelJoinRequest(AssociationDetails details) async {
+    final String? requestId = details.pendingRequestId;
+
+    if (requestId == null || requestId.trim().isEmpty) {
+      _showMessage('This join request is no longer available.');
+      return;
+    }
+
     final bool confirmed = await _showConfirmation(
       title: 'Cancel Join Request?',
       message:
@@ -115,23 +132,43 @@ class _Jam3eteDetailsScreenState extends ConsumerState<Jam3eteDetailsScreen> {
       _isBusy = true;
     });
 
-    // Temporary simulated mutation.
-    //
-    // Replace with:
-    // PATCH /api/join-requests/:id/cancel
-    await Future<void>.delayed(const Duration(milliseconds: 450));
+    final bool success = await ref
+        .read(associationMembershipRequestActionProvider.notifier)
+        .cancel(associationId: widget.associationId, requestId: requestId);
 
     if (!mounted) {
       return;
     }
 
     setState(() {
-      _relationshipOverride = AssociationUserRelationship.guest;
+      _relationshipOverride = null;
       _pendingRequestedShares = null;
       _isBusy = false;
     });
 
+    if (!success) {
+      _showMembershipRequestFailure();
+      return;
+    }
+
     _showMessage('Your join request was cancelled.');
+    ref
+        .read(associationMembershipRequestActionProvider.notifier)
+        .clearFeedback();
+  }
+
+  void _showMembershipRequestFailure() {
+    final AssociationMembershipRequestFailure? failure = ref
+        .read(associationMembershipRequestActionProvider)
+        .failure;
+
+    _showMessage(
+      failure?.message ?? 'The join request could not be processed right now.',
+    );
+
+    ref
+        .read(associationMembershipRequestActionProvider.notifier)
+        .clearFeedback();
   }
 
   Future<void> _acceptInvitation(AssociationDetails details) async {
@@ -366,7 +403,9 @@ class _Jam3eteDetailsScreenState extends ConsumerState<Jam3eteDetailsScreen> {
                     onRequestToJoin: () {
                       _openSelectShares(details);
                     },
-                    onCancelRequest: _cancelJoinRequest,
+                    onCancelRequest: () {
+                      _cancelJoinRequest(details);
+                    },
                     onOpenManagement: () {
                       _openManagement(details);
                     },

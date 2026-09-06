@@ -1,3 +1,4 @@
+import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/associations/domain/models/join_by_code_models.dart';
 import 'package:darra_app/features/associations/presentation/providers/join_by_code_provider.dart';
 import 'package:darra_app/features/associations/presentation/widgets/join_code_preview_card.dart';
@@ -112,7 +113,12 @@ class _JoinByCodeScreenState extends ConsumerState<JoinByCodeScreen> {
   }
 
   void _openJam3eteDetails(JoinCodePreview preview) {
-    context.push('/associations/${preview.associationId}');
+    final Uri destination = Uri(
+      path: AppRoutes.associationDetails(preview.associationId),
+      queryParameters: <String, String>{'joinCode': _normalizedCode},
+    );
+
+    context.push(destination.toString());
   }
 
   @override
@@ -322,6 +328,7 @@ class _JoinByCodeScreenState extends ConsumerState<JoinByCodeScreen> {
       JoinCodeValidationStatus.invalid => Icons.key_off_outlined,
       JoinCodeValidationStatus.expired => Icons.timer_off_outlined,
       JoinCodeValidationStatus.alreadyUsed => Icons.block_outlined,
+      JoinCodeValidationStatus.unavailable => Icons.block_outlined,
     };
   }
 }

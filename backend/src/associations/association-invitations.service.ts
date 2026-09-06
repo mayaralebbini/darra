@@ -60,7 +60,7 @@ export class AssociationInvitationsService {
 
       permissions: {
         canManage: true,
-        canInviteMembers: true,
+        canInviteMembers: record.association.visibility === 'PRIVATE',
       },
 
       privateAccess: this.buildPrivateAccess(record),
@@ -188,6 +188,13 @@ export class AssociationInvitationsService {
         throw new ForbiddenException({
           code: 'INVITATION_CREATION_FORBIDDEN',
           message: 'You cannot send invitations for this Jam3ete.',
+          errors: [],
+        });
+
+      case 'ASSOCIATION_INVITATIONS_PRIVATE_ONLY':
+        throw new ConflictException({
+          code: 'ASSOCIATION_INVITATIONS_PRIVATE_ONLY',
+          message: 'Invitations are available only for private Jam3ete groups.',
           errors: [],
         });
 

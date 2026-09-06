@@ -16,6 +16,7 @@ void main() {
   Widget buildScreen({
     required AssociationJoinRequestsLoader loader,
     AssociationManagementData? management,
+    _JoinRequestsTestBackend? actionBackend,
     String associationId = 'owner-association-001',
   }) {
     final AssociationManagementData effectiveManagement =
@@ -27,6 +28,10 @@ void main() {
           _managementLoader(effectiveManagement),
         ),
         associationJoinRequestsLoaderProvider.overrideWithValue(loader),
+        if (actionBackend != null)
+          associationJoinRequestActionProvider.overrideWith(
+            () => _TestAssociationJoinRequestActionNotifier(actionBackend),
+          ),
       ],
       child: MaterialApp(
         theme: ThemeData(useMaterial3: true),
@@ -35,7 +40,10 @@ void main() {
     );
   }
 
-  Widget buildRouterApp({required AssociationJoinRequestsLoader loader}) {
+  Widget buildRouterApp({
+    required AssociationJoinRequestsLoader loader,
+    _JoinRequestsTestBackend? actionBackend,
+  }) {
     final GoRouter router = GoRouter(
       initialLocation:
           '/associations/owner-association-001/manage/join-requests',
@@ -87,6 +95,10 @@ void main() {
           _managementLoader(_managementData()),
         ),
         associationJoinRequestsLoaderProvider.overrideWithValue(loader),
+        if (actionBackend != null)
+          associationJoinRequestActionProvider.overrideWith(
+            () => _TestAssociationJoinRequestActionNotifier(actionBackend),
+          ),
       ],
       child: MaterialApp.router(
         theme: ThemeData(useMaterial3: true),
@@ -103,7 +115,7 @@ void main() {
 
     await tester.pumpWidget(
       buildScreen(
-        loader: ({required AssociationManagementData management}) {
+        loader: ({required String associationId}) {
           return completer.future;
         },
       ),
@@ -245,11 +257,9 @@ void main() {
   ) async {
     await tester.pumpWidget(
       buildScreen(
-        management: _managementData(
-          canManage: false,
-          canReviewJoinRequests: false,
-        ),
-        loader: _successLoader(_joinRequestsData()),
+        loader: ({required String associationId}) async {
+          throw const AssociationJoinRequestsFailure.permissionDenied();
+        },
       ),
     );
 
@@ -268,8 +278,12 @@ void main() {
   testWidgets('ASC-11 approves a request and updates queue and capacity', (
     WidgetTester tester,
   ) async {
+    final _JoinRequestsTestBackend backend = _JoinRequestsTestBackend(
+      _joinRequestsData(),
+    );
+
     await tester.pumpWidget(
-      buildScreen(loader: _successLoader(_joinRequestsData())),
+      buildScreen(loader: backend.load, actionBackend: backend),
     );
 
     await tester.pumpAndSettle();
@@ -317,8 +331,12 @@ void main() {
   testWidgets('ASC-11 rejects a request without changing share capacity', (
     WidgetTester tester,
   ) async {
+    final _JoinRequestsTestBackend backend = _JoinRequestsTestBackend(
+      _joinRequestsData(),
+    );
+
     await tester.pumpWidget(
-      buildScreen(loader: _successLoader(_joinRequestsData())),
+      buildScreen(loader: backend.load, actionBackend: backend),
     );
 
     await tester.pumpAndSettle();
@@ -365,21 +383,21 @@ void main() {
 
     expect(updatedData.availableShares, 3);
 
-    expect(
-      updatedData.requestById('join-request-ahmad-001')?.status,
-      AssociationJoinRequestStatus.rejected,
-    );
+    expect(updatedData.requestById('join-request-ahmad-001'), isNull);
   });
 
   testWidgets('ASC-11 blocks approval when share capacity is insufficient', (
     WidgetTester tester,
   ) async {
+    final _JoinRequestsTestBackend backend = _JoinRequestsTestBackend(
+      _joinRequestsData(filledShares: 9, availableShares: 1),
+    );
+
     await tester.pumpWidget(
       buildScreen(
         management: _managementData(filledShares: 9, availableShares: 1),
-        loader: _successLoader(
-          _joinRequestsData(filledShares: 9, availableShares: 1),
-        ),
+        loader: backend.load,
+        actionBackend: backend,
       ),
     );
 
@@ -437,8 +455,12 @@ void main() {
   testWidgets('ASC-11 Assign Turn action opens ASC-10 for approved member', (
     WidgetTester tester,
   ) async {
+    final _JoinRequestsTestBackend backend = _JoinRequestsTestBackend(
+      _joinRequestsData(),
+    );
+
     await tester.pumpWidget(
-      buildRouterApp(loader: _successLoader(_joinRequestsData())),
+      buildRouterApp(loader: backend.load, actionBackend: backend),
     );
 
     await tester.pumpAndSettle();
@@ -472,6 +494,173 @@ void main() {
   });
 }
 
+class _JoinRequestsTestBackend {
+  _JoinRequestsTestBackend(this.data);
+
+  AssociationJoinRequestsData data;
+
+  Future<AssociationJoinRequestsData> load({
+    required String associationId,
+  }) async {
+    return data;
+  }
+}
+
+class _TestAssociationJoinRequestActionNotifier
+    extends AssociationJoinRequestActionNotifier {
+  _TestAssociationJoinRequestActionNotifier(this.backend);
+
+  final _JoinRequestsTestBackend backend;
+
+  @override
+  Future<AssociationJoinRequestActionResult?> approve({
+    required String associationId,
+    required String requestId,
+  }) async {
+    if (state.isWorking) {
+      return null;
+    }
+
+    state = AssociationJoinRequestActionState(
+      status: AssociationJoinRequestActionStatus.working,
+      requestId: requestId,
+      actionType: AssociationJoinRequestActionType.approve,
+    );
+
+    final AssociationJoinRequestSummary? request = backend.data.requestById(
+      requestId,
+    );
+
+    if (request == null || !request.isPending) {
+      _setTestFailure(
+        requestId: requestId,
+        actionType: AssociationJoinRequestActionType.approve,
+        failure: const AssociationJoinRequestActionFailure.notFound(),
+      );
+
+      return null;
+    }
+
+    if (request.requestedShares > backend.data.availableShares) {
+      _setTestFailure(
+        requestId: requestId,
+        actionType: AssociationJoinRequestActionType.approve,
+        failure:
+            const AssociationJoinRequestActionFailure.insufficientCapacity(),
+      );
+
+      return null;
+    }
+
+    backend.data = backend.data.copyWith(
+      filledShares: backend.data.filledShares + request.requestedShares,
+      availableShares: backend.data.availableShares - request.requestedShares,
+      requests: backend.data.requests
+          .where(
+            (AssociationJoinRequestSummary item) => item.requestId != requestId,
+          )
+          .toList(growable: false),
+    );
+
+    ref.invalidate(associationJoinRequestsProvider(associationId));
+
+    final String approvedMemberId = requestId == 'join-request-farah-001'
+        ? 'member-farah-001'
+        : 'member-${request.userId}';
+
+    final AssociationJoinRequestActionResult result =
+        AssociationJoinRequestActionResult(
+          associationId: associationId,
+          requestId: requestId,
+          actionType: AssociationJoinRequestActionType.approve,
+          applicantName: request.fullName,
+          requestedShares: request.requestedShares,
+          approvedMemberId: approvedMemberId,
+          receivingTurnsNeeded: request.requestedShares,
+        );
+
+    state = AssociationJoinRequestActionState(
+      status: AssociationJoinRequestActionStatus.success,
+      requestId: requestId,
+      actionType: AssociationJoinRequestActionType.approve,
+      result: result,
+    );
+
+    return result;
+  }
+
+  @override
+  Future<AssociationJoinRequestActionResult?> reject({
+    required String associationId,
+    required String requestId,
+  }) async {
+    if (state.isWorking) {
+      return null;
+    }
+
+    state = AssociationJoinRequestActionState(
+      status: AssociationJoinRequestActionStatus.working,
+      requestId: requestId,
+      actionType: AssociationJoinRequestActionType.reject,
+    );
+
+    final AssociationJoinRequestSummary? request = backend.data.requestById(
+      requestId,
+    );
+
+    if (request == null || !request.isPending) {
+      _setTestFailure(
+        requestId: requestId,
+        actionType: AssociationJoinRequestActionType.reject,
+        failure: const AssociationJoinRequestActionFailure.notFound(),
+      );
+
+      return null;
+    }
+
+    backend.data = backend.data.copyWith(
+      requests: backend.data.requests
+          .where(
+            (AssociationJoinRequestSummary item) => item.requestId != requestId,
+          )
+          .toList(growable: false),
+    );
+
+    ref.invalidate(associationJoinRequestsProvider(associationId));
+
+    final AssociationJoinRequestActionResult result =
+        AssociationJoinRequestActionResult(
+          associationId: associationId,
+          requestId: requestId,
+          actionType: AssociationJoinRequestActionType.reject,
+          applicantName: request.fullName,
+          requestedShares: request.requestedShares,
+        );
+
+    state = AssociationJoinRequestActionState(
+      status: AssociationJoinRequestActionStatus.success,
+      requestId: requestId,
+      actionType: AssociationJoinRequestActionType.reject,
+      result: result,
+    );
+
+    return result;
+  }
+
+  void _setTestFailure({
+    required String requestId,
+    required AssociationJoinRequestActionType actionType,
+    required AssociationJoinRequestActionFailure failure,
+  }) {
+    state = AssociationJoinRequestActionState(
+      status: AssociationJoinRequestActionStatus.failure,
+      requestId: requestId,
+      actionType: actionType,
+      failure: failure,
+    );
+  }
+}
+
 Future<void> _scrollJoinRequestsUntilVisible(
   WidgetTester tester,
   Finder target,
@@ -489,7 +678,7 @@ Future<void> _scrollJoinRequestsUntilVisible(
 }
 
 AssociationJoinRequestsLoader _successLoader(AssociationJoinRequestsData data) {
-  return ({required AssociationManagementData management}) async {
+  return ({required String associationId}) async {
     return data;
   };
 }

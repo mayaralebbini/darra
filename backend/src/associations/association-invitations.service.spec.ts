@@ -151,7 +151,7 @@ describe('AssociationInvitationsService', () => {
 
       permissions: {
         canManage: true,
-        canInviteMembers: true,
+        canInviteMembers: false,
       },
 
       privateAccess: null,
@@ -545,6 +545,22 @@ describe('AssociationInvitationsService', () => {
       status: 403,
       response: {
         code: 'INVITATION_CREATION_FORBIDDEN',
+        errors: [],
+      },
+    });
+  });
+
+  it('blocks invitation creation for a public Jam3ete', async () => {
+    repository.sendInvitation.mockResolvedValue({
+      kind: 'ASSOCIATION_INVITATIONS_PRIVATE_ONLY',
+    });
+
+    await expect(
+      service.sendInvitation(associationId, ownerId, createDto()),
+    ).rejects.toMatchObject({
+      status: 409,
+      response: {
+        code: 'ASSOCIATION_INVITATIONS_PRIVATE_ONLY',
         errors: [],
       },
     });

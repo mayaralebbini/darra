@@ -432,7 +432,7 @@ describe('DARRA Jam3ete received invitations batch 6D-2 (e2e)', () => {
       .set('Idempotency-Key', `batch6d2-create-${randomUUID()}`)
       .send({
         name: `Batch 6D2 ${randomUUID().slice(0, 8)}`,
-        visibility: 'PUBLIC',
+        visibility: 'PRIVATE',
         monthlyReceivingAmount: totalShares * 100,
         totalShares,
         startDate: futureDateString(),

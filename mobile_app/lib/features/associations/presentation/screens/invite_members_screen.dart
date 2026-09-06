@@ -47,7 +47,7 @@ class _InviteMembersScreenState extends ConsumerState<InviteMembersScreen> {
         return _buildFailureView(error);
       },
       data: (AssociationInvitationsData data) {
-        if (!data.permissions.canOpenInvitations) {
+        if (!data.permissions.canManage) {
           return const AssociationManagementStateView(
             icon: Icons.lock_person_outlined,
             title: 'Invitation Access Required',
@@ -455,6 +455,10 @@ class _InviteMembersScreenState extends ConsumerState<InviteMembersScreen> {
   }
 
   String _invitationUnavailableMessage(AssociationInvitationsData data) {
+    if (!data.isPrivate) {
+      return 'Member invitations are available only for private Jam3ete groups.';
+    }
+
     if (data.availableShares <= 0) {
       return 'All shares are currently filled. New invitations are disabled until capacity becomes available.';
     }

@@ -503,7 +503,7 @@ describe('DARRA Jam3ete owner invitations batch 6D-1 (e2e)', () => {
 
         permissions: {
           canManage: true,
-          canInviteMembers: true,
+          canInviteMembers: false,
         },
 
         privateAccess: null,
@@ -549,7 +549,7 @@ describe('DARRA Jam3ete owner invitations batch 6D-1 (e2e)', () => {
 
     const target = await createAccount('Farah Nasser');
 
-    const association = await createAssociation(owner, 'PUBLIC', 5);
+    const association = await createAssociation(owner, 'PRIVATE', 5);
 
     const response = await request(httpServer)
       .post(
@@ -657,7 +657,7 @@ describe('DARRA Jam3ete owner invitations batch 6D-1 (e2e)', () => {
 
     const target = await createAccount();
 
-    const association = await createAssociation(owner, 'PUBLIC', 3);
+    const association = await createAssociation(owner, 'PRIVATE', 3);
 
     const unknownResponse = await request(httpServer)
       .post(
@@ -744,7 +744,7 @@ describe('DARRA Jam3ete owner invitations batch 6D-1 (e2e)', () => {
     const owner = await createAccount();
     const target = await createAccount();
 
-    const association = await createAssociation(owner, 'PUBLIC', 5);
+    const association = await createAssociation(owner, 'PRIVATE', 5);
 
     const buildRequest = () =>
       request(httpServer)
@@ -816,7 +816,7 @@ describe('DARRA Jam3ete owner invitations batch 6D-1 (e2e)', () => {
     const owner = await createAccount();
     const target = await createAccount('Omar Khaled');
 
-    const association = await createAssociation(owner, 'PUBLIC', 5);
+    const association = await createAssociation(owner, 'PRIVATE', 5);
 
     const invitation = await sendInvitation(
       owner,
@@ -932,7 +932,7 @@ describe('DARRA Jam3ete owner invitations batch 6D-1 (e2e)', () => {
     const stranger = await createAccount();
     const target = await createAccount();
 
-    const association = await createAssociation(owner, 'PUBLIC');
+    const association = await createAssociation(owner, 'PRIVATE');
 
     const invitation = await sendInvitation(
       owner,
@@ -963,7 +963,7 @@ describe('DARRA Jam3ete owner invitations batch 6D-1 (e2e)', () => {
     const target = await createAccount();
     const secondTarget = await createAccount();
 
-    const association = await createAssociation(owner, 'PUBLIC', 5);
+    const association = await createAssociation(owner, 'PRIVATE', 5);
 
     const invitation = await sendInvitation(
       owner,

@@ -120,6 +120,7 @@ export type SendAssociationInvitationResult =
     }
   | { kind: 'ASSOCIATION_NOT_FOUND' }
   | { kind: 'INVITATION_CREATION_FORBIDDEN' }
+  | { kind: 'ASSOCIATION_INVITATIONS_PRIVATE_ONLY' }
   | { kind: 'ASSOCIATION_LIFECYCLE_CONFLICT' }
   | { kind: 'INVITED_USER_NOT_FOUND' }
   | { kind: 'USER_ALREADY_ASSOCIATION_MEMBER' }
@@ -143,6 +144,7 @@ interface LockedInvitationAssociation {
   id: string;
   ownerId: string;
   name: string;
+  visibility: 'PUBLIC' | 'PRIVATE';
   status: string;
   ownerName: string;
 }
@@ -345,6 +347,7 @@ export class AssociationInvitationsRepository {
           a.id,
           a.owner_id AS "ownerId",
           a.name,
+          a.visibility::text AS visibility,
           a.status::text AS status,
           u.full_name AS "ownerName"
         FROM associations a
@@ -365,6 +368,12 @@ export class AssociationInvitationsRepository {
       if (association.ownerId !== input.inviterId) {
         return {
           kind: 'INVITATION_CREATION_FORBIDDEN',
+        };
+      }
+
+      if (association.visibility !== 'PRIVATE') {
+        return {
+          kind: 'ASSOCIATION_INVITATIONS_PRIVATE_ONLY',
         };
       }
 

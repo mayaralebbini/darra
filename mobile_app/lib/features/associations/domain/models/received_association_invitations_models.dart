@@ -19,10 +19,7 @@ extension ReceivedAssociationInvitationStatusDetails
   }
 }
 
-enum ReceivedAssociationInvitationsTab {
-  pending,
-  history,
-}
+enum ReceivedAssociationInvitationsTab { pending, history }
 
 extension ReceivedAssociationInvitationsTabDetails
     on ReceivedAssociationInvitationsTab {
@@ -52,6 +49,9 @@ class ReceivedAssociationInvitation {
     required this.status,
     required this.alreadyMember,
     this.expiresAt,
+    this.viewDetailsAllowed,
+    this.acceptAllowed,
+    this.declineAllowed,
   });
 
   final String invitationId;
@@ -79,6 +79,10 @@ class ReceivedAssociationInvitation {
 
   final bool alreadyMember;
 
+  final bool? viewDetailsAllowed;
+  final bool? acceptAllowed;
+  final bool? declineAllowed;
+
   bool get hasExpiredByDate {
     final DateTime? expiration = expiresAt;
 
@@ -96,8 +100,7 @@ class ReceivedAssociationInvitation {
   }
 
   bool get isPending {
-    return status == ReceivedAssociationInvitationStatus.pending &&
-        !isExpired;
+    return status == ReceivedAssociationInvitationStatus.pending && !isExpired;
   }
 
   bool get isHistory {
@@ -105,15 +108,15 @@ class ReceivedAssociationInvitation {
   }
 
   bool get canViewDetails {
-    return isPending && !alreadyMember;
+    return viewDetailsAllowed ?? (isPending && !alreadyMember);
   }
 
   bool get canAccept {
-    return isPending && !alreadyMember;
+    return acceptAllowed ?? (isPending && !alreadyMember);
   }
 
   bool get canDecline {
-    return isPending && !alreadyMember;
+    return declineAllowed ?? (isPending && !alreadyMember);
   }
 
   String get effectiveStatusLabel {
@@ -125,9 +128,7 @@ class ReceivedAssociationInvitation {
   }
 
   String get requestedSharesLabel {
-    return requestedShares == 1
-        ? '1 Share'
-        : '$requestedShares Shares';
+    return requestedShares == 1 ? '1 Share' : '$requestedShares Shares';
   }
 
   bool get hasInvalidCapacity {
@@ -169,6 +170,9 @@ class ReceivedAssociationInvitation {
     bool clearExpiresAt = false,
     ReceivedAssociationInvitationStatus? status,
     bool? alreadyMember,
+    bool? viewDetailsAllowed,
+    bool? acceptAllowed,
+    bool? declineAllowed,
   }) {
     return ReceivedAssociationInvitation(
       invitationId: invitationId ?? this.invitationId,
@@ -178,34 +182,31 @@ class ReceivedAssociationInvitation {
       inviterName: inviterName ?? this.inviterName,
       inviterInitials: inviterInitials ?? this.inviterInitials,
       requestedShares: requestedShares ?? this.requestedShares,
-      monthlyContribution:
-          monthlyContribution ?? this.monthlyContribution,
+      monthlyContribution: monthlyContribution ?? this.monthlyContribution,
       totalShares: totalShares ?? this.totalShares,
       filledShares: filledShares ?? this.filledShares,
       availableShares: availableShares ?? this.availableShares,
-      plannedStartDate:
-          plannedStartDate ?? this.plannedStartDate,
+      plannedStartDate: plannedStartDate ?? this.plannedStartDate,
       sentAt: sentAt ?? this.sentAt,
-      expiresAt:
-          clearExpiresAt ? null : expiresAt ?? this.expiresAt,
+      expiresAt: clearExpiresAt ? null : expiresAt ?? this.expiresAt,
       status: status ?? this.status,
       alreadyMember: alreadyMember ?? this.alreadyMember,
+      viewDetailsAllowed: viewDetailsAllowed ?? this.viewDetailsAllowed,
+      acceptAllowed: acceptAllowed ?? this.acceptAllowed,
+      declineAllowed: declineAllowed ?? this.declineAllowed,
     );
   }
 }
 
 class ReceivedAssociationInvitationsData {
-  const ReceivedAssociationInvitationsData({
-    required this.invitations,
-  });
+  const ReceivedAssociationInvitationsData({required this.invitations});
 
   final List<ReceivedAssociationInvitation> invitations;
 
   List<ReceivedAssociationInvitation> get pendingInvitations {
     return invitations
         .where(
-          (ReceivedAssociationInvitation invitation) =>
-              invitation.isPending,
+          (ReceivedAssociationInvitation invitation) => invitation.isPending,
         )
         .toList(growable: false);
   }
@@ -213,8 +214,7 @@ class ReceivedAssociationInvitationsData {
   List<ReceivedAssociationInvitation> get historyInvitations {
     return invitations
         .where(
-          (ReceivedAssociationInvitation invitation) =>
-              invitation.isHistory,
+          (ReceivedAssociationInvitation invitation) => invitation.isHistory,
         )
         .toList(growable: false);
   }
@@ -231,11 +231,8 @@ class ReceivedAssociationInvitationsData {
     return historyInvitations.isNotEmpty;
   }
 
-  ReceivedAssociationInvitation? invitationById(
-    String invitationId,
-  ) {
-    for (final ReceivedAssociationInvitation invitation
-        in invitations) {
+  ReceivedAssociationInvitation? invitationById(String invitationId) {
+    for (final ReceivedAssociationInvitation invitation in invitations) {
       if (invitation.invitationId == invitationId) {
         return invitation;
       }
@@ -247,10 +244,8 @@ class ReceivedAssociationInvitationsData {
   ReceivedAssociationInvitation? pendingInvitationForAssociation(
     String associationId,
   ) {
-    for (final ReceivedAssociationInvitation invitation
-        in invitations) {
-      if (invitation.associationId == associationId &&
-          invitation.isPending) {
+    for (final ReceivedAssociationInvitation invitation in invitations) {
+      if (invitation.associationId == associationId && invitation.isPending) {
         return invitation;
       }
     }
@@ -261,8 +256,7 @@ class ReceivedAssociationInvitationsData {
   bool get hasDuplicateInvitationIds {
     final Set<String> ids = <String>{};
 
-    for (final ReceivedAssociationInvitation invitation
-        in invitations) {
+    for (final ReceivedAssociationInvitation invitation in invitations) {
       if (!ids.add(invitation.invitationId)) {
         return true;
       }
@@ -273,8 +267,7 @@ class ReceivedAssociationInvitationsData {
 
   bool get hasInvalidInvitation {
     return invitations.any(
-      (ReceivedAssociationInvitation invitation) =>
-          invitation.hasInvalidData,
+      (ReceivedAssociationInvitation invitation) => invitation.hasInvalidData,
     );
   }
 
@@ -306,29 +299,24 @@ class ReceivedAssociationInvitationsFailure implements Exception {
   });
 
   const ReceivedAssociationInvitationsFailure.authenticationRequired()
-    : type =
-          ReceivedAssociationInvitationsFailureType
-              .authenticationRequired,
+    : type = ReceivedAssociationInvitationsFailureType.authenticationRequired,
       message = 'Please sign in to view your Jam3ete invitations.',
       canRetry = false;
 
   const ReceivedAssociationInvitationsFailure.inconsistentData()
-    : type =
-          ReceivedAssociationInvitationsFailureType.inconsistentData,
+    : type = ReceivedAssociationInvitationsFailureType.inconsistentData,
       message =
           'The returned invitation information is incomplete or inconsistent.',
       canRetry = true;
 
   const ReceivedAssociationInvitationsFailure.unavailable()
     : type = ReceivedAssociationInvitationsFailureType.unavailable,
-      message =
-          'Your Jam3ete invitations are temporarily unavailable.',
+      message = 'Your Jam3ete invitations are temporarily unavailable.',
       canRetry = true;
 
   const ReceivedAssociationInvitationsFailure.unknown()
     : type = ReceivedAssociationInvitationsFailureType.unknown,
-      message =
-          'Something went wrong while loading your invitations.',
+      message = 'Something went wrong while loading your invitations.',
       canRetry = true;
 
   final ReceivedAssociationInvitationsFailureType type;
@@ -341,10 +329,7 @@ class ReceivedAssociationInvitationsFailure implements Exception {
   }
 }
 
-enum ReceivedAssociationInvitationActionType {
-  accept,
-  decline,
-}
+enum ReceivedAssociationInvitationActionType { accept, decline }
 
 enum ReceivedAssociationInvitationActionStatus {
   idle,
@@ -359,13 +344,14 @@ enum ReceivedAssociationInvitationActionFailureType {
   invitationExpired,
   alreadyMember,
   insufficientCapacity,
+  forbidden,
+  lifecycleReadOnly,
   conflict,
   unavailable,
   unknown,
 }
 
-class ReceivedAssociationInvitationActionFailure
-    implements Exception {
+class ReceivedAssociationInvitationActionFailure implements Exception {
   const ReceivedAssociationInvitationActionFailure({
     required this.type,
     required this.title,
@@ -373,72 +359,66 @@ class ReceivedAssociationInvitationActionFailure
     required this.canRetry,
   });
 
-  const ReceivedAssociationInvitationActionFailure
-      .invitationNotFound()
-    : type =
-          ReceivedAssociationInvitationActionFailureType
-              .invitationNotFound,
+  const ReceivedAssociationInvitationActionFailure.invitationNotFound()
+    : type = ReceivedAssociationInvitationActionFailureType.invitationNotFound,
       title = 'Invitation Not Found',
       message = 'This invitation no longer exists.',
       canRetry = false;
 
-  const ReceivedAssociationInvitationActionFailure
-      .invitationAlreadyProcessed()
-    : type =
-          ReceivedAssociationInvitationActionFailureType
-              .invitationAlreadyProcessed,
+  const ReceivedAssociationInvitationActionFailure.invitationAlreadyProcessed()
+    : type = ReceivedAssociationInvitationActionFailureType
+          .invitationAlreadyProcessed,
       title = 'Invitation Already Processed',
       message =
           'This invitation has already been accepted, declined, cancelled, or expired.',
       canRetry = false;
 
-  const ReceivedAssociationInvitationActionFailure
-      .invitationExpired()
-    : type =
-          ReceivedAssociationInvitationActionFailureType
-              .invitationExpired,
+  const ReceivedAssociationInvitationActionFailure.invitationExpired()
+    : type = ReceivedAssociationInvitationActionFailureType.invitationExpired,
       title = 'Invitation Expired',
       message = 'This invitation is no longer active.',
       canRetry = false;
 
   const ReceivedAssociationInvitationActionFailure.alreadyMember()
-    : type =
-          ReceivedAssociationInvitationActionFailureType
-              .alreadyMember,
+    : type = ReceivedAssociationInvitationActionFailureType.alreadyMember,
       title = 'Already a Member',
-      message =
-          'You are already a member of this Jam3ete.',
+      message = 'You are already a member of this Jam3ete.',
       canRetry = false;
 
-  const ReceivedAssociationInvitationActionFailure
-      .insufficientCapacity()
+  const ReceivedAssociationInvitationActionFailure.insufficientCapacity()
     : type =
-          ReceivedAssociationInvitationActionFailureType
-              .insufficientCapacity,
+          ReceivedAssociationInvitationActionFailureType.insufficientCapacity,
       title = 'Shares No Longer Available',
       message =
           'There are not enough available shares to accept this invitation.',
       canRetry = true;
 
+  const ReceivedAssociationInvitationActionFailure.forbidden()
+    : type = ReceivedAssociationInvitationActionFailureType.forbidden,
+      title = 'Action Not Allowed',
+      message = 'You are not allowed to respond to this invitation.',
+      canRetry = false;
+
+  const ReceivedAssociationInvitationActionFailure.lifecycleReadOnly()
+    : type = ReceivedAssociationInvitationActionFailureType.lifecycleReadOnly,
+      title = 'Invitation Unavailable',
+      message = 'This Jam3ete no longer allows invitation acceptance.',
+      canRetry = false;
+
   const ReceivedAssociationInvitationActionFailure.conflict()
-    : type =
-          ReceivedAssociationInvitationActionFailureType.conflict,
+    : type = ReceivedAssociationInvitationActionFailureType.conflict,
       title = 'Invitation Changed',
-      message =
-          'The invitation information changed. Refresh and try again.',
+      message = 'The invitation information changed. Refresh and try again.',
       canRetry = true;
 
   const ReceivedAssociationInvitationActionFailure.unavailable()
-    : type =
-          ReceivedAssociationInvitationActionFailureType.unavailable,
+    : type = ReceivedAssociationInvitationActionFailureType.unavailable,
       title = 'Action Temporarily Unavailable',
-      message =
-          'The invitation action could not be completed right now.',
+      message = 'The invitation action could not be completed right now.',
       canRetry = true;
 
   const ReceivedAssociationInvitationActionFailure.unknown()
-    : type =
-          ReceivedAssociationInvitationActionFailureType.unknown,
+    : type = ReceivedAssociationInvitationActionFailureType.unknown,
       title = 'Unable to Process Invitation',
       message =
           'An unexpected error occurred while processing this invitation.',
@@ -477,20 +457,17 @@ class ReceivedAssociationInvitationActionResult {
   final String? membershipId;
 
   bool get isAccepted {
-    return actionType ==
-        ReceivedAssociationInvitationActionType.accept;
+    return actionType == ReceivedAssociationInvitationActionType.accept;
   }
 
   bool get isDeclined {
-    return actionType ==
-        ReceivedAssociationInvitationActionType.decline;
+    return actionType == ReceivedAssociationInvitationActionType.decline;
   }
 }
 
 class ReceivedAssociationInvitationActionState {
   const ReceivedAssociationInvitationActionState({
-    this.status =
-        ReceivedAssociationInvitationActionStatus.idle,
+    this.status = ReceivedAssociationInvitationActionStatus.idle,
     this.actionType,
     this.invitationId,
     this.result,
@@ -506,18 +483,15 @@ class ReceivedAssociationInvitationActionState {
   final ReceivedAssociationInvitationActionFailure? failure;
 
   bool get isSubmitting {
-    return status ==
-        ReceivedAssociationInvitationActionStatus.submitting;
+    return status == ReceivedAssociationInvitationActionStatus.submitting;
   }
 
   bool get isSuccess {
-    return status ==
-        ReceivedAssociationInvitationActionStatus.success;
+    return status == ReceivedAssociationInvitationActionStatus.success;
   }
 
   bool get hasFailure {
-    return status ==
-            ReceivedAssociationInvitationActionStatus.failure &&
+    return status == ReceivedAssociationInvitationActionStatus.failure &&
         failure != null;
   }
 

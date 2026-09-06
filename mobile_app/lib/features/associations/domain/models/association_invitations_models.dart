@@ -29,6 +29,7 @@ enum AssociationInvitationActionStatus { idle, submitting, success, failure }
 enum AssociationInvitationActionFailureType {
   invalidUsername,
   invalidShareCount,
+  userNotFound,
   memberAlreadyExists,
   duplicatePendingInvitation,
   insufficientCapacity,
@@ -373,6 +374,12 @@ class AssociationInvitationActionFailure implements Exception {
     : type = AssociationInvitationActionFailureType.invalidShareCount,
       title = 'Invalid Share Count',
       message = 'Enter a valid number of shares for this invitation.',
+      canRetry = false;
+
+  const AssociationInvitationActionFailure.userNotFound()
+    : type = AssociationInvitationActionFailureType.userNotFound,
+      title = 'User Not Found',
+      message = 'No DARRA user was found with this username.',
       canRetry = false;
 
   const AssociationInvitationActionFailure.memberAlreadyExists()

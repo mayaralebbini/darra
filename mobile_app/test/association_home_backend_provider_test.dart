@@ -81,4 +81,9 @@ class _FakeAssociationsRepository implements AssociationsRepository {
   }) {
     throw UnsupportedError('Not used by this test.');
   }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) {
+    throw UnsupportedError('Not used by this test.');
+  }
 }
