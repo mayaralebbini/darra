@@ -669,7 +669,7 @@ describe('DARRA Jam3ete members and shares batch 6E (e2e)', () => {
       permissions: {
         canManage: true,
         canManageMembers: true,
-        canInviteMembers: true,
+        canInviteMembers: false,
       },
     });
 

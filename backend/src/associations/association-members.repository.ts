@@ -22,6 +22,7 @@ export interface AssociationMemberRecord {
 export interface AssociationMembersManagementRecord {
   associationId: string;
   displayId: string;
+  visibility: string;
   status: string;
   totalMembers: number;
   totalShares: number;
@@ -138,6 +139,7 @@ export class AssociationMembersRepository {
         id: true,
         displayId: true,
         ownerId: true,
+        visibility: true,
         status: true,
         totalShares: true,
       },
@@ -236,6 +238,7 @@ export class AssociationMembersRepository {
       record: {
         associationId: association.id,
         displayId: association.displayId,
+        visibility: association.visibility,
         status: association.status,
         totalMembers: mappedMembers.length,
         totalShares: association.totalShares,

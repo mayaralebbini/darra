@@ -1,6 +1,8 @@
-import 'package:darra_app/features/associations/data/mock/association_management_mock_catalog.dart';
+import 'package:darra_app/core/network/api_failure.dart';
+import 'package:darra_app/features/associations/data/associations_repository.dart';
 import 'package:darra_app/features/associations/domain/models/association_members_models.dart';
 import 'package:darra_app/features/associations/domain/models/jam3ete_creation_result_models.dart';
+import 'package:darra_app/features/associations/presentation/providers/associations_repository_provider.dart';
 import 'package:darra_app/features/associations/presentation/providers/jam3ete_creation_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -24,20 +26,59 @@ typedef AssociationMemberRemover =
     });
 
 final associationMembersLoaderProvider = Provider<AssociationMembersLoader>((
-  ref,
+  Ref ref,
 ) {
-  return _mockLoadAssociationMembers;
+  final AssociationsRepository repository = ref.watch(
+    associationsRepositoryProvider,
+  );
+
+  return ({
+    required String associationId,
+    required Jam3eteCreationResult? createdResult,
+  }) {
+    return repository.getManagementMembers(associationId);
+  };
 });
 
 final associationMemberSharesUpdaterProvider =
-    Provider<AssociationMemberSharesUpdater>((ref) {
-      return _mockUpdateMemberShares;
+    Provider<AssociationMemberSharesUpdater>((Ref ref) {
+      final AssociationsRepository repository = ref.watch(
+        associationsRepositoryProvider,
+      );
+
+      return ({
+        required AssociationMembersData currentData,
+        required String memberId,
+        required int sharesCount,
+      }) async {
+        await repository.updateMemberShares(
+          associationId: currentData.associationId,
+          memberId: memberId,
+          sharesCount: sharesCount,
+        );
+
+        return repository.getManagementMembers(currentData.associationId);
+      };
     });
 
 final associationMemberRemoverProvider = Provider<AssociationMemberRemover>((
-  ref,
+  Ref ref,
 ) {
-  return _mockRemoveMember;
+  final AssociationsRepository repository = ref.watch(
+    associationsRepositoryProvider,
+  );
+
+  return ({
+    required AssociationMembersData currentData,
+    required String memberId,
+  }) async {
+    await repository.removeMember(
+      associationId: currentData.associationId,
+      memberId: memberId,
+    );
+
+    return repository.getManagementMembers(currentData.associationId);
+  };
 });
 
 final associationMembersStoreProvider =
@@ -47,7 +88,10 @@ final associationMembersStoreProvider =
     >(AssociationMembersStoreNotifier.new);
 
 final associationMembersProvider = FutureProvider.autoDispose
-    .family<AssociationMembersData, String>((ref, String associationId) async {
+    .family<AssociationMembersData, String>((
+      Ref ref,
+      String associationId,
+    ) async {
       final AssociationMembersData? storedData = ref.watch(
         associationMembersStoreProvider.select((
           Map<String, AssociationMembersData> values,
@@ -68,10 +112,30 @@ final associationMembersProvider = FutureProvider.autoDispose
         jam3eteCreationProvider,
       );
 
-      return loader(
-        associationId: associationId,
-        createdResult: creationState.result,
-      );
+      try {
+        final AssociationMembersData data = await loader(
+          associationId: associationId,
+          createdResult: creationState.result,
+        );
+
+        if (data.associationId != associationId || data.hasInconsistentData) {
+          throw const AssociationMembersFailure.inconsistentData();
+        }
+
+        if (!data.permissions.canOpenMembers) {
+          throw const AssociationMembersFailure.permissionDenied();
+        }
+
+        return data;
+      } on AssociationMembersFailure {
+        rethrow;
+      } on ApiFailure catch (error) {
+        throw _mapMembersLoadFailure(error);
+      } on FormatException {
+        throw const AssociationMembersFailure.inconsistentData();
+      } catch (_) {
+        throw const AssociationMembersFailure.unknown();
+      }
     }, retry: (int retryCount, Object error) => null);
 
 final associationMemberActionProvider =
@@ -146,6 +210,11 @@ class AssociationMemberActionNotifier
         sharesCount: sharesCount,
       );
 
+      if (updatedData.associationId != associationId ||
+          updatedData.hasInconsistentData) {
+        throw const AssociationMemberActionFailure.conflict();
+      }
+
       ref.read(associationMembersStoreProvider.notifier).save(updatedData);
 
       state = AssociationMemberActionState.succeeded(
@@ -170,6 +239,22 @@ class AssociationMemberActionNotifier
         actionType: AssociationMemberActionType.adjustShares,
         memberId: memberId,
         failure: _mapLoadFailureToActionFailure(error),
+      );
+
+      return false;
+    } on ApiFailure catch (error) {
+      state = AssociationMemberActionState.failed(
+        actionType: AssociationMemberActionType.adjustShares,
+        memberId: memberId,
+        failure: _mapMemberActionApiFailure(error),
+      );
+
+      return false;
+    } on FormatException {
+      state = AssociationMemberActionState.failed(
+        actionType: AssociationMemberActionType.adjustShares,
+        memberId: memberId,
+        failure: const AssociationMemberActionFailure.conflict(),
       );
 
       return false;
@@ -211,6 +296,11 @@ class AssociationMemberActionNotifier
         memberId: memberId,
       );
 
+      if (updatedData.associationId != associationId ||
+          updatedData.hasInconsistentData) {
+        throw const AssociationMemberActionFailure.conflict();
+      }
+
       ref.read(associationMembersStoreProvider.notifier).save(updatedData);
 
       state = AssociationMemberActionState.succeeded(
@@ -233,6 +323,22 @@ class AssociationMemberActionNotifier
         actionType: AssociationMemberActionType.removeMember,
         memberId: memberId,
         failure: _mapLoadFailureToActionFailure(error),
+      );
+
+      return false;
+    } on ApiFailure catch (error) {
+      state = AssociationMemberActionState.failed(
+        actionType: AssociationMemberActionType.removeMember,
+        memberId: memberId,
+        failure: _mapMemberActionApiFailure(error),
+      );
+
+      return false;
+    } on FormatException {
+      state = AssociationMemberActionState.failed(
+        actionType: AssociationMemberActionType.removeMember,
+        memberId: memberId,
+        failure: const AssociationMemberActionFailure.conflict(),
       );
 
       return false;
@@ -272,178 +378,82 @@ class AssociationMemberActionNotifier
   }
 }
 
-Future<AssociationMembersData> _mockLoadAssociationMembers({
-  required String associationId,
-  required Jam3eteCreationResult? createdResult,
-}) async {
-  await Future<void>.delayed(const Duration(milliseconds: 450));
-
-  switch (associationId) {
-    case 'management-permission-denied':
-    case 'members-permission-denied':
-      throw const AssociationMembersFailure.permissionDenied();
-
-    case 'management-disabled':
-    case 'members-management-disabled':
-      throw const AssociationMembersFailure.managementDisabled();
-
-    case 'management-unavailable':
-    case 'members-unavailable':
-      throw const AssociationMembersFailure.unavailable();
-
-    case 'members-inconsistent':
-      throw const AssociationMembersFailure.inconsistentData();
-
-    case 'members-unknown':
-      throw const AssociationMembersFailure.unknown();
+AssociationMembersFailure _mapMembersLoadFailure(ApiFailure failure) {
+  if (failure.code == 'ASSOCIATION_NOT_FOUND') {
+    return const AssociationMembersFailure.notFound();
   }
 
-  final AssociationMembersData? members =
-      AssociationManagementMockCatalog.membersById(
-        associationId: associationId,
-        now: DateTime.now(),
-        createdResult: createdResult,
-      );
-
-  if (members == null) {
-    throw const AssociationMembersFailure.notFound();
+  if (failure.code == 'ASSOCIATION_MEMBERS_FORBIDDEN') {
+    return const AssociationMembersFailure.permissionDenied();
   }
 
-  if (!members.permissions.canOpenMembers) {
-    throw const AssociationMembersFailure.permissionDenied();
-  }
+  return switch (failure.type) {
+    ApiFailureType.authenticationRequired || ApiFailureType.forbidden =>
+      const AssociationMembersFailure.permissionDenied(),
 
-  if (members.hasInconsistentData) {
-    throw const AssociationMembersFailure.inconsistentData();
-  }
+    ApiFailureType.network ||
+    ApiFailureType.timeout ||
+    ApiFailureType.rateLimited ||
+    ApiFailureType.server ||
+    ApiFailureType.unavailable => const AssociationMembersFailure.unavailable(),
 
-  return members;
+    ApiFailureType.notFound => const AssociationMembersFailure.notFound(),
+
+    ApiFailureType.conflict ||
+    ApiFailureType.validation ||
+    ApiFailureType.invalidResponse ||
+    ApiFailureType.badResponse =>
+      const AssociationMembersFailure.inconsistentData(),
+
+    ApiFailureType.cancelled ||
+    ApiFailureType.unknown => const AssociationMembersFailure.unknown(),
+  };
 }
 
-Future<AssociationMembersData> _mockUpdateMemberShares({
-  required AssociationMembersData currentData,
-  required String memberId,
-  required int sharesCount,
-}) async {
-  await Future<void>.delayed(const Duration(milliseconds: 550));
+AssociationMemberActionFailure _mapMemberActionApiFailure(ApiFailure failure) {
+  switch (failure.code) {
+    case 'INVALID_MEMBER_SHARE_COUNT':
+      return const AssociationMemberActionFailure.invalidShareCount();
 
-  final int memberIndex = currentData.members.indexWhere((
-    AssociationMemberSummary member,
-  ) {
-    return member.memberId == memberId;
-  });
+    case 'OWNER_MINIMUM_SHARE_REQUIRED':
+      return const AssociationMemberActionFailure.ownerMinimumShare();
 
-  if (memberIndex < 0) {
-    throw const AssociationMemberActionFailure.conflict();
+    case 'INSUFFICIENT_SHARE_CAPACITY':
+      return const AssociationMemberActionFailure.insufficientCapacity();
+
+    case 'MEMBER_SHARE_UPDATE_FORBIDDEN':
+    case 'MEMBER_REMOVAL_FORBIDDEN':
+    case 'OWNER_REMOVAL_FORBIDDEN':
+    case 'ASSOCIATION_LIFECYCLE_READ_ONLY':
+      return const AssociationMemberActionFailure.forbidden();
+
+    case 'ASSOCIATION_MEMBER_NOT_FOUND':
+    case 'MEMBER_SHARE_UPDATE_CONFLICT':
+    case 'MEMBER_REMOVAL_CONFLICT':
+      return const AssociationMemberActionFailure.conflict();
   }
 
-  final AssociationMemberSummary member = currentData.members[memberIndex];
+  return switch (failure.type) {
+    ApiFailureType.authenticationRequired || ApiFailureType.forbidden =>
+      const AssociationMemberActionFailure.forbidden(),
 
-  if (!currentData.canAdjustSharesFor(member)) {
-    throw const AssociationMemberActionFailure.forbidden();
-  }
+    ApiFailureType.network ||
+    ApiFailureType.timeout ||
+    ApiFailureType.rateLimited ||
+    ApiFailureType.server ||
+    ApiFailureType.unavailable =>
+      const AssociationMemberActionFailure.unavailable(),
 
-  if (member.isOwner && sharesCount < 1) {
-    throw const AssociationMemberActionFailure.ownerMinimumShare();
-  }
+    ApiFailureType.notFound ||
+    ApiFailureType.conflict ||
+    ApiFailureType.validation ||
+    ApiFailureType.invalidResponse ||
+    ApiFailureType.badResponse =>
+      const AssociationMemberActionFailure.conflict(),
 
-  if (sharesCount < 1) {
-    throw const AssociationMemberActionFailure.invalidShareCount();
-  }
-
-  final int shareDifference = sharesCount - member.sharesCount;
-
-  if (shareDifference > currentData.availableShares) {
-    throw const AssociationMemberActionFailure.insufficientCapacity();
-  }
-
-  final List<int> retainedTurns = member.sortedReceivingTurns
-      .take(sharesCount)
-      .toList(growable: false);
-
-  final AssociationMemberSummary updatedMember = AssociationMemberSummary(
-    memberId: member.memberId,
-    fullName: member.fullName,
-    initials: member.initials,
-    avatarUrl: member.avatarUrl,
-    role: member.role,
-    sharesCount: sharesCount,
-    receivingTurns: retainedTurns,
-    contributionStatus: member.contributionStatus,
-    permissions: member.permissions,
-  );
-
-  final List<AssociationMemberSummary> updatedMembers =
-      List<AssociationMemberSummary>.of(currentData.members);
-
-  updatedMembers[memberIndex] = updatedMember;
-
-  final int updatedFilledShares = currentData.filledShares + shareDifference;
-
-  final AssociationMembersData updatedData = AssociationMembersData(
-    associationId: currentData.associationId,
-    displayId: currentData.displayId,
-    status: currentData.status,
-    totalMembers: currentData.totalMembers,
-    totalShares: currentData.totalShares,
-    filledShares: updatedFilledShares,
-    availableShares: currentData.totalShares - updatedFilledShares,
-    permissions: currentData.permissions,
-    members: List<AssociationMemberSummary>.unmodifiable(updatedMembers),
-  );
-
-  if (updatedData.hasInconsistentData) {
-    throw const AssociationMemberActionFailure.unknown();
-  }
-
-  return updatedData;
-}
-
-Future<AssociationMembersData> _mockRemoveMember({
-  required AssociationMembersData currentData,
-  required String memberId,
-}) async {
-  await Future<void>.delayed(const Duration(milliseconds: 550));
-
-  final int memberIndex = currentData.members.indexWhere((
-    AssociationMemberSummary member,
-  ) {
-    return member.memberId == memberId;
-  });
-
-  if (memberIndex < 0) {
-    throw const AssociationMemberActionFailure.conflict();
-  }
-
-  final AssociationMemberSummary member = currentData.members[memberIndex];
-
-  if (!currentData.canRemoveMember(member)) {
-    throw const AssociationMemberActionFailure.forbidden();
-  }
-
-  final List<AssociationMemberSummary> updatedMembers =
-      List<AssociationMemberSummary>.of(currentData.members)
-        ..removeAt(memberIndex);
-
-  final int updatedFilledShares = currentData.filledShares - member.sharesCount;
-
-  final AssociationMembersData updatedData = AssociationMembersData(
-    associationId: currentData.associationId,
-    displayId: currentData.displayId,
-    status: currentData.status,
-    totalMembers: currentData.totalMembers - 1,
-    totalShares: currentData.totalShares,
-    filledShares: updatedFilledShares,
-    availableShares: currentData.totalShares - updatedFilledShares,
-    permissions: currentData.permissions,
-    members: List<AssociationMemberSummary>.unmodifiable(updatedMembers),
-  );
-
-  if (updatedData.hasInconsistentData) {
-    throw const AssociationMemberActionFailure.unknown();
-  }
-
-  return updatedData;
+    ApiFailureType.cancelled ||
+    ApiFailureType.unknown => const AssociationMemberActionFailure.unknown(),
+  };
 }
 
 AssociationMemberActionFailure _mapLoadFailureToActionFailure(

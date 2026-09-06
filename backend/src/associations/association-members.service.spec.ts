@@ -37,6 +37,7 @@ describe('AssociationMembersService', () => {
         record: {
           associationId: 'association-1',
           displayId: 'DR-9921',
+          visibility: 'PRIVATE',
           status: 'OPEN_FOR_JOINING',
           totalMembers: 2,
           totalShares: 5,
@@ -116,12 +117,45 @@ describe('AssociationMembersService', () => {
       });
     });
 
+    it('does not allow invitations from the members view for a public Jam3ete', async () => {
+      repository.getManagementMembers.mockResolvedValue({
+        kind: 'LOADED',
+        record: {
+          associationId: 'association-public',
+          displayId: 'DR-PUBLIC',
+          visibility: 'PUBLIC',
+          status: 'OPEN_FOR_JOINING',
+          totalMembers: 1,
+          totalShares: 5,
+          filledShares: 1,
+          availableShares: 4,
+          members: [
+            {
+              memberId: 'owner-member-1',
+              fullName: 'Current User',
+              role: 'OWNER',
+              sharesCount: 1,
+              receivingTurns: [1],
+            },
+          ],
+        },
+      });
+
+      const result = await service.getManagementMembers(
+        'association-public',
+        'owner-user-1',
+      );
+
+      expect(result.permissions.canInviteMembers).toBe(false);
+    });
+
     it('returns member actions as read-only after lifecycle begins', async () => {
       repository.getManagementMembers.mockResolvedValue({
         kind: 'LOADED',
         record: {
           associationId: 'association-1',
           displayId: 'DR-9921',
+          visibility: 'PRIVATE',
           status: 'ACTIVE',
           totalMembers: 2,
           totalShares: 5,

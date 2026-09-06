@@ -3,6 +3,8 @@ import 'package:darra_app/features/associations/domain/models/association_detail
 import 'package:darra_app/features/associations/domain/models/association_home_models.dart';
 import 'package:darra_app/features/associations/domain/models/association_invitations_models.dart';
 import 'package:darra_app/features/associations/domain/models/association_join_requests_models.dart';
+import 'package:darra_app/features/associations/domain/models/association_members_models.dart';
+import 'package:darra_app/features/associations/domain/models/association_schedule_models.dart';
 import 'package:darra_app/features/associations/domain/models/jam3ete_creation_models.dart';
 import 'package:darra_app/features/associations/domain/models/jam3ete_creation_result_models.dart';
 import 'package:darra_app/features/associations/domain/models/join_by_code_models.dart';
@@ -55,6 +57,23 @@ abstract interface class AssociationsRepository {
   );
 
   Future<void> declineInvitation(String invitationId);
+
+  Future<AssociationMembersData> getManagementMembers(String associationId);
+
+  Future<void> updateMemberShares({
+    required String associationId,
+    required String memberId,
+    required int sharesCount,
+  });
+
+  Future<void> removeMember({
+    required String associationId,
+    required String memberId,
+  });
+
+  Future<AssociationScheduleData> getManagementSchedule(String associationId);
+
+  Future<int> updateManagementSchedule(AssociationScheduleSaveRequest request);
 
   Future<Jam3eteCreationResult> createJam3ete(
     Jam3eteCreationDraft draft, {
@@ -454,6 +473,229 @@ class DioAssociationsRepository implements AssociationsRepository {
   }
 
   @override
+  Future<AssociationMembersData> getManagementMembers(
+    String associationId,
+  ) async {
+    final String normalizedId = associationId.trim();
+
+    if (normalizedId.isEmpty) {
+      throw const FormatException('The association id is required.');
+    }
+
+    final response = await _apiClient.get<AssociationMembersData>(
+      'associations/${Uri.encodeComponent(normalizedId)}/management/members',
+      decodeData: _decodeManagementMembers,
+    );
+
+    if (response.data.associationId != normalizedId) {
+      throw const FormatException(
+        'The management members response is inconsistent.',
+      );
+    }
+
+    return response.data;
+  }
+
+  @override
+  Future<void> updateMemberShares({
+    required String associationId,
+    required String memberId,
+    required int sharesCount,
+  }) async {
+    final String normalizedAssociationId = associationId.trim();
+    final String normalizedMemberId = memberId.trim();
+
+    if (normalizedAssociationId.isEmpty) {
+      throw const FormatException('The association id is required.');
+    }
+
+    if (normalizedMemberId.isEmpty) {
+      throw const FormatException('The member id is required.');
+    }
+
+    if (sharesCount < 1) {
+      throw const FormatException(
+        'The member share count must be at least one.',
+      );
+    }
+
+    await _apiClient.patch<Object?>(
+      'associations/${Uri.encodeComponent(normalizedAssociationId)}'
+      '/members/${Uri.encodeComponent(normalizedMemberId)}/shares',
+      data: <String, dynamic>{'sharesCount': sharesCount},
+      decodeData: (Object? value) {
+        final Map<String, dynamic> json = _requireObject(
+          value,
+          'member share update',
+        );
+
+        if (_requireString(json['associationId'], 'associationId') !=
+            normalizedAssociationId) {
+          throw const FormatException(
+            'The member share update response is inconsistent.',
+          );
+        }
+
+        final Map<String, dynamic> member = _requireObject(
+          json['member'],
+          'member',
+        );
+
+        if (_requireString(member['memberId'], 'memberId') !=
+                normalizedMemberId ||
+            _requireInt(member['sharesCount'], 'sharesCount') != sharesCount) {
+          throw const FormatException(
+            'The member share update response is inconsistent.',
+          );
+        }
+
+        _requireInt(json['totalMembers'], 'totalMembers');
+        _requireInt(json['totalShares'], 'totalShares');
+        _requireInt(json['filledShares'], 'filledShares');
+        _requireInt(json['availableShares'], 'availableShares');
+
+        return json;
+      },
+    );
+  }
+
+  @override
+  Future<void> removeMember({
+    required String associationId,
+    required String memberId,
+  }) async {
+    final String normalizedAssociationId = associationId.trim();
+    final String normalizedMemberId = memberId.trim();
+
+    if (normalizedAssociationId.isEmpty) {
+      throw const FormatException('The association id is required.');
+    }
+
+    if (normalizedMemberId.isEmpty) {
+      throw const FormatException('The member id is required.');
+    }
+
+    await _apiClient.delete<Object?>(
+      'associations/${Uri.encodeComponent(normalizedAssociationId)}'
+      '/members/${Uri.encodeComponent(normalizedMemberId)}',
+      decodeData: (Object? value) {
+        final Map<String, dynamic> json = _requireObject(
+          value,
+          'member removal',
+        );
+
+        if (_requireString(json['associationId'], 'associationId') !=
+                normalizedAssociationId ||
+            _requireString(json['removedMemberId'], 'removedMemberId') !=
+                normalizedMemberId) {
+          throw const FormatException(
+            'The member removal response is inconsistent.',
+          );
+        }
+
+        _requireInt(json['releasedShares'], 'releasedShares');
+        _requireList(json['releasedReceivingTurns'], 'releasedReceivingTurns');
+        _requireInt(json['totalMembers'], 'totalMembers');
+        _requireInt(json['totalShares'], 'totalShares');
+        _requireInt(json['filledShares'], 'filledShares');
+        _requireInt(json['availableShares'], 'availableShares');
+
+        return json;
+      },
+    );
+  }
+
+  @override
+  Future<AssociationScheduleData> getManagementSchedule(
+    String associationId,
+  ) async {
+    final String normalizedId = associationId.trim();
+
+    if (normalizedId.isEmpty) {
+      throw const FormatException('The association id is required.');
+    }
+
+    final response = await _apiClient.get<AssociationScheduleData>(
+      'associations/${Uri.encodeComponent(normalizedId)}/management/schedule',
+      decodeData: _decodeManagementSchedule,
+    );
+
+    if (response.data.associationId != normalizedId) {
+      throw const FormatException(
+        'The management schedule response is inconsistent.',
+      );
+    }
+
+    return response.data;
+  }
+
+  @override
+  Future<int> updateManagementSchedule(
+    AssociationScheduleSaveRequest request,
+  ) async {
+    final String normalizedAssociationId = request.associationId.trim();
+
+    if (normalizedAssociationId.isEmpty) {
+      throw const FormatException('The association id is required.');
+    }
+
+    if (request.version < 1 ||
+        request.assignments.isEmpty ||
+        request.assignments
+                .map(
+                  (AssociationScheduleTurnAssignmentInput assignment) =>
+                      assignment.turnNumber,
+                )
+                .toSet()
+                .length !=
+            request.assignments.length) {
+      throw const FormatException('The receiving schedule is invalid.');
+    }
+
+    final response = await _apiClient.put<int>(
+      'associations/${Uri.encodeComponent(normalizedAssociationId)}'
+      '/management/schedule',
+      data: <String, dynamic>{
+        'version': request.version,
+        'assignments': request.assignments
+            .map(
+              (AssociationScheduleTurnAssignmentInput assignment) =>
+                  <String, dynamic>{
+                    'turnNumber': assignment.turnNumber,
+                    'memberId': assignment.memberId,
+                  },
+            )
+            .toList(growable: false),
+      },
+      decodeData: (Object? value) {
+        final Map<String, dynamic> json = _requireObject(
+          value,
+          'schedule update',
+        );
+
+        if (_requireString(json['associationId'], 'associationId') !=
+            normalizedAssociationId) {
+          throw const FormatException(
+            'The schedule update response is inconsistent.',
+          );
+        }
+
+        final int version = _requireInt(json['version'], 'version');
+
+        if (version <= request.version) {
+          throw const FormatException(
+            'The schedule update version is inconsistent.',
+          );
+        }
+
+        return version;
+      },
+    );
+
+    return response.data;
+  }
+
+  @override
   Future<Jam3eteCreationResult> createJam3ete(
     Jam3eteCreationDraft draft, {
     required String idempotencyKey,
@@ -796,6 +1038,207 @@ AssociationDetails _decodeAssociationDetails(Object? value) {
   );
 }
 
+AssociationMembersData _decodeManagementMembers(Object? value) {
+  final Map<String, dynamic> json = _requireObject(value, 'management members');
+
+  final Map<String, dynamic> permissions = _requireObject(
+    json['permissions'],
+    'permissions',
+  );
+
+  final List<AssociationMemberSummary> members =
+      _requireList(json['members'], 'members')
+          .map((Object? item) {
+            final Map<String, dynamic> member = _requireObject(item, 'member');
+
+            final Object? avatarValue = member['avatarUrl'];
+
+            final List<int> receivingTurns =
+                _requireList(member['receivingTurns'], 'receivingTurns')
+                    .map((Object? turn) {
+                      return _requireInt(turn, 'receivingTurn');
+                    })
+                    .toList(growable: false);
+
+            final Map<String, dynamic> actionPermissions = _requireObject(
+              member['permissions'],
+              'member.permissions',
+            );
+
+            return AssociationMemberSummary(
+              memberId: _requireString(member['memberId'], 'memberId'),
+              fullName: _requireString(member['fullName'], 'fullName'),
+              initials: _requireString(member['initials'], 'initials'),
+              avatarUrl: avatarValue == null
+                  ? null
+                  : _requireString(avatarValue, 'avatarUrl'),
+              role: _decodeAssociationMemberRole(
+                _requireString(member['role'], 'role'),
+              ),
+              sharesCount: _requireInt(member['sharesCount'], 'sharesCount'),
+              receivingTurns: List<int>.unmodifiable(receivingTurns),
+              contributionStatus: _decodeAssociationContributionStatus(
+                _requireString(
+                  member['contributionStatus'],
+                  'contributionStatus',
+                ),
+              ),
+              permissions: AssociationMemberActionPermissions(
+                canAdjustShares: _requireBool(
+                  actionPermissions['canAdjustShares'],
+                  'canAdjustShares',
+                ),
+                canAssignTurns: _requireBool(
+                  actionPermissions['canAssignTurns'],
+                  'canAssignTurns',
+                ),
+                canRemoveMember: _requireBool(
+                  actionPermissions['canRemoveMember'],
+                  'canRemoveMember',
+                ),
+              ),
+            );
+          })
+          .toList(growable: false);
+
+  final AssociationMembersData data = AssociationMembersData(
+    associationId: _requireString(json['associationId'], 'associationId'),
+    displayId: _requireString(json['displayId'], 'displayId'),
+    status: _decodeLifecycleStatus(_requireString(json['status'], 'status')),
+    totalMembers: _requireInt(json['totalMembers'], 'totalMembers'),
+    totalShares: _requireInt(json['totalShares'], 'totalShares'),
+    filledShares: _requireInt(json['filledShares'], 'filledShares'),
+    availableShares: _requireInt(json['availableShares'], 'availableShares'),
+    permissions: AssociationMembersPermissions(
+      canManage: _requireBool(permissions['canManage'], 'canManage'),
+      canManageMembers: _requireBool(
+        permissions['canManageMembers'],
+        'canManageMembers',
+      ),
+      canInviteMembers: _requireBool(
+        permissions['canInviteMembers'],
+        'canInviteMembers',
+      ),
+    ),
+    members: List<AssociationMemberSummary>.unmodifiable(members),
+  );
+
+  if (data.hasInconsistentData) {
+    throw const FormatException('The management member data is inconsistent.');
+  }
+
+  return data;
+}
+
+AssociationScheduleData _decodeManagementSchedule(Object? value) {
+  final Map<String, dynamic> json = _requireObject(
+    value,
+    'management schedule',
+  );
+
+  final Map<String, dynamic> permissions = _requireObject(
+    json['permissions'],
+    'permissions',
+  );
+
+  final List<AssociationScheduleMemberOption> members =
+      _requireList(json['members'], 'members')
+          .map((Object? item) {
+            final Map<String, dynamic> member = _requireObject(
+              item,
+              'schedule member',
+            );
+
+            final Object? avatarValue = member['avatarUrl'];
+
+            return AssociationScheduleMemberOption(
+              memberId: _requireString(member['memberId'], 'memberId'),
+              fullName: _requireString(member['fullName'], 'fullName'),
+              initials: _requireString(member['initials'], 'initials'),
+              avatarUrl: avatarValue == null
+                  ? null
+                  : _requireString(avatarValue, 'avatarUrl'),
+              role: _decodeAssociationMemberRole(
+                _requireString(member['role'], 'role'),
+              ),
+              sharesCount: _requireInt(member['sharesCount'], 'sharesCount'),
+              assignedTurnsCount: _requireInt(
+                member['assignedTurnsCount'],
+                'assignedTurnsCount',
+              ),
+            );
+          })
+          .toList(growable: false);
+
+  final List<AssociationScheduleTurn>
+  turns = _requireList(json['turns'], 'turns')
+      .map((Object? item) {
+        final Map<String, dynamic> turn = _requireObject(item, 'schedule turn');
+
+        final Object? memberIdValue = turn['memberId'];
+        final Object? memberNameValue = turn['memberName'];
+        final Object? memberInitialsValue = turn['memberInitials'];
+        final Object? memberAvatarValue = turn['memberAvatarUrl'];
+        final Object? memberRoleValue = turn['memberRole'];
+
+        return AssociationScheduleTurn(
+          turnNumber: _requireInt(turn['turnNumber'], 'turnNumber'),
+          scheduledDate: _requireDate(turn['scheduledDate'], 'scheduledDate'),
+          assignmentState: _decodeScheduleAssignmentState(
+            _requireString(turn['assignmentState'], 'assignmentState'),
+          ),
+          timelineState: _decodeScheduleTimelineState(
+            _requireString(turn['timelineState'], 'timelineState'),
+          ),
+          memberId: memberIdValue == null
+              ? null
+              : _requireString(memberIdValue, 'memberId'),
+          memberName: memberNameValue == null
+              ? null
+              : _requireString(memberNameValue, 'memberName'),
+          memberInitials: memberInitialsValue == null
+              ? null
+              : _requireString(memberInitialsValue, 'memberInitials'),
+          memberAvatarUrl: memberAvatarValue == null
+              ? null
+              : _requireString(memberAvatarValue, 'memberAvatarUrl'),
+          memberRole: memberRoleValue == null
+              ? null
+              : _decodeAssociationMemberRole(
+                  _requireString(memberRoleValue, 'memberRole'),
+                ),
+        );
+      })
+      .toList(growable: false);
+
+  final AssociationScheduleData data = AssociationScheduleData(
+    associationId: _requireString(json['associationId'], 'associationId'),
+    displayId: _requireString(json['displayId'], 'displayId'),
+    status: _decodeLifecycleStatus(_requireString(json['status'], 'status')),
+    totalShares: _requireInt(json['totalShares'], 'totalShares'),
+    startDate: _requireDate(json['startDate'], 'startDate'),
+    receivingDay: _requireInt(json['receivingDay'], 'receivingDay'),
+    version: _requireInt(json['version'], 'version'),
+    permissions: AssociationSchedulePermissions(
+      canManage: _requireBool(permissions['canManage'], 'canManage'),
+      canManageSchedule: _requireBool(
+        permissions['canManageSchedule'],
+        'canManageSchedule',
+      ),
+    ),
+    turns: List<AssociationScheduleTurn>.unmodifiable(turns),
+    members: List<AssociationScheduleMemberOption>.unmodifiable(members),
+  );
+
+  if (!data.isStructurallyConsistent) {
+    throw const FormatException(
+      'The management schedule data is inconsistent.',
+    );
+  }
+
+  return data;
+}
+
 AssociationLifecycleStatus _decodeLifecycleStatus(String value) {
   return switch (value) {
     'DRAFT' => AssociationLifecycleStatus.draft,
@@ -807,6 +1250,53 @@ AssociationLifecycleStatus _decodeLifecycleStatus(String value) {
     'CANCELLED' => AssociationLifecycleStatus.cancelled,
     'COMPLETED' => AssociationLifecycleStatus.completed,
     _ => throw FormatException('Unsupported association status: $value'),
+  };
+}
+
+AssociationMemberRole _decodeAssociationMemberRole(String value) {
+  return switch (value) {
+    'OWNER' => AssociationMemberRole.owner,
+    'MEMBER' => AssociationMemberRole.member,
+    _ => throw FormatException('Unsupported association member role: $value'),
+  };
+}
+
+AssociationMemberContributionStatus _decodeAssociationContributionStatus(
+  String value,
+) {
+  return switch (value) {
+    'NOT_STARTED' => AssociationMemberContributionStatus.notStarted,
+    'DUE' => AssociationMemberContributionStatus.due,
+    'PAID' => AssociationMemberContributionStatus.paid,
+    'OVERDUE' => AssociationMemberContributionStatus.overdue,
+    'COMPLETED' => AssociationMemberContributionStatus.completed,
+    _ => throw FormatException(
+      'Unsupported association contribution status: $value',
+    ),
+  };
+}
+
+AssociationScheduleAssignmentState _decodeScheduleAssignmentState(
+  String value,
+) {
+  return switch (value) {
+    'OWNER_RESERVED' => AssociationScheduleAssignmentState.ownerReserved,
+    'ASSIGNED' => AssociationScheduleAssignmentState.assigned,
+    'UNASSIGNED' => AssociationScheduleAssignmentState.unassigned,
+    _ => throw FormatException(
+      'Unsupported receiving schedule assignment state: $value',
+    ),
+  };
+}
+
+AssociationScheduleTimelineState _decodeScheduleTimelineState(String value) {
+  return switch (value) {
+    'UPCOMING' => AssociationScheduleTimelineState.upcoming,
+    'CURRENT' => AssociationScheduleTimelineState.current,
+    'COMPLETED' => AssociationScheduleTimelineState.completed,
+    _ => throw FormatException(
+      'Unsupported receiving schedule timeline state: $value',
+    ),
   };
 }
 

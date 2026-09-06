@@ -54,7 +54,9 @@ export class AssociationMembersService {
           permissions: {
             canManage: true,
             canManageMembers: true,
-            canInviteMembers: result.record.status === 'OPEN_FOR_JOINING',
+            canInviteMembers:
+              result.record.visibility === 'PRIVATE' &&
+              result.record.status === 'OPEN_FOR_JOINING',
           },
           members: result.record.members.map((member) =>
             this.mapMember(member, editable),

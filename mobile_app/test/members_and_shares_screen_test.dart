@@ -16,7 +16,13 @@ void main() {
     String associationId = 'owner-association-001',
   }) {
     return ProviderScope(
-      overrides: [associationMembersLoaderProvider.overrideWithValue(loader)],
+      overrides: [
+        associationMembersLoaderProvider.overrideWithValue(loader),
+        associationMemberSharesUpdaterProvider.overrideWithValue(
+          _testUpdateMemberShares,
+        ),
+        associationMemberRemoverProvider.overrideWithValue(_testRemoveMember),
+      ],
       child: MaterialApp(
         theme: ThemeData(useMaterial3: true),
         home: Scaffold(
@@ -83,7 +89,13 @@ void main() {
     );
 
     return ProviderScope(
-      overrides: [associationMembersLoaderProvider.overrideWithValue(loader)],
+      overrides: [
+        associationMembersLoaderProvider.overrideWithValue(loader),
+        associationMemberSharesUpdaterProvider.overrideWithValue(
+          _testUpdateMemberShares,
+        ),
+        associationMemberRemoverProvider.overrideWithValue(_testRemoveMember),
+      ],
       child: MaterialApp.router(
         theme: ThemeData(useMaterial3: true),
         routerConfig: router,
@@ -304,13 +316,7 @@ void main() {
 
     expect(find.text('Member shares updated to 2 shares.'), findsOneWidget);
 
-    await tester.fling(
-      find.byKey(const Key('members-and-shares-scroll-view')),
-      const Offset(0, 2000),
-      3000,
-    );
-
-    await tester.pumpAndSettle();
+    await _scrollBackToStats(tester);
 
     expect(find.text('8 / 10'), findsOneWidget);
     expect(find.text('2 shares available'), findsOneWidget);
@@ -350,13 +356,7 @@ void main() {
 
     expect(find.text('Lina Haddad'), findsNothing);
 
-    await tester.fling(
-      find.byKey(const Key('members-and-shares-scroll-view')),
-      const Offset(0, 2000),
-      3000,
-    );
-
-    await tester.pumpAndSettle();
+    await _scrollBackToStats(tester);
 
     expect(find.text('6 / 10'), findsOneWidget);
     expect(find.text('4 shares available'), findsOneWidget);
@@ -467,6 +467,109 @@ void main() {
   });
 }
 
+Future<AssociationMembersData> _testUpdateMemberShares({
+  required AssociationMembersData currentData,
+  required String memberId,
+  required int sharesCount,
+}) async {
+  final int memberIndex = currentData.members.indexWhere(
+    (AssociationMemberSummary member) => member.memberId == memberId,
+  );
+
+  if (memberIndex < 0) {
+    throw const AssociationMemberActionFailure.conflict();
+  }
+
+  final AssociationMemberSummary member = currentData.members[memberIndex];
+
+  if (!currentData.canAdjustSharesFor(member)) {
+    throw const AssociationMemberActionFailure.forbidden();
+  }
+
+  if (member.isOwner && sharesCount < 1) {
+    throw const AssociationMemberActionFailure.ownerMinimumShare();
+  }
+
+  if (sharesCount < 1) {
+    throw const AssociationMemberActionFailure.invalidShareCount();
+  }
+
+  final int shareDifference = sharesCount - member.sharesCount;
+
+  if (shareDifference > currentData.availableShares) {
+    throw const AssociationMemberActionFailure.insufficientCapacity();
+  }
+
+  final AssociationMemberSummary updatedMember = AssociationMemberSummary(
+    memberId: member.memberId,
+    fullName: member.fullName,
+    initials: member.initials,
+    avatarUrl: member.avatarUrl,
+    role: member.role,
+    sharesCount: sharesCount,
+    receivingTurns: member.sortedReceivingTurns
+        .take(sharesCount)
+        .toList(growable: false),
+    contributionStatus: member.contributionStatus,
+    permissions: member.permissions,
+  );
+
+  final List<AssociationMemberSummary> members =
+      List<AssociationMemberSummary>.of(currentData.members);
+  members[memberIndex] = updatedMember;
+
+  final int filledShares = currentData.filledShares + shareDifference;
+
+  return AssociationMembersData(
+    associationId: currentData.associationId,
+    displayId: currentData.displayId,
+    status: currentData.status,
+    totalMembers: currentData.totalMembers,
+    totalShares: currentData.totalShares,
+    filledShares: filledShares,
+    availableShares: currentData.totalShares - filledShares,
+    permissions: currentData.permissions,
+    members: List<AssociationMemberSummary>.unmodifiable(members),
+  );
+}
+
+Future<AssociationMembersData> _testRemoveMember({
+  required AssociationMembersData currentData,
+  required String memberId,
+}) async {
+  final int memberIndex = currentData.members.indexWhere(
+    (AssociationMemberSummary member) => member.memberId == memberId,
+  );
+
+  if (memberIndex < 0) {
+    throw const AssociationMemberActionFailure.conflict();
+  }
+
+  final AssociationMemberSummary member = currentData.members[memberIndex];
+
+  if (!currentData.canRemoveMember(member)) {
+    throw const AssociationMemberActionFailure.forbidden();
+  }
+
+  final List<AssociationMemberSummary> members =
+      List<AssociationMemberSummary>.of(currentData.members)
+        ..removeAt(memberIndex);
+
+  final int filledShares = currentData.filledShares - member.sharesCount;
+
+  return AssociationMembersData(
+    associationId: currentData.associationId,
+    displayId: currentData.displayId,
+    status: currentData.status,
+    totalMembers: currentData.totalMembers - 1,
+    totalShares: currentData.totalShares,
+    filledShares: filledShares,
+    availableShares: currentData.totalShares - filledShares,
+    permissions: currentData.permissions,
+    members: List<AssociationMemberSummary>.unmodifiable(members),
+  );
+}
+
 Future<void> _scrollUntilVisible(WidgetTester tester, Finder target) async {
   final Finder scrollable = find
       .descendant(
@@ -476,6 +579,23 @@ Future<void> _scrollUntilVisible(WidgetTester tester, Finder target) async {
       .first;
 
   await tester.scrollUntilVisible(target, 250, scrollable: scrollable);
+
+  await tester.pumpAndSettle();
+}
+
+Future<void> _scrollBackToStats(WidgetTester tester) async {
+  final Finder scrollable = find
+      .descendant(
+        of: find.byKey(const Key('members-and-shares-scroll-view')),
+        matching: find.byType(Scrollable),
+      )
+      .first;
+
+  await tester.scrollUntilVisible(
+    find.byKey(const Key('members-total-members-card')),
+    -300,
+    scrollable: scrollable,
+  );
 
   await tester.pumpAndSettle();
 }
