@@ -1,4 +1,7 @@
+import 'package:darra_app/core/network/api_failure.dart';
+import 'package:darra_app/features/rentals/data/rentals_repository.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_code_models.dart';
+import 'package:darra_app/features/rentals/presentation/providers/rentals_repository_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 typedef RentalContractCodeExecutor =
@@ -7,8 +10,10 @@ typedef RentalContractCodeExecutor =
     );
 
 final rentalContractCodeExecutorProvider = Provider<RentalContractCodeExecutor>(
-  (ref) {
-    return _mockSubmitRentalContractCode;
+  (Ref ref) {
+    final RentalsRepository repository = ref.watch(rentalsRepositoryProvider);
+
+    return repository.submitContractCode;
   },
 );
 
@@ -63,6 +68,17 @@ class RentalContractCodeNotifier
       return result;
     } on RentalContractCodeFailure catch (error) {
       _handleFailure(request: request, failure: error);
+
+      return null;
+    } on ApiFailure catch (error) {
+      _handleFailure(request: request, failure: _mapApiFailure(error));
+
+      return null;
+    } on FormatException {
+      const RentalContractCodeFailure failure =
+          RentalContractCodeFailure.unexpected();
+
+      _handleFailure(request: request, failure: failure);
 
       return null;
     } catch (_) {
@@ -136,52 +152,45 @@ class RentalContractCodeNotifier
   }
 }
 
-Future<RentalContractCodeSubmissionResult> _mockSubmitRentalContractCode(
-  RentalContractCodeSubmissionRequest request,
-) async {
-  await Future<void>.delayed(const Duration(milliseconds: 650));
+RentalContractCodeFailure _mapApiFailure(ApiFailure error) {
+  switch (error.code) {
+    case 'INVALID_CONTRACT_CODE':
+    case 'CONTRACT_CODE_NOT_FOUND':
+      return const RentalContractCodeFailure.invalidCode();
 
-  final String code = request.code;
+    case 'CONTRACT_CODE_UNAVAILABLE':
+      return const RentalContractCodeFailure.codeUnavailable();
 
-  return switch (code) {
-    // Happy-path training Contract Code.
-    'RNT9K2' => RentalContractCodeSubmissionResult(
-      requestId: _mockRequestIdFrom(request.idempotencyKey),
-      status: RentalLinkRequestStatus.pending,
-      submittedAt: DateTime.now(),
-    ),
+    case 'DUPLICATE_RENTAL_LINK_REQUEST':
+      return const RentalContractCodeFailure.duplicateRequest();
 
-    // Simulated backend failure cases used for development and tests.
-    'OLD001' => throw const RentalContractCodeFailure.codeUnavailable(),
+    case 'IDEMPOTENCY_CONFLICT':
+    case 'IDEMPOTENCY_KEY_REQUIRED':
+      return const RentalContractCodeFailure.requestConflict();
 
-    'PEND01' => throw const RentalContractCodeFailure.duplicateRequest(),
+    case 'IDEMPOTENCY_IN_PROGRESS':
+    case 'RENTAL_LINK_REQUEST_UNAVAILABLE':
+      return const RentalContractCodeFailure.server();
 
-    'RATE01' => throw const RentalContractCodeFailure.rateLimited(),
-
-    'AUTH01' => throw const RentalContractCodeFailure.authenticationRequired(),
-
-    'NET001' => throw const RentalContractCodeFailure.network(),
-
-    'ERR500' => throw const RentalContractCodeFailure.server(),
-
-    // Unknown Contract Codes are treated as invalid by the simulated
-    // backend. Flutter itself does not assume the final code format.
-    _ => throw const RentalContractCodeFailure.invalidCode(),
-  };
-}
-
-String _mockRequestIdFrom(String idempotencyKey) {
-  final String numericPart = idempotencyKey.replaceAll(RegExp('[^0-9]'), '');
-
-  final String suffix;
-
-  if (numericPart.length >= 8) {
-    suffix = numericPart.substring(numericPart.length - 8);
-  } else if (numericPart.isNotEmpty) {
-    suffix = numericPart.padLeft(8, '0');
-  } else {
-    suffix = '00000001';
+    case 'AUTHENTICATION_REQUIRED':
+      return const RentalContractCodeFailure.authenticationRequired();
   }
 
-  return 'rental-link-request-$suffix';
+  return switch (error.type) {
+    ApiFailureType.authenticationRequired =>
+      const RentalContractCodeFailure.authenticationRequired(),
+
+    ApiFailureType.rateLimited => const RentalContractCodeFailure.rateLimited(),
+
+    ApiFailureType.network ||
+    ApiFailureType.timeout => const RentalContractCodeFailure.network(),
+
+    ApiFailureType.server ||
+    ApiFailureType.unavailable => const RentalContractCodeFailure.server(),
+
+    ApiFailureType.validation ||
+    ApiFailureType.notFound => const RentalContractCodeFailure.invalidCode(),
+
+    _ => const RentalContractCodeFailure.unexpected(),
+  };
 }

@@ -1,11 +1,16 @@
+import 'package:darra_app/core/network/api_failure.dart';
+import 'package:darra_app/features/rentals/data/rentals_repository.dart';
 import 'package:darra_app/features/rentals/data/mock/rental_mock_catalog.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_home_models.dart';
+import 'package:darra_app/features/rentals/presentation/providers/rentals_repository_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 typedef RentalHomeLoader = Future<RentalHomeData> Function();
 
-final rentalHomeLoaderProvider = Provider<RentalHomeLoader>((ref) {
-  return _mockLoadRentalHome;
+final rentalHomeLoaderProvider = Provider<RentalHomeLoader>((Ref ref) {
+  final RentalsRepository repository = ref.watch(rentalsRepositoryProvider);
+
+  return repository.getHome;
 });
 
 final rentalHomeStoreProvider =
@@ -379,13 +384,6 @@ class RentalHomeStoreNotifier extends Notifier<RentalHomeData?> {
 final rentalHomeProvider = FutureProvider.autoDispose<RentalHomeData>((
   ref,
 ) async {
-  final RentalHomeData? storedData = ref.watch(rentalHomeStoreProvider);
-
-  if (storedData != null) {
-    _validateRentalHomeData(storedData);
-    return storedData;
-  }
-
   final RentalHomeLoader loader = ref.watch(rentalHomeLoaderProvider);
 
   try {
@@ -396,6 +394,10 @@ final rentalHomeProvider = FutureProvider.autoDispose<RentalHomeData>((
     return data;
   } on RentalHomeFailure {
     rethrow;
+  } on ApiFailure catch (error) {
+    throw _mapRentalHomeApiFailure(error);
+  } on FormatException {
+    throw const RentalHomeFailure.inconsistentData();
   } catch (_) {
     throw const RentalHomeFailure.unknown();
   }
@@ -471,17 +473,25 @@ class RentalHomeFailure implements Exception {
   }
 }
 
-Future<RentalHomeData> _mockLoadRentalHome() async {
-  // Temporary simulated backend response.
-  //
-  // Replace with:
-  // RentalRepository.getCurrentUserRentals()
-  //
-  // Future endpoint:
-  // GET /api/rentals/contracts/me
-  await Future<void>.delayed(const Duration(milliseconds: 450));
+RentalHomeFailure _mapRentalHomeApiFailure(ApiFailure error) {
+  return switch (error.type) {
+    ApiFailureType.authenticationRequired =>
+      const RentalHomeFailure.authenticationRequired(),
 
-  return RentalMockCatalog.homeData(DateTime.now());
+    ApiFailureType.forbidden => const RentalHomeFailure.forbidden(),
+
+    ApiFailureType.network ||
+    ApiFailureType.timeout => const RentalHomeFailure.network(),
+
+    ApiFailureType.invalidResponse ||
+    ApiFailureType.badResponse => const RentalHomeFailure.inconsistentData(),
+
+    ApiFailureType.server ||
+    ApiFailureType.unavailable ||
+    ApiFailureType.rateLimited => const RentalHomeFailure.unavailable(),
+
+    _ => const RentalHomeFailure.unknown(),
+  };
 }
 
 void _validateRentalHomeData(RentalHomeData data) {

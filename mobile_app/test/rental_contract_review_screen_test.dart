@@ -206,7 +206,9 @@ void main() {
     testWidgets(
       'RNT-03 successful Create navigates to RNT-04 and clears the local draft',
       (WidgetTester tester) async {
-        final ProviderContainer container = _createContainer();
+        final ProviderContainer container = _createContainer(
+          createExecutor: _successfulCreateExecutor,
+        );
 
         _seedValidCreateDraft(container);
 
@@ -243,7 +245,20 @@ void main() {
     testWidgets(
       'RNT-03 retryable Create failure preserves the complete draft',
       (WidgetTester tester) async {
-        final ProviderContainer container = _createContainer();
+        Future<RentalContractCreateResult> executor(
+          RentalContractCreateRequest request, {
+          required String idempotencyKey,
+        }) async {
+          throw const RentalContractSubmissionFailure(
+            type: RentalContractSubmissionFailureType.network,
+            message: 'Synthetic network interruption.',
+            stableCode: 'NETWORK_ERROR',
+          );
+        }
+
+        final ProviderContainer container = _createContainer(
+          createExecutor: executor,
+        );
 
         _seedValidCreateDraft(container, upfrontAmount: 1000);
 
@@ -724,9 +739,32 @@ void main() {
     );
 
     test(
-      'RNT-03 mock Create does not fabricate a month-end authoritative schedule',
+      'RNT-03 delegates month-end schedule authority to the backend',
       () async {
-        final ProviderContainer container = ProviderContainer();
+        bool executorCalled = false;
+
+        Future<RentalContractCreateResult> executor(
+          RentalContractCreateRequest request, {
+          required String idempotencyKey,
+        }) async {
+          executorCalled = true;
+
+          expect(request.startDate, DateTime(2027, 1, 31));
+
+          expect(request.endDate, DateTime(2028, 1, 30));
+
+          throw const RentalContractSubmissionFailure(
+            type: RentalContractSubmissionFailureType.unavailable,
+            message: 'The backend could not calculate this schedule safely.',
+            stableCode: 'RENTAL_CONTRACT_UNAVAILABLE',
+          );
+        }
+
+        final ProviderContainer container = ProviderContainer(
+          overrides: [
+            rentalContractCreateExecutorProvider.overrideWithValue(executor),
+          ],
+        );
 
         addTearDown(container.dispose);
 
@@ -740,6 +778,8 @@ void main() {
         );
 
         final RentalContractCreateResult? result = await notifier.create(draft);
+
+        expect(executorCalled, isTrue);
 
         expect(result, isNull);
 
@@ -860,12 +900,69 @@ void main() {
   });
 }
 
-ProviderContainer _createContainer() {
-  final ProviderContainer container = ProviderContainer();
+ProviderContainer _createContainer({
+  RentalContractCreateExecutor? createExecutor,
+  RentalContractResubmitExecutor? resubmitExecutor,
+}) {
+  final ProviderContainer container = ProviderContainer(
+    overrides: [
+      if (createExecutor != null)
+        rentalContractCreateExecutorProvider.overrideWithValue(createExecutor),
+      if (resubmitExecutor != null)
+        rentalContractResubmitExecutorProvider.overrideWithValue(
+          resubmitExecutor,
+        ),
+    ],
+  );
 
   addTearDown(container.dispose);
 
   return container;
+}
+
+Future<RentalContractCreateResult> _successfulCreateExecutor(
+  RentalContractCreateRequest request, {
+  required String idempotencyKey,
+}) async {
+  return RentalContractCreateResult(
+    contractId: 'rental-contract-created-test',
+    displayId: 'RNT-TEST-CREATED',
+    contractName: request.contractName,
+    status: RentalContractStatus.draft,
+    revisionNumber: 1,
+    monthlyRent: request.monthlyRent,
+    paymentFrequencyMonths: request.paymentFrequencyMonths,
+    scheduledPaymentAmount:
+        request.monthlyRent * request.paymentFrequencyMonths,
+    startDate: DateTime(
+      request.startDate.year,
+      request.startDate.month,
+      request.startDate.day,
+    ),
+    endDate: DateTime(
+      request.endDate.year,
+      request.endDate.month,
+      request.endDate.day,
+    ),
+    upfront: RentalAuthoritativeUpfrontResult(
+      received: request.upfront.received,
+      amount: request.upfront.amount,
+      fullMonthsCovered: request.upfront.received
+          ? request.upfront.amount ~/ request.monthlyRent
+          : 0,
+      remainderAmount: request.upfront.received
+          ? request.upfront.amount % request.monthlyRent
+          : 0,
+      firstDeductionDate: request.startDate,
+    ),
+    schedule: const <RentalAuthoritativeScheduleItem>[],
+    share: const RentalContractShareResult(
+      appLink: 'https://example.invalid/rentals/join',
+      contractCode: 'ABC123',
+      codeAvailable: true,
+    ),
+    createdAt: DateTime.utc(2026, 9, 6, 12),
+  );
 }
 
 Widget _buildApp({

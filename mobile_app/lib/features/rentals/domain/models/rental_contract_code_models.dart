@@ -60,6 +60,7 @@ enum RentalContractCodeFailureType {
   invalidCode,
   codeUnavailable,
   duplicateRequest,
+  requestConflict,
   rateLimited,
   authenticationRequired,
   network,
@@ -81,6 +82,9 @@ class RentalContractCodeFailure implements Exception {
 
   const RentalContractCodeFailure.duplicateRequest()
     : this._(RentalContractCodeFailureType.duplicateRequest);
+
+  const RentalContractCodeFailure.requestConflict()
+    : this._(RentalContractCodeFailureType.requestConflict);
 
   const RentalContractCodeFailure.rateLimited()
     : this._(RentalContractCodeFailureType.rateLimited);
@@ -108,6 +112,8 @@ class RentalContractCodeFailure implements Exception {
         'This Contract Code can no longer be used.',
       RentalContractCodeFailureType.duplicateRequest =>
         'You already have a pending request for this contract.',
+      RentalContractCodeFailureType.requestConflict =>
+        'This request can no longer be safely repeated. Please submit the Contract Code again.',
       RentalContractCodeFailureType.rateLimited =>
         'Too many Contract Code attempts. Please try again later.',
       RentalContractCodeFailureType.authenticationRequired =>
@@ -132,6 +138,7 @@ class RentalContractCodeFailure implements Exception {
       RentalContractCodeFailureType.invalidCode ||
       RentalContractCodeFailureType.codeUnavailable ||
       RentalContractCodeFailureType.duplicateRequest ||
+      RentalContractCodeFailureType.requestConflict ||
       RentalContractCodeFailureType.authenticationRequired => false,
     };
   }
@@ -149,6 +156,7 @@ class RentalContractCodeFailure implements Exception {
       RentalContractCodeFailureType.invalidCode ||
       RentalContractCodeFailureType.codeUnavailable ||
       RentalContractCodeFailureType.duplicateRequest ||
+      RentalContractCodeFailureType.requestConflict ||
       RentalContractCodeFailureType.authenticationRequired => false,
     };
   }

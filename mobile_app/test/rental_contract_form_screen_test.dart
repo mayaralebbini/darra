@@ -259,7 +259,11 @@ void main() {
   testWidgets(
     'RNT-02 Edit Mode loads authoritative revision and tenant return notes',
     (WidgetTester tester) async {
-      final ProviderContainer container = _createContainer();
+      Future<RentalContractEditData> loader(String contractId) async {
+        return _validEditData(contractId: contractId);
+      }
+
+      final ProviderContainer container = _createContainer(editLoader: loader);
 
       final GoRouter router = _buildFormRouter(
         initialLocation: AppRoutes.rentalEdit('rental-contract-returned-001'),
@@ -294,7 +298,10 @@ void main() {
         find.byKey(const Key('rental_contract_name_input')),
       );
 
-      expect(contractNameField.controller?.text, 'Al Yasmeen Apartment Lease');
+      expect(
+        contractNameField.controller?.text,
+        'Returned Training Apartment Lease',
+      );
 
       final RentalContractDraft? draft = container
           .read(rentalContractDraftProvider)
@@ -319,7 +326,11 @@ void main() {
   testWidgets(
     'RNT-02 Edit Mode opens RNT-03 edit review with preserved revision',
     (WidgetTester tester) async {
-      final ProviderContainer container = _createContainer();
+      Future<RentalContractEditData> loader(String contractId) async {
+        return _validEditData(contractId: contractId);
+      }
+
+      final ProviderContainer container = _createContainer(editLoader: loader);
 
       final GoRouter router = _buildFormRouter(
         initialLocation: AppRoutes.rentalEdit('rental-contract-returned-001'),
@@ -353,7 +364,14 @@ void main() {
   testWidgets('RNT-02 shows non-retryable edit authorization failure safely', (
     WidgetTester tester,
   ) async {
-    final ProviderContainer container = _createContainer();
+    Future<RentalContractEditData> loader(String contractId) async {
+      throw const RentalContractEditFailure(
+        type: RentalContractEditFailureType.forbidden,
+        message: 'You do not have permission to edit this contract.',
+      );
+    }
+
+    final ProviderContainer container = _createContainer(editLoader: loader);
 
     final GoRouter router = _buildFormRouter(
       initialLocation: AppRoutes.rentalEdit('rental-edit-forbidden'),
