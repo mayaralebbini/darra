@@ -134,6 +134,7 @@ export class AssociationsService {
       totalShares: association.totalShares,
       filledShares,
       availableShares,
+      approvedMembers: association._count.members,
       monthlyCycles: association.totalShares,
 
       startDate: association.startDate,

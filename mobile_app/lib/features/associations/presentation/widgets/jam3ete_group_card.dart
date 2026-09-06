@@ -2,11 +2,7 @@ import 'package:darra_app/features/associations/domain/models/association_home_m
 import 'package:flutter/material.dart';
 
 class Jam3eteGroupCard extends StatelessWidget {
-  const Jam3eteGroupCard({
-    required this.group,
-    required this.onTap,
-    super.key,
-  });
+  const Jam3eteGroupCard({required this.group, required this.onTap, super.key});
 
   final AssociationGroupSummary group;
   final VoidCallback onTap;
@@ -37,15 +33,13 @@ class Jam3eteGroupCard extends StatelessWidget {
                   children: <Widget>[
                     Expanded(
                       child: Column(
-                        crossAxisAlignment:
-                            CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
                             group.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style:
-                                theme.textTheme.titleMedium?.copyWith(
+                            style: theme.textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -70,13 +64,11 @@ class Jam3eteGroupCard extends StatelessWidget {
                   children: <Widget>[
                     Expanded(
                       child: Column(
-                        crossAxisAlignment:
-                            CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
                             'MONTHLY CONTRIBUTION',
-                            style:
-                                theme.textTheme.labelSmall?.copyWith(
+                            style: theme.textTheme.labelSmall?.copyWith(
                               color: colors.onSurfaceVariant,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 0.5,
@@ -85,8 +77,7 @@ class Jam3eteGroupCard extends StatelessWidget {
                           const SizedBox(height: 4),
                           Text(
                             '${group.monthlyContribution.toStringAsFixed(0)} JOD',
-                            style:
-                                theme.textTheme.titleLarge?.copyWith(
+                            style: theme.textTheme.titleLarge?.copyWith(
                               color: colors.primary,
                               fontWeight: FontWeight.w700,
                             ),
@@ -133,10 +124,7 @@ class Jam3eteGroupCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    Icon(
-                      Icons.chevron_right_rounded,
-                      color: colors.outline,
-                    ),
+                    Icon(Icons.chevron_right_rounded, color: colors.outline),
                   ],
                 ),
               ],
@@ -147,13 +135,11 @@ class Jam3eteGroupCard extends StatelessWidget {
     );
   }
 
-  Color _progressColor(
-    AssociationStatus status,
-    ColorScheme colors,
-  ) {
+  Color _progressColor(AssociationStatus status, ColorScheme colors) {
     return switch (status) {
       AssociationStatus.active => colors.primary,
       AssociationStatus.open => const Color(0xFFFEB300),
+      AssociationStatus.full => const Color(0xFF2E7D32),
       AssociationStatus.ready => const Color(0xFF2E7D32),
       AssociationStatus.pending => const Color(0xFF7E5700),
       AssociationStatus.suspended => colors.error,
@@ -162,43 +148,41 @@ class Jam3eteGroupCard extends StatelessWidget {
 }
 
 class _StatusChip extends StatelessWidget {
-  const _StatusChip({
-    required this.status,
-  });
+  const _StatusChip({required this.status});
 
   final AssociationStatus status;
 
   @override
   Widget build(BuildContext context) {
-    final (Color background, Color foreground) =
-        switch (status) {
+    final (Color background, Color foreground) = switch (status) {
       AssociationStatus.active => (
-          const Color(0xFFE2F5E5),
-          const Color(0xFF17652A),
-        ),
+        const Color(0xFFE2F5E5),
+        const Color(0xFF17652A),
+      ),
       AssociationStatus.open => (
-          const Color(0xFFE5E7FF),
-          const Color(0xFF000666),
-        ),
+        const Color(0xFFE5E7FF),
+        const Color(0xFF000666),
+      ),
+      AssociationStatus.full => (
+        const Color(0xFFE2F5E5),
+        const Color(0xFF17652A),
+      ),
       AssociationStatus.ready => (
-          const Color(0xFFFFE7B8),
-          const Color(0xFF604100),
-        ),
+        const Color(0xFFFFE7B8),
+        const Color(0xFF604100),
+      ),
       AssociationStatus.pending => (
-          const Color(0xFFFFF1D6),
-          const Color(0xFF6A4800),
-        ),
+        const Color(0xFFFFF1D6),
+        const Color(0xFF6A4800),
+      ),
       AssociationStatus.suspended => (
-          const Color(0xFFFFDAD6),
-          const Color(0xFF93000A),
-        ),
+        const Color(0xFFFFDAD6),
+        const Color(0xFF93000A),
+      ),
     };
 
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 10,
-        vertical: 6,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(30),
@@ -206,10 +190,10 @@ class _StatusChip extends StatelessWidget {
       child: Text(
         status.label.toUpperCase(),
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: foreground,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.4,
-            ),
+          color: foreground,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.4,
+        ),
       ),
     );
   }

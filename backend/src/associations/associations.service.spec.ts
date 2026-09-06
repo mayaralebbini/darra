@@ -67,6 +67,9 @@ describe('AssociationsService batch 6A', () => {
       scheduleVersion: 1,
       createdAt: now,
       updatedAt: now,
+      _count: {
+        members: 1,
+      },
       owner: {
         id: ownerId,
         fullName: 'Synthetic Owner',

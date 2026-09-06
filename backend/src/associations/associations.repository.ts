@@ -10,6 +10,9 @@ export class AssociationsRepository {
     return this.prisma.association.findMany({
       where: {
         visibility: 'PUBLIC',
+        status: {
+          in: ['OPEN_FOR_JOINING', 'FULL', 'READY_TO_START', 'ACTIVE'],
+        },
       },
       orderBy: [
         {
@@ -66,6 +69,16 @@ export class AssociationsRepository {
         scheduleVersion: true,
         createdAt: true,
         updatedAt: true,
+
+        _count: {
+          select: {
+            members: {
+              where: {
+                status: 'ACTIVE',
+              },
+            },
+          },
+        },
 
         owner: {
           select: {

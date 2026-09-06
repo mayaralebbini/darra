@@ -3,6 +3,9 @@ import { Module } from '@nestjs/common';
 import { AuthTokenModule } from '../auth/security/auth-token.module';
 import { AssociationCreationRepository } from './association-creation.repository';
 import { AssociationCreationService } from './association-creation.service';
+import { AssociationHomeController } from './association-home.controller';
+import { AssociationHomeRepository } from './association-home.repository';
+import { AssociationHomeService } from './association-home.service';
 import { AssociationInvitationsController } from './association-invitations.controller';
 import { AssociationInvitationsRepository } from './association-invitations.repository';
 import { AssociationInvitationsService } from './association-invitations.service';
@@ -28,6 +31,7 @@ import { ReceivedAssociationInvitationsController } from './received-association
 
   controllers: [
     AssociationsController,
+    AssociationHomeController,
     AssociationJoinRequestsController,
     AssociationInvitationsController,
     ReceivedAssociationInvitationsController,
@@ -39,6 +43,9 @@ import { ReceivedAssociationInvitationsController } from './received-association
   providers: [
     AssociationsRepository,
     AssociationsService,
+
+    AssociationHomeRepository,
+    AssociationHomeService,
 
     AssociationCreationRepository,
     AssociationCreationService,
@@ -62,6 +69,9 @@ import { ReceivedAssociationInvitationsController } from './received-association
   exports: [
     AssociationsRepository,
     AssociationsService,
+
+    AssociationHomeRepository,
+    AssociationHomeService,
 
     AssociationCreationRepository,
     AssociationCreationService,

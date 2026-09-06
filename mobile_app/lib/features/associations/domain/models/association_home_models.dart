@@ -1,30 +1,23 @@
-enum AssociationRole {
-  owner,
-  member,
-}
+enum AssociationRole { owner, member, requester }
 
 extension AssociationRoleLabel on AssociationRole {
   String get label {
     return switch (this) {
       AssociationRole.owner => 'Owner',
       AssociationRole.member => 'Member',
+      AssociationRole.requester => 'Requester',
     };
   }
 }
 
-enum AssociationStatus {
-  active,
-  open,
-  ready,
-  pending,
-  suspended,
-}
+enum AssociationStatus { active, open, full, ready, pending, suspended }
 
 extension AssociationStatusLabel on AssociationStatus {
   String get label {
     return switch (this) {
       AssociationStatus.active => 'Active',
       AssociationStatus.open => 'Open',
+      AssociationStatus.full => 'Full',
       AssociationStatus.ready => 'Ready',
       AssociationStatus.pending => 'Pending',
       AssociationStatus.suspended => 'Suspended',
@@ -32,11 +25,7 @@ extension AssociationStatusLabel on AssociationStatus {
   }
 }
 
-enum AssociationHomeTab {
-  created,
-  joined,
-  pending,
-}
+enum AssociationHomeTab { created, joined, pending }
 
 extension AssociationHomeTabLabel on AssociationHomeTab {
   String get label {
@@ -48,13 +37,9 @@ extension AssociationHomeTabLabel on AssociationHomeTab {
   }
 }
 
-enum AssociationPendingActionType {
-  invitation,
-  joinRequest,
-}
+enum AssociationPendingActionType { invitation, joinRequest }
 
-extension AssociationPendingActionTypeLabel
-    on AssociationPendingActionType {
+extension AssociationPendingActionTypeLabel on AssociationPendingActionType {
   String get label {
     return switch (this) {
       AssociationPendingActionType.invitation => 'Invitation',
@@ -128,10 +113,10 @@ class AssociationHomeData {
   });
 
   const AssociationHomeData.empty()
-      : createdGroups = const <AssociationGroupSummary>[],
-        joinedGroups = const <AssociationGroupSummary>[],
-        pendingGroups = const <AssociationGroupSummary>[],
-        pendingActions = const <AssociationPendingAction>[];
+    : createdGroups = const <AssociationGroupSummary>[],
+      joinedGroups = const <AssociationGroupSummary>[],
+      pendingGroups = const <AssociationGroupSummary>[],
+      pendingActions = const <AssociationPendingAction>[];
 
   final List<AssociationGroupSummary> createdGroups;
   final List<AssociationGroupSummary> joinedGroups;
@@ -151,9 +136,7 @@ class AssociationHomeData {
       )
       .length;
 
-  List<AssociationGroupSummary> groupsFor(
-    AssociationHomeTab tab,
-  ) {
+  List<AssociationGroupSummary> groupsFor(AssociationHomeTab tab) {
     return switch (tab) {
       AssociationHomeTab.created => createdGroups,
       AssociationHomeTab.joined => joinedGroups,
