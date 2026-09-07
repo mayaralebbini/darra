@@ -349,7 +349,6 @@ class UnifiedWalletData {
   bool get isConsistent {
     return hasValidCurrency &&
         lifetime.hasValidValues &&
-        lifetime.isReconciled &&
         currentMonth.hasValidPeriod &&
         currentMonth.hasValidValues &&
         hasValidRecentTransactionCount &&
@@ -411,7 +410,7 @@ class WalletFailure implements Exception {
   factory WalletFailure.forbidden() {
     return const WalletFailure(
       type: WalletFailureType.forbidden,
-      code: 'WALLET_FORBIDDEN',
+      code: 'WALLET_ACCESS_FORBIDDEN',
       message: 'You do not have permission to view this wallet.',
     );
   }

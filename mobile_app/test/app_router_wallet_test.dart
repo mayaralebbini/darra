@@ -262,6 +262,7 @@ Future<void> _pumpRouter(WidgetTester tester) async {
             ),
             paidAt: DateTime(2026, 8, 16, 18, 30),
             transactionId: 'wallet-transaction-1001',
+            canOpenTransaction: true,
             timeline: <WalletPaymentTimelineEvent>[
               WalletPaymentTimelineEvent(
                 status: WalletPaymentStatus.scheduled,

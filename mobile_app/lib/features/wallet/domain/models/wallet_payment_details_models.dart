@@ -131,6 +131,7 @@ class WalletPaymentDetails {
     required this.dueDate,
     required this.coverage,
     required this.timeline,
+    required this.canOpenTransaction,
     this.paidAt,
     this.transactionId,
   });
@@ -145,6 +146,13 @@ class WalletPaymentDetails {
   final WalletPaymentCoverage coverage;
   final DateTime? paidAt;
   final String? transactionId;
+
+  /// Backend-authoritative permission for opening MOB-10 from MOB-11.
+  ///
+  /// A related transaction identity may remain visible for traceability even
+  /// when the current user is not the owner of that transaction.
+  final bool canOpenTransaction;
+
   final List<WalletPaymentTimelineEvent> timeline;
 
   String get normalizedPaymentId => paymentId.trim();
@@ -163,7 +171,11 @@ class WalletPaymentDetails {
     return value;
   }
 
-  bool get canOpenTransactionDetails => normalizedTransactionId != null;
+  bool get hasTransactionReference => normalizedTransactionId != null;
+
+  bool get canOpenTransactionDetails {
+    return canOpenTransaction && hasTransactionReference;
+  }
 
   bool get canOpenSourceDetails => source.canOpenDetails;
 
@@ -221,19 +233,23 @@ class WalletPaymentDetails {
   }
 
   bool _paidAtIsConsistent() {
-    if (status != WalletPaymentStatus.paid && paidAt != null) {
-      return false;
+    if (status == WalletPaymentStatus.paid) {
+      return paidAt != null;
     }
 
-    return true;
+    return paidAt == null;
   }
 
   bool _transactionIdentityIsConsistent() {
     if (transactionId == null) {
-      return true;
+      return !canOpenTransaction;
     }
 
-    return transactionId!.trim().isNotEmpty;
+    if (transactionId!.trim().isEmpty) {
+      return false;
+    }
+
+    return true;
   }
 
   bool _timelineIsConsistent() {

@@ -6,7 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   group('MOB-08 Unified Wallet provider', () {
     test('loads a consistent simulated wallet dashboard', () async {
-      final ProviderContainer container = ProviderContainer();
+      final ProviderContainer container = ProviderContainer(
+        overrides: [
+          walletLoaderProvider.overrideWithValue(
+            () async => _defaultWalletData(),
+          ),
+        ],
+      );
       addTearDown(container.dispose);
 
       final UnifiedWalletData data = await container.read(
@@ -54,7 +60,13 @@ void main() {
     });
 
     test('keeps transaction amounts absolute and direction explicit', () async {
-      final ProviderContainer container = ProviderContainer();
+      final ProviderContainer container = ProviderContainer(
+        overrides: [
+          walletLoaderProvider.overrideWithValue(
+            () async => _defaultWalletData(),
+          ),
+        ],
+      );
       addTearDown(container.dispose);
 
       final UnifiedWalletData data = await container.read(
@@ -73,7 +85,13 @@ void main() {
     });
 
     test('preserves transaction and payment detail identities', () async {
-      final ProviderContainer container = ProviderContainer();
+      final ProviderContainer container = ProviderContainer(
+        overrides: [
+          walletLoaderProvider.overrideWithValue(
+            () async => _defaultWalletData(),
+          ),
+        ],
+      );
       addTearDown(container.dispose);
 
       final UnifiedWalletData data = await container.read(
@@ -95,34 +113,34 @@ void main() {
       );
     });
 
-    test('rejects a wallet whose lifetime totals do not reconcile', () async {
-      final ProviderContainer container = ProviderContainer(
-        overrides: [
-          walletLoaderProvider.overrideWithValue(() async {
-            return _validWalletData(
-              lifetime: const WalletLifetimeSummary(
-                totalBalance: 999,
-                totalCredited: 1000,
-                totalDeducted: 200,
-              ),
-            );
-          }),
-        ],
-      );
+    test(
+      'accepts backend-authoritative total balance without recalculating it',
+      () async {
+        final ProviderContainer container = ProviderContainer(
+          overrides: [
+            walletLoaderProvider.overrideWithValue(() async {
+              return _validWalletData(
+                lifetime: const WalletLifetimeSummary(
+                  totalBalance: 999,
+                  totalCredited: 1000,
+                  totalDeducted: 200,
+                ),
+              );
+            }),
+          ],
+        );
 
-      addTearDown(container.dispose);
+        addTearDown(container.dispose);
 
-      await expectLater(
-        container.read(unifiedWalletProvider.future),
-        throwsA(
-          isA<WalletFailure>().having(
-            (WalletFailure failure) => failure.type,
-            'type',
-            WalletFailureType.inconsistentResponse,
-          ),
-        ),
-      );
-    });
+        final UnifiedWalletData data = await container.read(
+          unifiedWalletProvider.future,
+        );
+
+        expect(data.lifetime.totalBalance, 999);
+        expect(data.lifetime.isReconciled, isFalse);
+        expect(data.isConsistent, isTrue);
+      },
+    );
 
     test('rejects more than five recent transactions', () async {
       final List<WalletTransactionRecord> transactions =
@@ -295,6 +313,79 @@ void main() {
       );
     });
   });
+}
+
+UnifiedWalletData _defaultWalletData() {
+  final DateTime now = DateTime.now();
+
+  return UnifiedWalletData(
+    currencyCode: 'JOD',
+    lifetime: const WalletLifetimeSummary(
+      totalBalance: 1240,
+      totalCredited: 4740,
+      totalDeducted: 3500,
+    ),
+    currentMonth: WalletMonthlySummary(
+      year: now.year,
+      month: now.month,
+      rentalReceived: 1200,
+      rentalPaid: 450,
+      jam3etePayouts: 1000,
+      jam3eteContributions: 100,
+    ),
+    recentTransactions: <WalletTransactionRecord>[
+      WalletTransactionRecord(
+        transactionId: 'wallet-transaction-005',
+        paymentId: 'rental-payment-005',
+        type: WalletTransactionType.rentalPaid,
+        title: 'Um Uthaina House Rent',
+        sourceObjectId: 'rental-contract-002',
+        sourceDisplayName: 'Um Uthaina House',
+        amount: 450,
+        occurredAt: now.subtract(const Duration(hours: 5)),
+      ),
+      WalletTransactionRecord(
+        transactionId: 'wallet-transaction-004',
+        type: WalletTransactionType.jam3etePayout,
+        title: 'Jam3ete Receiving Turn',
+        sourceObjectId: 'association-001',
+        sourceDisplayName: 'Family Circle',
+        amount: 1000,
+        occurredAt: now.subtract(const Duration(days: 2)),
+      ),
+      WalletTransactionRecord(
+        transactionId: 'wallet-transaction-003',
+        paymentId: 'rental-payment-004',
+        type: WalletTransactionType.rentalReceived,
+        title: 'Rental Payment Received',
+        sourceObjectId: 'rental-contract-001',
+        sourceDisplayName: 'Dabouq Apartment',
+        amount: 1200,
+        occurredAt: now.subtract(const Duration(days: 5)),
+      ),
+      WalletTransactionRecord(
+        transactionId: 'wallet-transaction-002',
+        paymentId: 'jam3ete-payment-002',
+        type: WalletTransactionType.jam3eteContribution,
+        title: 'Monthly Jam3ete Contribution',
+        sourceObjectId: 'association-002',
+        sourceDisplayName: 'Friends Circle',
+        amount: 100,
+        occurredAt: now.subtract(const Duration(days: 8)),
+      ),
+      WalletTransactionRecord(
+        transactionId: 'wallet-transaction-001',
+        paymentId: 'jam3ete-payment-001',
+        type: WalletTransactionType.jam3eteContribution,
+        title: 'Monthly Jam3ete Contribution',
+        sourceObjectId: 'association-001',
+        sourceDisplayName: 'Family Circle',
+        amount: 250,
+        occurredAt: now.subtract(const Duration(days: 12)),
+      ),
+    ],
+    permissions: const WalletPermissions(canManageMockCard: true),
+  );
 }
 
 UnifiedWalletData _validWalletData({

@@ -82,6 +82,51 @@ void main() {
       expect(find.textContaining('Card Number'), findsNothing);
     });
 
+    testWidgets(
+      'keeps related transaction reference visible when MOB-10 permission is false',
+      (WidgetTester tester) async {
+        await tester.pumpWidget(
+          _testApp(
+            loader: (String paymentId) async {
+              final WalletPaymentDetails details = _details(
+                paymentId: paymentId,
+                status: WalletPaymentStatus.paid,
+                canOpenSource: true,
+                transactionId: 'wallet-transaction-1001',
+              );
+
+              return WalletPaymentDetails(
+                paymentId: details.paymentId,
+                paymentNumber: details.paymentNumber,
+                source: details.source,
+                amount: details.amount,
+                currencyCode: details.currencyCode,
+                status: details.status,
+                dueDate: details.dueDate,
+                coverage: details.coverage,
+                paidAt: details.paidAt,
+                transactionId: details.transactionId,
+                canOpenTransaction: false,
+                timeline: details.timeline,
+              );
+            },
+          ),
+        );
+
+        await tester.pumpAndSettle();
+
+        expect(find.text('Related Transaction'), findsOneWidget);
+        expect(find.text('wallet-transaction-1001'), findsOneWidget);
+
+        await _scrollPaymentDetailsDown(tester);
+
+        expect(
+          find.byKey(const Key('wallet-payment-open-transaction')),
+          findsNothing,
+        );
+      },
+    );
+
     testWidgets('renders failed payment message without payment action', (
       WidgetTester tester,
     ) async {
@@ -526,6 +571,7 @@ WalletPaymentDetails _details({
     ),
     paidAt: paidAt,
     transactionId: transactionId,
+    canOpenTransaction: transactionId != null,
     timeline: _timelineFor(status: status, dueDate: dueDate, paidAt: paidAt),
   );
 }
@@ -548,6 +594,7 @@ WalletPaymentDetails _jam3eteDetails({required String paymentId}) {
       cycleNumber: 4,
       shareNumber: 2,
     ),
+    canOpenTransaction: false,
     timeline: <WalletPaymentTimelineEvent>[
       WalletPaymentTimelineEvent(
         status: WalletPaymentStatus.scheduled,

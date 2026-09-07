@@ -322,6 +322,7 @@ export class WalletLedgerService {
         coverage,
         paidAt: record.paidAt === null ? null : record.paidAt.toISOString(),
         transactionId: record.transaction?.id ?? null,
+        canOpenTransaction: record.transaction?.userId === actorUserId,
         timeline: record.timelineEvents.map((event) => {
           return {
             status: event.status,

@@ -267,6 +267,7 @@ WalletPaymentDetails _details({
         ),
     paidAt: paidAt,
     transactionId: 'wallet-transaction-1001',
+    canOpenTransaction: true,
     timeline: <WalletPaymentTimelineEvent>[
       WalletPaymentTimelineEvent(
         status: WalletPaymentStatus.scheduled,

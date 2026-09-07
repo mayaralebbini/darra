@@ -558,6 +558,7 @@ describe('WalletLedgerService', () => {
       },
       paidAt: '2026-08-29T10:05:00.000Z',
       transactionId: TRANSACTION_ID,
+      canOpenTransaction: false,
     });
 
     repository.findUserStatus.mockResolvedValue({
@@ -569,6 +570,7 @@ describe('WalletLedgerService', () => {
 
     expect(tenantResult.paymentId).toBe(PAYMENT_ID);
     expect(tenantResult.transactionId).toBe(TRANSACTION_ID);
+    expect(tenantResult.canOpenTransaction).toBe(true);
   });
 
   it('forbids a Rental payment outsider even when the identifier is valid', async () => {
@@ -620,6 +622,7 @@ describe('WalletLedgerService', () => {
     const memberResult = await service.getPaymentDetails(MEMBER_ID, PAYMENT_ID);
 
     expect(memberResult.source.canOpen).toBe(true);
+    expect(memberResult.canOpenTransaction).toBe(true);
     expect(memberResult.coverage).toEqual({
       cycleNumber: 2,
       shareNumber: 1,
@@ -645,6 +648,8 @@ describe('WalletLedgerService', () => {
 
     expect(ownerResult.paymentId).toBe(PAYMENT_ID);
     expect(ownerResult.source.canOpen).toBe(true);
+    expect(ownerResult.transactionId).toBe(TRANSACTION_ID);
+    expect(ownerResult.canOpenTransaction).toBe(false);
 
     repository.findUserStatus.mockResolvedValue({
       id: OUTSIDER_ID,

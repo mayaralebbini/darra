@@ -1,7 +1,9 @@
+import 'package:darra_app/core/network/api_failure.dart';
+import 'package:darra_app/features/wallet/data/wallet_repository.dart';
+import 'package:darra_app/features/wallet/domain/models/wallet_models.dart';
+import 'package:darra_app/features/wallet/domain/models/wallet_transactions_models.dart';
+import 'package:darra_app/features/wallet/presentation/providers/wallet_repository_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../domain/models/wallet_models.dart';
-import '../../domain/models/wallet_transactions_models.dart';
 
 typedef WalletTransactionsPageLoader =
     Future<WalletTransactionsPage> Function(WalletTransactionsQuery query);
@@ -10,13 +12,15 @@ typedef WalletTransactionFilterOptionsLoader =
     Future<WalletTransactionFilterOptions> Function();
 
 final walletTransactionsPageLoaderProvider =
-    Provider<WalletTransactionsPageLoader>((ref) {
-      return _mockLoadWalletTransactionsPage;
+    Provider<WalletTransactionsPageLoader>((Ref ref) {
+      final WalletRepository repository = ref.watch(walletRepositoryProvider);
+      return repository.getTransactions;
     });
 
 final walletTransactionFilterOptionsLoaderProvider =
-    Provider<WalletTransactionFilterOptionsLoader>((ref) {
-      return _mockLoadWalletTransactionFilterOptions;
+    Provider<WalletTransactionFilterOptionsLoader>((Ref ref) {
+      final WalletRepository repository = ref.watch(walletRepositoryProvider);
+      return repository.getTransactionFilterOptions;
     });
 
 final walletTransactionsProvider =
@@ -134,6 +138,10 @@ class WalletTransactionsController
       );
     } on WalletFailure {
       rethrow;
+    } on ApiFailure catch (error) {
+      throw _mapWalletTransactionsApiFailure(error);
+    } on FormatException {
+      throw WalletFailure.inconsistentResponse();
     } catch (_) {
       throw WalletFailure.unknown();
     }
@@ -252,25 +260,29 @@ class WalletTransactionsController
         ),
       );
     } on WalletFailure catch (failure) {
-      final WalletTransactionsViewState latest = _currentValue ?? current;
-
-      state = AsyncData<WalletTransactionsViewState>(
-        latest.copyWith(isLoadingMore: false, paginationFailure: failure),
-      );
+      _setPaginationFailure(current, failure);
+    } on ApiFailure catch (error) {
+      _setPaginationFailure(current, _mapWalletTransactionsApiFailure(error));
+    } on FormatException {
+      _setPaginationFailure(current, WalletFailure.inconsistentResponse());
     } catch (_) {
-      final WalletTransactionsViewState latest = _currentValue ?? current;
-
-      state = AsyncData<WalletTransactionsViewState>(
-        latest.copyWith(
-          isLoadingMore: false,
-          paginationFailure: WalletFailure.unknown(),
-        ),
-      );
+      _setPaginationFailure(current, WalletFailure.unknown());
     }
   }
 
   Future<void> retryLoadMore() async {
     await loadMore();
+  }
+
+  void _setPaginationFailure(
+    WalletTransactionsViewState current,
+    WalletFailure failure,
+  ) {
+    final WalletTransactionsViewState latest = _currentValue ?? current;
+
+    state = AsyncData<WalletTransactionsViewState>(
+      latest.copyWith(isLoadingMore: false, paginationFailure: failure),
+    );
   }
 
   Future<void> _reloadFirstPage(
@@ -316,6 +328,20 @@ class WalletTransactionsController
         beforeLoad: beforeLoad,
         filters: filters,
         failure: failure,
+        preserveCurrentItemsOnFailure: preserveCurrentItemsOnFailure,
+      );
+    } on ApiFailure catch (error) {
+      _setFirstPageFailure(
+        beforeLoad: beforeLoad,
+        filters: filters,
+        failure: _mapWalletTransactionsApiFailure(error),
+        preserveCurrentItemsOnFailure: preserveCurrentItemsOnFailure,
+      );
+    } on FormatException {
+      _setFirstPageFailure(
+        beforeLoad: beforeLoad,
+        filters: filters,
+        failure: WalletFailure.inconsistentResponse(),
         preserveCurrentItemsOnFailure: preserveCurrentItemsOnFailure,
       );
     } catch (_) {
@@ -396,250 +422,41 @@ void _validateCombinedTransactions(List<WalletTransactionRecord> transactions) {
   }
 }
 
-Future<WalletTransactionFilterOptions>
-_mockLoadWalletTransactionFilterOptions() async {
-  await Future<void>.delayed(const Duration(milliseconds: 180));
+WalletFailure _mapWalletTransactionsApiFailure(ApiFailure error) {
+  switch (error.code) {
+    case 'AUTHENTICATION_REQUIRED':
+      return WalletFailure.authenticationRequired();
 
-  return const WalletTransactionFilterOptions(
-    jam3eteSources: <WalletTransactionSourceOption>[
-      WalletTransactionSourceOption(
-        sourceObjectId: 'association-001',
-        module: WalletTransactionModule.jam3ete,
-        displayName: 'Family Circle',
-      ),
-      WalletTransactionSourceOption(
-        sourceObjectId: 'association-002',
-        module: WalletTransactionModule.jam3ete,
-        displayName: 'Friends Circle',
-      ),
-      WalletTransactionSourceOption(
-        sourceObjectId: 'association-003',
-        module: WalletTransactionModule.jam3ete,
-        displayName: 'Team Savings',
-      ),
-    ],
-    rentalSources: <WalletTransactionSourceOption>[
-      WalletTransactionSourceOption(
-        sourceObjectId: 'rental-contract-001',
-        module: WalletTransactionModule.rentals,
-        displayName: 'Dabouq Apartment',
-      ),
-      WalletTransactionSourceOption(
-        sourceObjectId: 'rental-contract-002',
-        module: WalletTransactionModule.rentals,
-        displayName: 'Um Uthaina House',
-      ),
-      WalletTransactionSourceOption(
-        sourceObjectId: 'rental-contract-003',
-        module: WalletTransactionModule.rentals,
-        displayName: 'Khalda Apartment',
-      ),
-    ],
-  );
-}
+    case 'WALLET_TRANSACTIONS_FORBIDDEN':
+      return WalletFailure.forbidden();
 
-Future<WalletTransactionsPage> _mockLoadWalletTransactionsPage(
-  WalletTransactionsQuery query,
-) async {
-  await Future<void>.delayed(const Duration(milliseconds: 260));
+    case 'WALLET_TRANSACTIONS_UNAVAILABLE':
+    case 'WALLET_TRANSACTION_FILTER_OPTIONS_UNAVAILABLE':
+      return WalletFailure.unavailable();
 
-  if (!query.isValid) {
-    throw WalletFailure.inconsistentResponse();
+    case 'INVALID_TRANSACTION_QUERY':
+    case 'TRANSACTION_SOURCE_NOT_FOUND':
+      return WalletFailure.inconsistentResponse();
   }
 
-  final List<WalletTransactionRecord> filtered = _mockWalletTransactions()
-      .where((WalletTransactionRecord transaction) {
-        return _matchesFilters(transaction, query.filters);
-      })
-      .toList(growable: false);
+  return switch (error.type) {
+    ApiFailureType.authenticationRequired =>
+      WalletFailure.authenticationRequired(),
 
-  final int offset = _parseCursor(query.cursor);
+    ApiFailureType.forbidden => WalletFailure.forbidden(),
 
-  if (offset > filtered.length) {
-    throw WalletFailure.inconsistentResponse();
-  }
+    ApiFailureType.network || ApiFailureType.timeout => WalletFailure.network(),
 
-  final int requestedEnd = offset + query.limit;
-  final int end = requestedEnd > filtered.length
-      ? filtered.length
-      : requestedEnd;
-  final List<WalletTransactionRecord> pageItems = filtered.sublist(offset, end);
+    ApiFailureType.server => WalletFailure.server(),
 
-  final bool hasMore = end < filtered.length;
+    ApiFailureType.unavailable ||
+    ApiFailureType.rateLimited => WalletFailure.unavailable(),
 
-  return WalletTransactionsPage(
-    transactions: List<WalletTransactionRecord>.unmodifiable(pageItems),
-    hasMore: hasMore,
-    nextCursor: hasMore ? 'offset:$end' : null,
-  );
-}
+    ApiFailureType.validation ||
+    ApiFailureType.notFound ||
+    ApiFailureType.invalidResponse ||
+    ApiFailureType.badResponse => WalletFailure.inconsistentResponse(),
 
-bool _matchesFilters(
-  WalletTransactionRecord transaction,
-  WalletTransactionFilters filters,
-) {
-  final WalletTransactionModule? module = filters.module.moduleValue;
-
-  if (module != null && transaction.module != module) {
-    return false;
-  }
-
-  final WalletTransactionDirection? direction =
-      filters.direction.directionValue;
-
-  if (direction != null && transaction.direction != direction) {
-    return false;
-  }
-
-  final WalletTransactionStatus? status = filters.status.statusValue;
-
-  if (status != null && transaction.status != status) {
-    return false;
-  }
-
-  final WalletTransactionSourceOption? source = filters.source;
-
-  if (source != null &&
-      transaction.sourceObjectId.trim() != source.sourceObjectId.trim()) {
-    return false;
-  }
-
-  final DateTime occurredDate = _dateOnly(transaction.occurredAt);
-
-  final DateTime? from = filters.dateRange.from;
-
-  if (from != null && occurredDate.isBefore(_dateOnly(from))) {
-    return false;
-  }
-
-  final DateTime? to = filters.dateRange.to;
-
-  if (to != null && occurredDate.isAfter(_dateOnly(to))) {
-    return false;
-  }
-
-  return true;
-}
-
-int _parseCursor(String? cursor) {
-  if (cursor == null) {
-    return 0;
-  }
-
-  final String normalized = cursor.trim();
-
-  if (!normalized.startsWith('offset:')) {
-    throw WalletFailure.inconsistentResponse();
-  }
-
-  final int? offset = int.tryParse(normalized.substring('offset:'.length));
-
-  if (offset == null || offset < 0) {
-    throw WalletFailure.inconsistentResponse();
-  }
-
-  return offset;
-}
-
-List<WalletTransactionRecord> _mockWalletTransactions() {
-  final DateTime now = DateTime.now();
-
-  final List<WalletTransactionSourceOption> rentalSources =
-      const <WalletTransactionSourceOption>[
-        WalletTransactionSourceOption(
-          sourceObjectId: 'rental-contract-001',
-          module: WalletTransactionModule.rentals,
-          displayName: 'Dabouq Apartment',
-        ),
-        WalletTransactionSourceOption(
-          sourceObjectId: 'rental-contract-002',
-          module: WalletTransactionModule.rentals,
-          displayName: 'Um Uthaina House',
-        ),
-        WalletTransactionSourceOption(
-          sourceObjectId: 'rental-contract-003',
-          module: WalletTransactionModule.rentals,
-          displayName: 'Khalda Apartment',
-        ),
-      ];
-
-  final List<WalletTransactionSourceOption> jam3eteSources =
-      const <WalletTransactionSourceOption>[
-        WalletTransactionSourceOption(
-          sourceObjectId: 'association-001',
-          module: WalletTransactionModule.jam3ete,
-          displayName: 'Family Circle',
-        ),
-        WalletTransactionSourceOption(
-          sourceObjectId: 'association-002',
-          module: WalletTransactionModule.jam3ete,
-          displayName: 'Friends Circle',
-        ),
-        WalletTransactionSourceOption(
-          sourceObjectId: 'association-003',
-          module: WalletTransactionModule.jam3ete,
-          displayName: 'Team Savings',
-        ),
-      ];
-
-  final List<WalletTransactionRecord> records = <WalletTransactionRecord>[];
-
-  for (int index = 0; index < 36; index++) {
-    final WalletTransactionType type = WalletTransactionType
-        .values[index % WalletTransactionType.values.length];
-
-    final WalletTransactionStatus status = switch (index % 7) {
-      2 => WalletTransactionStatus.pending,
-      5 => WalletTransactionStatus.failed,
-      _ => WalletTransactionStatus.completed,
-    };
-
-    final bool isRental = type.module == WalletTransactionModule.rentals;
-
-    final WalletTransactionSourceOption source = isRental
-        ? rentalSources[index % rentalSources.length]
-        : jam3eteSources[index % jam3eteSources.length];
-
-    final bool hasPaymentId = switch (type) {
-      WalletTransactionType.rentalReceived ||
-      WalletTransactionType.rentalPaid ||
-      WalletTransactionType.jam3eteContribution => index % 3 != 1,
-      WalletTransactionType.jam3etePayout => false,
-    };
-
-    final double amount = switch (type) {
-      WalletTransactionType.rentalReceived => 850 + ((index % 4) * 175),
-      WalletTransactionType.rentalPaid => 450 + ((index % 3) * 125),
-      WalletTransactionType.jam3etePayout => 1000 + ((index % 5) * 250),
-      WalletTransactionType.jam3eteContribution => 100 + ((index % 4) * 50),
-    }.toDouble();
-
-    records.add(
-      WalletTransactionRecord(
-        transactionId: 'wallet-transaction-${(1000 + index).toString()}',
-        paymentId: hasPaymentId
-            ? 'wallet-payment-${(2000 + index).toString()}'
-            : null,
-        type: type,
-        status: status,
-        title: type.displayLabel,
-        sourceObjectId: source.sourceObjectId,
-        sourceDisplayName: source.displayName,
-        canOpenSource: index % 8 != 7,
-        amount: amount,
-        occurredAt: now.subtract(Duration(hours: (index * 7) + 2)),
-      ),
-    );
-  }
-
-  records.sort(
-    (WalletTransactionRecord left, WalletTransactionRecord right) =>
-        right.occurredAt.compareTo(left.occurredAt),
-  );
-
-  return List<WalletTransactionRecord>.unmodifiable(records);
-}
-
-DateTime _dateOnly(DateTime value) {
-  return DateTime(value.year, value.month, value.day);
+    _ => WalletFailure.unknown(),
+  };
 }

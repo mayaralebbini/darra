@@ -280,7 +280,7 @@ class _PaymentInfoCard extends StatelessWidget {
                 icon: Icons.check_circle_outline,
               ),
             ],
-            if (details.canOpenTransactionDetails) ...<Widget>[
+            if (details.hasTransactionReference) ...<Widget>[
               const SizedBox(height: 18),
               _InfoRow(
                 label: 'Related Transaction',
