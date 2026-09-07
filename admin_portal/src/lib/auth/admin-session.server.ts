@@ -37,6 +37,13 @@ export async function getAdminSession(): Promise<AdminSessionSnapshot | null> {
   }
 
   try {
+    // The dashboard endpoint is protected by both AccessTokenGuard and
+    // AdminAccessGuard, so a successful response proves that the current
+    // authenticated account is an ACTIVE ADMIN.
+    await adminServerApiRequest<unknown>("/admin/dashboard", {
+      accessToken,
+    });
+
     const response = await adminServerApiRequest<BackendProfileData>(
       "/users/me/profile",
       {
@@ -47,16 +54,14 @@ export async function getAdminSession(): Promise<AdminSessionSnapshot | null> {
     const user = response.data;
 
     if (
-      user.role !== "ADMIN" ||
-      user.status !== "ACTIVE" ||
-      user.id.trim().length === 0 ||
+      user.userId.trim().length === 0 ||
       user.fullName.trim().length === 0
     ) {
       return null;
     }
 
     return {
-      adminUserId: user.id,
+      adminUserId: user.userId,
       displayName: user.fullName.trim(),
       role: "ADMIN",
     };

@@ -22,15 +22,20 @@ export type BackendLoginData = {
 };
 
 export type BackendProfileData = {
-  id: string;
+  userId: string;
   fullName: string;
   username: string;
-  mobileNumber: string;
-  email: string;
-  role: BackendUserRole;
-  status: BackendUserStatus;
-  createdAt: string;
-  updatedAt: string;
+  summary: {
+    jam3eteCount: number;
+    rentalContractsCount: number;
+    walletBalance: number;
+    currencyCode: string;
+  };
+  permissions: {
+    canEditProfile: boolean;
+    canManageMockCard: boolean;
+    canOpenSettings: boolean;
+  };
 };
 
 export type BackendRefreshData = {
