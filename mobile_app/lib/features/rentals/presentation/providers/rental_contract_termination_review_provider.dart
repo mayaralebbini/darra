@@ -1,40 +1,13 @@
-import 'package:darra_app/features/rentals/data/mock/rental_mock_catalog.dart';
+import 'package:darra_app/core/network/api_failure.dart';
+import 'package:darra_app/features/rentals/data/rentals_repository.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_details_models.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_termination_models.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_termination_review_models.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_home_models.dart';
 import 'package:darra_app/features/rentals/presentation/providers/rental_contract_details_provider.dart';
 import 'package:darra_app/features/rentals/presentation/providers/rental_home_provider.dart';
+import 'package:darra_app/features/rentals/presentation/providers/rentals_repository_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-// -----------------------------------------------------------------------------
-// RNT-09 - Review Contract Termination
-// -----------------------------------------------------------------------------
-//
-// RNT-09 combines:
-//
-// GET /api/rentals/contracts/:contractId
-// GET /api/rentals/contracts/:contractId/termination-request
-//
-// Decisions:
-//
-// PATCH /api/rental-termination-requests/:requestId/approve
-// PATCH /api/rental-termination-requests/:requestId/reject
-//
-// Architecture rules:
-//
-// - NestJS is authoritative for request state and contract lifecycle.
-// - The requester cannot decide their own request.
-// - Flutter never turns PENDING into TERMINATED locally without a successful
-//   backend result.
-// - APPROVE must return APPROVED + TERMINATED.
-// - REJECT must return REJECTED + TERMINATION_REJECTED.
-// - Already-decided and state-conflict failures require authoritative reload.
-// - No RNT-09-specific Idempotency-Key contract is invented.
-// - Rejection note is optional and normalized by Flutter.
-// - No payment, penalty, fee, settlement, or legal-signature behavior is
-//   introduced here.
-// -----------------------------------------------------------------------------
 
 typedef RentalTerminationReviewKey = ({String contractId, String requestId});
 
@@ -52,54 +25,33 @@ typedef RentalTerminationReviewRejectExecutor =
     );
 
 // -----------------------------------------------------------------------------
-// Temporary mock backend
-// -----------------------------------------------------------------------------
-
-final _rentalTerminationReviewMockBackendProvider =
-    Provider<_RentalTerminationReviewMockBackend>((ref) {
-      return _RentalTerminationReviewMockBackend();
-    });
-
-// -----------------------------------------------------------------------------
-// Replaceable backend-ready boundaries
+// Repository-backed boundaries
 // -----------------------------------------------------------------------------
 
 final rentalTerminationReviewRequestLoaderProvider =
-    Provider<RentalTerminationReviewRequestLoader>((ref) {
-      final _RentalTerminationReviewMockBackend backend = ref.watch(
-        _rentalTerminationReviewMockBackendProvider,
-      );
-
-      return (String contractId) {
-        final RentalHomeData? storedData = ref.read(rentalHomeStoreProvider);
-
-        return backend.loadRequest(contractId, storedData: storedData);
-      };
+    Provider<RentalTerminationReviewRequestLoader>((Ref ref) {
+      final RentalsRepository repository = ref.watch(rentalsRepositoryProvider);
+      return repository.getTerminationRequest;
     });
 
 final rentalTerminationReviewApproveExecutorProvider =
-    Provider<RentalTerminationReviewApproveExecutor>((ref) {
-      final _RentalTerminationReviewMockBackend backend = ref.watch(
-        _rentalTerminationReviewMockBackendProvider,
-      );
+    Provider<RentalTerminationReviewApproveExecutor>((Ref ref) {
+      final RentalsRepository repository = ref.watch(rentalsRepositoryProvider);
 
       return (RentalTerminationApproveCommand command) {
-        final RentalHomeData? storedData = ref.read(rentalHomeStoreProvider);
-
-        return backend.approve(command, storedData: storedData);
+        return repository.approveTermination(command.requestId);
       };
     });
 
 final rentalTerminationReviewRejectExecutorProvider =
-    Provider<RentalTerminationReviewRejectExecutor>((ref) {
-      final _RentalTerminationReviewMockBackend backend = ref.watch(
-        _rentalTerminationReviewMockBackendProvider,
-      );
+    Provider<RentalTerminationReviewRejectExecutor>((Ref ref) {
+      final RentalsRepository repository = ref.watch(rentalsRepositoryProvider);
 
       return (RentalTerminationRejectCommand command) {
-        final RentalHomeData? storedData = ref.read(rentalHomeStoreProvider);
-
-        return backend.reject(command, storedData: storedData);
+        return repository.rejectTermination(
+          command.requestId,
+          note: command.note,
+        );
       };
     });
 
@@ -150,6 +102,10 @@ final rentalTerminationReviewProvider = FutureProvider.autoDispose
         rethrow;
       } on RentalContractDetailsFailure catch (failure) {
         throw _mapContractFailure(failure);
+      } on ApiFailure catch (error) {
+        throw _mapTerminationReviewApiFailure(error);
+      } on FormatException {
+        throw RentalTerminationReviewFailure.inconsistentResponse();
       } catch (_) {
         throw RentalTerminationReviewFailure.unknown();
       }
@@ -281,14 +237,6 @@ class RentalTerminationReviewDecisionController
         expectedRequestId: normalizedRequestId,
       );
 
-      ref
-          .read(rentalHomeStoreProvider.notifier)
-          .synchronizeTerminationReviewDecision(
-            requestId: result.requestId,
-            contractId: result.contractId,
-            contractStatus: result.contractStatus,
-          );
-
       state = RentalTerminationReviewDecisionState(
         isSubmitting: false,
         action: null,
@@ -297,38 +245,36 @@ class RentalTerminationReviewDecisionController
         failure: null,
       );
 
-      ref.invalidate(rentalContractDetailsProvider(normalizedContractId));
+      _invalidateAfterSuccessfulDecision(normalizedContractId);
 
       return result;
     } on RentalTerminationReviewFailure catch (failure) {
-      state = RentalTerminationReviewDecisionState(
-        isSubmitting: false,
-        action: null,
-        approvalResult: null,
-        rejectionResult: null,
-        failure: failure,
+      _setDecisionFailure(
+        failure,
+        contractId: normalizedContractId,
+        requestId: normalizedRequestId,
       );
-
-      if (failure.requiresAuthoritativeReload) {
-        _invalidateAuthoritativeData(
-          contractId: normalizedContractId,
-          requestId: normalizedRequestId,
-        );
-      }
-
+      return null;
+    } on ApiFailure catch (error) {
+      _setDecisionFailure(
+        _mapTerminationReviewApiFailure(error),
+        contractId: normalizedContractId,
+        requestId: normalizedRequestId,
+      );
+      return null;
+    } on FormatException {
+      _setDecisionFailure(
+        RentalTerminationReviewFailure.inconsistentResponse(),
+        contractId: normalizedContractId,
+        requestId: normalizedRequestId,
+      );
       return null;
     } catch (_) {
-      final RentalTerminationReviewFailure failure =
-          RentalTerminationReviewFailure.unknown();
-
-      state = RentalTerminationReviewDecisionState(
-        isSubmitting: false,
-        action: null,
-        approvalResult: null,
-        rejectionResult: null,
-        failure: failure,
+      _setDecisionFailure(
+        RentalTerminationReviewFailure.unknown(),
+        contractId: normalizedContractId,
+        requestId: normalizedRequestId,
       );
-
       return null;
     }
   }
@@ -356,12 +302,10 @@ class RentalTerminationReviewDecisionController
       return null;
     }
 
-    final String? normalizedNote = _normalizeOptionalText(note);
-
     final RentalTerminationRejectCommand command =
         RentalTerminationRejectCommand(
           requestId: normalizedRequestId,
-          note: normalizedNote,
+          note: _normalizeOptionalText(note),
         );
 
     state = RentalTerminationReviewDecisionState(
@@ -385,14 +329,6 @@ class RentalTerminationReviewDecisionController
         expectedRequestId: normalizedRequestId,
       );
 
-      ref
-          .read(rentalHomeStoreProvider.notifier)
-          .synchronizeTerminationReviewDecision(
-            requestId: result.requestId,
-            contractId: result.contractId,
-            contractStatus: result.contractStatus,
-          );
-
       state = RentalTerminationReviewDecisionState(
         isSubmitting: false,
         action: null,
@@ -401,38 +337,36 @@ class RentalTerminationReviewDecisionController
         failure: null,
       );
 
-      ref.invalidate(rentalContractDetailsProvider(normalizedContractId));
+      _invalidateAfterSuccessfulDecision(normalizedContractId);
 
       return result;
     } on RentalTerminationReviewFailure catch (failure) {
-      state = RentalTerminationReviewDecisionState(
-        isSubmitting: false,
-        action: null,
-        approvalResult: null,
-        rejectionResult: null,
-        failure: failure,
+      _setDecisionFailure(
+        failure,
+        contractId: normalizedContractId,
+        requestId: normalizedRequestId,
       );
-
-      if (failure.requiresAuthoritativeReload) {
-        _invalidateAuthoritativeData(
-          contractId: normalizedContractId,
-          requestId: normalizedRequestId,
-        );
-      }
-
+      return null;
+    } on ApiFailure catch (error) {
+      _setDecisionFailure(
+        _mapTerminationReviewApiFailure(error),
+        contractId: normalizedContractId,
+        requestId: normalizedRequestId,
+      );
+      return null;
+    } on FormatException {
+      _setDecisionFailure(
+        RentalTerminationReviewFailure.inconsistentResponse(),
+        contractId: normalizedContractId,
+        requestId: normalizedRequestId,
+      );
       return null;
     } catch (_) {
-      final RentalTerminationReviewFailure failure =
-          RentalTerminationReviewFailure.unknown();
-
-      state = RentalTerminationReviewDecisionState(
-        isSubmitting: false,
-        action: null,
-        approvalResult: null,
-        rejectionResult: null,
-        failure: failure,
+      _setDecisionFailure(
+        RentalTerminationReviewFailure.unknown(),
+        contractId: normalizedContractId,
+        requestId: normalizedRequestId,
       );
-
       return null;
     }
   }
@@ -449,10 +383,37 @@ class RentalTerminationReviewDecisionController
     state = const RentalTerminationReviewDecisionState.initial();
   }
 
+  void _setDecisionFailure(
+    RentalTerminationReviewFailure failure, {
+    required String contractId,
+    required String requestId,
+  }) {
+    state = RentalTerminationReviewDecisionState(
+      isSubmitting: false,
+      action: null,
+      approvalResult: null,
+      rejectionResult: null,
+      failure: failure,
+    );
+
+    if (failure.requiresAuthoritativeReload) {
+      _invalidateAuthoritativeData(
+        contractId: contractId,
+        requestId: requestId,
+      );
+    }
+  }
+
+  void _invalidateAfterSuccessfulDecision(String contractId) {
+    ref.invalidate(rentalHomeProvider);
+    ref.invalidate(rentalContractDetailsProvider(contractId));
+  }
+
   void _invalidateAuthoritativeData({
     required String contractId,
     required String requestId,
   }) {
+    ref.invalidate(rentalHomeProvider);
     ref.invalidate(rentalContractDetailsProvider(contractId));
 
     ref.invalidate(
@@ -461,318 +422,6 @@ class RentalTerminationReviewDecisionController
         requestId: requestId,
       )),
     );
-  }
-}
-
-// -----------------------------------------------------------------------------
-// Temporary simulated backend
-// -----------------------------------------------------------------------------
-
-class _RentalTerminationReviewMockBackend {
-  final Map<String, RentalTerminationReviewRequest> _requestsByContractId =
-      <String, RentalTerminationReviewRequest>{};
-
-  Future<RentalTerminationReviewRequest> loadRequest(
-    String contractId, {
-    required RentalHomeData? storedData,
-  }) async {
-    await Future<void>.delayed(const Duration(milliseconds: 320));
-
-    final RentalHomeData sourceData =
-        storedData ?? RentalMockCatalog.homeData(DateTime.now());
-
-    final RentalContractSummary contract = _requireContract(
-      contractId,
-      sourceData: sourceData,
-    );
-
-    if (!contract.permissions.canOpen) {
-      throw RentalTerminationReviewFailure.forbidden();
-    }
-
-    final RentalTerminationReviewRequest? existing =
-        _requestsByContractId[contract.contractId];
-
-    if (existing != null) {
-      return existing;
-    }
-
-    final RentalTerminationReviewRequest request = _seedRequest(
-      contract,
-      sourceData: sourceData,
-    );
-
-    _requestsByContractId[contract.contractId] = request;
-
-    return request;
-  }
-
-  Future<RentalTerminationApprovalResult> approve(
-    RentalTerminationApproveCommand command, {
-    required RentalHomeData? storedData,
-  }) async {
-    await Future<void>.delayed(const Duration(milliseconds: 520));
-
-    if (command.requestId.trim().isEmpty) {
-      throw RentalTerminationReviewFailure.notFound();
-    }
-
-    final RentalHomeData sourceData =
-        storedData ?? RentalMockCatalog.homeData(DateTime.now());
-
-    final RentalTerminationReviewRequest request = _resolveRequestById(
-      command.requestId,
-      sourceData: sourceData,
-    );
-
-    final RentalContractSummary contract = _requireContract(
-      request.contractId,
-      sourceData: sourceData,
-    );
-
-    if (!request.isPending) {
-      throw RentalTerminationReviewFailure.alreadyDecided();
-    }
-
-    if (request.requester.role == contract.role) {
-      throw RentalTerminationReviewFailure.forbidden();
-    }
-
-    if (contract.status != RentalContractStatus.terminationRequested) {
-      throw RentalTerminationReviewFailure.stateConflict();
-    }
-
-    if (!request.permissions.canApprove ||
-        !contract.permissions.canReviewTermination) {
-      throw RentalTerminationReviewFailure.forbidden();
-    }
-
-    final DateTime now = DateTime.now().toUtc();
-
-    final RentalTerminationReviewRequest updatedRequest =
-        RentalTerminationReviewRequest(
-          requestId: request.requestId,
-          contractId: request.contractId,
-          status: RentalTerminationRequestStatus.approved,
-          requester: request.requester,
-          reason: request.reason,
-          requestedAt: request.requestedAt,
-          permissions: const RentalTerminationReviewPermissions.none(),
-          decision: RentalTerminationReviewDecision(
-            status: RentalTerminationRequestStatus.approved,
-            decidedAt: now,
-            effectiveAt: now,
-          ),
-        );
-
-    _requestsByContractId[request.contractId] = updatedRequest;
-
-    return RentalTerminationApprovalResult(
-      requestId: request.requestId,
-      contractId: request.contractId,
-      requestStatus: RentalTerminationRequestStatus.approved,
-      contractStatus: RentalContractStatus.terminated,
-      effectiveAt: now,
-    );
-  }
-
-  Future<RentalTerminationRejectionResult> reject(
-    RentalTerminationRejectCommand command, {
-    required RentalHomeData? storedData,
-  }) async {
-    await Future<void>.delayed(const Duration(milliseconds: 520));
-
-    if (command.requestId.trim().isEmpty) {
-      throw RentalTerminationReviewFailure.notFound();
-    }
-
-    final RentalHomeData sourceData =
-        storedData ?? RentalMockCatalog.homeData(DateTime.now());
-
-    final RentalTerminationReviewRequest request = _resolveRequestById(
-      command.requestId,
-      sourceData: sourceData,
-    );
-
-    final RentalContractSummary contract = _requireContract(
-      request.contractId,
-      sourceData: sourceData,
-    );
-
-    if (!request.isPending) {
-      throw RentalTerminationReviewFailure.alreadyDecided();
-    }
-
-    if (request.requester.role == contract.role) {
-      throw RentalTerminationReviewFailure.forbidden();
-    }
-
-    if (contract.status != RentalContractStatus.terminationRequested) {
-      throw RentalTerminationReviewFailure.stateConflict();
-    }
-
-    if (!request.permissions.canReject ||
-        !contract.permissions.canReviewTermination) {
-      throw RentalTerminationReviewFailure.forbidden();
-    }
-
-    final DateTime now = DateTime.now().toUtc();
-
-    final RentalTerminationReviewRequest updatedRequest =
-        RentalTerminationReviewRequest(
-          requestId: request.requestId,
-          contractId: request.contractId,
-          status: RentalTerminationRequestStatus.rejected,
-          requester: request.requester,
-          reason: request.reason,
-          requestedAt: request.requestedAt,
-          permissions: const RentalTerminationReviewPermissions.none(),
-          decision: RentalTerminationReviewDecision(
-            status: RentalTerminationRequestStatus.rejected,
-            decidedAt: now,
-            note: _normalizeOptionalText(command.note),
-          ),
-        );
-
-    _requestsByContractId[request.contractId] = updatedRequest;
-
-    return RentalTerminationRejectionResult(
-      requestId: request.requestId,
-      contractId: request.contractId,
-      requestStatus: RentalTerminationRequestStatus.rejected,
-      contractStatus: RentalContractStatus.terminationRejected,
-      decidedAt: now,
-    );
-  }
-
-  RentalTerminationReviewRequest _resolveRequestById(
-    String requestId, {
-    required RentalHomeData sourceData,
-  }) {
-    final String normalizedRequestId = requestId.trim();
-
-    for (final RentalTerminationReviewRequest request
-        in _requestsByContractId.values) {
-      if (request.requestId.trim() == normalizedRequestId) {
-        return request;
-      }
-    }
-
-    for (final RentalContractSummary contract in sourceData.contracts) {
-      final String candidateId = _requestIdForContract(
-        contract,
-        sourceData: sourceData,
-      );
-
-      if (candidateId == normalizedRequestId) {
-        final RentalTerminationReviewRequest request = _seedRequest(
-          contract,
-          sourceData: sourceData,
-        );
-
-        _requestsByContractId[contract.contractId] = request;
-
-        return request;
-      }
-    }
-
-    throw RentalTerminationReviewFailure.notFound();
-  }
-
-  RentalTerminationReviewRequest _seedRequest(
-    RentalContractSummary contract, {
-    required RentalHomeData sourceData,
-  }) {
-    final RentalTerminationRequestStatus requestStatus =
-        switch (contract.status) {
-          RentalContractStatus.terminationRequested =>
-            RentalTerminationRequestStatus.pending,
-          RentalContractStatus.terminationRejected =>
-            RentalTerminationRequestStatus.rejected,
-          RentalContractStatus.terminated =>
-            RentalTerminationRequestStatus.approved,
-          _ => throw RentalTerminationReviewFailure.notFound(),
-        };
-
-    final RentalContractRole requesterRole =
-        requestStatus == RentalTerminationRequestStatus.pending
-        ? contract.permissions.canReviewTermination
-              ? _oppositeRole(contract.role)
-              : contract.role
-        : _oppositeRole(contract.role);
-
-    final RentalTerminationReviewRequester requester =
-        RentalTerminationReviewRequester(
-          userId: _mockRequesterUserId(
-            requesterRole: requesterRole,
-            currentRole: contract.role,
-          ),
-          role: requesterRole,
-          fullName: _mockRequesterName(
-            contract: contract,
-            requesterRole: requesterRole,
-          ),
-        );
-
-    final bool currentUserIsRequester = requesterRole == contract.role;
-
-    final RentalTerminationReviewPermissions permissions =
-        requestStatus == RentalTerminationRequestStatus.pending &&
-            !currentUserIsRequester &&
-            contract.permissions.canReviewTermination
-        ? const RentalTerminationReviewPermissions(
-            canApprove: true,
-            canReject: true,
-          )
-        : const RentalTerminationReviewPermissions.none();
-
-    final DateTime requestedAt = _requestCreatedAtForContract(
-      contract,
-      sourceData: sourceData,
-    );
-
-    final RentalTerminationReviewDecision? decision = switch (requestStatus) {
-      RentalTerminationRequestStatus.pending => null,
-      RentalTerminationRequestStatus.approved =>
-        RentalTerminationReviewDecision(
-          status: RentalTerminationRequestStatus.approved,
-          decidedAt: requestedAt.add(const Duration(hours: 2)),
-          effectiveAt: requestedAt.add(const Duration(hours: 2)),
-        ),
-      RentalTerminationRequestStatus.rejected =>
-        RentalTerminationReviewDecision(
-          status: RentalTerminationRequestStatus.rejected,
-          decidedAt: requestedAt.add(const Duration(hours: 2)),
-          note: 'The simulated rental contract should continue.',
-        ),
-    };
-
-    return RentalTerminationReviewRequest(
-      requestId: _requestIdForContract(contract, sourceData: sourceData),
-      contractId: contract.contractId,
-      status: requestStatus,
-      requester: requester,
-      reason:
-          'The parties want to end the simulated rental relationship early.',
-      requestedAt: requestedAt,
-      permissions: permissions,
-      decision: decision,
-    );
-  }
-
-  RentalContractSummary _requireContract(
-    String contractId, {
-    required RentalHomeData sourceData,
-  }) {
-    final String normalizedContractId = contractId.trim();
-
-    for (final RentalContractSummary contract in sourceData.contracts) {
-      if (contract.contractId.trim() == normalizedContractId) {
-        return contract;
-      }
-    }
-
-    throw RentalTerminationReviewFailure.notFound();
   }
 }
 
@@ -799,10 +448,6 @@ void _validateReviewData(
   }
 
   if (!request.requester.hasValidIdentity || !request.hasReason) {
-    throw RentalTerminationReviewFailure.inconsistentResponse();
-  }
-
-  if (request.reason.trim().isEmpty) {
     throw RentalTerminationReviewFailure.inconsistentResponse();
   }
 
@@ -935,82 +580,58 @@ RentalTerminationReviewFailure _mapContractFailure(
   };
 }
 
-// -----------------------------------------------------------------------------
-// Temporary mock helpers
-// -----------------------------------------------------------------------------
+RentalTerminationReviewFailure _mapTerminationReviewApiFailure(
+  ApiFailure error,
+) {
+  switch (error.code) {
+    case 'AUTHENTICATION_REQUIRED':
+      return RentalTerminationReviewFailure.authenticationRequired();
 
-String _requestIdForContract(
-  RentalContractSummary contract, {
-  required RentalHomeData sourceData,
-}) {
-  for (final RentalNeedsAttentionItem item in sourceData.needsAttention) {
-    if (item.type == RentalNeedsAttentionType.terminationRequest &&
-        item.contractId.trim() == contract.contractId.trim()) {
-      final String? requestId = item.requestId;
+    case 'RENTAL_TERMINATION_REQUEST_FORBIDDEN':
+    case 'RENTAL_TERMINATION_DECISION_FORBIDDEN':
+      return RentalTerminationReviewFailure.forbidden();
 
-      if (requestId != null && requestId.trim().isNotEmpty) {
-        return requestId.trim();
-      }
-    }
+    case 'RENTAL_TERMINATION_REQUEST_NOT_FOUND':
+      return RentalTerminationReviewFailure.notFound();
+
+    case 'RENTAL_TERMINATION_ALREADY_DECIDED':
+      return RentalTerminationReviewFailure.alreadyDecided();
+
+    case 'RENTAL_TERMINATION_STATE_CONFLICT':
+      return RentalTerminationReviewFailure.stateConflict();
+
+    case 'RENTAL_TERMINATION_REQUEST_UNAVAILABLE':
+    case 'RENTAL_TERMINATION_DECISION_UNAVAILABLE':
+      return RentalTerminationReviewFailure.unavailable();
+
+    case 'INVALID_RENTAL_TERMINATION_DECISION':
+      return RentalTerminationReviewFailure.inconsistentResponse();
   }
 
-  if (contract.contractId == 'rental-contract-004') {
-    return 'rental-termination-request-001';
-  }
+  return switch (error.type) {
+    ApiFailureType.authenticationRequired =>
+      RentalTerminationReviewFailure.authenticationRequired(),
 
-  return '${contract.contractId}-termination-request';
-}
+    ApiFailureType.forbidden => RentalTerminationReviewFailure.forbidden(),
 
-DateTime _requestCreatedAtForContract(
-  RentalContractSummary contract, {
-  required RentalHomeData sourceData,
-}) {
-  for (final RentalNeedsAttentionItem item in sourceData.needsAttention) {
-    if (item.type == RentalNeedsAttentionType.terminationRequest &&
-        item.contractId.trim() == contract.contractId.trim()) {
-      return item.createdAt.toUtc();
-    }
-  }
+    ApiFailureType.notFound => RentalTerminationReviewFailure.notFound(),
 
-  return DateTime.now().toUtc().subtract(const Duration(days: 1));
-}
+    ApiFailureType.conflict => RentalTerminationReviewFailure.stateConflict(),
 
-String _mockRequesterName({
-  required RentalContractSummary contract,
-  required RentalContractRole requesterRole,
-}) {
-  if (requesterRole != contract.role) {
-    final String? otherPartyName = contract.otherPartyName;
+    ApiFailureType.network ||
+    ApiFailureType.timeout => RentalTerminationReviewFailure.network(),
 
-    if (otherPartyName != null && otherPartyName.trim().isNotEmpty) {
-      return otherPartyName.trim();
-    }
-  }
+    ApiFailureType.server => RentalTerminationReviewFailure.server(),
 
-  return switch (requesterRole) {
-    RentalContractRole.landlord => 'Demo Landlord',
-    RentalContractRole.tenant => 'Demo Tenant',
-  };
-}
+    ApiFailureType.unavailable ||
+    ApiFailureType.rateLimited => RentalTerminationReviewFailure.unavailable(),
 
-String _mockRequesterUserId({
-  required RentalContractRole requesterRole,
-  required RentalContractRole currentRole,
-}) {
-  final bool isCurrentUser = requesterRole == currentRole;
+    ApiFailureType.validation ||
+    ApiFailureType.invalidResponse ||
+    ApiFailureType.badResponse =>
+      RentalTerminationReviewFailure.inconsistentResponse(),
 
-  return switch ((requesterRole, isCurrentUser)) {
-    (RentalContractRole.landlord, true) => 'user-landlord-current',
-    (RentalContractRole.landlord, false) => 'user-landlord-linked',
-    (RentalContractRole.tenant, true) => 'user-tenant-current',
-    (RentalContractRole.tenant, false) => 'user-tenant-linked',
-  };
-}
-
-RentalContractRole _oppositeRole(RentalContractRole role) {
-  return switch (role) {
-    RentalContractRole.landlord => RentalContractRole.tenant,
-    RentalContractRole.tenant => RentalContractRole.landlord,
+    _ => RentalTerminationReviewFailure.unknown(),
   };
 }
 

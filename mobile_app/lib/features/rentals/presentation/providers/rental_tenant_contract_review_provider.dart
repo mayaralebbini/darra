@@ -1,8 +1,9 @@
-import 'package:darra_app/features/rentals/data/mock/rental_mock_catalog.dart';
-import 'package:darra_app/features/rentals/domain/models/rental_contract_types.dart';
+import 'package:darra_app/core/network/api_failure.dart';
+import 'package:darra_app/features/rentals/data/rentals_repository.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_home_models.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_tenant_contract_review_models.dart';
 import 'package:darra_app/features/rentals/presentation/providers/rental_home_provider.dart';
+import 'package:darra_app/features/rentals/presentation/providers/rentals_repository_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 typedef RentalTenantContractReviewLoader =
@@ -21,36 +22,22 @@ typedef RentalTenantContractReviewReturnExecutor =
       required String notes,
     });
 
-final _rentalTenantContractReviewMockStoreProvider =
-    Provider<_RentalTenantContractReviewMockStore>((ref) {
-      return _RentalTenantContractReviewMockStore();
-    });
-
 final rentalTenantContractReviewLoaderProvider =
-    Provider<RentalTenantContractReviewLoader>((ref) {
-      final _RentalTenantContractReviewMockStore store = ref.read(
-        _rentalTenantContractReviewMockStoreProvider,
-      );
-
-      return store.load;
+    Provider<RentalTenantContractReviewLoader>((Ref ref) {
+      final RentalsRepository repository = ref.watch(rentalsRepositoryProvider);
+      return repository.getTenantContractReview;
     });
 
 final rentalTenantContractReviewApproveExecutorProvider =
-    Provider<RentalTenantContractReviewApproveExecutor>((ref) {
-      final _RentalTenantContractReviewMockStore store = ref.read(
-        _rentalTenantContractReviewMockStoreProvider,
-      );
-
-      return store.approve;
+    Provider<RentalTenantContractReviewApproveExecutor>((Ref ref) {
+      final RentalsRepository repository = ref.watch(rentalsRepositoryProvider);
+      return repository.approveTenantContractReview;
     });
 
 final rentalTenantContractReviewReturnExecutorProvider =
-    Provider<RentalTenantContractReviewReturnExecutor>((ref) {
-      final _RentalTenantContractReviewMockStore store = ref.read(
-        _rentalTenantContractReviewMockStoreProvider,
-      );
-
-      return store.returnWithNotes;
+    Provider<RentalTenantContractReviewReturnExecutor>((Ref ref) {
+      final RentalsRepository repository = ref.watch(rentalsRepositoryProvider);
+      return repository.returnTenantContractReview;
     });
 
 final rentalTenantContractReviewProvider =
@@ -262,7 +249,7 @@ class RentalTenantContractReviewNotifier
         permissions: const RentalTenantContractReviewPermissions.readOnly(),
       );
 
-      _synchronizeRentalHomeWithProcessedReview(updatedReview);
+      ref.invalidate(rentalHomeProvider);
 
       state = RentalTenantContractReviewState.ready(
         review: updatedReview,
@@ -272,6 +259,21 @@ class RentalTenantContractReviewNotifier
       return result;
     } on RentalTenantContractReviewFailure catch (failure) {
       await _handleDecisionFailure(review: currentReview, failure: failure);
+
+      return null;
+    } on ApiFailure catch (error) {
+      await _handleDecisionFailure(
+        review: currentReview,
+        failure: _mapTenantContractReviewApiFailure(error),
+      );
+
+      return null;
+    } on FormatException {
+      _setFailure(
+        contractId: currentReview.contractId,
+        fallbackReview: currentReview,
+        failure: RentalTenantContractReviewFailure.inconsistentResponse(),
+      );
 
       return null;
     } catch (_) {
@@ -325,7 +327,7 @@ class RentalTenantContractReviewNotifier
         permissions: const RentalTenantContractReviewPermissions.readOnly(),
       );
 
-      _synchronizeRentalHomeWithProcessedReview(updatedReview);
+      ref.invalidate(rentalHomeProvider);
 
       state = RentalTenantContractReviewState.ready(
         review: updatedReview,
@@ -335,6 +337,21 @@ class RentalTenantContractReviewNotifier
       return result;
     } on RentalTenantContractReviewFailure catch (failure) {
       await _handleDecisionFailure(review: currentReview, failure: failure);
+
+      return null;
+    } on ApiFailure catch (error) {
+      await _handleDecisionFailure(
+        review: currentReview,
+        failure: _mapTenantContractReviewApiFailure(error),
+      );
+
+      return null;
+    } on FormatException {
+      _setFailure(
+        contractId: currentReview.contractId,
+        fallbackReview: currentReview,
+        failure: RentalTenantContractReviewFailure.inconsistentResponse(),
+      );
 
       return null;
     } catch (_) {
@@ -404,8 +421,6 @@ class RentalTenantContractReviewNotifier
         review: loadedReview,
       );
 
-      _synchronizeRentalHomeWithProcessedReview(loadedReview);
-
       state = RentalTenantContractReviewState.ready(
         review: loadedReview,
         feedbackMessage: feedbackMessage,
@@ -417,6 +432,22 @@ class RentalTenantContractReviewNotifier
         contractId: contractId,
         fallbackReview: fallbackReview,
         failure: failure,
+      );
+
+      return null;
+    } on ApiFailure catch (error) {
+      _setFailure(
+        contractId: contractId,
+        fallbackReview: fallbackReview,
+        failure: _mapTenantContractReviewApiFailure(error),
+      );
+
+      return null;
+    } on FormatException {
+      _setFailure(
+        contractId: contractId,
+        fallbackReview: fallbackReview,
+        failure: RentalTenantContractReviewFailure.inconsistentResponse(),
       );
 
       return null;
@@ -454,22 +485,6 @@ class RentalTenantContractReviewNotifier
   void reset() {
     state = const RentalTenantContractReviewState.idle();
   }
-
-  void _synchronizeRentalHomeWithProcessedReview(
-    RentalTenantContractReview review,
-  ) {
-    if (review.status != RentalContractStatus.approved &&
-        review.status != RentalContractStatus.returnedWithNotes) {
-      return;
-    }
-
-    ref
-        .read(rentalHomeStoreProvider.notifier)
-        .synchronizeTenantContractReviewDecision(
-          contractId: review.contractId,
-          contractStatus: review.status,
-        );
-  }
 }
 
 void _validateLoadedReview({
@@ -491,9 +506,24 @@ void _validateLoadedReview({
     throw RentalTenantContractReviewFailure.inconsistentResponse();
   }
 
-  if (review.status != RentalContractStatus.waitingForTenantReview &&
-      review.status != RentalContractStatus.approved &&
-      review.status != RentalContractStatus.returnedWithNotes) {
+  final bool isReadableReviewStatus = switch (review.status) {
+    RentalContractStatus.waitingForTenantReview ||
+    RentalContractStatus.returnedWithNotes ||
+    RentalContractStatus.approved ||
+    RentalContractStatus.readyToStart ||
+    RentalContractStatus.active ||
+    RentalContractStatus.expired ||
+    RentalContractStatus.terminationRequested ||
+    RentalContractStatus.terminationRejected ||
+    RentalContractStatus.terminated => true,
+
+    RentalContractStatus.draft ||
+    RentalContractStatus.waitingForTenantVerification ||
+    RentalContractStatus.tenantVerificationRejected ||
+    RentalContractStatus.cancelled => false,
+  };
+
+  if (!isReadableReviewStatus) {
     throw RentalTenantContractReviewFailure.inconsistentResponse();
   }
 
@@ -536,8 +566,8 @@ void _validateProperty(RentalTenantContractReviewProperty property) {
       property.governorate.trim().isEmpty ||
       property.cityArea.trim().isEmpty ||
       property.detailedAddress.trim().isEmpty ||
-      property.rooms <= 0 ||
-      property.bathrooms <= 0 ||
+      property.rooms < 0 ||
+      property.bathrooms < 0 ||
       property.approximateAreaSqM <= 0) {
     throw RentalTenantContractReviewFailure.inconsistentResponse();
   }
@@ -651,283 +681,62 @@ bool _moneyEquals(double first, double second) {
   return (first - second).abs() <= 0.000001;
 }
 
-class _RentalTenantContractReviewMockStore {
-  _RentalTenantContractReviewMockStore()
-    : _reviews = <String, RentalTenantContractReview>{
-        'rental-contract-002': _buildInitialTenantReview(),
-      };
+RentalTenantContractReviewFailure _mapTenantContractReviewApiFailure(
+  ApiFailure error,
+) {
+  switch (error.code) {
+    case 'AUTHENTICATION_REQUIRED':
+      return RentalTenantContractReviewFailure.authenticationRequired();
 
-  final Map<String, RentalTenantContractReview> _reviews;
+    case 'INVALID_RENTAL_REVIEW_DECISION':
+      return RentalTenantContractReviewFailure.invalidDecision();
 
-  Future<RentalTenantContractReview> load(String contractId) async {
-    await Future<void>.delayed(const Duration(milliseconds: 450));
+    case 'RENTAL_CONTRACT_NOT_FOUND':
+      return RentalTenantContractReviewFailure.notFound();
 
-    final RentalTenantContractReview? review = _reviews[contractId.trim()];
+    case 'RENTAL_REVIEW_FORBIDDEN':
+      return RentalTenantContractReviewFailure.permissionDenied();
 
-    if (review == null) {
-      throw RentalTenantContractReviewFailure.notFound();
-    }
+    case 'RENTAL_REVIEW_ALREADY_PROCESSED':
+      return RentalTenantContractReviewFailure.alreadyProcessed();
 
-    return review;
+    case 'RENTAL_REVISION_CONFLICT':
+      return RentalTenantContractReviewFailure.revisionConflict();
+
+    case 'RENTAL_CONTRACT_STATE_CONFLICT':
+      return RentalTenantContractReviewFailure.stateConflict();
+
+    case 'RENTAL_REVIEW_UNAVAILABLE':
+    case 'RENTAL_REVIEW_DECISION_UNAVAILABLE':
+      return RentalTenantContractReviewFailure.unavailable();
   }
 
-  Future<RentalTenantContractReviewApproveResult> approve(
-    String contractId, {
-    required int revisionNumber,
-  }) async {
-    await Future<void>.delayed(const Duration(milliseconds: 650));
+  return switch (error.type) {
+    ApiFailureType.authenticationRequired =>
+      RentalTenantContractReviewFailure.authenticationRequired(),
 
-    final RentalTenantContractReview currentReview = _requireReview(contractId);
+    ApiFailureType.forbidden =>
+      RentalTenantContractReviewFailure.permissionDenied(),
 
-    if (!currentReview.isWaitingForTenantReview) {
-      throw RentalTenantContractReviewFailure.alreadyProcessed();
-    }
+    ApiFailureType.notFound => RentalTenantContractReviewFailure.notFound(),
 
-    if (revisionNumber != currentReview.revisionNumber) {
-      throw RentalTenantContractReviewFailure.revisionConflict();
-    }
+    ApiFailureType.validation =>
+      RentalTenantContractReviewFailure.invalidDecision(),
 
-    if (!currentReview.permissions.canApprove) {
-      throw RentalTenantContractReviewFailure.stateConflict();
-    }
+    ApiFailureType.conflict =>
+      RentalTenantContractReviewFailure.stateConflict(),
 
-    final DateTime approvedAt = DateTime.now().toUtc();
+    ApiFailureType.network ||
+    ApiFailureType.timeout => RentalTenantContractReviewFailure.network(),
 
-    final RentalTenantContractReview updatedReview = currentReview.copyWith(
-      status: RentalContractStatus.approved,
-      permissions: const RentalTenantContractReviewPermissions.readOnly(),
-    );
+    ApiFailureType.server => RentalTenantContractReviewFailure.server(),
 
-    _reviews[currentReview.contractId] = updatedReview;
+    ApiFailureType.unavailable || ApiFailureType.rateLimited =>
+      RentalTenantContractReviewFailure.unavailable(),
 
-    return RentalTenantContractReviewApproveResult(
-      contractId: currentReview.contractId,
-      status: RentalContractStatus.approved,
-      revisionNumber: currentReview.revisionNumber,
-      approvedAt: approvedAt,
-    );
-  }
+    ApiFailureType.invalidResponse || ApiFailureType.badResponse =>
+      RentalTenantContractReviewFailure.inconsistentResponse(),
 
-  Future<RentalTenantContractReviewReturnResult> returnWithNotes(
-    String contractId, {
-    required int revisionNumber,
-    required String notes,
-  }) async {
-    await Future<void>.delayed(const Duration(milliseconds: 650));
-
-    final String normalizedNotes = notes.trim();
-
-    if (normalizedNotes.isEmpty) {
-      throw RentalTenantContractReviewFailure.invalidDecision();
-    }
-
-    final RentalTenantContractReview currentReview = _requireReview(contractId);
-
-    if (!currentReview.isWaitingForTenantReview) {
-      throw RentalTenantContractReviewFailure.alreadyProcessed();
-    }
-
-    if (revisionNumber != currentReview.revisionNumber) {
-      throw RentalTenantContractReviewFailure.revisionConflict();
-    }
-
-    if (!currentReview.permissions.canReturnWithNotes) {
-      throw RentalTenantContractReviewFailure.stateConflict();
-    }
-
-    final DateTime returnedAt = DateTime.now().toUtc();
-
-    final RentalTenantContractReview updatedReview = currentReview.copyWith(
-      status: RentalContractStatus.returnedWithNotes,
-      permissions: const RentalTenantContractReviewPermissions.readOnly(),
-    );
-
-    _reviews[currentReview.contractId] = updatedReview;
-
-    return RentalTenantContractReviewReturnResult(
-      contractId: currentReview.contractId,
-      status: RentalContractStatus.returnedWithNotes,
-      revisionNumber: currentReview.revisionNumber,
-      returnedAt: returnedAt,
-    );
-  }
-
-  RentalTenantContractReview _requireReview(String contractId) {
-    final RentalTenantContractReview? review = _reviews[contractId.trim()];
-
-    if (review == null) {
-      throw RentalTenantContractReviewFailure.notFound();
-    }
-
-    return review;
-  }
-}
-
-RentalTenantContractReview _buildInitialTenantReview() {
-  final RentalHomeData homeData = RentalMockCatalog.homeData(DateTime.now());
-
-  final RentalContractSummary contract = homeData.contracts.singleWhere(
-    (RentalContractSummary item) => item.contractId == 'rental-contract-002',
-  );
-
-  if (contract.role != RentalContractRole.tenant ||
-      contract.status != RentalContractStatus.waitingForTenantReview ||
-      !contract.permissions.canReviewContract ||
-      contract.otherPartyName == null ||
-      contract.otherPartyName!.trim().isEmpty) {
-    throw StateError(
-      'The RNT-06 mock contract is inconsistent with Rentals Home.',
-    );
-  }
-
-  final RentalPaymentFrequency? paymentFrequency =
-      RentalPaymentFrequency.fromMonths(contract.paymentFrequencyMonths);
-
-  if (paymentFrequency == null) {
-    throw StateError(
-      'The RNT-06 mock contract uses an unsupported payment frequency.',
-    );
-  }
-
-  final double scheduledPaymentAmount =
-      contract.monthlyRent * paymentFrequency.months;
-
-  final List<RentalTenantContractReviewScheduleItem> schedule =
-      _buildAuthoritativeMockSchedule(
-        startDate: contract.startDate,
-        endDate: contract.endDate,
-        frequency: paymentFrequency,
-        amount: scheduledPaymentAmount,
-      );
-
-  return RentalTenantContractReview(
-    contractId: contract.contractId,
-    displayId: contract.displayId,
-    contractName: contract.contractName,
-    status: contract.status,
-    revisionNumber: 2,
-    landlord: RentalTenantContractReviewLandlord(
-      userId: 'user-landlord-002',
-      fullName: contract.otherPartyName!,
-    ),
-    description:
-        'Synthetic rental contract used for the DARRA training project.',
-    startDate: contract.startDate,
-    endDate: contract.endDate,
-    monthlyRent: contract.monthlyRent,
-    paymentFrequency: paymentFrequency,
-    scheduledPaymentAmount: scheduledPaymentAmount,
-    upfront: RentalTenantContractReviewUpfront(
-      received: false,
-      amount: 0,
-      fullMonthsCovered: 0,
-      remainderAmount: 0,
-      firstDeductionDate: contract.startDate,
-    ),
-    terms:
-        'Simulated rent follows the authoritative payment schedule shown '
-        'in DARRA.',
-    notes:
-        'This revision was updated after the tenant feedback on the '
-        'previous review.',
-    property: RentalTenantContractReviewProperty(
-      name: contract.propertyName,
-      type: RentalPropertyType.house,
-      governorate: 'Amman',
-      cityArea: 'Dabouq',
-      detailedAddress: 'Training address in Dabouq',
-      buildingNumber: '24',
-      floorNumber: '1',
-      unitNumber: 'A',
-      rooms: 4,
-      bathrooms: 3,
-      approximateAreaSqM: 220,
-      furnished: false,
-      description:
-          'Synthetic residential property used only for DARRA training.',
-    ),
-    schedule: schedule,
-    revisionHistory: <RentalTenantContractRevisionHistoryItem>[
-      RentalTenantContractRevisionHistoryItem(
-        revisionNumber: 1,
-        submittedAt: DateTime.utc(2026, 8, 10, 8),
-        tenantDecision: RentalTenantContractRevisionDecision.returnedWithNotes,
-        tenantNotes: 'Please clarify the property floor and unit information.',
-        decidedAt: DateTime.utc(2026, 8, 10, 9, 30),
-      ),
-    ],
-    permissions: const RentalTenantContractReviewPermissions(
-      canApprove: true,
-      canReturnWithNotes: true,
-    ),
-  );
-}
-
-List<RentalTenantContractReviewScheduleItem> _buildAuthoritativeMockSchedule({
-  required DateTime startDate,
-  required DateTime endDate,
-  required RentalPaymentFrequency frequency,
-  required double amount,
-}) {
-  if (startDate.day != 1) {
-    throw StateError(
-      'The temporary RNT-06 mock schedule requires a whole-month seed.',
-    );
-  }
-
-  final List<RentalTenantContractReviewScheduleItem> items =
-      <RentalTenantContractReviewScheduleItem>[];
-
-  DateTime periodStart = DateTime(
-    startDate.year,
-    startDate.month,
-    startDate.day,
-  );
-
-  int sequence = 1;
-
-  while (!periodStart.isAfter(endDate)) {
-    final DateTime nextPeriodStart = DateTime(
-      periodStart.year,
-      periodStart.month + frequency.months,
-      1,
-    );
-
-    final DateTime periodEnd = nextPeriodStart.subtract(
-      const Duration(days: 1),
-    );
-
-    if (periodEnd.isAfter(endDate)) {
-      break;
-    }
-
-    items.add(
-      RentalTenantContractReviewScheduleItem(
-        sequence: sequence,
-        periodStart: periodStart,
-        periodEnd: periodEnd,
-        scheduledDate: periodStart,
-        amount: amount,
-        status: 'SCHEDULED',
-      ),
-    );
-
-    sequence += 1;
-    periodStart = nextPeriodStart;
-  }
-
-  if (items.isEmpty || !_isSameDate(items.last.periodEnd, endDate)) {
-    throw StateError(
-      'The temporary RNT-06 mock seed does not form a complete '
-      'whole-period authoritative schedule.',
-    );
-  }
-
-  return List<RentalTenantContractReviewScheduleItem>.unmodifiable(items);
-}
-
-bool _isSameDate(DateTime first, DateTime second) {
-  return first.year == second.year &&
-      first.month == second.month &&
-      first.day == second.day;
+    _ => RentalTenantContractReviewFailure.unexpected(),
+  };
 }

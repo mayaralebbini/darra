@@ -3,17 +3,23 @@ import 'dart:async';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_termination_models.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_home_models.dart';
 import 'package:darra_app/features/rentals/presentation/providers/rental_contract_termination_provider.dart';
-import 'package:darra_app/features/rentals/presentation/providers/rental_home_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('RNT-08 termination context', () {
     test('loads an eligible authoritative contract context', () async {
-      final ProviderContainer container = ProviderContainer();
+      final ProviderContainer container = ProviderContainer(
+        overrides: [
+          rentalTerminationContextLoaderProvider.overrideWithValue((
+            String contractId,
+          ) async {
+            expect(contractId, 'rental-contract-001');
+            return _eligibleContext();
+          }),
+        ],
+      );
       addTearDown(container.dispose);
-
-      container.read(rentalHomeStoreProvider.notifier).save(_homeData());
 
       final RentalTerminationRequestContext context = await container.read(
         rentalTerminationRequestContextProvider('rental-contract-001').future,
@@ -31,17 +37,16 @@ void main() {
     });
 
     test('loads an existing pending termination as non-requestable', () async {
-      final ProviderContainer container = ProviderContainer();
+      final ProviderContainer container = ProviderContainer(
+        overrides: [
+          rentalTerminationContextLoaderProvider.overrideWithValue((
+            String contractId,
+          ) async {
+            return _pendingContext();
+          }),
+        ],
+      );
       addTearDown(container.dispose);
-
-      container
-          .read(rentalHomeStoreProvider.notifier)
-          .save(
-            _homeData(
-              status: RentalContractStatus.terminationRequested,
-              canRequestTermination: false,
-            ),
-          );
 
       final RentalTerminationRequestContext context = await container.read(
         rentalTerminationRequestContextProvider('rental-contract-001').future,
@@ -54,13 +59,26 @@ void main() {
     });
 
     test('rejects a blank route contract ID before loading', () async {
-      final ProviderContainer container = ProviderContainer();
+      int loaderCalls = 0;
+
+      final ProviderContainer container = ProviderContainer(
+        overrides: [
+          rentalTerminationContextLoaderProvider.overrideWithValue((
+            String contractId,
+          ) async {
+            loaderCalls += 1;
+            return _eligibleContext();
+          }),
+        ],
+      );
       addTearDown(container.dispose);
 
       await expectLater(
         container.read(rentalTerminationRequestContextProvider('   ').future),
         throwsA(_terminationFailure(RentalTerminationFailureType.notFound)),
       );
+
+      expect(loaderCalls, 0);
     });
 
     test('rejects a mismatched authoritative context response', () async {
@@ -100,7 +118,7 @@ void main() {
 
   group('RNT-08 termination submission', () {
     test(
-      'normalizes reason, creates pending request, and synchronizes requester',
+      'normalizes reason and creates the backend-authoritative pending request',
       () async {
         final List<RentalTerminationRequestCommand> commands =
             <RentalTerminationRequestCommand>[];
@@ -111,15 +129,12 @@ void main() {
               RentalTerminationRequestCommand command,
             ) async {
               commands.add(command);
-
               return _successResult();
             }),
           ],
         );
 
         addTearDown(container.dispose);
-
-        container.read(rentalHomeStoreProvider.notifier).save(_homeData());
 
         final ProviderSubscription<RentalTerminationSubmissionState>
         subscription = _keepControllerAlive(container);
@@ -155,26 +170,6 @@ void main() {
         expect(submissionState.pendingCommand, isNull);
         expect(submissionState.failure, isNull);
         expect(submissionState.result, same(result));
-
-        final RentalHomeData? homeData = container.read(
-          rentalHomeStoreProvider,
-        );
-
-        expect(homeData, isNotNull);
-
-        final RentalContractSummary synchronizedContract =
-            homeData!.contracts.single;
-
-        expect(
-          synchronizedContract.status,
-          RentalContractStatus.terminationRequested,
-        );
-        expect(synchronizedContract.permissions.canRequestTermination, isFalse);
-        expect(synchronizedContract.permissions.canReviewTermination, isFalse);
-
-        // The requester must not fabricate the other party's attention item.
-        expect(homeData.needsAttention, isEmpty);
-        expect(homeData.summary.needsAttentionCount, 0);
       },
     );
 
@@ -187,7 +182,6 @@ void main() {
             RentalTerminationRequestCommand command,
           ) async {
             executorCalls += 1;
-
             return _successResult();
           }),
         ],
@@ -238,8 +232,6 @@ void main() {
       );
 
       addTearDown(container.dispose);
-
-      container.read(rentalHomeStoreProvider.notifier).save(_homeData());
 
       final ProviderSubscription<RentalTerminationSubmissionState>
       subscription = _keepControllerAlive(container);
@@ -301,8 +293,6 @@ void main() {
       );
 
       addTearDown(container.dispose);
-
-      container.read(rentalHomeStoreProvider.notifier).save(_homeData());
 
       final ProviderSubscription<RentalTerminationSubmissionState>
       subscription = _keepControllerAlive(container);
@@ -450,6 +440,49 @@ void main() {
       },
     );
 
+    test(
+      'non-retryable request conflict discards the old idempotency command',
+      () async {
+        final ProviderContainer container = ProviderContainer(
+          overrides: [
+            rentalTerminationRequestExecutorProvider.overrideWithValue((
+              RentalTerminationRequestCommand command,
+            ) async {
+              throw const RentalTerminationFailure.requestConflict();
+            }),
+          ],
+        );
+
+        addTearDown(container.dispose);
+
+        final ProviderSubscription<RentalTerminationSubmissionState>
+        subscription = _keepControllerAlive(container);
+        addTearDown(subscription.close);
+
+        final RentalTerminationRequestController controller = container.read(
+          rentalTerminationRequestControllerProvider.notifier,
+        );
+
+        final RentalTerminationRequestResult? result = await controller.submit(
+          contractId: 'rental-contract-001',
+          reason: 'Moving to another home.',
+        );
+
+        expect(result, isNull);
+
+        final RentalTerminationSubmissionState state = container.read(
+          rentalTerminationRequestControllerProvider,
+        );
+
+        expect(
+          state.failure?.type,
+          RentalTerminationFailureType.requestConflict,
+        );
+        expect(state.failure?.canRetry, isFalse);
+        expect(state.pendingCommand, isNull);
+      },
+    );
+
     test('rejects inconsistent successful backend response', () async {
       final ProviderContainer container = ProviderContainer(
         overrides: [
@@ -540,41 +573,29 @@ ProviderSubscription<RentalTerminationSubmissionState> _keepControllerAlive(
   );
 }
 
-RentalHomeData _homeData({
-  RentalContractStatus status = RentalContractStatus.active,
-  bool canRequestTermination = true,
-  bool canReviewTermination = false,
-}) {
-  final RentalContractSummary contract = RentalContractSummary(
+RentalTerminationRequestContext _eligibleContext() {
+  return const RentalTerminationRequestContext(
     contractId: 'rental-contract-001',
     displayId: 'RNT-1001',
     contractName: 'Jubeiha Apartment Rental',
     role: RentalContractRole.landlord,
-    status: status,
-    propertyName: 'Jubeiha Apartment',
+    contractStatus: RentalContractStatus.active,
     otherPartyName: 'Demo Tenant',
-    monthlyRent: 450,
-    paymentFrequencyMonths: 1,
-    startDate: DateTime(2026, 8, 1),
-    endDate: DateTime(2027, 7, 31),
-    permissions: RentalContractPermissions(
-      canOpen: true,
-      canEdit: false,
-      canReviewTenantVerification: false,
-      canReviewContract: false,
-      canRequestTermination: canRequestTermination,
-      canReviewTermination: canReviewTermination,
-    ),
+    canRequestTermination: true,
+    hasPendingTermination: false,
   );
+}
 
-  return RentalHomeData(
-    summary: const RentalHomeSummary(totalContracts: 1, needsAttentionCount: 0),
-    permissions: const RentalHomePermissions(
-      canCreateContract: true,
-      canSubmitContractCode: true,
-    ),
-    needsAttention: const <RentalNeedsAttentionItem>[],
-    contracts: <RentalContractSummary>[contract],
+RentalTerminationRequestContext _pendingContext() {
+  return const RentalTerminationRequestContext(
+    contractId: 'rental-contract-001',
+    displayId: 'RNT-1001',
+    contractName: 'Jubeiha Apartment Rental',
+    role: RentalContractRole.landlord,
+    contractStatus: RentalContractStatus.terminationRequested,
+    otherPartyName: 'Demo Tenant',
+    canRequestTermination: false,
+    hasPendingTermination: true,
   );
 }
 

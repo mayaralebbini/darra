@@ -1,6 +1,4 @@
-import 'package:darra_app/features/rentals/domain/models/rental_home_models.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_tenant_verification_models.dart';
-import 'package:darra_app/features/rentals/presentation/providers/rental_home_provider.dart';
 import 'package:darra_app/features/rentals/presentation/providers/rental_tenant_verification_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -105,34 +103,6 @@ void main() {
         'The contract is ready for tenant review.',
       );
 
-      final RentalHomeData homeData = _requireRentalHomeData(container);
-      final RentalContractSummary synchronizedContract = _requireContract(
-        homeData,
-        pendingRequest.contractId,
-      );
-
-      expect(
-        synchronizedContract.status,
-        RentalContractStatus.waitingForTenantReview,
-      );
-      expect(synchronizedContract.otherPartyName, 'Demo Tenant');
-      expect(
-        synchronizedContract.permissions.canReviewTenantVerification,
-        isFalse,
-      );
-      expect(
-        _hasTenantVerificationAttention(
-          homeData,
-          requestId: pendingRequest.requestId,
-          contractId: pendingRequest.contractId,
-        ),
-        isFalse,
-      );
-      expect(
-        homeData.summary.needsAttentionCount,
-        homeData.needsAttention.length,
-      );
-
       final RentalTenantVerificationApproveResult? secondAttempt =
           await notifier.approve();
 
@@ -198,33 +168,6 @@ void main() {
 
         expect(state.feedbackMessage, 'Tenant username request rejected.');
 
-        final RentalHomeData homeData = _requireRentalHomeData(container);
-        final RentalContractSummary synchronizedContract = _requireContract(
-          homeData,
-          pendingRequest.contractId,
-        );
-
-        expect(
-          synchronizedContract.status,
-          RentalContractStatus.tenantVerificationRejected,
-        );
-        expect(synchronizedContract.otherPartyName, isNull);
-        expect(
-          synchronizedContract.permissions.canReviewTenantVerification,
-          isFalse,
-        );
-        expect(
-          _hasTenantVerificationAttention(
-            homeData,
-            requestId: pendingRequest.requestId,
-            contractId: pendingRequest.contractId,
-          ),
-          isFalse,
-        );
-        expect(
-          homeData.summary.needsAttentionCount,
-          homeData.needsAttention.length,
-        );
       },
     );
 
@@ -300,29 +243,6 @@ void main() {
           'to its latest status.',
         );
 
-        final RentalHomeData homeData = _requireRentalHomeData(container);
-        final RentalContractSummary synchronizedContract = _requireContract(
-          homeData,
-          pendingRequest.contractId,
-        );
-
-        expect(
-          synchronizedContract.status,
-          RentalContractStatus.waitingForTenantReview,
-        );
-        expect(synchronizedContract.otherPartyName, 'Demo Tenant');
-        expect(
-          synchronizedContract.permissions.canReviewTenantVerification,
-          isFalse,
-        );
-        expect(
-          _hasTenantVerificationAttention(
-            homeData,
-            requestId: pendingRequest.requestId,
-            contractId: pendingRequest.contractId,
-          ),
-          isFalse,
-        );
       },
     );
 
@@ -367,39 +287,6 @@ void main() {
       );
     });
   });
-}
-
-RentalHomeData _requireRentalHomeData(ProviderContainer container) {
-  final RentalHomeData? data = container.read(rentalHomeStoreProvider);
-
-  expect(
-    data,
-    isNotNull,
-    reason:
-        'A processed RNT-05 decision must synchronize the temporary '
-        'RNT-01 Rental Home store.',
-  );
-
-  return data!;
-}
-
-RentalContractSummary _requireContract(RentalHomeData data, String contractId) {
-  return data.contracts.singleWhere(
-    (RentalContractSummary contract) => contract.contractId == contractId,
-  );
-}
-
-bool _hasTenantVerificationAttention(
-  RentalHomeData data, {
-  required String requestId,
-  required String contractId,
-}) {
-  return data.needsAttention.any(
-    (RentalNeedsAttentionItem item) =>
-        item.type == RentalNeedsAttentionType.tenantVerification &&
-        item.requestId == requestId &&
-        item.contractId == contractId,
-  );
 }
 
 RentalTenantVerificationRequest _buildRequest({

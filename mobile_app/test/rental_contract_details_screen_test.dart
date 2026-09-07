@@ -1,9 +1,7 @@
-import 'package:darra_app/features/rentals/data/mock/rental_mock_catalog.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_details_models.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_types.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_home_models.dart';
 import 'package:darra_app/features/rentals/presentation/providers/rental_contract_details_provider.dart';
-import 'package:darra_app/features/rentals/presentation/providers/rental_home_provider.dart';
 import 'package:darra_app/features/rentals/presentation/screens/rental_contract_details_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -715,94 +713,237 @@ Future<void> _pumpRoutedScreen(
   await tester.pumpAndSettle();
 }
 
-void _seedRentalHome(ProviderContainer container) {
-  final RentalHomeData data = RentalMockCatalog.homeData(
-    DateTime(2026, 8, 12, 14),
-  );
-
-  container.read(rentalHomeStoreProvider.notifier).save(data);
-}
-
 Future<ProviderContainer> _mockUiContainer(
-  WidgetTester tester, {
+  WidgetTester _, {
   bool approved = false,
   RentalContractDetailsFailure? paymentsFailure,
   RentalContractDetailsFailure? historyFailure,
 }) async {
-  final ProviderContainer? result = await tester.runAsync<ProviderContainer>(
-    () async {
-      final ProviderContainer source = ProviderContainer();
-
-      try {
-        _seedRentalHome(source);
-
-        if (approved) {
-          final bool synchronized = source
-              .read(rentalHomeStoreProvider.notifier)
-              .synchronizeTenantContractReviewDecision(
-                contractId: 'rental-contract-002',
-                contractStatus: RentalContractStatus.approved,
-              );
-
-          expect(
-            synchronized,
-            isTrue,
-            reason:
-                'RNT-07 widget fixture could not prepare the approved '
-                'RNT-06 synchronized state.',
-          );
-        }
-
-        final RentalContractDetails details = await source.read(
-          rentalContractDetailsProvider('rental-contract-002').future,
+  final RentalContractDetails details = _rnt07UiDetails(approved: approved);
+  final RentalContractDetailsPayments payments = approved
+      ? _rnt07UiPayments()
+      : const RentalContractDetailsPayments(
+          contractId: 'rental-contract-002',
+          payments: <RentalContractDetailsPaymentRecord>[],
         );
-
-        final RentalContractDetailsPayments payments = await source.read(
-          rentalContractDetailsPaymentsProvider('rental-contract-002').future,
-        );
-
-        final RentalContractDetailsHistory history = await source.read(
-          rentalContractDetailsHistoryProvider('rental-contract-002').future,
-        );
-
-        return ProviderContainer(
-          overrides: [
-            rentalContractDetailsLoaderProvider.overrideWithValue(
-              (String contractId) async => details,
-            ),
-            rentalContractDetailsPaymentsLoaderProvider.overrideWithValue((
-              String contractId,
-            ) async {
-              if (paymentsFailure != null) {
-                throw paymentsFailure;
-              }
-
-              return payments;
-            }),
-            rentalContractDetailsHistoryLoaderProvider.overrideWithValue((
-              String contractId,
-            ) async {
-              if (historyFailure != null) {
-                throw historyFailure;
-              }
-
-              return history;
-            }),
-          ],
-        );
-      } finally {
-        source.dispose();
-      }
-    },
+  final RentalContractDetailsHistory history = _rnt07UiHistory(
+    approved: approved,
   );
 
-  if (result == null) {
-    throw StateError(
-      'Could not prepare the RNT-07 widget-test provider container.',
-    );
-  }
+  return ProviderContainer(
+    overrides: [
+      rentalContractDetailsLoaderProvider.overrideWithValue((
+        String contractId,
+      ) async {
+        expect(contractId, 'rental-contract-002');
+        return details;
+      }),
+      rentalContractDetailsPaymentsLoaderProvider.overrideWithValue((
+        String contractId,
+      ) async {
+        expect(contractId, 'rental-contract-002');
 
-  return result;
+        if (paymentsFailure != null) {
+          throw paymentsFailure;
+        }
+
+        return payments;
+      }),
+      rentalContractDetailsHistoryLoaderProvider.overrideWithValue((
+        String contractId,
+      ) async {
+        expect(contractId, 'rental-contract-002');
+
+        if (historyFailure != null) {
+          throw historyFailure;
+        }
+
+        return history;
+      }),
+    ],
+  );
+}
+
+RentalContractDetails _rnt07UiDetails({required bool approved}) {
+  return RentalContractDetails(
+    contractId: 'rental-contract-002',
+    displayId: 'RNT-1002',
+    contractName: 'Dabouq Home Rental',
+    role: RentalContractRole.tenant,
+    status: approved
+        ? RentalContractStatus.approved
+        : RentalContractStatus.waitingForTenantReview,
+    revisionNumber: 2,
+    landlord: const RentalContractDetailsParty(
+      userId: 'user-landlord-002',
+      fullName: 'Lina Haddad',
+    ),
+    tenant: const RentalContractDetailsParty(
+      userId: 'user-tenant-002',
+      fullName: 'Demo Tenant',
+    ),
+    property: const RentalContractDetailsProperty(
+      name: 'Dabouq Residence',
+      type: RentalPropertyType.house,
+      governorate: 'Amman',
+      cityArea: 'Dabouq',
+      detailedAddress: 'Training address in Dabouq',
+      buildingNumber: '24',
+      floorNumber: '1',
+      unitNumber: 'A',
+      rooms: 4,
+      bathrooms: 3,
+      approximateAreaSqM: 220,
+      furnished: false,
+      description:
+          'Synthetic residential property used only for DARRA training.',
+    ),
+    startDate: DateTime(2026, 10, 1),
+    endDate: DateTime(2027, 9, 30),
+    description:
+        'Synthetic rental contract used for the DARRA training project.',
+    terms:
+        'Simulated rent follows the authoritative payment schedule shown in DARRA.',
+    notes:
+        'This revision was updated after the tenant feedback on the previous review.',
+    payment: approved ? _rnt07UiPaymentConfiguration() : null,
+    termination: null,
+    permissions: const RentalContractDetailsPermissions.readOnly(),
+  );
+}
+
+RentalContractDetailsPaymentConfiguration _rnt07UiPaymentConfiguration() {
+  return RentalContractDetailsPaymentConfiguration(
+    monthlyRent: 550,
+    paymentFrequency: RentalPaymentFrequency.everyThreeMonths,
+    scheduledPaymentAmount: 1650,
+    upfront: RentalContractDetailsUpfront(
+      received: false,
+      amount: 0,
+      fullMonthsCovered: 0,
+      remainderAmount: 0,
+      firstDeductionDate: DateTime(2026, 10, 1),
+    ),
+    schedule: <RentalContractDetailsScheduleItem>[
+      RentalContractDetailsScheduleItem(
+        sequence: 1,
+        periodStart: DateTime(2026, 10, 1),
+        periodEnd: DateTime(2026, 12, 31),
+        scheduledDate: DateTime(2026, 10, 1),
+        amount: 1650,
+        status: 'SCHEDULED',
+      ),
+      RentalContractDetailsScheduleItem(
+        sequence: 2,
+        periodStart: DateTime(2027, 1, 1),
+        periodEnd: DateTime(2027, 3, 31),
+        scheduledDate: DateTime(2027, 1, 1),
+        amount: 1650,
+        status: 'SCHEDULED',
+      ),
+      RentalContractDetailsScheduleItem(
+        sequence: 3,
+        periodStart: DateTime(2027, 4, 1),
+        periodEnd: DateTime(2027, 6, 30),
+        scheduledDate: DateTime(2027, 4, 1),
+        amount: 1650,
+        status: 'SCHEDULED',
+      ),
+      RentalContractDetailsScheduleItem(
+        sequence: 4,
+        periodStart: DateTime(2027, 7, 1),
+        periodEnd: DateTime(2027, 9, 30),
+        scheduledDate: DateTime(2027, 7, 1),
+        amount: 1650,
+        status: 'SCHEDULED',
+      ),
+    ],
+  );
+}
+
+RentalContractDetailsPayments _rnt07UiPayments() {
+  return RentalContractDetailsPayments(
+    contractId: 'rental-contract-002',
+    payments: <RentalContractDetailsPaymentRecord>[
+      RentalContractDetailsPaymentRecord(
+        paymentId: 'rental-payment-004',
+        paymentNumber: 'RNT-1002-P004',
+        sequence: 4,
+        periodStart: DateTime(2027, 7, 1),
+        periodEnd: DateTime(2027, 9, 30),
+        scheduledDate: DateTime(2027, 7, 1),
+        amount: 1650,
+        status: RentalContractDetailsPaymentStatus.scheduled,
+        transactionId: null,
+      ),
+      RentalContractDetailsPaymentRecord(
+        paymentId: 'rental-payment-003',
+        paymentNumber: 'RNT-1002-P003',
+        sequence: 3,
+        periodStart: DateTime(2027, 4, 1),
+        periodEnd: DateTime(2027, 6, 30),
+        scheduledDate: DateTime(2027, 4, 1),
+        amount: 1650,
+        status: RentalContractDetailsPaymentStatus.scheduled,
+        transactionId: null,
+      ),
+      RentalContractDetailsPaymentRecord(
+        paymentId: 'rental-payment-002',
+        paymentNumber: 'RNT-1002-P002',
+        sequence: 2,
+        periodStart: DateTime(2027, 1, 1),
+        periodEnd: DateTime(2027, 3, 31),
+        scheduledDate: DateTime(2027, 1, 1),
+        amount: 1650,
+        status: RentalContractDetailsPaymentStatus.scheduled,
+        transactionId: null,
+      ),
+      RentalContractDetailsPaymentRecord(
+        paymentId: 'rental-payment-001',
+        paymentNumber: 'RNT-1002-P001',
+        sequence: 1,
+        periodStart: DateTime(2026, 10, 1),
+        periodEnd: DateTime(2026, 12, 31),
+        scheduledDate: DateTime(2026, 10, 1),
+        amount: 1650,
+        status: RentalContractDetailsPaymentStatus.scheduled,
+        transactionId: null,
+      ),
+    ],
+  );
+}
+
+RentalContractDetailsHistory _rnt07UiHistory({required bool approved}) {
+  final List<RentalContractDetailsHistoryItem> items =
+      <RentalContractDetailsHistoryItem>[
+        if (approved)
+          RentalContractDetailsHistoryItem(
+            kind: RentalContractDetailsHistoryKind.tenantReview,
+            title: 'Contract Approved',
+            description: 'Tenant approved revision 2.',
+            occurredAt: DateTime(2026, 8, 12, 8, 30),
+            revisionNumber: 2,
+          ),
+        RentalContractDetailsHistoryItem(
+          kind: RentalContractDetailsHistoryKind.tenantLink,
+          title: 'Tenant Linked',
+          description: 'The landlord approved the linked tenant account.',
+          occurredAt: DateTime(2026, 8, 11, 10),
+          revisionNumber: 2,
+        ),
+        RentalContractDetailsHistoryItem(
+          kind: RentalContractDetailsHistoryKind.contractCreated,
+          title: 'Contract Created',
+          description: 'The rental contract was created in DARRA.',
+          occurredAt: DateTime(2026, 8, 10, 8),
+          revisionNumber: 1,
+        ),
+      ];
+
+  return RentalContractDetailsHistory(
+    contractId: 'rental-contract-002',
+    items: List<RentalContractDetailsHistoryItem>.unmodifiable(items),
+  );
 }
 
 ProviderContainer _containerForDetailsWithPayments({

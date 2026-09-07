@@ -1,7 +1,11 @@
-import 'package:darra_app/features/rentals/data/mock/rental_mock_catalog.dart';
+import 'package:darra_app/core/network/api_failure.dart';
+import 'package:darra_app/features/rentals/data/rentals_repository.dart';
+import 'package:darra_app/features/rentals/domain/models/rental_contract_details_models.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_termination_models.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_home_models.dart';
+import 'package:darra_app/features/rentals/presentation/providers/rental_contract_details_provider.dart';
 import 'package:darra_app/features/rentals/presentation/providers/rental_home_provider.dart';
+import 'package:darra_app/features/rentals/presentation/providers/rentals_repository_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 typedef RentalTerminationContextLoader =
@@ -13,41 +17,25 @@ typedef RentalTerminationRequestExecutor =
     );
 
 // -----------------------------------------------------------------------------
-// Temporary mock backend
-// -----------------------------------------------------------------------------
-
-final _rentalTerminationMockBackendProvider =
-    Provider<_RentalTerminationMockBackend>((ref) {
-      return _RentalTerminationMockBackend();
-    });
-
-// -----------------------------------------------------------------------------
-// Replaceable backend-ready boundaries
+// Repository-backed boundaries
 // -----------------------------------------------------------------------------
 
 final rentalTerminationContextLoaderProvider =
-    Provider<RentalTerminationContextLoader>((ref) {
-      final RentalHomeData? storedData = ref.watch(rentalHomeStoreProvider);
+    Provider<RentalTerminationContextLoader>((Ref ref) {
+      return (String contractId) async {
+        final RentalContractDetails details = await ref.read(
+          rentalContractDetailsProvider(contractId).future,
+        );
 
-      return (String contractId) {
-        return _mockLoadTerminationContext(contractId, storedData: storedData);
+        return _terminationContextFromDetails(details);
       };
     });
 
 final rentalTerminationRequestExecutorProvider =
-    Provider<RentalTerminationRequestExecutor>((ref) {
-      final RentalHomeData? storedData = ref.watch(rentalHomeStoreProvider);
+    Provider<RentalTerminationRequestExecutor>((Ref ref) {
+      final RentalsRepository repository = ref.watch(rentalsRepositoryProvider);
 
-      final _RentalTerminationMockBackend backend = ref.watch(
-        _rentalTerminationMockBackendProvider,
-      );
-
-      return (RentalTerminationRequestCommand command) {
-        return backend.createTerminationRequest(
-          command,
-          storedData: storedData,
-        );
-      };
+      return repository.createTerminationRequest;
     });
 
 // -----------------------------------------------------------------------------
@@ -79,6 +67,12 @@ final rentalTerminationRequestContextProvider = FutureProvider.autoDispose
         return context;
       } on RentalTerminationFailure {
         rethrow;
+      } on RentalContractDetailsFailure catch (failure) {
+        throw _mapContractDetailsFailure(failure);
+      } on ApiFailure catch (error) {
+        throw _mapTerminationApiFailure(error);
+      } on FormatException {
+        throw const RentalTerminationFailure.inconsistentResponse();
       } catch (_) {
         throw const RentalTerminationFailure.unknown();
       }
@@ -111,9 +105,6 @@ class RentalTerminationSubmissionState {
   final bool isSubmitting;
 
   /// Preserved only while the same unresolved request may safely be retried.
-  ///
-  /// Retrying the same unresolved intentional mutation reuses the original
-  /// Idempotency-Key.
   final RentalTerminationRequestCommand? pendingCommand;
 
   final RentalTerminationRequestResult? result;
@@ -266,13 +257,6 @@ class RentalTerminationRequestController
         expectedContractId: command.contractId,
       );
 
-      ref
-          .read(rentalHomeStoreProvider.notifier)
-          .synchronizeTerminationRequestCreated(
-            contractId: result.contractId,
-            contractStatus: result.contractStatus,
-          );
-
       state = RentalTerminationSubmissionState(
         isSubmitting: false,
         pendingCommand: null,
@@ -280,29 +264,41 @@ class RentalTerminationRequestController
         failure: null,
       );
 
+      ref.invalidate(rentalHomeProvider);
+      ref.invalidate(rentalContractDetailsProvider(result.contractId));
+
       return result;
     } on RentalTerminationFailure catch (failure) {
-      state = RentalTerminationSubmissionState(
-        isSubmitting: false,
-        pendingCommand: failure.canRetry ? command : null,
-        result: null,
-        failure: failure,
+      _setFailure(command: command, failure: failure);
+      return null;
+    } on ApiFailure catch (error) {
+      _setFailure(command: command, failure: _mapTerminationApiFailure(error));
+      return null;
+    } on FormatException {
+      _setFailure(
+        command: command,
+        failure: const RentalTerminationFailure.inconsistentResponse(),
       );
-
       return null;
     } catch (_) {
-      const RentalTerminationFailure failure =
-          RentalTerminationFailure.unknown();
-
-      state = RentalTerminationSubmissionState(
-        isSubmitting: false,
-        pendingCommand: command,
-        result: null,
-        failure: failure,
+      _setFailure(
+        command: command,
+        failure: const RentalTerminationFailure.unknown(),
       );
-
       return null;
     }
+  }
+
+  void _setFailure({
+    required RentalTerminationRequestCommand command,
+    required RentalTerminationFailure failure,
+  }) {
+    state = RentalTerminationSubmissionState(
+      isSubmitting: false,
+      pendingCommand: failure.canRetry ? command : null,
+      result: null,
+      failure: failure,
+    );
   }
 
   String _newIdempotencyKey(String contractId) {
@@ -325,6 +321,7 @@ enum RentalTerminationFailureType {
   forbidden,
   notFound,
   alreadyPending,
+  requestConflict,
   stateConflict,
   inconsistentResponse,
   network,
@@ -350,6 +347,9 @@ class RentalTerminationFailure implements Exception {
 
   const RentalTerminationFailure.alreadyPending()
     : this._(RentalTerminationFailureType.alreadyPending);
+
+  const RentalTerminationFailure.requestConflict()
+    : this._(RentalTerminationFailureType.requestConflict);
 
   const RentalTerminationFailure.stateConflict()
     : this._(RentalTerminationFailureType.stateConflict);
@@ -383,6 +383,9 @@ class RentalTerminationFailure implements Exception {
         'This rental contract could not be found.',
       RentalTerminationFailureType.alreadyPending =>
         'A termination request is already pending for this contract.',
+      RentalTerminationFailureType.requestConflict =>
+        'This request can no longer be safely repeated. '
+            'Please submit the termination request again.',
       RentalTerminationFailureType.stateConflict =>
         'The contract changed and can no longer use this termination request.',
       RentalTerminationFailureType.inconsistentResponse =>
@@ -410,6 +413,7 @@ class RentalTerminationFailure implements Exception {
       RentalTerminationFailureType.forbidden ||
       RentalTerminationFailureType.notFound ||
       RentalTerminationFailureType.alreadyPending ||
+      RentalTerminationFailureType.requestConflict ||
       RentalTerminationFailureType.stateConflict ||
       RentalTerminationFailureType.inconsistentResponse => false,
     };
@@ -421,14 +425,7 @@ class RentalTerminationFailure implements Exception {
       RentalTerminationFailureType.forbidden ||
       RentalTerminationFailureType.notFound => true,
 
-      RentalTerminationFailureType.invalidRequest ||
-      RentalTerminationFailureType.alreadyPending ||
-      RentalTerminationFailureType.stateConflict ||
-      RentalTerminationFailureType.inconsistentResponse ||
-      RentalTerminationFailureType.network ||
-      RentalTerminationFailureType.unavailable ||
-      RentalTerminationFailureType.server ||
-      RentalTerminationFailureType.unknown => false,
+      _ => false,
     };
   }
 
@@ -439,144 +436,118 @@ class RentalTerminationFailure implements Exception {
 }
 
 // -----------------------------------------------------------------------------
-// Temporary context loader
+// Mapping + validation
 // -----------------------------------------------------------------------------
 
-Future<RentalTerminationRequestContext> _mockLoadTerminationContext(
-  String contractId, {
-  required RentalHomeData? storedData,
-}) async {
-  await Future<void>.delayed(const Duration(milliseconds: 300));
-
-  final RentalHomeData sourceData =
-      storedData ?? RentalMockCatalog.homeData(DateTime.now());
-
-  RentalContractSummary? contract;
-
-  for (final RentalContractSummary item in sourceData.contracts) {
-    if (item.contractId.trim() == contractId.trim()) {
-      contract = item;
-      break;
-    }
-  }
-
-  if (contract == null) {
-    throw const RentalTerminationFailure.notFound();
-  }
-
-  if (!contract.permissions.canOpen) {
-    throw const RentalTerminationFailure.forbidden();
-  }
-
-  final bool hasPendingTermination =
-      contract.status == RentalContractStatus.terminationRequested;
+RentalTerminationRequestContext _terminationContextFromDetails(
+  RentalContractDetails details,
+) {
+  final String? otherPartyName = switch (details.role) {
+    RentalContractRole.landlord => details.tenant?.fullName,
+    RentalContractRole.tenant => details.landlord.fullName,
+  };
 
   return RentalTerminationRequestContext(
-    contractId: contract.contractId,
-    displayId: contract.displayId,
-    contractName: contract.contractName,
-    role: contract.role,
-    contractStatus: contract.status,
-    otherPartyName: contract.otherPartyName,
-    canRequestTermination: contract.permissions.canRequestTermination,
-    hasPendingTermination: hasPendingTermination,
+    contractId: details.contractId,
+    displayId: details.displayId,
+    contractName: details.contractName,
+    role: details.role,
+    contractStatus: details.status,
+    otherPartyName: otherPartyName,
+    canRequestTermination: details.permissions.canRequestTermination,
+    hasPendingTermination: details.hasPendingTermination,
   );
 }
 
-// -----------------------------------------------------------------------------
-// Temporary mock backend
-// -----------------------------------------------------------------------------
+RentalTerminationFailure _mapContractDetailsFailure(
+  RentalContractDetailsFailure failure,
+) {
+  return switch (failure.type) {
+    RentalContractDetailsFailureType.authenticationRequired =>
+      const RentalTerminationFailure.authenticationRequired(),
 
-class _RentalTerminationMockBackend {
-  final Map<String, _MockTerminationIdempotentEntry> _idempotentResults =
-      <String, _MockTerminationIdempotentEntry>{};
+    RentalContractDetailsFailureType.permissionDenied =>
+      const RentalTerminationFailure.forbidden(),
 
-  int _requestSequence = 0;
+    RentalContractDetailsFailureType.notFound =>
+      const RentalTerminationFailure.notFound(),
 
-  Future<RentalTerminationRequestResult> createTerminationRequest(
-    RentalTerminationRequestCommand command, {
-    required RentalHomeData? storedData,
-  }) async {
-    await Future<void>.delayed(const Duration(milliseconds: 550));
+    RentalContractDetailsFailureType.network =>
+      const RentalTerminationFailure.network(),
 
-    _validateTerminationCommand(command);
+    RentalContractDetailsFailureType.unavailable =>
+      const RentalTerminationFailure.unavailable(),
 
-    final _MockTerminationIdempotentEntry? existing =
-        _idempotentResults[command.idempotencyKey];
+    RentalContractDetailsFailureType.inconsistentResponse =>
+      const RentalTerminationFailure.inconsistentResponse(),
 
-    if (existing != null) {
-      if (existing.contractId != command.contractId ||
-          existing.reason != command.reason) {
-        throw const RentalTerminationFailure.stateConflict();
-      }
+    RentalContractDetailsFailureType.server =>
+      const RentalTerminationFailure.server(),
 
-      return existing.result;
-    }
+    RentalContractDetailsFailureType.unexpected =>
+      const RentalTerminationFailure.unknown(),
+  };
+}
 
-    final RentalHomeData sourceData =
-        storedData ?? RentalMockCatalog.homeData(DateTime.now());
+RentalTerminationFailure _mapTerminationApiFailure(ApiFailure error) {
+  switch (error.code) {
+    case 'AUTHENTICATION_REQUIRED':
+      return const RentalTerminationFailure.authenticationRequired();
 
-    RentalContractSummary? contract;
+    case 'RENTAL_CONTRACT_FORBIDDEN':
+    case 'RENTAL_TERMINATION_REQUEST_FORBIDDEN':
+      return const RentalTerminationFailure.forbidden();
 
-    for (final RentalContractSummary item in sourceData.contracts) {
-      if (item.contractId.trim() == command.contractId) {
-        contract = item;
-        break;
-      }
-    }
+    case 'RENTAL_CONTRACT_NOT_FOUND':
+    case 'RENTAL_TERMINATION_REQUEST_NOT_FOUND':
+      return const RentalTerminationFailure.notFound();
 
-    if (contract == null) {
-      throw const RentalTerminationFailure.notFound();
-    }
+    case 'INVALID_TERMINATION_REQUEST':
+      return const RentalTerminationFailure.invalidRequest();
 
-    if (contract.status == RentalContractStatus.terminationRequested) {
-      throw const RentalTerminationFailure.alreadyPending();
-    }
+    case 'RENTAL_TERMINATION_ALREADY_PENDING':
+      return const RentalTerminationFailure.alreadyPending();
 
-    if (!contract.permissions.canRequestTermination) {
-      throw const RentalTerminationFailure.forbidden();
-    }
+    case 'IDEMPOTENCY_CONFLICT':
+    case 'IDEMPOTENCY_KEY_REQUIRED':
+      return const RentalTerminationFailure.requestConflict();
 
-    _requestSequence += 1;
+    case 'RENTAL_TERMINATION_STATE_CONFLICT':
+      return const RentalTerminationFailure.stateConflict();
 
-    final RentalTerminationRequestResult result =
-        RentalTerminationRequestResult(
-          requestId:
-              'rental-termination-'
-              '${_requestSequence.toString().padLeft(3, '0')}',
-          contractId: contract.contractId,
-          status: RentalTerminationRequestStatus.pending,
-          contractStatus: RentalContractStatus.terminationRequested,
-          requestedByRole: contract.role,
-          requestedAt: DateTime.now().toUtc(),
-        );
-
-    _idempotentResults[command.idempotencyKey] =
-        _MockTerminationIdempotentEntry(
-          contractId: command.contractId,
-          reason: command.reason,
-          result: result,
-        );
-
-    return result;
+    case 'IDEMPOTENCY_IN_PROGRESS':
+    case 'RENTAL_CONTRACT_UNAVAILABLE':
+    case 'RENTAL_TERMINATION_REQUEST_UNAVAILABLE':
+      return const RentalTerminationFailure.unavailable();
   }
+
+  return switch (error.type) {
+    ApiFailureType.authenticationRequired =>
+      const RentalTerminationFailure.authenticationRequired(),
+
+    ApiFailureType.forbidden => const RentalTerminationFailure.forbidden(),
+
+    ApiFailureType.notFound => const RentalTerminationFailure.notFound(),
+
+    ApiFailureType.validation =>
+      const RentalTerminationFailure.invalidRequest(),
+
+    ApiFailureType.conflict => const RentalTerminationFailure.stateConflict(),
+
+    ApiFailureType.network ||
+    ApiFailureType.timeout => const RentalTerminationFailure.network(),
+
+    ApiFailureType.server => const RentalTerminationFailure.server(),
+
+    ApiFailureType.unavailable ||
+    ApiFailureType.rateLimited => const RentalTerminationFailure.unavailable(),
+
+    ApiFailureType.invalidResponse || ApiFailureType.badResponse =>
+      const RentalTerminationFailure.inconsistentResponse(),
+
+    _ => const RentalTerminationFailure.unknown(),
+  };
 }
-
-class _MockTerminationIdempotentEntry {
-  const _MockTerminationIdempotentEntry({
-    required this.contractId,
-    required this.reason,
-    required this.result,
-  });
-
-  final String contractId;
-  final String reason;
-  final RentalTerminationRequestResult result;
-}
-
-// -----------------------------------------------------------------------------
-// Validation
-// -----------------------------------------------------------------------------
 
 void _validateTerminationContext(
   RentalTerminationRequestContext context, {

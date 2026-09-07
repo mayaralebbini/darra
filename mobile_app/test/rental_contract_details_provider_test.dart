@@ -1,235 +1,242 @@
-import 'package:darra_app/features/rentals/data/mock/rental_mock_catalog.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_details_models.dart';
+import 'package:darra_app/features/rentals/domain/models/rental_contract_types.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_home_models.dart';
 import 'package:darra_app/features/rentals/presentation/providers/rental_contract_details_provider.dart';
-import 'package:darra_app/features/rentals/presentation/providers/rental_home_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('RNT-07 Rental Contract Details Provider', () {
-    test('loads the authoritative Home snapshot and preserves the RNT-06 '
-        'APPROVED decision', () async {
-      final ProviderContainer container = ProviderContainer();
-      addTearDown(container.dispose);
+    test(
+      'loads an authoritative APPROVED contract without locally promoting it to ACTIVE',
+      () async {
+        final RentalContractDetails authoritativeDetails =
+            _authoritativeContractDetails(approved: true);
 
-      _seedRentalHome(container);
+        final ProviderContainer container = ProviderContainer(
+          overrides: [
+            rentalContractDetailsLoaderProvider.overrideWithValue((
+              String contractId,
+            ) async {
+              expect(contractId, 'rental-contract-002');
+              return authoritativeDetails;
+            }),
+          ],
+        );
+        addTearDown(container.dispose);
 
-      final RentalHomeStoreNotifier homeStore = container.read(
-        rentalHomeStoreProvider.notifier,
-      );
+        final RentalContractDetails details = await container.read(
+          rentalContractDetailsProvider('rental-contract-002').future,
+        );
 
-      final bool synchronized = homeStore
-          .synchronizeTenantContractReviewDecision(
-            contractId: 'rental-contract-002',
-            contractStatus: RentalContractStatus.approved,
-          );
+        expect(details.contractId, 'rental-contract-002');
+        expect(details.displayId, 'RNT-1002');
+        expect(details.contractName, 'Dabouq Home Rental');
+        expect(details.role, RentalContractRole.tenant);
 
-      expect(synchronized, isTrue);
+        expect(details.status, RentalContractStatus.approved);
+        expect(details.isApproved, isTrue);
+        expect(details.isActive, isFalse);
 
-      final RentalContractDetails details = await container.read(
-        rentalContractDetailsProvider('rental-contract-002').future,
-      );
+        expect(details.revisionNumber, 2);
+        expect(details.landlord.fullName, 'Lina Haddad');
+        expect(details.tenant, isNotNull);
 
-      expect(details.contractId, 'rental-contract-002');
-      expect(details.displayId, 'RNT-1002');
-      expect(details.contractName, 'Dabouq Home Rental');
-      expect(details.role, RentalContractRole.tenant);
+        expect(details.payment, isNotNull);
+        expect(details.payment!.monthlyRent, 550);
+        expect(details.payment!.paymentFrequency.months, 3);
+        expect(details.payment!.scheduledPaymentAmount, 1650);
 
-      expect(details.status, RentalContractStatus.approved);
-      expect(details.isApproved, isTrue);
-      expect(details.isActive, isFalse);
-
-      expect(details.revisionNumber, 2);
-      expect(details.landlord.fullName, 'Lina Haddad');
-      expect(details.tenant, isNotNull);
-
-      expect(details.payment, isNotNull);
-      expect(details.payment!.monthlyRent, 550);
-      expect(details.payment!.paymentFrequency.months, 3);
-      expect(details.payment!.scheduledPaymentAmount, 1650);
-
-      expect(details.payment!.upfront.received, isFalse);
-      expect(details.payment!.upfront.amount, 0);
-      expect(details.payment!.upfront.fullMonthsCovered, 0);
-      expect(details.payment!.upfront.remainderAmount, 0);
-    });
+        expect(details.payment!.upfront.received, isFalse);
+        expect(details.payment!.upfront.amount, 0);
+        expect(details.payment!.upfront.fullMonthsCovered, 0);
+        expect(details.payment!.upfront.remainderAmount, 0);
+      },
+    );
 
     test(
       'does not fabricate persisted payment data before contract agreement',
       () async {
-        final ProviderContainer container = ProviderContainer();
-        addTearDown(container.dispose);
+        final RentalContractDetails authoritativeDetails =
+            _authoritativeContractDetails(approved: false);
 
-        _seedRentalHome(container);
+        final ProviderContainer container = ProviderContainer(
+          overrides: [
+            rentalContractDetailsLoaderProvider.overrideWithValue((
+              String contractId,
+            ) async => authoritativeDetails),
+          ],
+        );
+        addTearDown(container.dispose);
 
         final RentalContractDetails details = await container.read(
           rentalContractDetailsProvider('rental-contract-002').future,
         );
 
         expect(details.status, RentalContractStatus.waitingForTenantReview);
-
         expect(details.payment, isNull);
         expect(details.hasPaymentConfiguration, isFalse);
       },
     );
 
-    test('latest payments returns at most six records and keeps newest-first '
-        'ordering', () async {
-      final ProviderContainer container = ProviderContainer();
-      addTearDown(container.dispose);
+    test(
+      'latest payments returns at most six records and keeps newest-first ordering',
+      () async {
+        final RentalContractDetailsPayments authoritativePayments =
+            _authoritativePayments();
 
-      _seedRentalHome(container);
-
-      final RentalHomeStoreNotifier homeStore = container.read(
-        rentalHomeStoreProvider.notifier,
-      );
-
-      expect(
-        homeStore.synchronizeTenantContractReviewDecision(
-          contractId: 'rental-contract-002',
-          contractStatus: RentalContractStatus.approved,
-        ),
-        isTrue,
-      );
-
-      final RentalContractDetailsPayments result = await container.read(
-        rentalContractDetailsPaymentsProvider('rental-contract-002').future,
-      );
-
-      expect(result.contractId, 'rental-contract-002');
-      expect(result.payments, isNotEmpty);
-      expect(result.payments.length, lessThanOrEqualTo(6));
-
-      for (int index = 1; index < result.payments.length; index += 1) {
-        final RentalContractDetailsPaymentRecord previous =
-            result.payments[index - 1];
-
-        final RentalContractDetailsPaymentRecord current =
-            result.payments[index];
-
-        expect(
-          current.scheduledDate.isAfter(previous.scheduledDate),
-          isFalse,
-          reason: 'Latest payment records must remain newest-first.',
+        final ProviderContainer container = ProviderContainer(
+          overrides: [
+            rentalContractDetailsPaymentsLoaderProvider.overrideWithValue((
+              String contractId,
+            ) async {
+              expect(contractId, 'rental-contract-002');
+              return authoritativePayments;
+            }),
+          ],
         );
-      }
+        addTearDown(container.dispose);
 
-      for (final RentalContractDetailsPaymentRecord payment
-          in result.payments) {
-        expect(payment.paymentId.trim(), isNotEmpty);
-        expect(payment.paymentNumber.trim(), isNotEmpty);
-        expect(payment.sequence, greaterThan(0));
-        expect(payment.amount, greaterThan(0));
-
-        expect(payment.status, RentalContractDetailsPaymentStatus.scheduled);
-        expect(payment.paidAt, isNull);
-      }
-    });
-
-    test('a Payments section failure does not discard successful main contract '
-        'details', () async {
-      final ProviderContainer container = ProviderContainer(
-        overrides: [
-          rentalContractDetailsPaymentsLoaderProvider.overrideWithValue((
-            String contractId,
-          ) async {
-            throw RentalContractDetailsFailure.network();
-          }),
-        ],
-      );
-
-      addTearDown(container.dispose);
-
-      _seedRentalHome(container);
-
-      final RentalContractDetails details = await container.read(
-        rentalContractDetailsProvider('rental-contract-002').future,
-      );
-
-      expect(details.contractId, 'rental-contract-002');
-
-      await expectLater(
-        container.read(
+        final RentalContractDetailsPayments result = await container.read(
           rentalContractDetailsPaymentsProvider('rental-contract-002').future,
-        ),
-        throwsA(
-          isA<RentalContractDetailsFailure>().having(
-            (RentalContractDetailsFailure failure) => failure.type,
-            'type',
-            RentalContractDetailsFailureType.network,
+        );
+
+        expect(result.contractId, 'rental-contract-002');
+        expect(result.payments, isNotEmpty);
+        expect(result.payments.length, lessThanOrEqualTo(6));
+
+        for (int index = 1; index < result.payments.length; index += 1) {
+          final RentalContractDetailsPaymentRecord previous =
+              result.payments[index - 1];
+          final RentalContractDetailsPaymentRecord current =
+              result.payments[index];
+
+          expect(
+            current.scheduledDate.isAfter(previous.scheduledDate),
+            isFalse,
+            reason: 'Latest payment records must remain newest-first.',
+          );
+        }
+
+        for (final RentalContractDetailsPaymentRecord payment
+            in result.payments) {
+          expect(payment.paymentId.trim(), isNotEmpty);
+          expect(payment.paymentNumber.trim(), isNotEmpty);
+          expect(payment.sequence, greaterThan(0));
+          expect(payment.amount, greaterThan(0));
+          expect(payment.status, RentalContractDetailsPaymentStatus.scheduled);
+          expect(payment.paidAt, isNull);
+        }
+      },
+    );
+
+    test(
+      'a Payments section failure does not discard successful main contract details',
+      () async {
+        final RentalContractDetails authoritativeDetails =
+            _authoritativeContractDetails(approved: true);
+
+        final ProviderContainer container = ProviderContainer(
+          overrides: [
+            rentalContractDetailsLoaderProvider.overrideWithValue((
+              String contractId,
+            ) async => authoritativeDetails),
+            rentalContractDetailsPaymentsLoaderProvider.overrideWithValue((
+              String contractId,
+            ) async {
+              throw RentalContractDetailsFailure.network();
+            }),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        final RentalContractDetails details = await container.read(
+          rentalContractDetailsProvider('rental-contract-002').future,
+        );
+        expect(details.contractId, 'rental-contract-002');
+
+        await expectLater(
+          container.read(
+            rentalContractDetailsPaymentsProvider('rental-contract-002').future,
           ),
-        ),
-      );
-
-      final RentalContractDetails stillAvailable = await container.read(
-        rentalContractDetailsProvider('rental-contract-002').future,
-      );
-
-      expect(stillAvailable.contractId, 'rental-contract-002');
-    });
-
-    test('a History section failure does not discard successful main contract '
-        'details', () async {
-      final ProviderContainer container = ProviderContainer(
-        overrides: [
-          rentalContractDetailsHistoryLoaderProvider.overrideWithValue((
-            String contractId,
-          ) async {
-            throw RentalContractDetailsFailure.unavailable();
-          }),
-        ],
-      );
-
-      addTearDown(container.dispose);
-
-      _seedRentalHome(container);
-
-      final RentalContractDetails details = await container.read(
-        rentalContractDetailsProvider('rental-contract-002').future,
-      );
-
-      expect(details.contractId, 'rental-contract-002');
-
-      await expectLater(
-        container.read(
-          rentalContractDetailsHistoryProvider('rental-contract-002').future,
-        ),
-        throwsA(
-          isA<RentalContractDetailsFailure>().having(
-            (RentalContractDetailsFailure failure) => failure.type,
-            'type',
-            RentalContractDetailsFailureType.unavailable,
+          throwsA(
+            isA<RentalContractDetailsFailure>().having(
+              (RentalContractDetailsFailure failure) => failure.type,
+              'type',
+              RentalContractDetailsFailureType.network,
+            ),
           ),
-        ),
-      );
+        );
 
-      final RentalContractDetails stillAvailable = await container.read(
-        rentalContractDetailsProvider('rental-contract-002').future,
-      );
+        final RentalContractDetails stillAvailable = await container.read(
+          rentalContractDetailsProvider('rental-contract-002').future,
+        );
+        expect(stillAvailable.contractId, 'rental-contract-002');
+      },
+    );
 
-      expect(stillAvailable.contractId, 'rental-contract-002');
-    });
+    test(
+      'a History section failure does not discard successful main contract details',
+      () async {
+        final RentalContractDetails authoritativeDetails =
+            _authoritativeContractDetails(approved: true);
+
+        final ProviderContainer container = ProviderContainer(
+          overrides: [
+            rentalContractDetailsLoaderProvider.overrideWithValue((
+              String contractId,
+            ) async => authoritativeDetails),
+            rentalContractDetailsHistoryLoaderProvider.overrideWithValue((
+              String contractId,
+            ) async {
+              throw RentalContractDetailsFailure.unavailable();
+            }),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        final RentalContractDetails details = await container.read(
+          rentalContractDetailsProvider('rental-contract-002').future,
+        );
+        expect(details.contractId, 'rental-contract-002');
+
+        await expectLater(
+          container.read(
+            rentalContractDetailsHistoryProvider('rental-contract-002').future,
+          ),
+          throwsA(
+            isA<RentalContractDetailsFailure>().having(
+              (RentalContractDetailsFailure failure) => failure.type,
+              'type',
+              RentalContractDetailsFailureType.unavailable,
+            ),
+          ),
+        );
+
+        final RentalContractDetails stillAvailable = await container.read(
+          rentalContractDetailsProvider('rental-contract-002').future,
+        );
+        expect(stillAvailable.contractId, 'rental-contract-002');
+      },
+    );
 
     test(
       'history is returned newest-first and keeps safe user-visible events',
       () async {
-        final ProviderContainer container = ProviderContainer();
+        final RentalContractDetailsHistory authoritativeHistory =
+            _authoritativeHistory();
+
+        final ProviderContainer container = ProviderContainer(
+          overrides: [
+            rentalContractDetailsHistoryLoaderProvider.overrideWithValue((
+              String contractId,
+            ) async {
+              expect(contractId, 'rental-contract-002');
+              return authoritativeHistory;
+            }),
+          ],
+        );
         addTearDown(container.dispose);
-
-        _seedRentalHome(container);
-
-        final RentalHomeStoreNotifier homeStore = container.read(
-          rentalHomeStoreProvider.notifier,
-        );
-
-        expect(
-          homeStore.synchronizeTenantContractReviewDecision(
-            contractId: 'rental-contract-002',
-            contractStatus: RentalContractStatus.approved,
-          ),
-          isTrue,
-        );
 
         final RentalContractDetailsHistory history = await container.read(
           rentalContractDetailsHistoryProvider('rental-contract-002').future,
@@ -241,7 +248,6 @@ void main() {
         for (int index = 1; index < history.items.length; index += 1) {
           final RentalContractDetailsHistoryItem previous =
               history.items[index - 1];
-
           final RentalContractDetailsHistoryItem current = history.items[index];
 
           expect(
@@ -278,10 +284,17 @@ void main() {
     test(
       'unknown contract is returned as a protected not-found failure',
       () async {
-        final ProviderContainer container = ProviderContainer();
+        final ProviderContainer container = ProviderContainer(
+          overrides: [
+            rentalContractDetailsLoaderProvider.overrideWithValue((
+              String contractId,
+            ) async {
+              expect(contractId, 'missing-rental-contract');
+              throw RentalContractDetailsFailure.notFound();
+            }),
+          ],
+        );
         addTearDown(container.dispose);
-
-        _seedRentalHome(container);
 
         await expectLater(
           container.read(
@@ -309,7 +322,6 @@ void main() {
         );
       },
     );
-
     test(
       'authentication-required is protected and does not expose normal Retry',
       () async {
@@ -595,10 +607,180 @@ void main() {
   });
 }
 
-void _seedRentalHome(ProviderContainer container) {
-  final RentalHomeData data = RentalMockCatalog.homeData(
-    DateTime(2026, 8, 12, 14),
+RentalContractDetails _authoritativeContractDetails({required bool approved}) {
+  return RentalContractDetails(
+    contractId: 'rental-contract-002',
+    displayId: 'RNT-1002',
+    contractName: 'Dabouq Home Rental',
+    role: RentalContractRole.tenant,
+    status: approved
+        ? RentalContractStatus.approved
+        : RentalContractStatus.waitingForTenantReview,
+    revisionNumber: 2,
+    landlord: const RentalContractDetailsParty(
+      userId: 'user-landlord-002',
+      fullName: 'Lina Haddad',
+    ),
+    tenant: const RentalContractDetailsParty(
+      userId: 'user-tenant-002',
+      fullName: 'Demo Tenant',
+    ),
+    property: const RentalContractDetailsProperty(
+      name: 'Dabouq Residence',
+      type: RentalPropertyType.house,
+      governorate: 'Amman',
+      cityArea: 'Dabouq',
+      detailedAddress: 'Training address in Dabouq',
+      buildingNumber: '24',
+      floorNumber: '1',
+      unitNumber: 'A',
+      rooms: 4,
+      bathrooms: 3,
+      approximateAreaSqM: 220,
+      furnished: false,
+      description:
+          'Synthetic residential property used only for DARRA training.',
+    ),
+    startDate: DateTime.utc(2026, 10, 1),
+    endDate: DateTime.utc(2027, 9, 30),
+    description:
+        'Synthetic rental contract used for the DARRA training project.',
+    terms:
+        'Simulated rent follows the authoritative payment schedule shown in DARRA.',
+    notes:
+        'This revision was updated after the tenant feedback on the previous review.',
+    payment: approved ? _authoritativePaymentConfiguration() : null,
+    termination: null,
+    permissions: const RentalContractDetailsPermissions.readOnly(),
   );
+}
 
-  container.read(rentalHomeStoreProvider.notifier).save(data);
+RentalContractDetailsPaymentConfiguration _authoritativePaymentConfiguration() {
+  return RentalContractDetailsPaymentConfiguration(
+    monthlyRent: 550,
+    paymentFrequency: RentalPaymentFrequency.everyThreeMonths,
+    scheduledPaymentAmount: 1650,
+    upfront: RentalContractDetailsUpfront(
+      received: false,
+      amount: 0,
+      fullMonthsCovered: 0,
+      remainderAmount: 0,
+      firstDeductionDate: DateTime.utc(2026, 10, 1),
+    ),
+    schedule: <RentalContractDetailsScheduleItem>[
+      RentalContractDetailsScheduleItem(
+        sequence: 1,
+        periodStart: DateTime.utc(2026, 10, 1),
+        periodEnd: DateTime.utc(2026, 12, 31),
+        scheduledDate: DateTime.utc(2026, 10, 1),
+        amount: 1650,
+        status: 'SCHEDULED',
+      ),
+      RentalContractDetailsScheduleItem(
+        sequence: 2,
+        periodStart: DateTime.utc(2027, 1, 1),
+        periodEnd: DateTime.utc(2027, 3, 31),
+        scheduledDate: DateTime.utc(2027, 1, 1),
+        amount: 1650,
+        status: 'SCHEDULED',
+      ),
+      RentalContractDetailsScheduleItem(
+        sequence: 3,
+        periodStart: DateTime.utc(2027, 4, 1),
+        periodEnd: DateTime.utc(2027, 6, 30),
+        scheduledDate: DateTime.utc(2027, 4, 1),
+        amount: 1650,
+        status: 'SCHEDULED',
+      ),
+      RentalContractDetailsScheduleItem(
+        sequence: 4,
+        periodStart: DateTime.utc(2027, 7, 1),
+        periodEnd: DateTime.utc(2027, 9, 30),
+        scheduledDate: DateTime.utc(2027, 7, 1),
+        amount: 1650,
+        status: 'SCHEDULED',
+      ),
+    ],
+  );
+}
+
+RentalContractDetailsPayments _authoritativePayments() {
+  return RentalContractDetailsPayments(
+    contractId: 'rental-contract-002',
+    payments: <RentalContractDetailsPaymentRecord>[
+      RentalContractDetailsPaymentRecord(
+        paymentId: 'rental-payment-004',
+        paymentNumber: 'RNT-1002-P004',
+        sequence: 4,
+        periodStart: DateTime.utc(2027, 7, 1),
+        periodEnd: DateTime.utc(2027, 9, 30),
+        scheduledDate: DateTime.utc(2027, 7, 1),
+        amount: 1650,
+        status: RentalContractDetailsPaymentStatus.scheduled,
+        transactionId: null,
+      ),
+      RentalContractDetailsPaymentRecord(
+        paymentId: 'rental-payment-003',
+        paymentNumber: 'RNT-1002-P003',
+        sequence: 3,
+        periodStart: DateTime.utc(2027, 4, 1),
+        periodEnd: DateTime.utc(2027, 6, 30),
+        scheduledDate: DateTime.utc(2027, 4, 1),
+        amount: 1650,
+        status: RentalContractDetailsPaymentStatus.scheduled,
+        transactionId: null,
+      ),
+      RentalContractDetailsPaymentRecord(
+        paymentId: 'rental-payment-002',
+        paymentNumber: 'RNT-1002-P002',
+        sequence: 2,
+        periodStart: DateTime.utc(2027, 1, 1),
+        periodEnd: DateTime.utc(2027, 3, 31),
+        scheduledDate: DateTime.utc(2027, 1, 1),
+        amount: 1650,
+        status: RentalContractDetailsPaymentStatus.scheduled,
+        transactionId: null,
+      ),
+      RentalContractDetailsPaymentRecord(
+        paymentId: 'rental-payment-001',
+        paymentNumber: 'RNT-1002-P001',
+        sequence: 1,
+        periodStart: DateTime.utc(2026, 10, 1),
+        periodEnd: DateTime.utc(2026, 12, 31),
+        scheduledDate: DateTime.utc(2026, 10, 1),
+        amount: 1650,
+        status: RentalContractDetailsPaymentStatus.scheduled,
+        transactionId: null,
+      ),
+    ],
+  );
+}
+
+RentalContractDetailsHistory _authoritativeHistory() {
+  return RentalContractDetailsHistory(
+    contractId: 'rental-contract-002',
+    items: <RentalContractDetailsHistoryItem>[
+      RentalContractDetailsHistoryItem(
+        kind: RentalContractDetailsHistoryKind.tenantReview,
+        title: 'Contract Approved',
+        description: 'Tenant approved revision 2.',
+        occurredAt: DateTime.utc(2026, 8, 12, 8, 30),
+        revisionNumber: 2,
+      ),
+      RentalContractDetailsHistoryItem(
+        kind: RentalContractDetailsHistoryKind.tenantLink,
+        title: 'Tenant Linked',
+        description: 'The landlord approved the linked tenant account.',
+        occurredAt: DateTime.utc(2026, 8, 11, 10),
+        revisionNumber: 2,
+      ),
+      RentalContractDetailsHistoryItem(
+        kind: RentalContractDetailsHistoryKind.contractCreated,
+        title: 'Contract Created',
+        description: 'The rental contract was created in DARRA.',
+        occurredAt: DateTime.utc(2026, 8, 10, 8),
+        revisionNumber: 1,
+      ),
+    ],
+  );
 }

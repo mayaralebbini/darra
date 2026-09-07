@@ -1,6 +1,8 @@
-import 'package:darra_app/features/rentals/domain/models/rental_home_models.dart';
+import 'package:darra_app/core/network/api_failure.dart';
+import 'package:darra_app/features/rentals/data/rentals_repository.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_tenant_verification_models.dart';
 import 'package:darra_app/features/rentals/presentation/providers/rental_home_provider.dart';
+import 'package:darra_app/features/rentals/presentation/providers/rentals_repository_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 typedef RentalTenantVerificationLoader =
@@ -15,36 +17,22 @@ typedef RentalTenantVerificationRejectExecutor =
       String? reason,
     });
 
-final _rentalTenantVerificationMockStoreProvider =
-    Provider<_RentalTenantVerificationMockStore>((ref) {
-      return _RentalTenantVerificationMockStore();
-    });
-
 final rentalTenantVerificationLoaderProvider =
-    Provider<RentalTenantVerificationLoader>((ref) {
-      final _RentalTenantVerificationMockStore store = ref.read(
-        _rentalTenantVerificationMockStoreProvider,
-      );
-
-      return store.load;
+    Provider<RentalTenantVerificationLoader>((Ref ref) {
+      final RentalsRepository repository = ref.watch(rentalsRepositoryProvider);
+      return repository.getTenantVerification;
     });
 
 final rentalTenantVerificationApproveExecutorProvider =
-    Provider<RentalTenantVerificationApproveExecutor>((ref) {
-      final _RentalTenantVerificationMockStore store = ref.read(
-        _rentalTenantVerificationMockStoreProvider,
-      );
-
-      return store.approve;
+    Provider<RentalTenantVerificationApproveExecutor>((Ref ref) {
+      final RentalsRepository repository = ref.watch(rentalsRepositoryProvider);
+      return repository.approveTenantVerification;
     });
 
 final rentalTenantVerificationRejectExecutorProvider =
-    Provider<RentalTenantVerificationRejectExecutor>((ref) {
-      final _RentalTenantVerificationMockStore store = ref.read(
-        _rentalTenantVerificationMockStoreProvider,
-      );
-
-      return store.reject;
+    Provider<RentalTenantVerificationRejectExecutor>((Ref ref) {
+      final RentalsRepository repository = ref.watch(rentalsRepositoryProvider);
+      return repository.rejectTenantVerification;
     });
 
 final rentalTenantVerificationProvider =
@@ -258,7 +246,7 @@ class RentalTenantVerificationNotifier
             permissions: const RentalTenantVerificationPermissions.readOnly(),
           );
 
-      _synchronizeRentalHomeWithProcessedRequest(updatedRequest);
+      ref.invalidate(rentalHomeProvider);
 
       state = RentalTenantVerificationState.ready(
         request: updatedRequest,
@@ -269,6 +257,21 @@ class RentalTenantVerificationNotifier
       return result;
     } on RentalTenantVerificationFailure catch (failure) {
       await _handleDecisionFailure(request: currentRequest, failure: failure);
+
+      return null;
+    } on ApiFailure catch (error) {
+      await _handleDecisionFailure(
+        request: currentRequest,
+        failure: _mapTenantVerificationApiFailure(error),
+      );
+
+      return null;
+    } on FormatException {
+      _setFailure(
+        requestId: currentRequest.requestId,
+        fallbackRequest: currentRequest,
+        failure: RentalTenantVerificationFailure.inconsistentResponse(),
+      );
 
       return null;
     } catch (_) {
@@ -314,7 +317,7 @@ class RentalTenantVerificationNotifier
             permissions: const RentalTenantVerificationPermissions.readOnly(),
           );
 
-      _synchronizeRentalHomeWithProcessedRequest(updatedRequest);
+      ref.invalidate(rentalHomeProvider);
 
       state = RentalTenantVerificationState.ready(
         request: updatedRequest,
@@ -324,6 +327,21 @@ class RentalTenantVerificationNotifier
       return result;
     } on RentalTenantVerificationFailure catch (failure) {
       await _handleDecisionFailure(request: currentRequest, failure: failure);
+
+      return null;
+    } on ApiFailure catch (error) {
+      await _handleDecisionFailure(
+        request: currentRequest,
+        failure: _mapTenantVerificationApiFailure(error),
+      );
+
+      return null;
+    } on FormatException {
+      _setFailure(
+        requestId: currentRequest.requestId,
+        fallbackRequest: currentRequest,
+        failure: RentalTenantVerificationFailure.inconsistentResponse(),
+      );
 
       return null;
     } catch (_) {
@@ -380,8 +398,6 @@ class RentalTenantVerificationNotifier
 
       _validateLoadedRequest(requestedId: requestId, request: loadedRequest);
 
-      _synchronizeRentalHomeWithProcessedRequest(loadedRequest);
-
       state = RentalTenantVerificationState.ready(
         request: loadedRequest,
         feedbackMessage: feedbackMessage,
@@ -393,6 +409,22 @@ class RentalTenantVerificationNotifier
         requestId: requestId,
         fallbackRequest: fallbackRequest,
         failure: failure,
+      );
+
+      return null;
+    } on ApiFailure catch (error) {
+      _setFailure(
+        requestId: requestId,
+        fallbackRequest: fallbackRequest,
+        failure: _mapTenantVerificationApiFailure(error),
+      );
+
+      return null;
+    } on FormatException {
+      _setFailure(
+        requestId: requestId,
+        fallbackRequest: fallbackRequest,
+        failure: RentalTenantVerificationFailure.inconsistentResponse(),
       );
 
       return null;
@@ -429,33 +461,6 @@ class RentalTenantVerificationNotifier
 
   void reset() {
     state = const RentalTenantVerificationState.idle();
-  }
-
-  void _synchronizeRentalHomeWithProcessedRequest(
-    RentalTenantVerificationRequest request,
-  ) {
-    final RentalContractStatus? contractStatus = switch (request.status) {
-      RentalTenantVerificationStatus.pending => null,
-      RentalTenantVerificationStatus.approved =>
-        RentalContractStatus.waitingForTenantReview,
-      RentalTenantVerificationStatus.rejected =>
-        RentalContractStatus.tenantVerificationRejected,
-    };
-
-    if (contractStatus == null) {
-      return;
-    }
-
-    ref
-        .read(rentalHomeStoreProvider.notifier)
-        .synchronizeTenantVerificationDecision(
-          requestId: request.requestId,
-          contractId: request.contractId,
-          contractStatus: contractStatus,
-          linkedTenantName: request.isApproved
-              ? request.requester.fullName
-              : null,
-        );
   }
 }
 
@@ -530,125 +535,54 @@ void _validateRejectResult({
   }
 }
 
-class _RentalTenantVerificationMockStore {
-  _RentalTenantVerificationMockStore()
-    : _requests = <String, RentalTenantVerificationRequest>{
-        'rental-link-request-001': RentalTenantVerificationRequest(
-          requestId: 'rental-link-request-001',
-          contractId: 'rental-contract-001',
-          contractDisplayId: 'RNT-1001',
-          contractName: 'Apartment 12 Rental',
-          propertyName: 'Al Yasmeen Apartment',
-          requester: const RentalTenantVerificationRequester(
-            userId: 'user-tenant-001',
-            username: 'tenant.demo',
-            fullName: 'Demo Tenant',
-            initials: 'DT',
-          ),
-          status: RentalTenantVerificationStatus.pending,
-          requestedAt: DateTime.utc(2026, 8, 10, 9, 20),
-          permissions: const RentalTenantVerificationPermissions(
-            canApprove: true,
-            canReject: true,
-          ),
-        ),
-      };
+RentalTenantVerificationFailure _mapTenantVerificationApiFailure(
+  ApiFailure error,
+) {
+  switch (error.code) {
+    case 'AUTHENTICATION_REQUIRED':
+      return RentalTenantVerificationFailure.authenticationRequired();
 
-  final Map<String, RentalTenantVerificationRequest> _requests;
+    case 'RENTAL_LINK_REQUEST_FORBIDDEN':
+    case 'RENTAL_LINK_REQUEST_DECISION_FORBIDDEN':
+      return RentalTenantVerificationFailure.permissionDenied();
 
-  Future<RentalTenantVerificationRequest> load(String requestId) async {
-    await Future<void>.delayed(const Duration(milliseconds: 450));
+    case 'RENTAL_LINK_REQUEST_NOT_FOUND':
+      return RentalTenantVerificationFailure.notFound();
 
-    final RentalTenantVerificationRequest? request =
-        _requests[requestId.trim()];
+    case 'RENTAL_LINK_REQUEST_ALREADY_PROCESSED':
+      return RentalTenantVerificationFailure.alreadyProcessed();
 
-    if (request == null) {
-      throw RentalTenantVerificationFailure.notFound();
-    }
+    case 'RENTAL_LINK_REQUEST_STATE_CONFLICT':
+      return RentalTenantVerificationFailure.stateConflict();
 
-    return request;
+    case 'RENTAL_LINK_REQUEST_UNAVAILABLE':
+    case 'RENTAL_LINK_REQUEST_DECISION_UNAVAILABLE':
+      return RentalTenantVerificationFailure.unavailable();
+
+    case 'VALIDATION_FAILED':
+      return RentalTenantVerificationFailure.unexpected();
   }
 
-  Future<RentalTenantVerificationApproveResult> approve(
-    String requestId,
-  ) async {
-    await Future<void>.delayed(const Duration(milliseconds: 650));
+  return switch (error.type) {
+    ApiFailureType.authenticationRequired =>
+      RentalTenantVerificationFailure.authenticationRequired(),
 
-    final RentalTenantVerificationRequest currentRequest = _requireRequest(
-      requestId,
-    );
+    ApiFailureType.forbidden =>
+      RentalTenantVerificationFailure.permissionDenied(),
 
-    if (!currentRequest.isPending) {
-      throw RentalTenantVerificationFailure.alreadyProcessed();
-    }
+    ApiFailureType.notFound => RentalTenantVerificationFailure.notFound(),
 
-    if (!currentRequest.permissions.canApprove) {
-      throw RentalTenantVerificationFailure.stateConflict();
-    }
+    ApiFailureType.conflict => RentalTenantVerificationFailure.stateConflict(),
 
-    final RentalTenantVerificationRequest updatedRequest = currentRequest
-        .copyWith(
-          status: RentalTenantVerificationStatus.approved,
-          permissions: const RentalTenantVerificationPermissions.readOnly(),
-        );
+    ApiFailureType.network ||
+    ApiFailureType.timeout ||
+    ApiFailureType.server ||
+    ApiFailureType.unavailable ||
+    ApiFailureType.rateLimited => RentalTenantVerificationFailure.unavailable(),
 
-    _requests[currentRequest.requestId] = updatedRequest;
+    ApiFailureType.invalidResponse || ApiFailureType.badResponse =>
+      RentalTenantVerificationFailure.inconsistentResponse(),
 
-    return RentalTenantVerificationApproveResult(
-      requestId: currentRequest.requestId,
-      contractId: currentRequest.contractId,
-      requestStatus: RentalTenantVerificationStatus.approved,
-      contractStatus: 'WAITING_FOR_TENANT_REVIEW',
-      tenant: RentalTenantVerificationTenant(
-        userId: currentRequest.requester.userId,
-        username: currentRequest.requester.username,
-        fullName: currentRequest.requester.fullName,
-      ),
-    );
-  }
-
-  Future<RentalTenantVerificationRejectResult> reject(
-    String requestId, {
-    String? reason,
-  }) async {
-    await Future<void>.delayed(const Duration(milliseconds: 650));
-
-    final RentalTenantVerificationRequest currentRequest = _requireRequest(
-      requestId,
-    );
-
-    if (!currentRequest.isPending) {
-      throw RentalTenantVerificationFailure.alreadyProcessed();
-    }
-
-    if (!currentRequest.permissions.canReject) {
-      throw RentalTenantVerificationFailure.stateConflict();
-    }
-
-    final RentalTenantVerificationRequest updatedRequest = currentRequest
-        .copyWith(
-          status: RentalTenantVerificationStatus.rejected,
-          permissions: const RentalTenantVerificationPermissions.readOnly(),
-        );
-
-    _requests[currentRequest.requestId] = updatedRequest;
-
-    return RentalTenantVerificationRejectResult(
-      requestId: currentRequest.requestId,
-      contractId: currentRequest.contractId,
-      requestStatus: RentalTenantVerificationStatus.rejected,
-      contractStatus: 'TENANT_VERIFICATION_REJECTED',
-    );
-  }
-
-  RentalTenantVerificationRequest _requireRequest(String requestId) {
-    final RentalTenantVerificationRequest? request =
-        _requests[requestId.trim()];
-
-    if (request == null) {
-      throw RentalTenantVerificationFailure.notFound();
-    }
-
-    return request;
-  }
+    _ => RentalTenantVerificationFailure.unexpected(),
+  };
 }

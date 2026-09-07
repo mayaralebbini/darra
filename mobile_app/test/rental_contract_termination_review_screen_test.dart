@@ -1,9 +1,10 @@
-import 'package:darra_app/features/rentals/data/mock/rental_mock_catalog.dart';
+import 'package:darra_app/features/rentals/domain/models/rental_contract_details_models.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_termination_models.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_termination_review_models.dart';
+import 'package:darra_app/features/rentals/domain/models/rental_contract_types.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_home_models.dart';
+import 'package:darra_app/features/rentals/presentation/providers/rental_contract_details_provider.dart';
 import 'package:darra_app/features/rentals/presentation/providers/rental_contract_termination_review_provider.dart';
-import 'package:darra_app/features/rentals/presentation/providers/rental_home_provider.dart';
 import 'package:darra_app/features/rentals/presentation/screens/rental_contract_termination_review_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,17 +19,13 @@ void main() {
         await _pumpScreen(tester);
 
         expect(find.text('Review Contract Termination'), findsOneWidget);
-
         expect(find.textContaining('Training environment'), findsOneWidget);
-
         expect(find.text('Contract Summary'), findsOneWidget);
-
         expect(find.text('Termination Requested'), findsOneWidget);
 
         await _scrollUntilVisible(tester, find.text('Termination Request'));
 
         expect(find.text('Termination Request'), findsOneWidget);
-
         expect(find.text('Pending'), findsOneWidget);
 
         expect(
@@ -114,11 +111,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(capturedCommand, isNotNull);
-
       expect(capturedCommand!.requestId, 'rental-termination-request-001');
 
       expect(find.text('Contract Details Destination'), findsOneWidget);
-
       expect(find.byType(RentalContractTerminationReviewScreen), findsNothing);
     });
 
@@ -147,7 +142,6 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Reject termination request?'), findsOneWidget);
-
         expect(find.text('Rejection Note (Optional)'), findsOneWidget);
 
         await tester.enterText(
@@ -160,7 +154,6 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(capturedCommand, isNotNull);
-
         expect(capturedCommand!.requestId, 'rental-termination-request-001');
 
         expect(
@@ -179,7 +172,8 @@ void main() {
           tester,
           contractId: 'rental-contract-001',
           requestId: 'rental-contract-001-termination-request',
-          homeData: _selfRequesterHomeData(),
+          contractDetails: _selfRequesterContractDetails(),
+          reviewRequest: _selfRequesterReviewRequest(),
         );
 
         await _scrollUntilVisible(tester, find.text('Awaiting Other Party'));
@@ -221,9 +215,7 @@ void main() {
         );
 
         expect(find.text('Contract Summary'), findsNothing);
-
         expect(find.text('Try Again'), findsNothing);
-
         expect(find.text('Back to Contract'), findsOneWidget);
       },
     );
@@ -255,7 +247,6 @@ void main() {
           tester,
           approveExecutor: (RentalTerminationApproveCommand command) async {
             approveCalls += 1;
-
             throw RentalTerminationReviewFailure.network();
           },
         );
@@ -316,7 +307,8 @@ Future<void> _pumpScreen(
   WidgetTester tester, {
   String contractId = 'rental-contract-004',
   String requestId = 'rental-termination-request-001',
-  RentalHomeData? homeData,
+  RentalContractDetails? contractDetails,
+  RentalTerminationReviewRequest? reviewRequest,
   RentalTerminationReviewFailure? loadFailure,
   RentalTerminationReviewApproveExecutor? approveExecutor,
   RentalTerminationReviewRejectExecutor? rejectExecutor,
@@ -346,14 +338,27 @@ Future<void> _pumpScreen(
 
   addTearDown(router.dispose);
 
+  final RentalContractDetails resolvedDetails =
+      contractDetails ?? _reviewerContractDetails();
+  final RentalTerminationReviewRequest resolvedRequest =
+      reviewRequest ?? _pendingReviewRequest();
+
   final ProviderContainer container = ProviderContainer(
     overrides: [
-      if (loadFailure != null)
-        rentalTerminationReviewRequestLoaderProvider.overrideWithValue((
-          String contractId,
-        ) async {
+      rentalContractDetailsLoaderProvider.overrideWithValue((
+        String loadedContractId,
+      ) async {
+        return resolvedDetails;
+      }),
+      rentalTerminationReviewRequestLoaderProvider.overrideWithValue((
+        String loadedContractId,
+      ) async {
+        if (loadFailure != null) {
           throw loadFailure;
-        }),
+        }
+
+        return resolvedRequest;
+      }),
       if (approveExecutor != null)
         rentalTerminationReviewApproveExecutorProvider.overrideWithValue(
           approveExecutor,
@@ -367,10 +372,6 @@ Future<void> _pumpScreen(
 
   addTearDown(container.dispose);
 
-  container
-      .read(rentalHomeStoreProvider.notifier)
-      .save(homeData ?? RentalMockCatalog.homeData(DateTime(2026, 8, 10, 12)));
-
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
@@ -381,36 +382,122 @@ Future<void> _pumpScreen(
   await tester.pumpAndSettle();
 }
 
-RentalHomeData _selfRequesterHomeData() {
-  final RentalContractSummary contract = RentalContractSummary(
+RentalContractDetails _reviewerContractDetails() {
+  return _terminationContractDetails(
+    contractId: 'rental-contract-004',
+    displayId: 'RNT-1004',
+    contractName: 'Training Termination Rental',
+    role: RentalContractRole.tenant,
+    requesterRole: RentalContractRole.landlord,
+    canReviewTermination: true,
+    requestId: 'rental-termination-request-001',
+  );
+}
+
+RentalContractDetails _selfRequesterContractDetails() {
+  return _terminationContractDetails(
     contractId: 'rental-contract-001',
     displayId: 'RNT-1001',
     contractName: 'Jubeiha Apartment Rental',
     role: RentalContractRole.landlord,
+    requesterRole: RentalContractRole.landlord,
+    canReviewTermination: false,
+    requestId: 'rental-contract-001-termination-request',
+  );
+}
+
+RentalContractDetails _terminationContractDetails({
+  required String contractId,
+  required String displayId,
+  required String contractName,
+  required RentalContractRole role,
+  required RentalContractRole requesterRole,
+  required bool canReviewTermination,
+  required String requestId,
+}) {
+  return RentalContractDetails(
+    contractId: contractId,
+    displayId: displayId,
+    contractName: contractName,
+    role: role,
     status: RentalContractStatus.terminationRequested,
-    propertyName: 'Jubeiha Apartment',
-    otherPartyName: 'Demo Tenant',
-    monthlyRent: 450,
-    paymentFrequencyMonths: 1,
-    startDate: DateTime(2026, 8, 1),
-    endDate: DateTime(2027, 7, 31),
-    permissions: const RentalContractPermissions(
-      canOpen: true,
+    revisionNumber: 2,
+    landlord: const RentalContractDetailsParty(
+      userId: 'user-landlord-linked',
+      fullName: 'Demo Landlord',
+    ),
+    tenant: const RentalContractDetailsParty(
+      userId: 'user-tenant-current',
+      fullName: 'Demo Tenant',
+    ),
+    property: const RentalContractDetailsProperty(
+      name: 'Training Property',
+      type: RentalPropertyType.apartment,
+      governorate: 'Amman',
+      cityArea: 'Jubeiha',
+      detailedAddress: 'Training address only',
+      buildingNumber: '10',
+      floorNumber: '2',
+      unitNumber: '4',
+      rooms: 3,
+      bathrooms: 2,
+      approximateAreaSqM: 140,
+      furnished: false,
+      description: 'Synthetic property used only for tests.',
+    ),
+    startDate: DateTime(2026, 1, 1),
+    endDate: DateTime(2026, 12, 31),
+    description: 'Synthetic contract used only for tests.',
+    terms: 'Training terms only.',
+    notes: null,
+    payment: null,
+    termination: RentalContractDetailsTerminationSummary(
+      requestId: requestId,
+      status: 'PENDING',
+      requestedAt: DateTime.utc(2026, 8, 10, 9),
+      requestedByRole: requesterRole,
+    ),
+    permissions: RentalContractDetailsPermissions(
       canEdit: false,
-      canReviewTenantVerification: false,
-      canReviewContract: false,
       canRequestTermination: false,
-      canReviewTermination: false,
+      canReviewTermination: canReviewTermination,
     ),
   );
+}
 
-  return RentalHomeData(
-    summary: const RentalHomeSummary(totalContracts: 1, needsAttentionCount: 0),
-    permissions: const RentalHomePermissions(
-      canCreateContract: true,
-      canSubmitContractCode: true,
+RentalTerminationReviewRequest _pendingReviewRequest() {
+  return RentalTerminationReviewRequest(
+    requestId: 'rental-termination-request-001',
+    contractId: 'rental-contract-004',
+    status: RentalTerminationRequestStatus.pending,
+    requester: const RentalTerminationReviewRequester(
+      userId: 'user-landlord-linked',
+      role: RentalContractRole.landlord,
+      fullName: 'Demo Landlord',
     ),
-    needsAttention: const <RentalNeedsAttentionItem>[],
-    contracts: <RentalContractSummary>[contract],
+    reason: 'The parties want to end the simulated rental relationship early.',
+    requestedAt: DateTime.utc(2026, 8, 10, 9),
+    permissions: const RentalTerminationReviewPermissions(
+      canApprove: true,
+      canReject: true,
+    ),
+    decision: null,
+  );
+}
+
+RentalTerminationReviewRequest _selfRequesterReviewRequest() {
+  return RentalTerminationReviewRequest(
+    requestId: 'rental-contract-001-termination-request',
+    contractId: 'rental-contract-001',
+    status: RentalTerminationRequestStatus.pending,
+    requester: const RentalTerminationReviewRequester(
+      userId: 'user-landlord-current',
+      role: RentalContractRole.landlord,
+      fullName: 'Demo Landlord',
+    ),
+    reason: 'The landlord requested the simulated termination.',
+    requestedAt: DateTime.utc(2026, 8, 10, 9),
+    permissions: const RentalTerminationReviewPermissions.none(),
+    decision: null,
   );
 }

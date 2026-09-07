@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_types.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_home_models.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_tenant_contract_review_models.dart';
-import 'package:darra_app/features/rentals/presentation/providers/rental_home_provider.dart';
 import 'package:darra_app/features/rentals/presentation/providers/rental_tenant_contract_review_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -53,94 +52,69 @@ void main() {
       expect(state.failure, isNull);
     });
 
-    test(
-      'approves the current revision once and synchronizes Rentals Home',
-      () async {
-        int approveCallCount = 0;
+    test('approves the current revision once and becomes read-only', () async {
+      int approveCallCount = 0;
 
-        final RentalTenantContractReview pendingReview = _buildReview();
+      final RentalTenantContractReview pendingReview = _buildReview();
 
-        final ProviderContainer container = ProviderContainer(
-          overrides: [
-            rentalTenantContractReviewLoaderProvider.overrideWithValue(
-              (String contractId) async => pendingReview,
-            ),
-            rentalTenantContractReviewApproveExecutorProvider.overrideWithValue(
-              (String contractId, {required int revisionNumber}) async {
-                approveCallCount++;
-
-                expect(contractId, pendingReview.contractId);
-                expect(revisionNumber, pendingReview.revisionNumber);
-
-                return RentalTenantContractReviewApproveResult(
-                  contractId: contractId,
-                  status: RentalContractStatus.approved,
-                  revisionNumber: revisionNumber,
-                  approvedAt: DateTime.utc(2026, 8, 12, 8, 30),
-                );
-              },
-            ),
-          ],
-        );
-
-        addTearDown(container.dispose);
-
-        final RentalTenantContractReviewNotifier notifier = container.read(
-          rentalTenantContractReviewProvider.notifier,
-        );
-
-        await notifier.load(pendingReview.contractId);
-
-        final RentalTenantContractReviewApproveResult? result = await notifier
-            .approve();
-
-        final RentalTenantContractReviewState state = container.read(
-          rentalTenantContractReviewProvider,
-        );
-
-        expect(result, isNotNull);
-        expect(approveCallCount, 1);
-
-        expect(state.isReady, isTrue);
-        expect(state.review?.status, RentalContractStatus.approved);
-        expect(state.review?.isReadOnly, isTrue);
-        expect(state.canApprove, isFalse);
-        expect(state.canReturnWithNotes, isFalse);
-        expect(state.feedbackMessage, 'Contract approved successfully.');
-
-        final RentalHomeData homeData = _requireRentalHomeData(container);
-
-        final RentalContractSummary synchronizedContract = _requireContract(
-          homeData,
-          pendingReview.contractId,
-        );
-
-        expect(synchronizedContract.status, RentalContractStatus.approved);
-        expect(synchronizedContract.permissions.canReviewContract, isFalse);
-
-        expect(
-          _hasTenantReviewAttention(
-            homeData,
-            contractId: pendingReview.contractId,
+      final ProviderContainer container = ProviderContainer(
+        overrides: [
+          rentalTenantContractReviewLoaderProvider.overrideWithValue(
+            (String contractId) async => pendingReview,
           ),
-          isFalse,
-        );
+          rentalTenantContractReviewApproveExecutorProvider.overrideWithValue((
+            String contractId, {
+            required int revisionNumber,
+          }) async {
+            approveCallCount++;
 
-        expect(
-          homeData.summary.needsAttentionCount,
-          homeData.needsAttention.length,
-        );
+            expect(contractId, pendingReview.contractId);
+            expect(revisionNumber, pendingReview.revisionNumber);
 
-        final RentalTenantContractReviewApproveResult? secondAttempt =
-            await notifier.approve();
+            return RentalTenantContractReviewApproveResult(
+              contractId: contractId,
+              status: RentalContractStatus.approved,
+              revisionNumber: revisionNumber,
+              approvedAt: DateTime.utc(2026, 8, 12, 8, 30),
+            );
+          }),
+        ],
+      );
 
-        expect(secondAttempt, isNull);
-        expect(approveCallCount, 1);
-      },
-    );
+      addTearDown(container.dispose);
+
+      final RentalTenantContractReviewNotifier notifier = container.read(
+        rentalTenantContractReviewProvider.notifier,
+      );
+
+      await notifier.load(pendingReview.contractId);
+
+      final RentalTenantContractReviewApproveResult? result = await notifier
+          .approve();
+
+      final RentalTenantContractReviewState state = container.read(
+        rentalTenantContractReviewProvider,
+      );
+
+      expect(result, isNotNull);
+      expect(approveCallCount, 1);
+
+      expect(state.isReady, isTrue);
+      expect(state.review?.status, RentalContractStatus.approved);
+      expect(state.review?.isReadOnly, isTrue);
+      expect(state.canApprove, isFalse);
+      expect(state.canReturnWithNotes, isFalse);
+      expect(state.feedbackMessage, 'Contract approved successfully.');
+
+      final RentalTenantContractReviewApproveResult? secondAttempt =
+          await notifier.approve();
+
+      expect(secondAttempt, isNull);
+      expect(approveCallCount, 1);
+    });
 
     test(
-      'returns the current revision with normalized notes and synchronizes tenant Home',
+      'returns the current revision with normalized notes and becomes read-only',
       () async {
         int returnCallCount = 0;
         String? capturedNotes;
@@ -200,48 +174,6 @@ void main() {
         expect(
           state.feedbackMessage,
           'Contract returned to the landlord with your notes.',
-        );
-
-        final RentalHomeData homeData = _requireRentalHomeData(container);
-
-        final RentalContractSummary synchronizedContract = _requireContract(
-          homeData,
-          pendingReview.contractId,
-        );
-
-        expect(
-          synchronizedContract.status,
-          RentalContractStatus.returnedWithNotes,
-        );
-
-        expect(synchronizedContract.permissions.canReviewContract, isFalse);
-
-        // This is the tenant's Home. Returning the contract must not
-        // fabricate landlord edit permissions for the tenant.
-        expect(synchronizedContract.permissions.canEdit, isFalse);
-
-        expect(
-          _hasTenantReviewAttention(
-            homeData,
-            contractId: pendingReview.contractId,
-          ),
-          isFalse,
-        );
-
-        // The landlord receives Returned-With-Notes attention through the
-        // landlord's authoritative Home response, not through this tenant
-        // client store.
-        expect(
-          _hasReturnedWithNotesAttention(
-            homeData,
-            contractId: pendingReview.contractId,
-          ),
-          isFalse,
-        );
-
-        expect(
-          homeData.summary.needsAttentionCount,
-          homeData.needsAttention.length,
         );
       },
     );
@@ -390,24 +322,6 @@ void main() {
           state.feedbackMessage,
           'This contract review was refreshed to its latest status.',
         );
-
-        final RentalHomeData homeData = _requireRentalHomeData(container);
-
-        final RentalContractSummary synchronizedContract = _requireContract(
-          homeData,
-          pendingReview.contractId,
-        );
-
-        expect(synchronizedContract.status, RentalContractStatus.approved);
-        expect(synchronizedContract.permissions.canReviewContract, isFalse);
-
-        expect(
-          _hasTenantReviewAttention(
-            homeData,
-            contractId: pendingReview.contractId,
-          ),
-          isFalse,
-        );
       },
     );
 
@@ -474,19 +388,6 @@ void main() {
         'The contract state changed. '
         'The latest review has been loaded.',
       );
-
-      final RentalHomeData homeData = _requireRentalHomeData(container);
-
-      final RentalContractSummary synchronizedContract = _requireContract(
-        homeData,
-        pendingReview.contractId,
-      );
-
-      expect(
-        synchronizedContract.status,
-        RentalContractStatus.returnedWithNotes,
-      );
-      expect(synchronizedContract.permissions.canReviewContract, isFalse);
     });
 
     test('hides protected contract data when permission is denied', () async {
@@ -649,54 +550,91 @@ void main() {
         expect(finalState.review?.status, RentalContractStatus.approved);
       },
     );
+    test(
+      'loads a later ACTIVE approved review as authoritative read-only state',
+      () async {
+        final RentalTenantContractReview activeReview = _buildReview(
+          status: RentalContractStatus.active,
+        );
+
+        final ProviderContainer container = ProviderContainer(
+          overrides: [
+            rentalTenantContractReviewLoaderProvider.overrideWithValue(
+              (String contractId) async => activeReview,
+            ),
+          ],
+        );
+
+        addTearDown(container.dispose);
+
+        final RentalTenantContractReviewNotifier notifier = container.read(
+          rentalTenantContractReviewProvider.notifier,
+        );
+
+        final RentalTenantContractReview? result = await notifier.load(
+          activeReview.contractId,
+        );
+
+        final RentalTenantContractReviewState state = container.read(
+          rentalTenantContractReviewProvider,
+        );
+
+        expect(result, isNotNull);
+        expect(state.isReady, isTrue);
+        expect(state.review?.status, RentalContractStatus.active);
+        expect(state.review?.permissions.canApprove, isFalse);
+        expect(state.review?.permissions.canReturnWithNotes, isFalse);
+        expect(state.canApprove, isFalse);
+        expect(state.canReturnWithNotes, isFalse);
+        expect(state.failure, isNull);
+      },
+    );
+
+    test(
+      'accepts zero rooms and bathrooms from the authoritative review',
+      () async {
+        final RentalTenantContractReview review = _buildReview(
+          rooms: 0,
+          bathrooms: 0,
+        );
+
+        final ProviderContainer container = ProviderContainer(
+          overrides: [
+            rentalTenantContractReviewLoaderProvider.overrideWithValue(
+              (String contractId) async => review,
+            ),
+          ],
+        );
+
+        addTearDown(container.dispose);
+
+        final RentalTenantContractReviewNotifier notifier = container.read(
+          rentalTenantContractReviewProvider.notifier,
+        );
+
+        final RentalTenantContractReview? result = await notifier.load(
+          review.contractId,
+        );
+
+        final RentalTenantContractReviewState state = container.read(
+          rentalTenantContractReviewProvider,
+        );
+
+        expect(result, isNotNull);
+        expect(state.isReady, isTrue);
+        expect(state.review?.property.rooms, 0);
+        expect(state.review?.property.bathrooms, 0);
+        expect(state.failure, isNull);
+      },
+    );
   });
-}
-
-RentalHomeData _requireRentalHomeData(ProviderContainer container) {
-  final RentalHomeData? data = container.read(rentalHomeStoreProvider);
-
-  expect(
-    data,
-    isNotNull,
-    reason:
-        'A processed RNT-06 decision must synchronize the temporary '
-        'RNT-01 Rentals Home store.',
-  );
-
-  return data!;
-}
-
-RentalContractSummary _requireContract(RentalHomeData data, String contractId) {
-  return data.contracts.singleWhere(
-    (RentalContractSummary contract) => contract.contractId == contractId,
-  );
-}
-
-bool _hasTenantReviewAttention(
-  RentalHomeData data, {
-  required String contractId,
-}) {
-  return data.needsAttention.any(
-    (RentalNeedsAttentionItem item) =>
-        item.type == RentalNeedsAttentionType.tenantContractReview &&
-        item.contractId == contractId,
-  );
-}
-
-bool _hasReturnedWithNotesAttention(
-  RentalHomeData data, {
-  required String contractId,
-}) {
-  return data.needsAttention.any(
-    (RentalNeedsAttentionItem item) =>
-        item.type == RentalNeedsAttentionType.returnedWithNotes &&
-        item.contractId == contractId,
-  );
 }
 
 RentalTenantContractReview _buildReview({
   RentalContractStatus status = RentalContractStatus.waitingForTenantReview,
   int revisionNumber = 2,
+  int rooms = 4,
+  int bathrooms = 3,
   RentalTenantContractReviewPermissions? permissions,
 }) {
   final RentalTenantContractReviewPermissions resolvedPermissions =
@@ -738,7 +676,7 @@ RentalTenantContractReview _buildReview({
     notes:
         'This revision was updated after the tenant feedback on the '
         'previous review.',
-    property: const RentalTenantContractReviewProperty(
+    property: RentalTenantContractReviewProperty(
       name: 'Dabouq Residence',
       type: RentalPropertyType.house,
       governorate: 'Amman',
@@ -747,8 +685,8 @@ RentalTenantContractReview _buildReview({
       buildingNumber: '24',
       floorNumber: '1',
       unitNumber: 'A',
-      rooms: 4,
-      bathrooms: 3,
+      rooms: rooms,
+      bathrooms: bathrooms,
       approximateAreaSqM: 220,
       furnished: false,
       description:
