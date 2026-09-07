@@ -1,38 +1,53 @@
+import 'package:darra_app/core/network/api_failure.dart';
+import 'package:darra_app/features/wallet/data/mock_payment_card_repository.dart';
+import 'package:darra_app/features/wallet/domain/models/mock_payment_card_models.dart';
+import 'package:darra_app/features/wallet/presentation/providers/mock_payment_card_repository_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../domain/models/mock_payment_card_models.dart';
 
 typedef MockPaymentCardLoader = Future<MockPaymentCard?> Function();
 typedef MockPaymentCardCreator = Future<MockPaymentCard> Function();
 typedef MockPaymentCardRemover = Future<void> Function(String mockCardId);
 
-final mockPaymentCardSimulationStoreProvider =
-    Provider<MockPaymentCardSimulationStore>((ref) {
-      return MockPaymentCardSimulationStore.seeded();
-    });
-
 final mockPaymentCardLoaderProvider = Provider<MockPaymentCardLoader>((ref) {
-  final MockPaymentCardSimulationStore store = ref.watch(
-    mockPaymentCardSimulationStoreProvider,
+  final MockPaymentCardRepository repository = ref.watch(
+    mockPaymentCardRepositoryProvider,
   );
 
-  return store.load;
+  return () async {
+    try {
+      return await repository.getMyMockPaymentCard();
+    } on ApiFailure catch (failure) {
+      throw _mapMockPaymentCardFailure(failure);
+    }
+  };
 });
 
 final mockPaymentCardCreatorProvider = Provider<MockPaymentCardCreator>((ref) {
-  final MockPaymentCardSimulationStore store = ref.watch(
-    mockPaymentCardSimulationStoreProvider,
+  final MockPaymentCardRepository repository = ref.watch(
+    mockPaymentCardRepositoryProvider,
   );
 
-  return store.create;
+  return () async {
+    try {
+      return await repository.createMyMockPaymentCard();
+    } on ApiFailure catch (failure) {
+      throw _mapMockPaymentCardFailure(failure);
+    }
+  };
 });
 
 final mockPaymentCardRemoverProvider = Provider<MockPaymentCardRemover>((ref) {
-  final MockPaymentCardSimulationStore store = ref.watch(
-    mockPaymentCardSimulationStoreProvider,
+  final MockPaymentCardRepository repository = ref.watch(
+    mockPaymentCardRepositoryProvider,
   );
 
-  return store.remove;
+  return (String mockCardId) async {
+    try {
+      await repository.removeMyMockPaymentCard(mockCardId);
+    } on ApiFailure catch (failure) {
+      throw _mapMockPaymentCardFailure(failure);
+    }
+  };
 });
 
 final mockPaymentCardProvider =
@@ -98,6 +113,7 @@ class MockPaymentCardController
           actionFailure: MockPaymentCardFailure.unknown(),
         ),
       );
+
       return false;
     }
   }
@@ -135,6 +151,7 @@ class MockPaymentCardController
           actionFailure: MockPaymentCardFailure.unknown(),
         ),
       );
+
       return false;
     }
   }
@@ -228,60 +245,37 @@ class MockPaymentCardController
   }
 }
 
-class MockPaymentCardSimulationStore {
-  MockPaymentCardSimulationStore._(this._activeCard);
+MockPaymentCardFailure _mapMockPaymentCardFailure(ApiFailure failure) {
+  switch (failure.code) {
+    case 'MOCK_PAYMENT_CARD_ALREADY_EXISTS':
+      return MockPaymentCardFailure.alreadyExists();
 
-  factory MockPaymentCardSimulationStore.seeded() {
-    return MockPaymentCardSimulationStore._(
-      MockPaymentCard(
-        mockCardId: 'mock-card-001',
-        status: MockPaymentCardStatus.active,
-        last4: '4242',
-        expiryMonth: 12,
-        expiryYear: 2030,
-        createdAt: DateTime(2026, 8, 17, 10, 30),
-      ),
-    );
+    case 'MOCK_PAYMENT_CARD_ALREADY_REMOVED':
+      return MockPaymentCardFailure.alreadyRemoved();
+
+    case 'MOCK_PAYMENT_CARD_UNAVAILABLE':
+      return MockPaymentCardFailure.unavailable();
   }
 
-  MockPaymentCard? _activeCard;
+  return switch (failure.type) {
+    ApiFailureType.authenticationRequired =>
+      MockPaymentCardFailure.authenticationRequired(),
 
-  Future<MockPaymentCard?> load() async {
-    await Future<void>.delayed(const Duration(milliseconds: 240));
-    return _activeCard;
-  }
+    ApiFailureType.forbidden => MockPaymentCardFailure.forbidden(),
 
-  Future<MockPaymentCard> create() async {
-    await Future<void>.delayed(const Duration(milliseconds: 420));
+    ApiFailureType.network ||
+    ApiFailureType.timeout => MockPaymentCardFailure.network(),
 
-    if (_activeCard != null) {
-      throw MockPaymentCardFailure.alreadyExists();
-    }
+    ApiFailureType.unavailable ||
+    ApiFailureType.rateLimited ||
+    ApiFailureType.notFound => MockPaymentCardFailure.unavailable(),
 
-    final MockPaymentCard created = MockPaymentCard(
-      mockCardId: 'mock-card-001',
-      status: MockPaymentCardStatus.active,
-      last4: '4242',
-      expiryMonth: 12,
-      expiryYear: 2030,
-      createdAt: DateTime(2026, 8, 17, 10, 30),
-    );
+    ApiFailureType.server => MockPaymentCardFailure.server(),
 
-    _activeCard = created;
-    return created;
-  }
+    ApiFailureType.validation ||
+    ApiFailureType.invalidResponse ||
+    ApiFailureType.badResponse => MockPaymentCardFailure.inconsistentResponse(),
 
-  Future<void> remove(String mockCardId) async {
-    await Future<void>.delayed(const Duration(milliseconds: 420));
-
-    final MockPaymentCard? current = _activeCard;
-
-    if (current == null || current.normalizedMockCardId != mockCardId.trim()) {
-      throw MockPaymentCardFailure.alreadyRemoved();
-    }
-
-    // Training-only soft-removal simulation. Historical payment and
-    // transaction records are intentionally not modified.
-    _activeCard = null;
-  }
+    _ => MockPaymentCardFailure.unknown(),
+  };
 }

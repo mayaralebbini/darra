@@ -85,7 +85,15 @@ void main() {
     testWidgets('confirmed remove returns to no-card state', (
       WidgetTester tester,
     ) async {
-      await _pumpMockCard(tester, card: _card());
+      String? removedMockCardId;
+
+      await _pumpMockCard(
+        tester,
+        card: _card(),
+        remover: (String mockCardId) async {
+          removedMockCardId = mockCardId;
+        },
+      );
 
       await _ensureVisibleAndTap(
         tester,
@@ -97,6 +105,7 @@ void main() {
       await tester.pump();
       await tester.pumpAndSettle();
 
+      expect(removedMockCardId, 'mock-card-001');
       expect(find.text('No Mock Card'), findsOneWidget);
       expect(find.text('Mock card removed.'), findsOneWidget);
     });
