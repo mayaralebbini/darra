@@ -794,7 +794,7 @@ export class AssociationManagementRepository {
           const statusUpdated = await transaction.association.updateMany({
             where: {
               id: input.associationId,
-              status: association.status as 'FULL' | 'READY_TO_START',
+              status: association.status,
             },
             data: {
               status: 'OPEN_FOR_JOINING',

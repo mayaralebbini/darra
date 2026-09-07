@@ -109,7 +109,7 @@ describe('AssociationHomeService', () => {
           },
         },
       ],
-    } as Awaited<ReturnType<AssociationHomeRepository['getHome']>>);
+    });
 
     await expect(service.getHome(userId)).resolves.toMatchObject({
       createdGroups: [
@@ -202,7 +202,7 @@ describe('AssociationHomeService', () => {
       pendingRequests: [],
       pendingInvitations: [],
       ownerPendingRequests: [],
-    } as Awaited<ReturnType<AssociationHomeRepository['getHome']>>);
+    });
 
     await expect(service.getHome(userId)).rejects.toMatchObject({
       status: 403,
