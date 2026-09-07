@@ -239,6 +239,7 @@ export class NotificationsRepository {
     userId: string,
     rows: Array<{
       id: string;
+      type: string;
       target: {
         type: string;
         associationId: string | null;
@@ -367,12 +368,27 @@ export class NotificationsRepository {
               id: {
                 in: [...joinRequestIds],
               },
-              association: {
-                ownerId: userId,
-              },
+              OR: [
+                {
+                  applicantId: userId,
+                },
+                {
+                  association: {
+                    ownerId: userId,
+                  },
+                },
+              ],
             },
             select: {
               id: true,
+              associationId: true,
+              applicantId: true,
+              status: true,
+              association: {
+                select: {
+                  ownerId: true,
+                },
+              },
             },
           }),
 
@@ -499,7 +515,9 @@ export class NotificationsRepository {
 
     const accessibleAssociationIds = new Set(associations.map((row) => row.id));
 
-    const accessibleJoinRequestIds = new Set(joinRequests.map((row) => row.id));
+    const accessibleJoinRequests = new Map(
+      joinRequests.map((row) => [row.id, row]),
+    );
 
     const accessibleRentalIds = new Set(rentalDetails.map((row) => row.id));
 
@@ -541,11 +559,38 @@ export class NotificationsRepository {
             accessibleAssociationIds.has(target.associationId);
           break;
 
-        case 'ASSOCIATION_JOIN_REQUEST':
-          available =
-            target.associationJoinRequestId !== null &&
-            accessibleJoinRequestIds.has(target.associationJoinRequestId);
+        case 'ASSOCIATION_JOIN_REQUEST': {
+          if (
+            target.associationJoinRequestId === null ||
+            target.associationId === null
+          ) {
+            break;
+          }
+
+          const joinRequest = accessibleJoinRequests.get(
+            target.associationJoinRequestId,
+          );
+
+          if (
+            joinRequest === undefined ||
+            joinRequest.associationId !== target.associationId
+          ) {
+            break;
+          }
+
+          if (row.type === 'ASSOCIATION_JOIN_REQUEST') {
+            available = joinRequest.association.ownerId === userId;
+            break;
+          }
+
+          if (row.type === 'ASSOCIATION_JOIN_REQUEST_APPROVED') {
+            available =
+              joinRequest.applicantId === userId &&
+              joinRequest.status === 'APPROVED';
+          }
+
           break;
+        }
 
         case 'RENTAL_DETAILS':
           available =

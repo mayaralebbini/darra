@@ -8,10 +8,13 @@ import 'package:darra_app/features/associations/domain/models/jam3ete_creation_r
 import 'package:darra_app/features/associations/presentation/providers/association_invitations_provider.dart';
 import 'package:darra_app/features/associations/presentation/providers/association_management_provider.dart';
 import 'package:darra_app/features/associations/presentation/providers/association_members_provider.dart';
+import 'package:darra_app/features/associations/presentation/providers/associations_repository_provider.dart';
 import 'package:darra_app/features/associations/presentation/screens/invite_members_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'helpers/fake_associations_repository.dart';
 
 void main() {
   Widget buildScreen({
@@ -24,12 +27,18 @@ void main() {
 
     final AssociationMembersData effectiveMembers = members ?? _membersData();
 
+    final FakeAssociationsRepository repository = FakeAssociationsRepository(
+      invitationsLoader: (String associationId) {
+        return loader(management: effectiveManagement);
+      },
+    );
+
     return ProviderScope(
       overrides: [
+        associationsRepositoryProvider.overrideWithValue(repository),
         associationManagementLoaderProvider.overrideWithValue(
           _managementLoader(effectiveManagement),
         ),
-        associationInvitationsLoaderProvider.overrideWithValue(loader),
         associationMembersLoaderProvider.overrideWithValue(
           _membersLoader(effectiveMembers),
         ),
@@ -202,7 +211,9 @@ void main() {
     await tester.pumpWidget(
       buildScreen(
         management: _managementData(canManage: false, canInviteMembers: false),
-        loader: _successLoader(_invitationsData()),
+        loader: _successLoader(
+          _invitationsData(canManage: false, canInviteMembers: false),
+        ),
       ),
     );
 
@@ -375,30 +386,26 @@ void main() {
         find.byKey(const Key('cancel-invitation-confirm-button')),
       );
 
-await tester.pump(
-  const Duration(milliseconds: 600),
-);
+      await tester.pump(const Duration(milliseconds: 600));
       await tester.pumpAndSettle();
 
       final ProviderContainer container = _containerFromScreen(tester);
 
-      final AssociationInvitationsData? storedData = container.read(
-        associationInvitationsStoreProvider,
-      )['owner-association-001'];
+      final AssociationInvitationsData updatedData = await container.read(
+        associationInvitationsProvider('owner-association-001').future,
+      );
 
-      expect(storedData, isNotNull);
+      expect(updatedData.pendingInvitationsCount, 0);
 
-      expect(storedData!.pendingInvitationsCount, 0);
-
-      expect(storedData.availableShares, 3);
+      expect(updatedData.availableShares, 3);
 
       expect(
-        storedData.invitationById('invitation-maya-001')?.status,
+        updatedData.invitationById('invitation-maya-001')?.status,
         AssociationInvitationStatus.cancelled,
       );
 
       expect(
-        storedData.invitationById('invitation-maya-001')?.isPending,
+        updatedData.invitationById('invitation-maya-001')?.isPending,
         isFalse,
       );
     },
@@ -490,6 +497,8 @@ AssociationInvitationsData _invitationsData({
   AssociationLifecycleStatus status = AssociationLifecycleStatus.openForJoining,
   int filledShares = 7,
   int availableShares = 3,
+  bool canManage = true,
+  bool canInviteMembers = true,
   List<AssociationInvitationSummary>? invitations,
 }) {
   return AssociationInvitationsData(
@@ -501,9 +510,9 @@ AssociationInvitationsData _invitationsData({
     totalShares: 10,
     filledShares: filledShares,
     availableShares: availableShares,
-    permissions: const AssociationInvitationsPermissions(
-      canManage: true,
-      canInviteMembers: true,
+    permissions: AssociationInvitationsPermissions(
+      canManage: canManage,
+      canInviteMembers: canInviteMembers,
     ),
     privateAccess: const AssociationPrivateInvitationAccess(
       joinCode: 'DR-9K2M',

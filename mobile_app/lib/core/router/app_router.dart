@@ -1,6 +1,7 @@
 import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/auth/domain/models/auth_session_models.dart';
 import 'package:darra_app/features/auth/presentation/providers/auth_session_provider.dart';
+import 'package:darra_app/features/auth/presentation/providers/user_scoped_state_reset.dart';
 
 import 'package:darra_app/features/associations/presentation/screens/association_invitations_screen.dart';
 import 'package:darra_app/features/associations/presentation/screens/create_jam3ete_screen.dart';
@@ -21,13 +22,10 @@ import 'package:darra_app/features/auth/presentation/screens/register_screen.dar
 import 'package:darra_app/features/auth/presentation/screens/splash_screen.dart';
 
 import 'package:darra_app/features/home/presentation/screens/main_module_selection_screen.dart';
-import 'package:darra_app/features/home/presentation/providers/home_summary_provider.dart';
 import 'package:darra_app/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:darra_app/features/legal/presentation/screens/terms_and_conditions_screen.dart';
 
 import 'package:darra_app/features/notifications/presentation/screens/notifications_screen.dart';
-import 'package:darra_app/features/notifications/presentation/providers/notification_unread_count_provider.dart';
-import 'package:darra_app/features/notifications/presentation/providers/notifications_provider.dart';
 
 import 'package:darra_app/features/profile/presentation/screens/edit_profile_screen.dart';
 import 'package:darra_app/features/profile/presentation/screens/profile_screen.dart';
@@ -83,9 +81,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         final String? nextUserId = _authenticatedUserId(next);
 
         if (previousUserId != nextUserId) {
-          ref.invalidate(homeSummaryProvider);
-          ref.invalidate(notificationsProvider);
-          ref.read(notificationUnreadCountProvider.notifier).reset();
+          resetUserScopedState(ref);
         }
 
         authStateNotifier.value = next;
@@ -247,18 +243,6 @@ GoRouter createAppRouter({
                   path: 'invitations',
                   builder: (BuildContext context, GoRouterState state) {
                     return const AssociationInvitationsScreen();
-                  },
-                ),
-                GoRoute(
-                  path: 'join-requests/:requestId',
-                  builder: (BuildContext context, GoRouterState state) {
-                    return const _ShellPlaceholderScreen(
-                      icon: Icons.person_add_alt_1_outlined,
-                      title: 'Review Join Request',
-                      message:
-                          'The Join Request review screen is '
-                          'pending implementation.',
-                    );
                   },
                 ),
                 GoRoute(

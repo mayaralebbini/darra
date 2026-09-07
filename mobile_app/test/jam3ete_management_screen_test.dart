@@ -82,17 +82,10 @@ void main() {
 
     expect(find.text('7 / 10'), findsOneWidget);
     expect(find.text('3 shares available'), findsOneWidget);
-    expect(find.text('5 active members'), findsOneWidget);
 
+    // The hub header is visible before scrolling down into the grid.
     expect(find.text('Management Hub'), findsOneWidget);
     expect(find.text('OWNER VIEW'), findsOneWidget);
-
-    expect(find.text('Members & Shares'), findsOneWidget);
-    expect(find.text('Receiving Schedule'), findsOneWidget);
-    expect(find.text('Join Requests'), findsOneWidget);
-    expect(find.text('Invite Members'), findsOneWidget);
-
-    expect(find.text('3 PENDING'), findsOneWidget);
 
     final Finder managementScrollable = find
         .descendant(
@@ -100,6 +93,22 @@ void main() {
           matching: find.byType(Scrollable),
         )
         .first;
+
+    await tester.scrollUntilVisible(
+      find.text('5 active members'),
+      250,
+      scrollable: managementScrollable,
+    );
+
+    await tester.pumpAndSettle();
+
+    expect(find.text('5 active members'), findsOneWidget);
+    expect(find.text('Members & Shares'), findsOneWidget);
+    expect(find.text('Receiving Schedule'), findsOneWidget);
+    expect(find.text('Join Requests'), findsOneWidget);
+    expect(find.text('Invite Members'), findsOneWidget);
+    expect(find.text('3 PENDING'), findsOneWidget);
+
     await tester.scrollUntilVisible(
       find.text('3 join requests need your review'),
       300,
@@ -133,6 +142,8 @@ void main() {
 
     await tester.pumpAndSettle();
 
+    await _scrollManagementDown(tester);
+
     expect(find.text('Invitations unavailable'), findsOneWidget);
 
     final InkWell inviteTile = tester.widget<InkWell>(
@@ -152,6 +163,8 @@ void main() {
     await tester.pumpWidget(buildScreen(loader: _successLoader(data)));
 
     await tester.pumpAndSettle();
+
+    await _scrollManagementDown(tester);
 
     expect(find.text('Share public Jam3ete'), findsOneWidget);
 
@@ -278,6 +291,15 @@ void main() {
       findsOneWidget,
     );
   });
+}
+
+Future<void> _scrollManagementDown(WidgetTester tester) async {
+  await tester.drag(
+    find.byKey(const Key('jam3ete-management-scroll-view')),
+    const Offset(0, -600),
+  );
+
+  await tester.pumpAndSettle();
 }
 
 AssociationManagementLoader _successLoader(AssociationManagementData data) {

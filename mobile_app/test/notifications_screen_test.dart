@@ -424,6 +424,149 @@ void main() {
 
       expect(find.text('Payment wallet-payment-2000'), findsOneWidget);
     });
+
+    testWidgets(
+      'join-request notification opens approved ASC-11 management route',
+      (WidgetTester tester) async {
+        final GoRouter router = GoRouter(
+          initialLocation: AppRoutes.notifications,
+          routes: <RouteBase>[
+            GoRoute(
+              path: AppRoutes.notifications,
+              builder: (BuildContext context, GoRouterState state) {
+                return const Scaffold(body: NotificationsScreen());
+              },
+            ),
+            GoRoute(
+              path: '/associations/:associationId/manage/join-requests',
+              builder: (BuildContext context, GoRouterState state) {
+                return Scaffold(
+                  body: Text(
+                    'Join Requests ${state.pathParameters['associationId']}',
+                  ),
+                );
+              },
+            ),
+          ],
+        );
+
+        addTearDown(router.dispose);
+
+        await tester.pumpWidget(
+          _testApp(
+            router: router,
+            pageLoader: (DarraNotificationsQuery query) async {
+              return DarraNotificationsPage(
+                notifications: <DarraNotificationRecord>[
+                  _notification(
+                    id: 'notification-join-request',
+                    type: DarraNotificationType.associationJoinRequest,
+                    title: 'New Join Request',
+                    message: 'A user requested to join your Jam3ete.',
+                    createdAt: DateTime(2026, 9, 7, 10),
+                    readAt: DateTime(2026, 9, 7, 10, 1),
+                    target: const AssociationJoinRequestNotificationTarget(
+                      associationId: 'association-1',
+                      requestId: 'request-1',
+                      available: true,
+                    ),
+                  ),
+                ],
+                unreadCount: 0,
+                hasMore: false,
+              );
+            },
+          ),
+        );
+
+        await tester.pumpAndSettle();
+
+        await tester.tap(
+          find.byKey(
+            const Key('notification-row-notification-join-request'),
+          ),
+        );
+
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text('Join Requests association-1'),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
+      'approved join-request notification opens association details',
+      (WidgetTester tester) async {
+        final GoRouter router = GoRouter(
+          initialLocation: AppRoutes.notifications,
+          routes: <RouteBase>[
+            GoRoute(
+              path: AppRoutes.notifications,
+              builder: (BuildContext context, GoRouterState state) {
+                return const Scaffold(body: NotificationsScreen());
+              },
+            ),
+            GoRoute(
+              path: '/associations/:associationId',
+              builder: (BuildContext context, GoRouterState state) {
+                return Scaffold(
+                  body: Text(
+                    'Association ${state.pathParameters['associationId']}',
+                  ),
+                );
+              },
+            ),
+          ],
+        );
+
+        addTearDown(router.dispose);
+
+        await tester.pumpWidget(
+          _testApp(
+            router: router,
+            pageLoader: (DarraNotificationsQuery query) async {
+              return DarraNotificationsPage(
+                notifications: <DarraNotificationRecord>[
+                  _notification(
+                    id: 'notification-join-approved',
+                    type:
+                        DarraNotificationType.associationJoinRequestApproved,
+                    title: 'Join Request Approved',
+                    message: 'Your Jam3ete join request was approved.',
+                    createdAt: DateTime(2026, 9, 7, 10),
+                    readAt: DateTime(2026, 9, 7, 10, 1),
+                    target: const AssociationJoinRequestNotificationTarget(
+                      associationId: 'association-1',
+                      requestId: 'request-1',
+                      available: true,
+                    ),
+                  ),
+                ],
+                unreadCount: 0,
+                hasMore: false,
+              );
+            },
+          ),
+        );
+
+        await tester.pumpAndSettle();
+
+        await tester.tap(
+          find.byKey(
+            const Key('notification-row-notification-join-approved'),
+          ),
+        );
+
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text('Association association-1'),
+          findsOneWidget,
+        );
+      },
+    );
   });
 }
 

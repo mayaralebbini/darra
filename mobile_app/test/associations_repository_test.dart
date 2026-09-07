@@ -96,6 +96,7 @@ void main() {
         data.pendingActions.single.type,
         AssociationPendingActionType.invitation,
       );
+      expect(data.pendingActions.single.associationId, 'association-private');
     });
 
     test(

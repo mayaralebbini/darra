@@ -1,12 +1,18 @@
+import 'package:darra_app/features/associations/presentation/providers/associations_repository_provider.dart';
 import 'package:darra_app/features/associations/presentation/screens/join_by_code_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers/fake_associations_repository.dart';
+
 void main() {
   Widget buildScreen() {
-    return const ProviderScope(
-      child: MaterialApp(home: Scaffold(body: JoinByCodeScreen())),
+    final FakeAssociationsRepository repository = FakeAssociationsRepository();
+
+    return ProviderScope(
+      overrides: [associationsRepositoryProvider.overrideWithValue(repository)],
+      child: const MaterialApp(home: Scaffold(body: JoinByCodeScreen())),
     );
   }
 

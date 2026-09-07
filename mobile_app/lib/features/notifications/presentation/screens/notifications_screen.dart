@@ -292,7 +292,7 @@ class _NotificationsContent extends ConsumerWidget {
       return;
     }
 
-    final String? route = _routeForTarget(target);
+    final String? route = _routeForNotification(notification);
 
     if (route == null) {
       _showMessage(context, 'This notification target is no longer available.');
@@ -888,14 +888,26 @@ _NotificationVisual _visualForNotification(
   };
 }
 
-String? _routeForTarget(DarraNotificationTarget target) {
+String? _routeForNotification(DarraNotificationRecord notification) {
+  final DarraNotificationTarget? target = notification.target;
+
+  if (target == null) {
+    return null;
+  }
+
   return switch (target) {
     AssociationDetailsNotificationTarget(:final associationId) =>
       AppRoutes.associationDetails(associationId),
     AssociationInvitationsNotificationTarget() =>
       AppRoutes.associationsInvitations,
-    AssociationJoinRequestNotificationTarget(:final requestId) =>
-      AppRoutes.associationJoinRequest(requestId),
+    AssociationJoinRequestNotificationTarget(:final associationId) =>
+      switch (notification.type) {
+        DarraNotificationType.associationJoinRequest =>
+          AppRoutes.associationManagementJoinRequests(associationId),
+        DarraNotificationType.associationJoinRequestApproved =>
+          AppRoutes.associationDetails(associationId),
+        _ => null,
+      },
     RentalDetailsNotificationTarget(:final contractId) =>
       AppRoutes.rentalDetails(contractId),
     RentalVerificationRequestNotificationTarget(:final requestId) =>

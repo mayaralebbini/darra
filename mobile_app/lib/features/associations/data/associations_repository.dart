@@ -869,6 +869,10 @@ AssociationHomeData _decodeHome(Object? value) {
 
             return AssociationPendingAction(
               id: _requireString(action['id'], 'id'),
+              associationId: _requireString(
+                action['associationId'],
+                'associationId',
+              ),
               type: switch (type) {
                 'INVITATION' => AssociationPendingActionType.invitation,
                 'JOIN_REQUEST' => AssociationPendingActionType.joinRequest,

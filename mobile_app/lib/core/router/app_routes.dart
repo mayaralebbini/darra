@@ -80,10 +80,6 @@ abstract final class AppRoutes {
     return '/associations/$associationId/manage/invite';
   }
 
-  static String associationJoinRequest(String requestId) {
-    return '/associations/join-requests/$requestId';
-  }
-
   static String rentalVerificationRequest(String requestId) {
     return '/rentals/verification-requests/'
         '${Uri.encodeComponent(requestId)}';

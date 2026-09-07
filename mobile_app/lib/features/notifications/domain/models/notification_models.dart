@@ -201,10 +201,12 @@ class AssociationInvitationsNotificationTarget extends DarraNotificationTarget {
 
 class AssociationJoinRequestNotificationTarget extends DarraNotificationTarget {
   const AssociationJoinRequestNotificationTarget({
+    required this.associationId,
     required this.requestId,
     required super.available,
   });
 
+  final String associationId;
   final String requestId;
 
   @override
@@ -212,7 +214,9 @@ class AssociationJoinRequestNotificationTarget extends DarraNotificationTarget {
       DarraNotificationTargetType.associationJoinRequest;
 
   @override
-  bool get isConsistent => requestId.trim().isNotEmpty;
+  bool get isConsistent {
+    return associationId.trim().isNotEmpty && requestId.trim().isNotEmpty;
+  }
 }
 
 class RentalDetailsNotificationTarget extends DarraNotificationTarget {

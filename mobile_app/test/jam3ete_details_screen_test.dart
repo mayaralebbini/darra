@@ -1,16 +1,37 @@
+import 'package:darra_app/features/associations/presentation/providers/associations_repository_provider.dart';
 import 'package:darra_app/features/associations/presentation/screens/jam3ete_details_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+
+import 'helpers/fake_associations_repository.dart';
 
 void main() {
   Widget buildScreen(String associationId) {
-    return ProviderScope(
-      child: MaterialApp(
-        home: Scaffold(
-          body: Jam3eteDetailsScreen(associationId: associationId),
+    final FakeAssociationsRepository repository = FakeAssociationsRepository();
+
+    final GoRouter router = GoRouter(
+      initialLocation: '/associations/$associationId',
+      routes: <RouteBase>[
+        GoRoute(
+          path: '/associations/:associationId',
+          builder: (BuildContext context, GoRouterState state) {
+            return Scaffold(
+              body: Jam3eteDetailsScreen(
+                associationId: state.pathParameters['associationId']!,
+              ),
+            );
+          },
         ),
-      ),
+      ],
+    );
+
+    addTearDown(router.dispose);
+
+    return ProviderScope(
+      overrides: [associationsRepositoryProvider.overrideWithValue(repository)],
+      child: MaterialApp.router(routerConfig: router),
     );
   }
 

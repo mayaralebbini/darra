@@ -1,17 +1,25 @@
+import 'package:darra_app/features/associations/presentation/providers/associations_repository_provider.dart';
 import 'package:darra_app/features/associations/presentation/screens/public_jam3ete_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers/fake_associations_repository.dart';
+
 void main() {
+  Widget buildScreen() {
+    final FakeAssociationsRepository repository = FakeAssociationsRepository();
+
+    return ProviderScope(
+      overrides: [associationsRepositoryProvider.overrideWithValue(repository)],
+      child: const MaterialApp(home: Scaffold(body: PublicJam3eteScreen())),
+    );
+  }
+
   testWidgets('ASC-02 displays approved Public Jam3ete content', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(
-      const ProviderScope(
-        child: MaterialApp(home: Scaffold(body: PublicJam3eteScreen())),
-      ),
-    );
+    await tester.pumpWidget(buildScreen());
 
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
@@ -38,11 +46,7 @@ void main() {
   testWidgets('ASC-02 searches by safe owner fields', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(
-      const ProviderScope(
-        child: MaterialApp(home: Scaffold(body: PublicJam3eteScreen())),
-      ),
-    );
+    await tester.pumpWidget(buildScreen());
 
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
@@ -62,11 +66,7 @@ void main() {
   testWidgets('ASC-02 filters groups with few shares left', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(
-      const ProviderScope(
-        child: MaterialApp(home: Scaffold(body: PublicJam3eteScreen())),
-      ),
-    );
+    await tester.pumpWidget(buildScreen());
 
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();

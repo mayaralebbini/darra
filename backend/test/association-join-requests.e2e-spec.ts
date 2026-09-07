@@ -987,6 +987,32 @@ describe('DARRA Jam3ete join requests batch 6C (e2e)', () => {
     expect(notificationTarget).not.toBeNull();
 
     expect(notificationTarget?.notification.readAt).toBeNull();
+
+    const notificationInboxResponse = await request(httpServer)
+      .get('/api/notifications?limit=20')
+      .set('Authorization', bearer(applicant))
+      .expect(200);
+
+    const notificationInboxBody =
+      notificationInboxResponse.body as SuccessEnvelope<{
+        notifications: Array<{
+          type: string;
+          target: Record<string, unknown> | null;
+        }>;
+      }>;
+
+    const approvalNotification = notificationInboxBody.data.notifications.find(
+      (item) => item.type === 'ASSOCIATION_JOIN_REQUEST_APPROVED',
+    );
+
+    expect(approvalNotification).toBeDefined();
+
+    expect(approvalNotification?.target).toEqual({
+      type: 'ASSOCIATION_JOIN_REQUEST',
+      available: true,
+      associationId: association.associationId,
+      requestId: joinRequest.requestId,
+    });
   });
 
   it('rejects a pending request without allocating membership or shares', async () => {

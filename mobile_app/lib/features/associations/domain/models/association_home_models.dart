@@ -93,12 +93,14 @@ class AssociationGroupSummary {
 class AssociationPendingAction {
   const AssociationPendingAction({
     required this.id,
+    required this.associationId,
     required this.type,
     required this.title,
     required this.description,
   });
 
   final String id;
+  final String associationId;
   final AssociationPendingActionType type;
   final String title;
   final String description;

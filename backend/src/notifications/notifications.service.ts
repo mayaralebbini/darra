@@ -260,13 +260,14 @@ export class NotificationsService {
         };
 
       case 'ASSOCIATION_JOIN_REQUEST':
-        if (!target.associationJoinRequestId) {
+        if (!target.associationId || !target.associationJoinRequestId) {
           return null;
         }
 
         return {
           type: target.type,
           available: target.available,
+          associationId: target.associationId,
           requestId: target.associationJoinRequestId,
         };
 

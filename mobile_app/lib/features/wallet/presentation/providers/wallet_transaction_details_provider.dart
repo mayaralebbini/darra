@@ -13,8 +13,8 @@ final walletTransactionDetailsLoaderProvider =
       return repository.getTransactionDetails;
     });
 
-final walletTransactionDetailsProvider =
-    FutureProvider.family<WalletTransactionDetails, String>((
+final walletTransactionDetailsProvider = FutureProvider.autoDispose
+    .family<WalletTransactionDetails, String>((
       Ref ref,
       String transactionId,
     ) async {

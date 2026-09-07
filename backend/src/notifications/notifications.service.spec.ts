@@ -109,6 +109,56 @@ describe('NotificationsService', () => {
     });
   });
 
+  it('maps association join-request target identities', async () => {
+    const associationId = randomUUID();
+    const requestId = randomUUID();
+
+    repository.listNotifications.mockResolvedValue({
+      items: [
+        {
+          id: notificationId,
+          module: 'JAM3ETE',
+          type: 'ASSOCIATION_JOIN_REQUEST',
+          title: 'New Jam3ete join request',
+          message: 'A synthetic join request is available.',
+          createdAt,
+          readAt: null,
+          target: {
+            type: 'ASSOCIATION_JOIN_REQUEST',
+            associationId,
+            associationJoinRequestId: requestId,
+            rentalContractId: null,
+            rentalVerificationRequestId: null,
+            rentalTerminationRequestId: null,
+            paymentId: null,
+            transactionId: null,
+            available: true,
+          },
+        },
+      ],
+      unreadCount: 1,
+      hasMore: false,
+    });
+
+    await expect(
+      service.listNotifications(userId, {
+        limit: '20',
+      }),
+    ).resolves.toMatchObject({
+      notifications: [
+        {
+          type: 'ASSOCIATION_JOIN_REQUEST',
+          target: {
+            type: 'ASSOCIATION_JOIN_REQUEST',
+            available: true,
+            associationId,
+            requestId,
+          },
+        },
+      ],
+    });
+  });
+
   it.each([
     {
       module: 'SYSTEM',

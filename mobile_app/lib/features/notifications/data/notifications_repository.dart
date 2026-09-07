@@ -142,7 +142,14 @@ DarraNotificationTarget? _decodeTarget(Object? value) {
     ),
 
     'ASSOCIATION_JOIN_REQUEST' => AssociationJoinRequestNotificationTarget(
-      requestId: _requireString(json['requestId'], 'target.requestId'),
+      associationId: _requireString(
+        json['associationId'],
+        'target.associationId',
+      ),
+      requestId: _requireString(
+        json['requestId'],
+        'target.requestId',
+      ),
       available: available,
     ),
 

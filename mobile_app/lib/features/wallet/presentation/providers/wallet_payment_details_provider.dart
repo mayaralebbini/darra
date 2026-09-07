@@ -14,11 +14,8 @@ final walletPaymentDetailsLoaderProvider = Provider<WalletPaymentDetailsLoader>(
   },
 );
 
-final walletPaymentDetailsProvider =
-    FutureProvider.family<WalletPaymentDetails, String>((
-      Ref ref,
-      String paymentId,
-    ) async {
+final walletPaymentDetailsProvider = FutureProvider.autoDispose
+    .family<WalletPaymentDetails, String>((Ref ref, String paymentId) async {
       final String normalizedPaymentId = paymentId.trim();
 
       if (normalizedPaymentId.isEmpty) {

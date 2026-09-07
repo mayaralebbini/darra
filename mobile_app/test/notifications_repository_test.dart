@@ -291,6 +291,65 @@ void main() {
         ),
       );
     });
+
+    test('decodes association join-request target identities', () async {
+      final Dio dio = Dio(
+        BaseOptions(baseUrl: 'http://localhost/api/'),
+      );
+
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest:
+              (
+                RequestOptions options,
+                RequestInterceptorHandler handler,
+              ) {
+                handler.resolve(
+                  Response<Object?>(
+                    requestOptions: options,
+                    statusCode: 200,
+                    data: _pageEnvelope(
+                      target: <String, dynamic>{
+                        'type': 'ASSOCIATION_JOIN_REQUEST',
+                        'available': true,
+                        'associationId': 'association-1',
+                        'requestId': 'request-1',
+                      },
+                    ),
+                  ),
+                );
+              },
+        ),
+      );
+
+      addTearDown(() => dio.close(force: true));
+
+      final NotificationsRepository repository =
+          DioNotificationsRepository(ApiClient(dio));
+
+      final DarraNotificationsPage page =
+          await repository.getNotifications(
+            const DarraNotificationsQuery(
+              filter: DarraNotificationFilter.all,
+            ),
+          );
+
+      final DarraNotificationTarget? rawTarget =
+          page.notifications.single.target;
+
+      expect(
+        rawTarget,
+        isA<AssociationJoinRequestNotificationTarget>(),
+      );
+
+      final AssociationJoinRequestNotificationTarget target =
+          rawTarget! as AssociationJoinRequestNotificationTarget;
+
+      expect(target.associationId, 'association-1');
+      expect(target.requestId, 'request-1');
+      expect(target.available, isTrue);
+      expect(target.isConsistent, isTrue);
+    });
   });
 }
 

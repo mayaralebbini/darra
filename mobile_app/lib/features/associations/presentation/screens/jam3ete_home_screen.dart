@@ -159,8 +159,8 @@ class _Jam3eteHomeScreenState
                               AssociationPendingActionType
                                   .invitation
                           ? AppRoutes.associationsInvitations
-                          : AppRoutes.associationJoinRequest(
-                              action.id,
+                          : AppRoutes.associationManagementJoinRequests(
+                              action.associationId,
                             );
 
                   context.push(route);
