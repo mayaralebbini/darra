@@ -73,7 +73,6 @@ class AuthSessionController extends AsyncNotifier<PersistedAuthSession?> {
       return result;
     } catch (error, stackTrace) {
       state = AsyncError<PersistedAuthSession?>(error, stackTrace);
-
       rethrow;
     }
   }
@@ -92,14 +91,20 @@ class AuthSessionController extends AsyncNotifier<PersistedAuthSession?> {
         termsVersion: result.termsVersion,
       );
 
-      await _storage.clearSession();
-
+      // Backend registration has already succeeded.
+      // Make the new in-memory session authoritative immediately.
       state = AsyncData<PersistedAuthSession?>(session);
+
+      try {
+        await _storage.clearSession();
+      } catch (_) {
+        // Registration must not be reported as failed only because
+        // stale local secure-storage cleanup failed.
+      }
 
       return result;
     } catch (error, stackTrace) {
       state = AsyncError<PersistedAuthSession?>(error, stackTrace);
-
       rethrow;
     }
   }

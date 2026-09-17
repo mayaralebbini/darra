@@ -365,6 +365,28 @@ export class AssociationJoinRequestsRepository {
         },
       });
 
+      const notification = await transaction.notification.create({
+        data: {
+          userId: association.ownerId,
+          module: 'JAM3ETE',
+          type: 'ASSOCIATION_JOIN_REQUEST',
+          title: 'New Jam3ete join request',
+          message: `A new join request was submitted for ${association.name}.`,
+        },
+        select: {
+          id: true,
+        },
+      });
+
+      await transaction.notificationTarget.create({
+        data: {
+          notificationId: notification.id,
+          type: 'ASSOCIATION_JOIN_REQUEST',
+          associationId: association.id,
+          associationJoinRequestId: request.id,
+        },
+      });
+
       return {
         kind: 'CREATED',
         request: {

@@ -53,7 +53,8 @@ class _DarraLogoutButtonState extends ConsumerState<DarraLogoutButton> {
           title: const Text('Log out of DARRA?'),
           content: const Text(
             'You will return to the Log In screen. '
-            'No real account or financial data is affected in this training build.',
+            'No real account or financial data is affected '
+            'in this training build.',
           ),
           actions: <Widget>[
             TextButton(
@@ -77,6 +78,14 @@ class _DarraLogoutButtonState extends ConsumerState<DarraLogoutButton> {
       return;
     }
 
+    final ScaffoldMessengerState? messenger = ScaffoldMessenger.maybeOf(
+      context,
+    );
+
+    messenger
+      ?..clearSnackBars()
+      ..hideCurrentMaterialBanner();
+
     setState(() {
       _isLoggingOut = true;
     });
@@ -95,14 +104,23 @@ class _DarraLogoutButtonState extends ConsumerState<DarraLogoutButton> {
       try {
         await ref.read(authSessionProvider.notifier).logout();
       } catch (_) {
-        // AuthSessionController clears the local session in its finally block.
-        // A backend logout failure must never trap the user inside the app.
+        // AuthSessionController clears the local session
+        // in its finally block.
+        // A backend logout failure must never trap
+        // the user inside the app.
       }
     } finally {
       if (mounted) {
         setState(() {
           _isLoggingOut = false;
         });
+
+        final ScaffoldMessengerState? currentMessenger =
+            ScaffoldMessenger.maybeOf(context);
+
+        currentMessenger
+          ?..clearSnackBars()
+          ..hideCurrentMaterialBanner();
 
         context.go(AppRoutes.login);
       }

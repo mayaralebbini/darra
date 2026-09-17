@@ -1,7 +1,13 @@
+import 'package:darra_app/core/network/api_failure.dart';
 import 'package:darra_app/core/router/app_routes.dart';
+import 'package:darra_app/features/associations/data/associations_repository.dart';
 import 'package:darra_app/features/associations/domain/models/join_by_code_models.dart';
+import 'package:darra_app/features/associations/presentation/providers/association_details_provider.dart';
+import 'package:darra_app/features/associations/presentation/providers/association_home_provider.dart';
+import 'package:darra_app/features/associations/presentation/providers/associations_repository_provider.dart';
 import 'package:darra_app/features/associations/presentation/providers/join_by_code_provider.dart';
 import 'package:darra_app/features/associations/presentation/widgets/join_code_preview_card.dart';
+import 'package:darra_app/features/associations/presentation/widgets/select_shares_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,14 +26,19 @@ class _JoinByCodeScreenState extends ConsumerState<JoinByCodeScreen> {
 
   JoinCodeValidationResult? _validationResult;
   String? _validationError;
+  String? _submissionError;
+
   bool _isValidating = false;
+  bool _isSubmitting = false;
 
   String get _normalizedCode {
     return JoinCodeRules.normalize(_codeController.text);
   }
 
   bool get _canValidate {
-    return JoinCodeRules.isValidFormat(_normalizedCode) && !_isValidating;
+    return JoinCodeRules.isValidFormat(_normalizedCode) &&
+        !_isValidating &&
+        !_isSubmitting;
   }
 
   @override
@@ -38,7 +49,9 @@ class _JoinByCodeScreenState extends ConsumerState<JoinByCodeScreen> {
   }
 
   void _handleCodeChanged(String value) {
-    if (_validationResult == null && _validationError == null) {
+    if (_validationResult == null &&
+        _validationError == null &&
+        _submissionError == null) {
       setState(() {});
       return;
     }
@@ -46,6 +59,7 @@ class _JoinByCodeScreenState extends ConsumerState<JoinByCodeScreen> {
     setState(() {
       _validationResult = null;
       _validationError = null;
+      _submissionError = null;
     });
   }
 
@@ -63,6 +77,7 @@ class _JoinByCodeScreenState extends ConsumerState<JoinByCodeScreen> {
       _isValidating = true;
       _validationResult = null;
       _validationError = null;
+      _submissionError = null;
     });
 
     try {
@@ -112,13 +127,132 @@ class _JoinByCodeScreenState extends ConsumerState<JoinByCodeScreen> {
     _codeFocusNode.requestFocus();
   }
 
-  void _openJam3eteDetails(JoinCodePreview preview) {
-    final Uri destination = Uri(
-      path: AppRoutes.associationDetails(preview.associationId),
-      queryParameters: <String, String>{'joinCode': _normalizedCode},
+  Future<void> _openSelectShares(JoinCodePreview preview) async {
+    if (_isSubmitting) {
+      return;
+    }
+
+    if (!preview.hasAvailableShares) {
+      _showMessage(
+        'This Jam3ete does not currently have any available shares.',
+      );
+      return;
+    }
+
+    final int? requestedShares = await showModalBottomSheet<int>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (BuildContext context) {
+        return SelectSharesSheet(
+          availableShares: preview.availableShares,
+          monthlyContributionPerShare: preview.monthlyContribution,
+        );
+      },
     );
 
-    context.push(destination.toString());
+    if (!mounted || requestedShares == null) {
+      return;
+    }
+
+    await _submitJoinRequest(
+      preview: preview,
+      requestedShares: requestedShares,
+    );
+  }
+
+  Future<void> _submitJoinRequest({
+    required JoinCodePreview preview,
+    required int requestedShares,
+  }) async {
+    if (_isSubmitting) {
+      return;
+    }
+
+    final String code = _normalizedCode;
+
+    if (!JoinCodeRules.isValidFormat(code)) {
+      _showIncompleteCodeMessage();
+      return;
+    }
+
+    setState(() {
+      _isSubmitting = true;
+      _submissionError = null;
+    });
+
+    try {
+      final AssociationsRepository repository = ref.read(
+        associationsRepositoryProvider,
+      );
+
+      await repository.submitJoinRequest(
+        associationId: preview.associationId,
+        requestedShares: requestedShares,
+        joinCode: code,
+      );
+
+      ref.invalidate(associationHomeProvider);
+      ref.invalidate(associationDetailsProvider(preview.associationId));
+
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        _isSubmitting = false;
+      });
+
+      _showMessage('Your join request was sent to the Jam3ete owner.');
+
+      context.push(AppRoutes.associationDetails(preview.associationId));
+    } on ApiFailure catch (failure) {
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        _isSubmitting = false;
+        _submissionError = _messageForSubmissionFailure(failure);
+      });
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        _isSubmitting = false;
+        _submissionError =
+            'Unable to submit your join request right now. Please try again.';
+      });
+    }
+  }
+
+  String _messageForSubmissionFailure(ApiFailure failure) {
+    return switch (failure.code) {
+      'JOIN_REQUEST_ALREADY_PENDING' =>
+        'You already have a pending request for this Jam3ete.',
+      'ALREADY_ASSOCIATION_MEMBER' =>
+        'You are already a member of this Jam3ete.',
+      'INSUFFICIENT_SHARE_CAPACITY' =>
+        'The requested shares are no longer available.',
+      'ASSOCIATION_LIFECYCLE_CONFLICT' =>
+        'This Jam3ete is not accepting join requests right now.',
+      'JOIN_REQUEST_FORBIDDEN' =>
+        'You are not permitted to request membership in this Jam3ete.',
+      'ASSOCIATION_NOT_FOUND' => 'This Jam3ete is no longer available.',
+      'INVALID_JOIN_CODE' || 'JOIN_CODE_INVALID' || 'JOIN_CODE_EXPIRED' =>
+        'This join code is no longer valid. Please validate the code again.',
+      _ when failure.isRetryable =>
+        'Unable to submit your join request. Check your connection and try again.',
+      _ => failure.message,
+    };
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -127,6 +261,7 @@ class _JoinByCodeScreenState extends ConsumerState<JoinByCodeScreen> {
     final ColorScheme colors = theme.colorScheme;
 
     final JoinCodeValidationResult? result = _validationResult;
+
     final JoinCodePreview? validPreview = result?.isValid == true
         ? result?.preview
         : null;
@@ -160,7 +295,7 @@ class _JoinByCodeScreenState extends ConsumerState<JoinByCodeScreen> {
             key: const Key('join_code_input'),
             controller: _codeController,
             focusNode: _codeFocusNode,
-            enabled: !_isValidating,
+            enabled: !_isValidating && !_isSubmitting,
             maxLength: JoinCodeRules.requiredLength,
             textAlign: TextAlign.center,
             textCapitalization: TextCapitalization.characters,
@@ -192,7 +327,10 @@ class _JoinByCodeScreenState extends ConsumerState<JoinByCodeScreen> {
                 vertical: 22,
               ),
               prefixIcon: Icon(Icons.key_rounded, color: colors.primary),
-              suffixIcon: _codeController.text.isNotEmpty && !_isValidating
+              suffixIcon:
+                  _codeController.text.isNotEmpty &&
+                      !_isValidating &&
+                      !_isSubmitting
                   ? IconButton(
                       key: const Key('clear_join_code_button'),
                       tooltip: 'Clear code',
@@ -313,7 +451,63 @@ class _JoinByCodeScreenState extends ConsumerState<JoinByCodeScreen> {
             JoinCodePreviewCard(
               preview: validPreview,
               onViewDetails: () {
-                _openJam3eteDetails(validPreview);
+                _openSelectShares(validPreview);
+              },
+            ),
+            const SizedBox(height: 14),
+            Text(
+              'Choose the number of shares you want to request. '
+              'The Jam3ete owner must approve the request before '
+              'membership is created.',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.onSurfaceVariant,
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 14),
+            SizedBox(
+              height: 52,
+              child: FilledButton.icon(
+                key: const Key('submit_private_join_request_button'),
+                onPressed: _isSubmitting
+                    ? null
+                    : () {
+                        _openSelectShares(validPreview);
+                      },
+                icon: _isSubmitting
+                    ? SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: colors.onPrimary,
+                        ),
+                      )
+                    : const Icon(Icons.person_add_alt_1_rounded),
+                label: Text(
+                  _isSubmitting
+                      ? 'Submitting Request...'
+                      : 'Select Shares & Request to Join',
+                ),
+              ),
+            ),
+          ],
+          if (_submissionError != null) ...<Widget>[
+            const SizedBox(height: 20),
+            _ValidationFeedbackCard(
+              key: const Key('join_request_submission_error'),
+              icon: Icons.error_outline_rounded,
+              title: 'Request Not Submitted',
+              message: _submissionError!,
+              isError: true,
+              actionLabel: 'Try Again',
+              onAction: () {
+                final JoinCodePreview? preview = _validationResult?.preview;
+
+                if (preview != null) {
+                  _openSelectShares(preview);
+                }
               },
             ),
           ],
@@ -387,8 +581,8 @@ class _JoinCodeHero extends StatelessWidget {
           ),
           const SizedBox(height: 7),
           Text(
-            'Validate your code, review the group, and '
-            'continue to the full Jam3ete details.',
+            'Validate your code, review the safe group summary, '
+            'select your shares, and send a request to the owner.',
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: colors.onSurfaceVariant,
