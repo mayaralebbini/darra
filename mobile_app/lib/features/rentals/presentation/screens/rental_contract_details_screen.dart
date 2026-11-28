@@ -1,3 +1,6 @@
+import 'package:darra_app/features/rentals/presentation/widgets/rental_contract_attachments_widgets.dart';
+import 'package:darra_app/features/rentals/presentation/providers/rental_contract_attachments_provider.dart';
+import 'package:darra_app/features/rentals/domain/models/rental_contract_attachment_models.dart';
 import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_details_models.dart';
@@ -34,10 +37,32 @@ class _RentalContractDetailsScreenState
     _showFullSchedule = false;
   }
 
+  bool _attachmentBusy = false;
+
+  static const Set<RentalContractStatus> _draftAttachmentStatuses =
+      <RentalContractStatus>{
+        RentalContractStatus.draft,
+        RentalContractStatus.waitingForTenantVerification,
+        RentalContractStatus.tenantVerificationRejected,
+      };
+
   @override
   Widget build(BuildContext context) {
     final AsyncValue<RentalContractDetails> contractState = ref.watch(
       rentalContractDetailsProvider(widget.contractId),
+    );
+
+    // Refresh the authoritative page list when background uploads finish.
+    ref.listen<bool?>(
+      rentalContractAttachmentUploadsProvider.select(
+        (Map<String, RentalContractAttachmentUploadBatch> batches) =>
+            batches[widget.contractId]?.isRunning,
+      ),
+      (bool? previous, bool? next) {
+        if (previous == true && next == false) {
+          ref.invalidate(rentalContractDetailsProvider(widget.contractId));
+        }
+      },
     );
 
     return PopScope(
@@ -161,6 +186,9 @@ class _RentalContractDetailsScreenState
                 _TermsAndNotesCard(details: details),
                 const SizedBox(height: 18),
 
+                _buildAttachments(context, details),
+                const SizedBox(height: 18),
+
                 _ContractHistoryCard(
                   state: historyState,
                   onRetry: _retryHistory,
@@ -215,6 +243,154 @@ class _RentalContractDetailsScreenState
         ),
       ),
     );
+  }
+
+  Widget _buildAttachments(
+    BuildContext context,
+    RentalContractDetails details,
+  ) {
+    // The backend enforces these rules; the UI only hides unavailable actions.
+    final bool canManage =
+        details.role == RentalContractRole.landlord &&
+        _draftAttachmentStatuses.contains(details.status);
+
+    final bool uploading =
+        ref.watch(
+          rentalContractAttachmentUploadsProvider.select(
+            (Map<String, RentalContractAttachmentUploadBatch> batches) =>
+                batches[details.contractId]?.isRunning,
+          ),
+        ) ==
+        true;
+
+    return RentalContractAttachmentsGallery(
+      contractId: details.contractId,
+      attachments: details.attachments,
+      busy: _attachmentBusy || uploading,
+      footnote: context.l10n.contractAttachmentsSupportingOnly,
+      uploadStatus: canManage
+          ? RentalContractAttachmentUploadStatusCard(
+              contractId: details.contractId,
+            )
+          : null,
+      onAdd: canManage
+          ? () => _addAttachments(details.contractId, details.attachments)
+          : null,
+      onRemove: canManage
+          ? (RentalContractAttachment page) =>
+                _removeAttachment(details.contractId, page)
+          : null,
+    );
+  }
+
+  Future<void> _addAttachments(
+    String contractId,
+    List<RentalContractAttachment> existing,
+  ) async {
+    final AppLocalizations l10n = context.l10n;
+    final int remaining =
+        RentalContractAttachmentRules.maxCount - existing.length;
+
+    final bool? useCamera = await showModalBottomSheet<bool>(
+      context: context,
+      builder: (BuildContext sheetContext) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              ListTile(
+                key: const Key('rental_details_attachment_gallery'),
+                leading: const Icon(Icons.photo_library_outlined),
+                title: Text(l10n.contractAttachmentsGallery),
+                onTap: () => Navigator.of(sheetContext).pop(false),
+              ),
+              ListTile(
+                key: const Key('rental_details_attachment_camera'),
+                leading: const Icon(Icons.photo_camera_outlined),
+                title: Text(l10n.contractAttachmentsCamera),
+                onTap: () => Navigator.of(sheetContext).pop(true),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+
+    if (useCamera == null || !mounted) {
+      return;
+    }
+
+    final ContractImagePicker picker = ref.read(contractImagePickerProvider);
+    List<PickedContractImageFile> files;
+
+    try {
+      if (useCamera) {
+        final PickedContractImageFile? photo = await picker.takePhoto();
+        files = photo == null
+            ? const <PickedContractImageFile>[]
+            : <PickedContractImageFile>[photo];
+      } else {
+        files = await picker.pickFromGallery(limit: remaining);
+      }
+    } catch (_) {
+      files = const <PickedContractImageFile>[];
+      _showAttachmentMessage(l10n.contractAttachmentsUploadFailed);
+    }
+
+    if (files.isEmpty || !mounted) {
+      return;
+    }
+
+    final prepared = prepareContractImageItems(
+      files,
+      remainingSlots: remaining,
+    );
+
+    if (prepared.problems.isNotEmpty) {
+      _showAttachmentMessage(prepared.problems.join('\n'));
+    }
+
+    if (prepared.items.isEmpty) {
+      return;
+    }
+
+    final bool done = await ref
+        .read(rentalContractAttachmentUploadsProvider.notifier)
+        .start(contractId, prepared.items);
+
+    if (mounted && done) {
+      _showAttachmentMessage(l10n.contractAttachmentsUploadSuccess);
+    }
+  }
+
+  Future<void> _removeAttachment(
+    String contractId,
+    RentalContractAttachment page,
+  ) async {
+    setState(() => _attachmentBusy = true);
+
+    try {
+      await ref
+          .read(rentalAttachmentsRepositoryProvider)
+          .deleteAttachment(contractId, page.attachmentId);
+    } catch (error) {
+      _showAttachmentMessage(contractAttachmentErrorMessage(error));
+    } finally {
+      if (mounted) {
+        setState(() => _attachmentBusy = false);
+        ref.invalidate(rentalContractDetailsProvider(contractId));
+      }
+    }
+  }
+
+  void _showAttachmentMessage(String message) {
+    if (!mounted) {
+      return;
+    }
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   void _retryAll() {

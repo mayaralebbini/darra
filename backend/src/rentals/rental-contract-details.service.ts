@@ -5,6 +5,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 
+import { toRentalAttachmentViews } from './rental-contract-attachment.policy';
 import { RentalContractDetailsRepository } from './rental-contract-details.repository';
 
 type RentalContractDetailsRecord = NonNullable<
@@ -118,6 +119,11 @@ export class RentalContractDetailsService {
       description: revision.description,
       terms: revision.terms,
       notes: revision.notes,
+
+      attachments: toRentalAttachmentViews(
+        revision.attachments,
+        revision.revisionNumber,
+      ),
 
       termination:
         pendingTermination === undefined

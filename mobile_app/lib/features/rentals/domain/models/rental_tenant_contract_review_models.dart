@@ -1,3 +1,4 @@
+import 'package:darra_app/features/rentals/domain/models/rental_contract_attachment_models.dart';
 import 'package:darra_app/core/localization/l10n.dart';
 import 'rental_contract_types.dart';
 import 'rental_home_models.dart';
@@ -198,7 +199,11 @@ class RentalTenantContractReview {
     required this.schedule,
     required this.revisionHistory,
     required this.permissions,
+    this.attachments = const <RentalContractAttachment>[],
   });
+
+  /// Ordered contract page images of the revision under review.
+  final List<RentalContractAttachment> attachments;
 
   final String contractId;
   final String displayId;
@@ -328,6 +333,7 @@ class RentalTenantContractReview {
       schedule: schedule,
       revisionHistory: revisionHistory,
       permissions: permissions ?? this.permissions,
+      attachments: attachments,
     );
   }
 }

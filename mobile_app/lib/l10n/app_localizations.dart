@@ -10987,6 +10987,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{title}: {message}'**
   String titleWithMessage(Object title, Object message);
+
+  /// No description provided for @contractAttachmentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contract Attachments'**
+  String get contractAttachmentsTitle;
+
+  /// No description provided for @contractAttachmentsAttachedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Attached Contract Images'**
+  String get contractAttachmentsAttachedTitle;
+
+  /// No description provided for @contractAttachmentsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional photos of the paper rental contract. Up to {max} pages, 5 MB each (JPEG, PNG or WebP).'**
+  String contractAttachmentsSubtitle(int max);
+
+  /// No description provided for @contractAttachmentsPageCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {max} pages attached'**
+  String contractAttachmentsPageCount(int count, int max);
+
+  /// No description provided for @contractAttachmentsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No contract images attached.'**
+  String get contractAttachmentsEmpty;
+
+  /// No description provided for @contractAttachmentsGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get contractAttachmentsGallery;
+
+  /// No description provided for @contractAttachmentsCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get contractAttachmentsCamera;
+
+  /// No description provided for @contractAttachmentsPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {number}'**
+  String contractAttachmentsPage(int number);
+
+  /// No description provided for @contractAttachmentsRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get contractAttachmentsRemove;
+
+  /// No description provided for @contractAttachmentsReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get contractAttachmentsReplace;
+
+  /// No description provided for @contractAttachmentsMoveEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Move earlier'**
+  String get contractAttachmentsMoveEarlier;
+
+  /// No description provided for @contractAttachmentsMoveLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Move later'**
+  String get contractAttachmentsMoveLater;
+
+  /// No description provided for @contractAttachmentsUploadSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Contract image uploaded successfully.'**
+  String get contractAttachmentsUploadSuccess;
+
+  /// No description provided for @contractAttachmentsTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The selected image is too large.'**
+  String get contractAttachmentsTooLarge;
+
+  /// No description provided for @contractAttachmentsUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsupported image format.'**
+  String get contractAttachmentsUnsupported;
+
+  /// No description provided for @contractAttachmentsHeic.
+  ///
+  /// In en, this message translates to:
+  /// **'HEIC photos are not supported. Choose a JPEG, PNG or WebP image.'**
+  String get contractAttachmentsHeic;
+
+  /// No description provided for @contractAttachmentsLimitReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum number of contract images reached.'**
+  String get contractAttachmentsLimitReached;
+
+  /// No description provided for @contractAttachmentsUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload failed. Please try again.'**
+  String get contractAttachmentsUploadFailed;
+
+  /// No description provided for @contractAttachmentsNoPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have permission to view this attachment.'**
+  String get contractAttachmentsNoPermission;
+
+  /// No description provided for @contractAttachmentsNewerRevision.
+  ///
+  /// In en, this message translates to:
+  /// **'A newer contract revision is available.'**
+  String get contractAttachmentsNewerRevision;
+
+  /// No description provided for @contractAttachmentsReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Contract attachments are read-only after approval.'**
+  String get contractAttachmentsReadOnly;
+
+  /// No description provided for @contractAttachmentsLockedForReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Contract images cannot be changed while the tenant is reviewing them.'**
+  String get contractAttachmentsLockedForReview;
+
+  /// No description provided for @contractAttachmentsDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'This image is already attached.'**
+  String get contractAttachmentsDuplicate;
+
+  /// No description provided for @contractAttachmentsUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading contract images… {done} of {total}'**
+  String contractAttachmentsUploading(int done, int total);
+
+  /// No description provided for @contractAttachmentsUploadComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'All contract images were uploaded.'**
+  String get contractAttachmentsUploadComplete;
+
+  /// No description provided for @contractAttachmentsUploadSomeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Some contract images failed to upload. Your contract was saved — retry the failed images.'**
+  String get contractAttachmentsUploadSomeFailed;
+
+  /// No description provided for @contractAttachmentsRetryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry failed uploads'**
+  String get contractAttachmentsRetryFailed;
+
+  /// No description provided for @contractAttachmentsRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get contractAttachmentsRetry;
+
+  /// No description provided for @contractAttachmentsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The image could not be loaded.'**
+  String get contractAttachmentsLoadFailed;
+
+  /// No description provided for @contractAttachmentsViewerPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {current} of {total}'**
+  String contractAttachmentsViewerPosition(int current, int total);
+
+  /// No description provided for @contractAttachmentsClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get contractAttachmentsClose;
+
+  /// No description provided for @contractAttachmentsPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get contractAttachmentsPrevious;
+
+  /// No description provided for @contractAttachmentsNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get contractAttachmentsNext;
+
+  /// No description provided for @contractAttachmentsTapToView.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a page to view it full screen and zoom in.'**
+  String get contractAttachmentsTapToView;
+
+  /// No description provided for @contractAttachmentsViewingNotApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewing the images does not approve the contract.'**
+  String get contractAttachmentsViewingNotApproval;
+
+  /// No description provided for @contractAttachmentsSupportingOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachments are supporting images only, not proof of a legally executed agreement.'**
+  String get contractAttachmentsSupportingOnly;
+
+  /// No description provided for @contractAttachmentsPendingUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to upload'**
+  String get contractAttachmentsPendingUpload;
+
+  /// No description provided for @contractAttachmentsUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploaded'**
+  String get contractAttachmentsUploaded;
+
+  /// No description provided for @contractAttachmentsUploadBeforeSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Some contract images could not be uploaded. Retry before sending the contract.'**
+  String get contractAttachmentsUploadBeforeSendFailed;
+
+  /// No description provided for @contractAttachmentsAddImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Add images'**
+  String get contractAttachmentsAddImages;
+
+  /// No description provided for @contractAttachmentsNewPage.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get contractAttachmentsNewPage;
+
+  /// No description provided for @contractAttachmentsRevisionNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'These pages will be sent with the new revision for tenant review.'**
+  String get contractAttachmentsRevisionNotice;
 }
 
 class _AppLocalizationsDelegate

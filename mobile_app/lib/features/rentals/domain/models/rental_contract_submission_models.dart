@@ -140,9 +140,13 @@ class RentalContractResubmitRequest {
     required this.notes,
     required this.upfront,
     required this.property,
+    this.attachmentIds,
   });
 
-  factory RentalContractResubmitRequest.fromDraft(RentalContractDraft draft) {
+  factory RentalContractResubmitRequest.fromDraft(
+    RentalContractDraft draft, {
+    List<String>? attachmentIds,
+  }) {
     _validateDraftForSubmission(
       draft,
       expectedMode: RentalContractSubmissionMode.resubmit,
@@ -161,8 +165,15 @@ class RentalContractResubmitRequest {
       notes: draft.notes.trim(),
       upfront: RentalContractSubmissionUpfront.fromDraft(draft),
       property: RentalContractSubmissionProperty.fromDraft(draft),
+      attachmentIds: attachmentIds == null
+          ? null
+          : List<String>.unmodifiable(attachmentIds),
     );
   }
+
+  /// Exact ordered contract image set of the new revision (null keeps the
+  /// returned revision's pages unchanged).
+  final List<String>? attachmentIds;
 
   final String contractId;
   final int expectedRevisionNumber;
@@ -190,6 +201,7 @@ class RentalContractResubmitRequest {
       'notes': notes,
       'upfront': upfront.toJson(),
       'property': property.toJson(),
+      'attachmentIds': ?attachmentIds,
     };
   }
 }

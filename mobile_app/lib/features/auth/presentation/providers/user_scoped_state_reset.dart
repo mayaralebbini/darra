@@ -16,6 +16,7 @@ import 'package:darra_app/features/notifications/presentation/providers/notifica
 import 'package:darra_app/features/profile/presentation/providers/edit_profile_provider.dart';
 import 'package:darra_app/features/profile/presentation/providers/profile_provider.dart';
 import 'package:darra_app/features/profile/presentation/providers/settings_provider.dart';
+import 'package:darra_app/features/rentals/presentation/providers/rental_contract_attachments_provider.dart';
 import 'package:darra_app/features/rentals/presentation/providers/rental_contract_code_provider.dart';
 import 'package:darra_app/features/rentals/presentation/providers/rental_contract_draft_provider.dart';
 import 'package:darra_app/features/rentals/presentation/providers/rental_contract_share_provider.dart';
@@ -40,6 +41,11 @@ void resetUserScopedState(Ref ref) {
 
   // Shared application data.
   ref.invalidate(homeSummaryProvider);
+
+  // Rental contract images (cached protected bytes, drafts, upload queue).
+  ref.invalidate(rentalAttachmentImageProvider);
+  ref.invalidate(rentalContractAttachmentsDraftProvider);
+  ref.invalidate(rentalContractAttachmentUploadsProvider);
 
   // Notifications.
   ref.invalidate(notificationsProvider);

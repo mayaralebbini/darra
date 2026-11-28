@@ -21,6 +21,7 @@ import {
   ResubmitRentalContractTransactionInput,
   ResubmitRentalContractTransactionResult,
 } from './rental-contract-command.repository';
+import { RentalContractAttachmentsService } from './rental-contract-attachments.service';
 import { RentalContractCommandService } from './rental-contract-command.service';
 
 describe('RentalContractCommandService', () => {
@@ -56,6 +57,7 @@ describe('RentalContractCommandService', () => {
         Promise.resolve({
           kind: 'RESUBMITTED',
           data: buildResubmittedData(input),
+          discardedStorageKeys: [],
         }),
     );
 
@@ -78,6 +80,9 @@ describe('RentalContractCommandService', () => {
       repository,
       new RentalContractCalculatorService(),
       config,
+      {
+        releaseStorageKeys: jest.fn().mockResolvedValue(undefined),
+      } as unknown as RentalContractAttachmentsService,
     );
   });
 

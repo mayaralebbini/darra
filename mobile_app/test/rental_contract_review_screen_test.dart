@@ -1,5 +1,10 @@
 import 'dart:async';
 
+import 'dart:typed_data';
+import 'package:darra_app/features/rentals/presentation/providers/rental_contract_attachments_provider.dart';
+import 'package:darra_app/features/rentals/domain/models/rental_contract_attachment_models.dart';
+import 'package:darra_app/features/rentals/data/rental_attachments_repository.dart';
+import 'package:darra_app/core/network/api_failure.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_draft.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_review_models.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_submission_models.dart';
@@ -846,6 +851,141 @@ void main() {
       },
     );
 
+    testWidgets(
+      'RNT-03 Create saves once, then uploads selected images to that contract',
+      (WidgetTester tester) async {
+        int createCalls = 0;
+
+        Future<RentalContractCreateResult> createExecutor(
+          RentalContractCreateRequest request, {
+          required String idempotencyKey,
+        }) {
+          createCalls += 1;
+          return _successfulCreateExecutor(
+            request,
+            idempotencyKey: idempotencyKey,
+          );
+        }
+
+        final _RecordingAttachmentsRepository attachments =
+            _RecordingAttachmentsRepository()..failFirstUpload = true;
+
+        final ProviderContainer container = ProviderContainer(
+          overrides: [
+            rentalContractCreateExecutorProvider.overrideWithValue(
+              createExecutor,
+            ),
+            rentalAttachmentsRepositoryProvider.overrideWithValue(attachments),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        _seedValidCreateDraft(container);
+
+        container
+            .read(rentalContractAttachmentsDraftProvider.notifier)
+            .addPicked(<PickedContractImageFile>[
+              PickedContractImageFile(bytes: _png(1), name: 'page-1.png'),
+              PickedContractImageFile(bytes: _png(2), name: 'page-2.png'),
+            ]);
+
+        final GoRouter router = _buildReviewRouter(
+          initialLocation: '/rentals/create/review',
+        );
+        addTearDown(router.dispose);
+
+        await tester.pumpWidget(
+          _buildApp(container: container, router: router),
+        );
+        await tester.pumpAndSettle();
+
+        // The review step shows the selected pages before saving.
+        await tester.scrollUntilVisible(
+          find.text('2 of 5 pages attached'),
+          300,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(find.text('2 of 5 pages attached'), findsOneWidget);
+
+        final Finder submitButton = find.text('SAVE & GENERATE CODE');
+        await tester.ensureVisible(submitButton);
+        await tester.pumpAndSettle();
+        await tester.tap(submitButton);
+        await tester.pumpAndSettle();
+
+        expect(find.text('TEST RNT-04'), findsOneWidget);
+        expect(createCalls, 1);
+        expect(
+          container.read(rentalContractAttachmentsDraftProvider).items,
+          isEmpty,
+        );
+
+        RentalContractAttachmentUploadBatch batch = container.read(
+          rentalContractAttachmentUploadsProvider,
+        )['rental-contract-created-test']!;
+
+        expect(attachments.contractIds.toSet(), <String>{
+          'rental-contract-created-test',
+        });
+        expect(batch.hasFailures, isTrue);
+
+        // Retrying never re-creates the contract.
+        unawaited(
+          container
+              .read(rentalContractAttachmentUploadsProvider.notifier)
+              .retry('rental-contract-created-test'),
+        );
+        await tester.pumpAndSettle();
+
+        batch = container.read(
+          rentalContractAttachmentUploadsProvider,
+        )['rental-contract-created-test']!;
+
+        expect(batch.isComplete, isTrue);
+        expect(createCalls, 1);
+        expect(attachments.keys.toSet(), hasLength(2));
+      },
+    );
+
+    test('RNT-03 Resubmit sends the exact ordered image set', () async {
+      RentalContractResubmitRequest? captured;
+
+      final ProviderContainer container = ProviderContainer(
+        overrides: [
+          rentalContractResubmitExecutorProvider.overrideWithValue((
+            RentalContractResubmitRequest request, {
+            required String idempotencyKey,
+          }) async {
+            captured = request;
+            throw const RentalContractSubmissionFailure(
+              type: RentalContractSubmissionFailureType.revisionConflict,
+              message: 'A newer contract revision is already available.',
+              stableCode: 'RENTAL_REVISION_CONFLICT',
+            );
+          }),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final notifier = container.read(
+        rentalContractSubmissionProvider.notifier,
+      );
+
+      await notifier.resubmit(
+        _validEditDraft(),
+        attachmentIds: <String>['page-b', 'page-a'],
+      );
+
+      expect(captured!.attachmentIds, <String>['page-b', 'page-a']);
+      expect(captured!.toJson()['attachmentIds'], <String>['page-b', 'page-a']);
+
+      notifier.reset();
+      await notifier.resubmit(_validEditDraft());
+
+      // Older behaviour: omitted means "keep the returned revision's pages".
+      expect(captured!.toJson().containsKey('attachmentIds'), isFalse);
+    });
+
     test(
       'RNT-03 Resubmit sends latest known revision and contract ID',
       () async {
@@ -898,6 +1038,76 @@ void main() {
       },
     );
   });
+}
+
+Uint8List _png(int seed) {
+  return Uint8List.fromList(<int>[
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, seed, //
+  ]);
+}
+
+class _RecordingAttachmentsRepository implements RentalAttachmentsRepository {
+  final List<String> contractIds = <String>[];
+  final List<String> keys = <String>[];
+  bool failFirstUpload = false;
+  int _uploaded = 0;
+
+  @override
+  Future<RentalContractAttachment> uploadAttachment(
+    String contractId, {
+    required PickedContractImage image,
+    required String idempotencyKey,
+    String? replaceAttachmentId,
+    void Function(double progress)? onProgress,
+  }) async {
+    contractIds.add(contractId);
+    keys.add(idempotencyKey);
+
+    if (failFirstUpload) {
+      failFirstUpload = false;
+      throw const ApiFailure(
+        type: ApiFailureType.network,
+        code: 'NETWORK_UNAVAILABLE',
+        message: 'offline',
+      );
+    }
+
+    _uploaded += 1;
+
+    return RentalContractAttachment(
+      attachmentId: 'uploaded-$_uploaded',
+      revisionNumber: 1,
+      pageNumber: _uploaded,
+      originalFilename: image.filename,
+      mimeType: image.mimeType,
+      sizeBytes: image.sizeBytes,
+      width: 1,
+      height: 1,
+      uploadedAt: DateTime.utc(2026, 11, 28),
+    );
+  }
+
+  @override
+  Future<Uint8List> getAttachmentContent(
+    String contractId,
+    String attachmentId,
+  ) async => _png(0);
+
+  @override
+  Future<void> deleteAttachment(String contractId, String attachmentId) =>
+      throw UnimplementedError();
+
+  @override
+  Future<RentalContractAttachmentList> listAttachments(
+    String contractId, {
+    int? revisionNumber,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<void> reorderAttachments(
+    String contractId,
+    List<String> attachmentIds,
+  ) => throw UnimplementedError();
 }
 
 ProviderContainer _createContainer({

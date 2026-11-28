@@ -6483,4 +6483,155 @@ class AppLocalizationsEn extends AppLocalizations {
   String titleWithMessage(Object title, Object message) {
     return '$title: $message';
   }
+
+  @override
+  String get contractAttachmentsTitle => 'Contract Attachments';
+
+  @override
+  String get contractAttachmentsAttachedTitle => 'Attached Contract Images';
+
+  @override
+  String contractAttachmentsSubtitle(int max) {
+    return 'Optional photos of the paper rental contract. Up to $max pages, 5 MB each (JPEG, PNG or WebP).';
+  }
+
+  @override
+  String contractAttachmentsPageCount(int count, int max) {
+    return '$count of $max pages attached';
+  }
+
+  @override
+  String get contractAttachmentsEmpty => 'No contract images attached.';
+
+  @override
+  String get contractAttachmentsGallery => 'Gallery';
+
+  @override
+  String get contractAttachmentsCamera => 'Camera';
+
+  @override
+  String contractAttachmentsPage(int number) {
+    return 'Page $number';
+  }
+
+  @override
+  String get contractAttachmentsRemove => 'Remove';
+
+  @override
+  String get contractAttachmentsReplace => 'Replace';
+
+  @override
+  String get contractAttachmentsMoveEarlier => 'Move earlier';
+
+  @override
+  String get contractAttachmentsMoveLater => 'Move later';
+
+  @override
+  String get contractAttachmentsUploadSuccess =>
+      'Contract image uploaded successfully.';
+
+  @override
+  String get contractAttachmentsTooLarge => 'The selected image is too large.';
+
+  @override
+  String get contractAttachmentsUnsupported => 'Unsupported image format.';
+
+  @override
+  String get contractAttachmentsHeic =>
+      'HEIC photos are not supported. Choose a JPEG, PNG or WebP image.';
+
+  @override
+  String get contractAttachmentsLimitReached =>
+      'Maximum number of contract images reached.';
+
+  @override
+  String get contractAttachmentsUploadFailed =>
+      'Upload failed. Please try again.';
+
+  @override
+  String get contractAttachmentsNoPermission =>
+      'You do not have permission to view this attachment.';
+
+  @override
+  String get contractAttachmentsNewerRevision =>
+      'A newer contract revision is available.';
+
+  @override
+  String get contractAttachmentsReadOnly =>
+      'Contract attachments are read-only after approval.';
+
+  @override
+  String get contractAttachmentsLockedForReview =>
+      'Contract images cannot be changed while the tenant is reviewing them.';
+
+  @override
+  String get contractAttachmentsDuplicate => 'This image is already attached.';
+
+  @override
+  String contractAttachmentsUploading(int done, int total) {
+    return 'Uploading contract images… $done of $total';
+  }
+
+  @override
+  String get contractAttachmentsUploadComplete =>
+      'All contract images were uploaded.';
+
+  @override
+  String get contractAttachmentsUploadSomeFailed =>
+      'Some contract images failed to upload. Your contract was saved — retry the failed images.';
+
+  @override
+  String get contractAttachmentsRetryFailed => 'Retry failed uploads';
+
+  @override
+  String get contractAttachmentsRetry => 'Retry';
+
+  @override
+  String get contractAttachmentsLoadFailed => 'The image could not be loaded.';
+
+  @override
+  String contractAttachmentsViewerPosition(int current, int total) {
+    return 'Page $current of $total';
+  }
+
+  @override
+  String get contractAttachmentsClose => 'Close';
+
+  @override
+  String get contractAttachmentsPrevious => 'Previous page';
+
+  @override
+  String get contractAttachmentsNext => 'Next page';
+
+  @override
+  String get contractAttachmentsTapToView =>
+      'Tap a page to view it full screen and zoom in.';
+
+  @override
+  String get contractAttachmentsViewingNotApproval =>
+      'Viewing the images does not approve the contract.';
+
+  @override
+  String get contractAttachmentsSupportingOnly =>
+      'Attachments are supporting images only, not proof of a legally executed agreement.';
+
+  @override
+  String get contractAttachmentsPendingUpload => 'Waiting to upload';
+
+  @override
+  String get contractAttachmentsUploaded => 'Uploaded';
+
+  @override
+  String get contractAttachmentsUploadBeforeSendFailed =>
+      'Some contract images could not be uploaded. Retry before sending the contract.';
+
+  @override
+  String get contractAttachmentsAddImages => 'Add images';
+
+  @override
+  String get contractAttachmentsNewPage => 'New';
+
+  @override
+  String get contractAttachmentsRevisionNotice =>
+      'These pages will be sent with the new revision for tenant review.';
 }
