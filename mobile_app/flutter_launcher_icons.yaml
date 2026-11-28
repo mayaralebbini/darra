@@ -1,9 +1,11 @@
 flutter_launcher_icons:
   android: true
-  ios: false
+  ios: true
 
   image_path: "assets/brand/DARRA_Icon_Transparent.png"
 
   adaptive_icon_background: "#F8F9FB"
   adaptive_icon_foreground: "assets/brand/DARRA_Icon_Transparent.png"
   adaptive_icon_foreground_inset: 20
+  remove_alpha_ios: true
+  background_color_ios: "#F8F9FB"
