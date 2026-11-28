@@ -1,4 +1,6 @@
-import { Injectable, Logger } from '@nestjs/common';
+import * as path from 'node:path';
+
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
 import { LocalObjectStorageAdapter } from './local-object-storage.adapter';
@@ -11,6 +13,8 @@ import { S3ObjectStorageAdapter } from './s3-object-storage.adapter';
 export interface ObjectStorageConfig {
   driver: string;
   localDirectory: string;
+  volumeMountPath?: string;
+  onRailway?: boolean;
   s3: {
     bucket: string;
     region: string;
@@ -30,7 +34,7 @@ const DEFAULT_LOCAL_DIRECTORY = '.storage/private';
  * clear 503 instead of preventing the whole API from starting.
  */
 @Injectable()
-export class ObjectStorageService {
+export class ObjectStorageService implements OnModuleInit {
   private readonly logger = new Logger(ObjectStorageService.name);
 
   private adapter: ObjectStorageAdapter | null = null;
@@ -38,6 +42,38 @@ export class ObjectStorageService {
   private overrideAdapter: ObjectStorageAdapter | null = null;
 
   constructor(private readonly config: ConfigService) {}
+
+  /**
+   * In production, check storage once at startup so a missing or
+   * misconfigured volume is visible in the deploy logs immediately. The
+   * API still starts (other modules keep working); attachment endpoints
+   * answer 503 until storage is fixed.
+   */
+  async onModuleInit(): Promise<void> {
+    if (this.config.get<string>('app.environment') !== 'production') {
+      return;
+    }
+
+    try {
+      const adapter = this.resolve();
+
+      if (adapter instanceof LocalObjectStorageAdapter) {
+        await adapter.verifyWritable();
+        this.logger.log(
+          `Attachment storage ready (local): ${adapter.rootDirectory}`,
+        );
+      } else {
+        this.logger.log(`Attachment storage ready (${adapter.driver}).`);
+      }
+    } catch (error) {
+      const reason =
+        error instanceof ObjectStorageUnavailableError
+          ? error.message
+          : ((error as NodeJS.ErrnoException).code ?? 'unknown error');
+
+      this.logger.error(`Attachment storage is NOT ready: ${reason}`);
+    }
+  }
 
   /** Test hook: replace the resolved adapter. */
   useAdapter(adapter: ObjectStorageAdapter | null): void {
@@ -132,6 +168,10 @@ export class ObjectStorageService {
       );
     }
 
+    if (environment === 'production') {
+      this.assertPersistentProductionDirectory(configuredDirectory, storage);
+    }
+
     this.adapter = new LocalObjectStorageAdapter(
       configuredDirectory.length > 0
         ? configuredDirectory
@@ -141,5 +181,42 @@ export class ObjectStorageService {
     this.logger.log('Attachment storage driver: local');
 
     return this.adapter;
+  }
+
+  /**
+   * A relative path, or a path outside the attached Railway volume, would
+   * land on the container's ephemeral filesystem and lose every upload on
+   * the next deploy. Refuse it instead of failing silently later.
+   */
+  private assertPersistentProductionDirectory(
+    directory: string,
+    storage: ObjectStorageConfig | undefined,
+  ): void {
+    if (!path.isAbsolute(directory)) {
+      throw new ObjectStorageUnavailableError(
+        'ATTACHMENT_STORAGE_LOCAL_DIR must be an absolute path in production.',
+      );
+    }
+
+    if (!storage?.onRailway) {
+      return;
+    }
+
+    const mountPath = storage.volumeMountPath?.trim() ?? '';
+
+    if (mountPath.length === 0) {
+      throw new ObjectStorageUnavailableError(
+        'No Railway volume is attached to this service (RAILWAY_VOLUME_MOUNT_PATH is missing).',
+      );
+    }
+
+    const mount = path.resolve(mountPath);
+    const target = path.resolve(directory);
+
+    if (target !== mount && !target.startsWith(`${mount}${path.sep}`)) {
+      throw new ObjectStorageUnavailableError(
+        `ATTACHMENT_STORAGE_LOCAL_DIR (${target}) must be inside the Railway volume mount path (${mount}).`,
+      );
+    }
   }
 }

@@ -23,6 +23,26 @@ export class LocalObjectStorageAdapter implements ObjectStorageAdapter {
     this.root = path.resolve(rootDirectory);
   }
 
+  get rootDirectory(): string {
+    return this.root;
+  }
+
+  /**
+   * Creates the storage root if missing (e.g. /data/attachments inside a
+   * freshly attached volume) and proves it is writable.
+   */
+  async verifyWritable(): Promise<void> {
+    await fs.mkdir(this.root, { recursive: true, mode: 0o700 });
+
+    const probe = path.join(this.root, `.write-probe-${randomUUID()}`);
+
+    try {
+      await fs.writeFile(probe, 'ok', { flag: 'wx', mode: 0o600 });
+    } finally {
+      await fs.rm(probe, { force: true });
+    }
+  }
+
   async putObject(key: string, body: Buffer): Promise<void> {
     const target = this.resolve(key);
 

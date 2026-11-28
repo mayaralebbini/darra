@@ -1,4 +1,4 @@
-import { mkdtemp, readdir, rm, stat } from 'node:fs/promises';
+import { mkdtemp, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 
@@ -219,5 +219,125 @@ describe('ObjectStorageService driver resolution', () => {
         },
       }).isConfigured(),
     ).toBe(true);
+  });
+});
+
+describe('production volume storage (Railway)', () => {
+  let root: string;
+
+  beforeEach(async () => {
+    root = await mkdtemp(path.join(tmpdir(), 'darra-volume-'));
+  });
+
+  afterEach(async () => {
+    await rm(root, { recursive: true, force: true });
+  });
+
+  function productionService(storage: Record<string, unknown>) {
+    const values: Record<string, unknown> = {
+      'app.environment': 'production',
+      storage: {
+        driver: 'local',
+        localDirectory: '',
+        volumeMountPath: '',
+        onRailway: false,
+        s3: {},
+        ...storage,
+      },
+    };
+
+    return new ObjectStorageService({
+      get: (key: string) => values[key],
+    } as unknown as ConfigService);
+  }
+
+  it('creates a missing nested directory like /data/attachments on first write', async () => {
+    // Simulates a freshly attached, empty volume mounted at <root>/data.
+    const mount = path.join(root, 'data');
+    const directory = path.join(mount, 'attachments');
+    const adapter = new LocalObjectStorageAdapter(directory);
+
+    await adapter.putObject(KEY, Buffer.from('page'));
+
+    await expect(adapter.getObject(KEY)).resolves.toEqual(Buffer.from('page'));
+    expect((await stat(directory)).isDirectory()).toBe(true);
+  });
+
+  it('verifies at startup that the volume directory is creatable and writable', async () => {
+    const directory = path.join(root, 'data', 'attachments');
+    const adapter = new LocalObjectStorageAdapter(directory);
+
+    await adapter.verifyWritable();
+
+    expect(await readdir(directory)).toEqual([]); // probe file cleaned up
+  });
+
+  it('reports a directory that cannot be written', async () => {
+    const blocker = path.join(root, 'not-a-directory');
+    await writeFile(blocker, 'x');
+
+    await expect(
+      new LocalObjectStorageAdapter(
+        path.join(blocker, 'attachments'),
+      ).verifyWritable(),
+    ).rejects.toThrow();
+  });
+
+  it('accepts a directory inside the attached Railway volume', () => {
+    expect(
+      productionService({
+        localDirectory: '/data/attachments',
+        volumeMountPath: '/data',
+        onRailway: true,
+      }).isConfigured(),
+    ).toBe(true);
+
+    expect(
+      productionService({
+        localDirectory: '/data',
+        volumeMountPath: '/data/',
+        onRailway: true,
+      }).isConfigured(),
+    ).toBe(true);
+  });
+
+  it('refuses paths that would land on the ephemeral container filesystem', () => {
+    // Relative path.
+    expect(
+      productionService({ localDirectory: '.storage/private' }).isConfigured(),
+    ).toBe(false);
+
+    // On Railway without an attached volume.
+    expect(
+      productionService({
+        localDirectory: '/data/attachments',
+        onRailway: true,
+      }).isConfigured(),
+    ).toBe(false);
+
+    // Outside the mount path (including a lookalike prefix).
+    for (const localDirectory of ['/app/uploads', '/database/attachments']) {
+      expect(
+        productionService({
+          localDirectory,
+          volumeMountPath: '/data',
+          onRailway: true,
+        }).isConfigured(),
+      ).toBe(false);
+    }
+  });
+
+  it('logs readiness at startup without crashing when misconfigured', async () => {
+    const ok = productionService({
+      localDirectory: path.join(root, 'data', 'attachments'),
+    });
+    const bad = productionService({
+      localDirectory: '/data/attachments',
+      onRailway: true,
+    });
+
+    await expect(ok.onModuleInit()).resolves.toBeUndefined();
+    await expect(bad.onModuleInit()).resolves.toBeUndefined();
+    expect(bad.isConfigured()).toBe(false);
   });
 });

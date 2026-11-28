@@ -99,6 +99,15 @@ export default () => ({
     driver: process.env.ATTACHMENT_STORAGE_DRIVER?.trim() ?? '',
     localDirectory: process.env.ATTACHMENT_STORAGE_LOCAL_DIR?.trim() ?? '',
 
+    /*
+     * Injected by Railway when a volume is attached to the service; used
+     * to refuse a production directory outside the persistent volume.
+     */
+    volumeMountPath: process.env.RAILWAY_VOLUME_MOUNT_PATH?.trim() ?? '',
+    onRailway: Boolean(
+      process.env.RAILWAY_ENVIRONMENT_NAME ?? process.env.RAILWAY_PROJECT_ID,
+    ),
+
     s3: {
       bucket: process.env.ATTACHMENT_S3_BUCKET?.trim() ?? '',
       region: process.env.ATTACHMENT_S3_REGION?.trim() ?? '',
