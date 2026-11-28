@@ -16,7 +16,15 @@ final AsyncNotifierProvider<AuthSessionController, PersistedAuthSession?>
 authSessionProvider =
     AsyncNotifierProvider<AuthSessionController, PersistedAuthSession?>(
       AuthSessionController.new,
+      // Never retry session restoration automatically. Riverpod's default
+      // retry keeps the provider loading while it rebuilds after a failed
+      // startup refresh (for example an unreachable API), which left the
+      // Splash screen waiting forever. A failed restore must complete so the
+      // Splash can send the user to Login.
+      retry: _neverRetry,
     );
+
+Duration? _neverRetry(int retryCount, Object error) => null;
 
 class AuthSessionController extends AsyncNotifier<PersistedAuthSession?> {
   Future<AuthTokenSet?>? _refreshInFlight;
