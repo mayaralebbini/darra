@@ -1,3 +1,6 @@
+import 'package:darra_app/features/rentals/presentation/widgets/rental_contract_attachments_widgets.dart';
+import 'package:darra_app/features/rentals/presentation/providers/rental_contract_attachments_provider.dart';
+import 'dart:async';
 import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_draft.dart';
@@ -39,6 +42,12 @@ class _RentalContractReviewScreenState
 
     final RentalContractSubmissionState submissionState = ref.watch(
       rentalContractSubmissionProvider,
+    );
+
+    final bool attachmentsUploading = ref.watch(
+      rentalContractAttachmentsDraftProvider.select(
+        (RentalContractAttachmentsDraftState state) => state.isUploading,
+      ),
     );
 
     final RentalContractDraft? draft = draftState.draft;
@@ -142,6 +151,32 @@ class _RentalContractReviewScreenState
                             });
                           },
                         ),
+                        const SizedBox(height: 16),
+
+                        _ReviewCard(
+                          title: context.l10n.contractAttachmentsTitle,
+                          icon: Icons.photo_library_outlined,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: <Widget>[
+                              RentalContractAttachmentsEditor(
+                                contractId: draft.isEditMode
+                                    ? draft.contractId
+                                    : null,
+                                readOnly: true,
+                              ),
+                              if (snapshot.isResubmitMode) ...<Widget>[
+                                const SizedBox(height: 8),
+                                Text(
+                                  context
+                                      .l10n
+                                      .contractAttachmentsRevisionNotice,
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
 
                         if (submissionState.hasFailure) ...<Widget>[
                           const SizedBox(height: 16),
@@ -172,7 +207,8 @@ class _RentalContractReviewScreenState
                 alignment: Alignment.bottomCenter,
                 child: _BottomActions(
                   actionLabel: snapshot.mode.actionLabel,
-                  isSubmitting: submissionState.isSubmitting,
+                  isSubmitting:
+                      submissionState.isSubmitting || attachmentsUploading,
                   canSubmit: snapshot.canSubmit,
                   onEdit: _returnToEditor,
                   onSubmit: () {
@@ -235,6 +271,21 @@ class _RentalContractReviewScreenState
         return;
       }
 
+      // The contract now exists. Its optional images upload afterwards; a
+      // failed upload is retried against this same contract and never
+      // creates another contract or Contract Code.
+      final List<ContractImageItem> images = ref
+          .read(rentalContractAttachmentsDraftProvider.notifier)
+          .takeItemsForNewContract();
+
+      if (images.isNotEmpty) {
+        unawaited(
+          ref
+              .read(rentalContractAttachmentUploadsProvider.notifier)
+              .start(result.contractId, images),
+        );
+      }
+
       // The create success result remains inside the submission provider
       // for RNT-04 to consume. The local editable draft is no longer needed.
       ref.read(rentalContractDraftProvider.notifier).clear();
@@ -243,9 +294,35 @@ class _RentalContractReviewScreenState
       return;
     }
 
+    // Returned With Notes: stage new images first, then resubmit the exact
+    // ordered page set as part of the new revision.
+    final String draftContractId = draft.contractId!.trim();
+    final RentalContractAttachmentsDraftNotifier attachments = ref.read(
+      rentalContractAttachmentsDraftProvider.notifier,
+    );
+
+    final bool uploaded = await attachments.uploadPending(draftContractId);
+
+    if (!mounted) {
+      return;
+    }
+
+    final List<String>? attachmentIds = ref
+        .read(rentalContractAttachmentsDraftProvider)
+        .orderedAttachmentIds;
+
+    if (!uploaded || attachmentIds == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(context.l10n.contractAttachmentsUploadBeforeSendFailed),
+        ),
+      );
+      return;
+    }
+
     final result = await ref
         .read(rentalContractSubmissionProvider.notifier)
-        .resubmit(draft);
+        .resubmit(draft, attachmentIds: attachmentIds);
 
     if (!mounted || result == null) {
       return;

@@ -10,6 +10,7 @@ import {
   RentalContractCalculatedPreview,
   RentalContractCalculatorService,
 } from './rental-contract-calculator.service';
+import { toRentalAttachmentViews } from './rental-contract-attachment.policy';
 import { RentalContractEditRepository } from './rental-contract-edit.repository';
 
 type RentalContractEditRecord = Awaited<
@@ -189,6 +190,13 @@ export class RentalContractEditService {
       },
 
       calculatedPreview,
+
+      attachments: toRentalAttachmentViews(
+        revision.attachments,
+        revision.revisionNumber,
+      ),
+
+      stagedAttachments: toRentalAttachmentViews(record.attachments, null),
 
       latestTenantReturn: {
         revisionNumber: revision.revisionNumber,

@@ -74,3 +74,6 @@ releases/
 # Prisma generated client
 backend/src/generated/prisma/
 **/*.tsbuildinfo
+
+# Local private attachment storage (development only)
+backend/.storage/

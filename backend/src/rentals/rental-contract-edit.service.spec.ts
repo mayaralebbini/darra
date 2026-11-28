@@ -142,6 +142,9 @@ describe('RentalContractEditService', () => {
         remainderAmount: 0,
       },
 
+      attachments: [],
+      stagedAttachments: [],
+
       latestTenantReturn: {
         revisionNumber: 2,
         notes: 'Please correct the property floor information.',

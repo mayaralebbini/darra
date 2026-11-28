@@ -1,0 +1,5 @@
+/* Camera: photograph paper rental contract pages. */
+"NSCameraUsageDescription" = "DARRA uses the camera so you can photograph the pages of your paper rental contract and attach them to the contract.";
+
+/* Photo library: attach existing photos of a paper rental contract. */
+"NSPhotoLibraryUsageDescription" = "DARRA needs access to your photos so you can attach pictures of your paper rental contract.";

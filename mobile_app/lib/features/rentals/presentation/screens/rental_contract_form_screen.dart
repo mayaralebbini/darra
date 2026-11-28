@@ -1,3 +1,5 @@
+import 'package:darra_app/features/rentals/presentation/widgets/rental_contract_attachments_widgets.dart';
+import 'package:darra_app/features/rentals/presentation/providers/rental_contract_attachments_provider.dart';
 import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_draft.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_edit_models.dart';
@@ -113,7 +115,20 @@ class _RentalContractFormScreenState
       }
 
       ref.read(rentalContractDraftProvider.notifier).ensureCreateDraft();
+      ref
+          .read(rentalContractAttachmentsDraftProvider.notifier)
+          .ensureCreateSession();
     });
+  }
+
+  void _ensureEditAttachments(RentalContractEditData data) {
+    ref
+        .read(rentalContractAttachmentsDraftProvider.notifier)
+        .ensureEditSession(
+          data.contractId,
+          revisionPages: data.attachments,
+          stagedPages: data.stagedAttachments,
+        );
   }
 
   @override
@@ -232,12 +247,14 @@ class _RentalContractFormScreenState
 
       if (sameAuthoritativeRevision) {
         _ensureControllersForDraft(current);
+        _ensureEditAttachments(data);
         return;
       }
 
       final RentalContractDraft draft = data.toDraft();
 
       ref.read(rentalContractDraftProvider.notifier).loadEditDraft(draft);
+      _ensureEditAttachments(data);
 
       _populateControllers(draft, flowKey: _flowKeyForDraft(draft));
     });
@@ -298,6 +315,14 @@ class _RentalContractFormScreenState
                   _PaymentPreviewCard(
                     preview: draft.paymentPreview,
                     hasRemainder: draft.hasUpfrontRemainder,
+                  ),
+                  const SizedBox(height: 28),
+                  _FormSection(
+                    icon: Icons.photo_library_outlined,
+                    title: context.l10n.contractAttachmentsTitle,
+                    child: RentalContractAttachmentsEditor(
+                      contractId: draft.isEditMode ? draft.contractId : null,
+                    ),
                   ),
                   const SizedBox(height: 22),
                   const _RentalTrainingNotice(),

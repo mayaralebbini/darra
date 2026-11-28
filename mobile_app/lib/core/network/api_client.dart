@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:darra_app/core/localization/l10n.dart';
 import 'package:dio/dio.dart';
 
@@ -30,6 +33,7 @@ class ApiClient {
     Map<String, dynamic>? queryParameters,
     Map<String, dynamic>? headers,
     required ApiDataDecoder<T> decodeData,
+    ProgressCallback? onSendProgress,
   }) {
     return request<T>(
       path,
@@ -38,7 +42,67 @@ class ApiClient {
       queryParameters: queryParameters,
       headers: headers,
       decodeData: decodeData,
+      onSendProgress: onSendProgress,
     );
+  }
+
+  /// Downloads a binary resource (for example a protected contract image)
+  /// through the authenticated client. Error bodies are still decoded as the
+  /// standard JSON error envelope.
+  Future<Uint8List> getBytes(
+    String path, {
+    Map<String, dynamic>? queryParameters,
+  }) async {
+    try {
+      final Response<List<int>> response = await _dio.get<List<int>>(
+        path,
+        queryParameters: queryParameters,
+        options: Options(responseType: ResponseType.bytes),
+      );
+
+      final List<int>? bytes = response.data;
+
+      if (bytes == null || bytes.isEmpty) {
+        throw ApiFailure.invalidResponse();
+      }
+
+      return Uint8List.fromList(bytes);
+    } on DioException catch (exception) {
+      throw ApiFailure.fromDioException(_decodeBinaryErrorBody(exception));
+    } on ApiFailure {
+      rethrow;
+    } catch (_) {
+      throw ApiFailure(
+        type: ApiFailureType.unknown,
+        code: 'REQUEST_FAILED',
+        message: L10n.current.errorRequestNotCompletedRetry,
+      );
+    }
+  }
+
+  DioException _decodeBinaryErrorBody(DioException exception) {
+    final Response<dynamic>? response = exception.response;
+    final Object? data = response?.data;
+
+    if (response == null || data is! List<int>) {
+      return exception;
+    }
+
+    try {
+      final Object? decoded = jsonDecode(utf8.decode(data));
+
+      return exception.copyWith(
+        response: Response<dynamic>(
+          requestOptions: response.requestOptions,
+          statusCode: response.statusCode,
+          statusMessage: response.statusMessage,
+          headers: response.headers,
+          data: decoded,
+        ),
+      );
+    } catch (_) {
+      return exception;
+    }
   }
 
   Future<ApiSuccessEnvelope<T>> patch<T>(
@@ -99,6 +163,7 @@ class ApiClient {
     Map<String, dynamic>? queryParameters,
     Map<String, dynamic>? headers,
     required ApiDataDecoder<T> decodeData,
+    ProgressCallback? onSendProgress,
   }) async {
     try {
       final Response<Object?> response = await _dio.request<Object?>(
@@ -106,6 +171,7 @@ class ApiClient {
         data: data,
         queryParameters: queryParameters,
         options: Options(method: method, headers: headers),
+        onSendProgress: onSendProgress,
       );
 
       return ApiSuccessEnvelope<T>.fromJson(

@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '../database/prisma.service';
+import { RENTAL_ATTACHMENT_VIEW_SELECT } from './rental-contract-attachment.policy';
 
 @Injectable()
 export class RentalContractEditRepository {
@@ -66,7 +67,22 @@ export class RentalContractEditRepository {
                 decidedAt: true,
               },
             },
+
+            attachments: {
+              orderBy: {
+                displayOrder: 'asc',
+              },
+              select: RENTAL_ATTACHMENT_VIEW_SELECT,
+            },
           },
+        },
+
+        attachments: {
+          where: {
+            revisionId: null,
+          },
+          orderBy: [{ displayOrder: 'asc' }, { createdAt: 'asc' }],
+          select: RENTAL_ATTACHMENT_VIEW_SELECT,
         },
       },
     });

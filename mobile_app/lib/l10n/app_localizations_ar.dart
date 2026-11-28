@@ -6425,4 +6425,152 @@ class AppLocalizationsAr extends AppLocalizations {
   String titleWithMessage(Object title, Object message) {
     return '$title: ⁨$message⁩';
   }
+
+  @override
+  String get contractAttachmentsTitle => 'صور العقد المرفقة';
+
+  @override
+  String get contractAttachmentsAttachedTitle => 'صور العقد المرفقة';
+
+  @override
+  String contractAttachmentsSubtitle(int max) {
+    return 'صور اختيارية لعقد الإيجار الورقي. حتى $max صفحات، بحد أقصى 5 ميغابايت لكل صورة (JPEG أو PNG أو WebP).';
+  }
+
+  @override
+  String contractAttachmentsPageCount(int count, int max) {
+    return 'تم إرفاق $count من $max صفحات';
+  }
+
+  @override
+  String get contractAttachmentsEmpty => 'لم يتم إرفاق صور للعقد.';
+
+  @override
+  String get contractAttachmentsGallery => 'المعرض';
+
+  @override
+  String get contractAttachmentsCamera => 'الكاميرا';
+
+  @override
+  String contractAttachmentsPage(int number) {
+    return 'صفحة $number';
+  }
+
+  @override
+  String get contractAttachmentsRemove => 'إزالة';
+
+  @override
+  String get contractAttachmentsReplace => 'استبدال';
+
+  @override
+  String get contractAttachmentsMoveEarlier => 'تقديم الصفحة';
+
+  @override
+  String get contractAttachmentsMoveLater => 'تأخير الصفحة';
+
+  @override
+  String get contractAttachmentsUploadSuccess => 'تم رفع صورة العقد بنجاح.';
+
+  @override
+  String get contractAttachmentsTooLarge => 'الصورة المختارة كبيرة جدًا.';
+
+  @override
+  String get contractAttachmentsUnsupported => 'صيغة الصورة غير مدعومة.';
+
+  @override
+  String get contractAttachmentsHeic =>
+      'صور HEIC غير مدعومة. اختر صورة بصيغة JPEG أو PNG أو WebP.';
+
+  @override
+  String get contractAttachmentsLimitReached =>
+      'تم الوصول إلى الحد الأقصى لعدد صور العقد.';
+
+  @override
+  String get contractAttachmentsUploadFailed =>
+      'فشل الرفع. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get contractAttachmentsNoPermission =>
+      'ليس لديك صلاحية لعرض هذا المرفق.';
+
+  @override
+  String get contractAttachmentsNewerRevision => 'تتوفر نسخة أحدث من العقد.';
+
+  @override
+  String get contractAttachmentsReadOnly =>
+      'مرفقات العقد للقراءة فقط بعد الموافقة.';
+
+  @override
+  String get contractAttachmentsLockedForReview =>
+      'لا يمكن تعديل صور العقد أثناء مراجعة المستأجر لها.';
+
+  @override
+  String get contractAttachmentsDuplicate => 'هذه الصورة مرفقة مسبقًا.';
+
+  @override
+  String contractAttachmentsUploading(int done, int total) {
+    return 'جارٍ رفع صور العقد… $done من $total';
+  }
+
+  @override
+  String get contractAttachmentsUploadComplete => 'تم رفع جميع صور العقد.';
+
+  @override
+  String get contractAttachmentsUploadSomeFailed =>
+      'تعذّر رفع بعض صور العقد. تم حفظ العقد — أعد محاولة رفع الصور التي فشلت.';
+
+  @override
+  String get contractAttachmentsRetryFailed => 'إعادة رفع الصور التي فشلت';
+
+  @override
+  String get contractAttachmentsRetry => 'إعادة المحاولة';
+
+  @override
+  String get contractAttachmentsLoadFailed => 'تعذّر تحميل الصورة.';
+
+  @override
+  String contractAttachmentsViewerPosition(int current, int total) {
+    return 'صفحة $current من $total';
+  }
+
+  @override
+  String get contractAttachmentsClose => 'إغلاق';
+
+  @override
+  String get contractAttachmentsPrevious => 'الصفحة السابقة';
+
+  @override
+  String get contractAttachmentsNext => 'الصفحة التالية';
+
+  @override
+  String get contractAttachmentsTapToView =>
+      'اضغط على الصفحة لعرضها بملء الشاشة وتكبيرها.';
+
+  @override
+  String get contractAttachmentsViewingNotApproval =>
+      'عرض الصور لا يعني الموافقة على العقد.';
+
+  @override
+  String get contractAttachmentsSupportingOnly =>
+      'المرفقات صور داعمة فقط، وليست دليلًا على إبرام عقد نافذ قانونيًا.';
+
+  @override
+  String get contractAttachmentsPendingUpload => 'بانتظار الرفع';
+
+  @override
+  String get contractAttachmentsUploaded => 'تم الرفع';
+
+  @override
+  String get contractAttachmentsUploadBeforeSendFailed =>
+      'تعذّر رفع بعض صور العقد. أعد المحاولة قبل إرسال العقد.';
+
+  @override
+  String get contractAttachmentsAddImages => 'إضافة صور';
+
+  @override
+  String get contractAttachmentsNewPage => 'جديدة';
+
+  @override
+  String get contractAttachmentsRevisionNotice =>
+      'سيتم إرسال هذه الصفحات مع النسخة الجديدة لمراجعة المستأجر.';
 }

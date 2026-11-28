@@ -258,8 +258,9 @@ class RentalContractSubmissionNotifier
   }
 
   Future<RentalContractResubmitResult?> resubmit(
-    RentalContractDraft draft,
-  ) async {
+    RentalContractDraft draft, {
+    List<String>? attachmentIds,
+  }) async {
     if (state.isSubmitting) {
       return null;
     }
@@ -267,7 +268,10 @@ class RentalContractSubmissionNotifier
     late final RentalContractResubmitRequest request;
 
     try {
-      request = RentalContractResubmitRequest.fromDraft(draft);
+      request = RentalContractResubmitRequest.fromDraft(
+        draft,
+        attachmentIds: attachmentIds,
+      );
     } on RentalContractSubmissionFailure catch (failure) {
       _retrySubmission = null;
 

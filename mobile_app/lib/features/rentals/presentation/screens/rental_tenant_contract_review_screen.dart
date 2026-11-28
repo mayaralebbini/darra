@@ -1,3 +1,4 @@
+import 'package:darra_app/features/rentals/presentation/widgets/rental_contract_attachments_widgets.dart';
 import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_types.dart';
@@ -187,6 +188,16 @@ class _RentalTenantContractReviewScreenState
               const SizedBox(height: 18),
 
               _TermsAndNotesCard(review: review),
+              const SizedBox(height: 18),
+
+              RentalContractAttachmentsGallery(
+                contractId: review.contractId,
+                attachments: review.attachments,
+                footnote: review.isWaitingForTenantReview
+                    ? '${context.l10n.contractAttachmentsViewingNotApproval} '
+                          '${context.l10n.contractAttachmentsSupportingOnly}'
+                    : context.l10n.contractAttachmentsSupportingOnly,
+              ),
               const SizedBox(height: 18),
 
               _RevisionHistoryCard(history: review.revisionHistory),

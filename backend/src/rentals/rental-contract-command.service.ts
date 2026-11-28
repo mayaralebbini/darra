@@ -19,6 +19,7 @@ import {
   RentalContractCalculationError,
   RentalContractCalculatorService,
 } from './rental-contract-calculator.service';
+import { RentalContractAttachmentsService } from './rental-contract-attachments.service';
 import {
   CreateRentalContractTransactionResult,
   RentalContractCommandRepository,
@@ -94,6 +95,7 @@ export class RentalContractCommandService {
     private readonly repository: RentalContractCommandRepository,
     private readonly calculator: RentalContractCalculatorService,
     private readonly config: ConfigService,
+    private readonly attachments: RentalContractAttachmentsService,
   ) {}
 
   async createContract(
@@ -185,6 +187,8 @@ export class RentalContractCommandService {
       dto.expectedRevisionNumber,
     );
 
+    const attachmentIds = this.normalizeAttachmentIds(dto.attachmentIds);
+
     const idempotencyKeyValue = this.requireIdempotencyKey(idempotencyKey);
 
     const authoritative = this.calculateAuthoritativeSchedule(normalized);
@@ -196,6 +200,7 @@ export class RentalContractCommandService {
         contractId,
         expectedRevisionNumber,
         ...this.canonicalMutationPayload(normalized),
+        ...(attachmentIds === undefined ? {} : { attachmentIds }),
       }),
     );
 
@@ -217,6 +222,8 @@ export class RentalContractCommandService {
         idempotencyExpiresAt: new Date(Date.now() + IDEMPOTENCY_RECORD_TTL_MS),
 
         revision,
+
+        attachmentIds,
       });
     } catch {
       throw this.resubmitFailed();
@@ -224,9 +231,21 @@ export class RentalContractCommandService {
 
     switch (result.kind) {
       case 'RESUBMITTED':
+        this.validateResubmittedResult(result.data);
+        await this.attachments.releaseStorageKeys(result.discardedStorageKeys);
+        return result.data;
+
       case 'REPLAY':
         this.validateResubmittedResult(result.data);
         return result.data;
+
+      case 'ATTACHMENT_SET_CONFLICT':
+        throw new ConflictException({
+          code: 'RENTAL_ATTACHMENT_SET_CONFLICT',
+          message:
+            'The selected contract images are no longer available. Refresh the contract images and try again.',
+          errors: [],
+        });
 
       case 'CONTRACT_NOT_FOUND':
         throw new NotFoundException({
@@ -707,6 +726,33 @@ export class RentalContractCommandService {
     }
 
     return value;
+  }
+
+  private normalizeAttachmentIds(value: unknown): string[] | undefined {
+    if (value === undefined) {
+      return undefined;
+    }
+
+    const uuidPattern =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+    if (
+      !Array.isArray(value) ||
+      value.length > 5 ||
+      value.some(
+        (item) => typeof item !== 'string' || !uuidPattern.test(item),
+      ) ||
+      new Set(value.map((item: string) => item.toLowerCase())).size !==
+        value.length
+    ) {
+      throw new BadRequestException({
+        code: 'INVALID_RENTAL_CONTRACT_REVISION',
+        message: 'Contract images are invalid.',
+        errors: [],
+      });
+    }
+
+    return (value as string[]).map((item) => item.toLowerCase());
   }
 
   private requireIdempotencyKey(value: string | undefined): string {

@@ -15,6 +15,7 @@ import {
   type RentalTenantReviewDecisionResult,
   RentalTenantReviewRepository,
 } from './rental-tenant-review.repository';
+import { toRentalAttachmentViews } from './rental-contract-attachment.policy';
 
 type RentalTenantReviewRecord = NonNullable<
   Awaited<ReturnType<RentalTenantReviewRepository['findTenantReview']>>
@@ -110,6 +111,10 @@ export class RentalTenantReviewService {
         tenantNotes,
 
         decidedAt: review.decidedAt.toISOString(),
+
+        attachmentCount: Array.isArray(revision.attachments)
+          ? revision.attachments.length
+          : 0,
       };
     });
 
@@ -158,6 +163,11 @@ export class RentalTenantReviewService {
 
       terms: latestRevision.terms,
       notes: latestRevision.notes,
+
+      attachments: toRentalAttachmentViews(
+        latestRevision.attachments,
+        latestRevision.revisionNumber,
+      ),
 
       property: {
         name: property.name,
@@ -209,6 +219,13 @@ export class RentalTenantReviewService {
   ) {
     const revisionNumber = this.requireRevisionNumber(dto.revisionNumber);
 
+    await this.assertReviewedAttachmentSet(
+      contractId,
+      actorUserId,
+      revisionNumber,
+      dto.attachmentIds,
+    );
+
     const result = await this.repository.decide({
       contractId,
       actorUserId,
@@ -238,6 +255,66 @@ export class RentalTenantReviewService {
     });
 
     return this.resolveDecisionResult(result);
+  }
+
+  /**
+   * Images of a submitted revision are immutable, so the revision number
+   * already identifies the reviewed image set. When the client also sends
+   * the ordered attachment IDs it displayed, they must match exactly;
+   * otherwise the approval is rejected as outdated.
+   */
+  private async assertReviewedAttachmentSet(
+    contractId: string,
+    actorUserId: string,
+    revisionNumber: number,
+    attachmentIds: unknown,
+  ): Promise<void> {
+    if (attachmentIds === undefined) {
+      return;
+    }
+
+    if (
+      !Array.isArray(attachmentIds) ||
+      attachmentIds.some((item) => typeof item !== 'string')
+    ) {
+      throw new BadRequestException({
+        code: 'INVALID_RENTAL_REVIEW_DECISION',
+        message: 'Review the information and try again.',
+        errors: [],
+      });
+    }
+
+    const record =
+      await this.repository.findLatestRevisionAttachmentIds(contractId);
+
+    // Authorization and lifecycle errors are produced by decide().
+    if (record === null || record.tenantId !== actorUserId) {
+      return;
+    }
+
+    const latest = record.revisions[0];
+
+    if (latest === undefined || latest.revisionNumber !== revisionNumber) {
+      return;
+    }
+
+    const expected = latest.attachments.map((item) => item.id);
+
+    const received = (attachmentIds as string[]).map((item) =>
+      item.toLowerCase(),
+    );
+
+    if (
+      expected.length !== received.length ||
+      expected.some((id, index) => id !== received[index])
+    ) {
+      throw new ConflictException({
+        code: 'RENTAL_REVISION_CONFLICT',
+        message:
+          'A newer contract revision is available. Review the latest version.',
+        errors: [],
+      });
+    }
   }
 
   private resolveDecisionResult(result: RentalTenantReviewDecisionResult) {

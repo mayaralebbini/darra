@@ -1,3 +1,4 @@
+import 'package:darra_app/features/rentals/domain/models/rental_contract_attachment_models.dart';
 import 'package:darra_app/core/localization/l10n.dart';
 import 'rental_contract_draft.dart';
 import 'rental_home_models.dart';
@@ -187,7 +188,15 @@ class RentalContractEditData {
     required this.serverPreview,
     required this.latestTenantReturn,
     required this.permissions,
+    this.attachments = const <RentalContractAttachment>[],
+    this.stagedAttachments = const <RentalContractAttachment>[],
   });
+
+  /// Pages of the returned revision.
+  final List<RentalContractAttachment> attachments;
+
+  /// Landlord-only pages already staged for the next revision.
+  final List<RentalContractAttachment> stagedAttachments;
 
   final String contractId;
   final String displayId;
@@ -265,6 +274,10 @@ class RentalContractEditData {
         ),
       ),
       permissions: RentalContractEditPermissions.fromJson(permissionsJson),
+      attachments: RentalContractAttachment.listFromJson(json['attachments']),
+      stagedAttachments: RentalContractAttachment.listFromJson(
+        json['stagedAttachments'],
+      ),
     );
   }
 

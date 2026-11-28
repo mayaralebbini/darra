@@ -1,3 +1,4 @@
+import 'package:darra_app/features/rentals/domain/models/rental_contract_attachment_models.dart';
 import 'package:darra_app/core/network/api_client.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_code_models.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_details_models.dart';
@@ -1132,6 +1133,7 @@ RentalTenantContractReview _decodeTenantContractReview(
         'permissions.canReturnWithNotes',
       ),
     ),
+    attachments: RentalContractAttachment.listFromJson(json['attachments']),
   );
 }
 
@@ -1295,6 +1297,7 @@ RentalContractDetails _decodeContractDetails(Map<String, dynamic> json) {
         'permissions.canReviewTermination',
       ),
     ),
+    attachments: RentalContractAttachment.listFromJson(json['attachments']),
   );
 }
 

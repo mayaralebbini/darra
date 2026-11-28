@@ -89,4 +89,34 @@ export default () => ({
      */
     shareAppLink: process.env.RENTALS_SHARE_APP_LINK?.trim() ?? '',
   },
+
+  storage: {
+    /*
+     * Private attachment storage. 'local' (default outside production)
+     * or 's3' for any S3-compatible private bucket. In production the
+     * local driver requires an explicit persistent directory.
+     */
+    driver: process.env.ATTACHMENT_STORAGE_DRIVER?.trim() ?? '',
+    localDirectory: process.env.ATTACHMENT_STORAGE_LOCAL_DIR?.trim() ?? '',
+
+    /*
+     * Injected by Railway when a volume is attached to the service; used
+     * to refuse a production directory outside the persistent volume.
+     */
+    volumeMountPath: process.env.RAILWAY_VOLUME_MOUNT_PATH?.trim() ?? '',
+    onRailway: Boolean(
+      process.env.RAILWAY_ENVIRONMENT_NAME ?? process.env.RAILWAY_PROJECT_ID,
+    ),
+
+    s3: {
+      bucket: process.env.ATTACHMENT_S3_BUCKET?.trim() ?? '',
+      region: process.env.ATTACHMENT_S3_REGION?.trim() ?? '',
+      endpoint: process.env.ATTACHMENT_S3_ENDPOINT?.trim() ?? '',
+      accessKeyId: process.env.ATTACHMENT_S3_ACCESS_KEY_ID?.trim() ?? '',
+      secretAccessKey:
+        process.env.ATTACHMENT_S3_SECRET_ACCESS_KEY?.trim() ?? '',
+      forcePathStyle: process.env.ATTACHMENT_S3_FORCE_PATH_STYLE === 'true',
+      keyPrefix: process.env.ATTACHMENT_S3_KEY_PREFIX?.trim() ?? '',
+    },
+  },
 });

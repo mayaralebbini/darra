@@ -11,6 +11,10 @@
 			<string>en</string>
 			<string>ar</string>
 		</array>
+		<key>NSCameraUsageDescription</key>
+		<string>DARRA uses the camera so you can photograph the pages of your paper rental contract and attach them to the contract.</string>
+		<key>NSPhotoLibraryUsageDescription</key>
+		<string>DARRA needs access to your photos so you can attach pictures of your paper rental contract.</string>
 		<key>CFBundleDisplayName</key>
 		<string>Darra App</string>
 		<key>CFBundleExecutable</key>

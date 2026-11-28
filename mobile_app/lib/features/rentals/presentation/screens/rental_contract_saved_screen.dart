@@ -1,3 +1,5 @@
+import 'package:darra_app/features/rentals/presentation/providers/rental_contract_attachments_provider.dart';
+import 'package:darra_app/features/rentals/presentation/widgets/rental_contract_attachments_widgets.dart';
 import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_submission_models.dart';
@@ -66,6 +68,17 @@ class RentalContractSavedScreen extends ConsumerWidget {
 
                     _ContractSummaryCard(result: creationResult),
                     const SizedBox(height: 18),
+
+                    // Optional contract images upload after the contract
+                    // was saved; failures can be retried here.
+                    RentalContractAttachmentUploadStatusCard(
+                      contractId: creationResult.contractId,
+                    ),
+                    if (ref.watch(
+                          rentalContractAttachmentUploadsProvider,
+                        )[creationResult.contractId] !=
+                        null)
+                      const SizedBox(height: 18),
 
                     _ContractCodeCard(
                       result: creationResult,

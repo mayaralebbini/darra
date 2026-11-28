@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Allow } from 'class-validator';
 
 export class RentalTenantReviewDecisionDto {
@@ -9,6 +9,15 @@ export class RentalTenantReviewDecisionDto {
   })
   @Allow()
   revisionNumber!: unknown;
+
+  @ApiPropertyOptional({
+    type: [String],
+    format: 'uuid',
+    description:
+      'Optional ordered contract image IDs the tenant reviewed. On approval they must match the latest revision exactly.',
+  })
+  @Allow()
+  attachmentIds?: unknown;
 }
 
 export class ReturnRentalTenantReviewDto extends RentalTenantReviewDecisionDto {
