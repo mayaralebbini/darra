@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'dart:math' as math;
 
 import 'package:darra_app/features/associations/domain/models/association_invitations_models.dart';
@@ -48,10 +49,10 @@ class _InviteMembersScreenState extends ConsumerState<InviteMembersScreen> {
       },
       data: (AssociationInvitationsData data) {
         if (!data.permissions.canManage) {
-          return const AssociationManagementStateView(
+          return AssociationManagementStateView(
             icon: Icons.lock_person_outlined,
-            title: 'Invitation Access Required',
-            message: 'Only the Jam3ete owner can access member invitations.',
+            title: context.l10n.invitationAccessRequired,
+            message: context.l10n.invitationsOwnerOnly,
           );
         }
 
@@ -211,7 +212,7 @@ class _InviteMembersScreenState extends ConsumerState<InviteMembersScreen> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text('Invitation sent to ${result.fullName}.')),
+        SnackBar(content: Text(context.l10n.invitationSentTo(result.fullName))),
       );
 
     ref.read(associationInvitationActionProvider.notifier).clearFeedback();
@@ -223,10 +224,9 @@ class _InviteMembersScreenState extends ConsumerState<InviteMembersScreen> {
       builder: (BuildContext dialogContext) {
         return AlertDialog(
           key: Key('cancel-invitation-dialog-${invitation.invitationId}'),
-          title: const Text('Cancel Invitation?'),
+          title: Text(context.l10n.cancelInvitationQuestion),
           content: Text(
-            'Cancel the pending invitation sent to '
-            '${invitation.fullName}?',
+            context.l10n.cancelInvitationMessage(invitation.fullName),
           ),
           actions: <Widget>[
             TextButton(
@@ -234,14 +234,14 @@ class _InviteMembersScreenState extends ConsumerState<InviteMembersScreen> {
               onPressed: () {
                 Navigator.of(dialogContext).pop(false);
               },
-              child: const Text('Keep Invitation'),
+              child: Text(context.l10n.keepInvitation),
             ),
             FilledButton(
               key: const Key('cancel-invitation-confirm-button'),
               onPressed: () {
                 Navigator.of(dialogContext).pop(true);
               },
-              child: const Text('Cancel Invitation'),
+              child: Text(context.l10n.cancelInvitation),
             ),
           ],
         );
@@ -271,7 +271,9 @@ class _InviteMembersScreenState extends ConsumerState<InviteMembersScreen> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text('${result.fullName} invitation cancelled.')),
+        SnackBar(
+          content: Text(context.l10n.invitationCancelledFor(result.fullName)),
+        ),
       );
 
     ref.read(associationInvitationActionProvider.notifier).clearFeedback();
@@ -287,7 +289,7 @@ class _InviteMembersScreenState extends ConsumerState<InviteMembersScreen> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        const SnackBar(content: Text('Private join code copied.')),
+        SnackBar(content: Text(context.l10n.privateJoinCodeCopied)),
       );
   }
 
@@ -295,8 +297,10 @@ class _InviteMembersScreenState extends ConsumerState<InviteMembersScreen> {
     required AssociationInvitationsData data,
     required String joinCode,
   }) async {
-    final String shareMessage =
-        'Join ${data.name} on DARRA using private code $joinCode.';
+    final String shareMessage = context.l10n.joinPrivateCodeMessage(
+      data.name,
+      joinCode,
+    );
 
     await showModalBottomSheet<void>(
       context: context,
@@ -312,14 +316,14 @@ class _InviteMembersScreenState extends ConsumerState<InviteMembersScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  'Share Invitation',
+                  context.l10n.shareInvitation,
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w900,
                   ),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Copy this invitation message and share it using any app.',
+                  context.l10n.shareInvitationIntro,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -358,13 +362,13 @@ class _InviteMembersScreenState extends ConsumerState<InviteMembersScreen> {
                       ScaffoldMessenger.of(context)
                         ..hideCurrentSnackBar()
                         ..showSnackBar(
-                          const SnackBar(
-                            content: Text('Invitation message copied.'),
+                          SnackBar(
+                            content: Text(context.l10n.invitationMessageCopied),
                           ),
                         );
                     },
                     icon: const Icon(Icons.copy_rounded),
-                    label: const Text('Copy Invitation Message'),
+                    label: Text(context.l10n.copyInvitationMessage),
                   ),
                 ),
               ],
@@ -381,8 +385,7 @@ class _InviteMembersScreenState extends ConsumerState<InviteMembersScreen> {
     );
 
     final AssociationInvitationActionFailure failure =
-        actionState.failure ??
-        const AssociationInvitationActionFailure.unknown();
+        actionState.failure ?? AssociationInvitationActionFailure.unknown();
 
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -391,7 +394,7 @@ class _InviteMembersScreenState extends ConsumerState<InviteMembersScreen> {
           content: Text(failure.message),
           action: failure.canRetry
               ? SnackBarAction(
-                  label: 'Refresh',
+                  label: context.l10n.refresh,
                   onPressed: () {
                     ref.invalidate(
                       associationInvitationsProvider(widget.associationId),
@@ -409,7 +412,7 @@ class _InviteMembersScreenState extends ConsumerState<InviteMembersScreen> {
     final AssociationInvitationsFailure failure =
         error is AssociationInvitationsFailure
         ? error
-        : const AssociationInvitationsFailure.unknown();
+        : AssociationInvitationsFailure.unknown();
 
     final IconData icon;
     final String title;
@@ -417,27 +420,27 @@ class _InviteMembersScreenState extends ConsumerState<InviteMembersScreen> {
     switch (failure.type) {
       case AssociationInvitationsFailureType.notFound:
         icon = Icons.search_off_rounded;
-        title = 'Jam3ete Not Found';
+        title = context.l10n.jam3eteNotFoundTitle;
 
       case AssociationInvitationsFailureType.permissionDenied:
         icon = Icons.lock_person_outlined;
-        title = 'Invitation Access Required';
+        title = context.l10n.invitationAccessRequired;
 
       case AssociationInvitationsFailureType.managementDisabled:
         icon = Icons.block_outlined;
-        title = 'Invitations Unavailable';
+        title = context.l10n.invitationsUnavailableTitle;
 
       case AssociationInvitationsFailureType.inconsistentData:
         icon = Icons.sync_problem_rounded;
-        title = 'Invitation Data Needs Refresh';
+        title = context.l10n.invitationDataNeedsRefresh;
 
       case AssociationInvitationsFailureType.unavailable:
         icon = Icons.cloud_off_outlined;
-        title = 'Could Not Load Invitations';
+        title = context.l10n.couldNotLoadInvitations;
 
       case AssociationInvitationsFailureType.unknown:
         icon = Icons.error_outline_rounded;
-        title = 'Something Went Wrong';
+        title = context.l10n.somethingWentWrong;
     }
 
     return AssociationManagementStateView(
@@ -456,18 +459,18 @@ class _InviteMembersScreenState extends ConsumerState<InviteMembersScreen> {
 
   String _invitationUnavailableMessage(AssociationInvitationsData data) {
     if (!data.isPrivate) {
-      return 'Member invitations are available only for private Jam3ete groups.';
+      return context.l10n.invitationsPrivateOnly;
     }
 
     if (data.availableShares <= 0) {
-      return 'All shares are currently filled. New invitations are disabled until capacity becomes available.';
+      return context.l10n.allSharesFilledInvitationsDisabled;
     }
 
     if (!data.lifecycleAllowsNewInvitations) {
-      return 'New invitations and invitation cancellations are not allowed in the current Jam3ete status.';
+      return context.l10n.invitationsNotAllowedLifecycle;
     }
 
-    return 'Member invitations are currently unavailable.';
+    return context.l10n.invitationsUnavailable;
   }
 }
 
@@ -485,7 +488,7 @@ class _SentInvitationsHeader extends StatelessWidget {
       children: <Widget>[
         Expanded(
           child: Text(
-            'Sent Invitations',
+            context.l10n.sentInvitations,
             style: theme.textTheme.titleMedium?.copyWith(
               color: colors.onSurface,
               fontWeight: FontWeight.w900,
@@ -493,7 +496,7 @@ class _SentInvitationsHeader extends StatelessWidget {
           ),
         ),
         Text(
-          count == 1 ? '1 invitation' : '$count invitations',
+          context.l10n.invitationsCount(count),
           style: theme.textTheme.labelMedium?.copyWith(
             color: colors.onSurfaceVariant,
             fontWeight: FontWeight.w700,
@@ -526,7 +529,7 @@ class _InvitationTrainingNotice extends StatelessWidget {
           const SizedBox(width: 11),
           Expanded(
             child: Text(
-              'Training mode: invitations, memberships, shares, and private access codes are simulated.',
+              context.l10n.inviteTrainingNotice,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colors.onSurfaceVariant,
                 height: 1.45,

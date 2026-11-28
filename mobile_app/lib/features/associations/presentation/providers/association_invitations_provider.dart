@@ -74,7 +74,7 @@ final associationInvitationsProvider = FutureProvider.autoDispose
             .getManagementInvitations(associationId);
 
         if (data.hasInconsistentData) {
-          throw const AssociationInvitationsFailure.inconsistentData();
+          throw AssociationInvitationsFailure.inconsistentData();
         }
 
         return data;
@@ -83,9 +83,9 @@ final associationInvitationsProvider = FutureProvider.autoDispose
       } on ApiFailure catch (error) {
         throw _mapInvitationLoadFailure(error);
       } on FormatException {
-        throw const AssociationInvitationsFailure.inconsistentData();
+        throw AssociationInvitationsFailure.inconsistentData();
       } catch (_) {
-        throw const AssociationInvitationsFailure.unknown();
+        throw AssociationInvitationsFailure.unknown();
       }
     }, retry: (int retryCount, Object error) => null);
 
@@ -120,11 +120,11 @@ class AssociationInvitationActionNotifier
       final String normalizedUsername = _normalizeUsername(username);
 
       if (!_isValidUsername(normalizedUsername)) {
-        throw const AssociationInvitationActionFailure.invalidUsername();
+        throw AssociationInvitationActionFailure.invalidUsername();
       }
 
       if (requestedShares <= 0) {
-        throw const AssociationInvitationActionFailure.invalidShareCount();
+        throw AssociationInvitationActionFailure.invalidShareCount();
       }
 
       final AssociationInvitationsData current = await ref.read(
@@ -132,19 +132,19 @@ class AssociationInvitationActionNotifier
       );
 
       if (!current.permissions.canManage) {
-        throw const AssociationInvitationActionFailure.forbidden();
+        throw AssociationInvitationActionFailure.forbidden();
       }
 
       if (!current.isPrivate || !current.lifecycleAllowsNewInvitations) {
-        throw const AssociationInvitationActionFailure.lifecycleReadOnly();
+        throw AssociationInvitationActionFailure.lifecycleReadOnly();
       }
 
       if (requestedShares > current.availableShares) {
-        throw const AssociationInvitationActionFailure.insufficientCapacity();
+        throw AssociationInvitationActionFailure.insufficientCapacity();
       }
 
       if (current.hasPendingInvitationForUsername(normalizedUsername)) {
-        throw const AssociationInvitationActionFailure.duplicatePendingInvitation();
+        throw AssociationInvitationActionFailure.duplicatePendingInvitation();
       }
 
       final AssociationsRepository repository = ref.read(
@@ -199,7 +199,7 @@ class AssociationInvitationActionNotifier
     } catch (_) {
       _setFailure(
         actionType: AssociationInvitationActionType.send,
-        failure: const AssociationInvitationActionFailure.unknown(),
+        failure: AssociationInvitationActionFailure.unknown(),
       );
       return null;
     }
@@ -229,11 +229,11 @@ class AssociationInvitationActionNotifier
       );
 
       if (invitation == null) {
-        throw const AssociationInvitationActionFailure.notFound();
+        throw AssociationInvitationActionFailure.notFound();
       }
 
       if (!invitation.isPending) {
-        throw const AssociationInvitationActionFailure.conflict();
+        throw AssociationInvitationActionFailure.conflict();
       }
 
       final AssociationsRepository repository = ref.read(
@@ -287,7 +287,7 @@ class AssociationInvitationActionNotifier
       _setFailure(
         actionType: AssociationInvitationActionType.cancel,
         invitationId: invitationId,
-        failure: const AssociationInvitationActionFailure.unknown(),
+        failure: AssociationInvitationActionFailure.unknown(),
       );
       return null;
     }
@@ -324,14 +324,13 @@ class AssociationInvitationActionNotifier
 
 AssociationInvitationsFailure _mapInvitationLoadFailure(ApiFailure error) {
   return switch (error.code) {
-    'ASSOCIATION_NOT_FOUND' => const AssociationInvitationsFailure.notFound(),
+    'ASSOCIATION_NOT_FOUND' => AssociationInvitationsFailure.notFound(),
     'ASSOCIATION_MANAGEMENT_FORBIDDEN' =>
-      const AssociationInvitationsFailure.permissionDenied(),
+      AssociationInvitationsFailure.permissionDenied(),
     'ASSOCIATION_MANAGEMENT_DISABLED' =>
-      const AssociationInvitationsFailure.managementDisabled(),
-    _ when error.isRetryable =>
-      const AssociationInvitationsFailure.unavailable(),
-    _ => const AssociationInvitationsFailure.unknown(),
+      AssociationInvitationsFailure.managementDisabled(),
+    _ when error.isRetryable => AssociationInvitationsFailure.unavailable(),
+    _ => AssociationInvitationsFailure.unknown(),
   };
 }
 
@@ -340,27 +339,27 @@ AssociationInvitationActionFailure _mapInvitationActionFailure(
 ) {
   return switch (error.code) {
     'INVALID_INVITATION_REQUEST' =>
-      const AssociationInvitationActionFailure.invalidUsername(),
+      AssociationInvitationActionFailure.invalidUsername(),
     'INVITED_USER_NOT_FOUND' =>
-      const AssociationInvitationActionFailure.userNotFound(),
+      AssociationInvitationActionFailure.userNotFound(),
     'USER_ALREADY_ASSOCIATION_MEMBER' =>
-      const AssociationInvitationActionFailure.memberAlreadyExists(),
+      AssociationInvitationActionFailure.memberAlreadyExists(),
     'DUPLICATE_PENDING_INVITATION' =>
-      const AssociationInvitationActionFailure.duplicatePendingInvitation(),
+      AssociationInvitationActionFailure.duplicatePendingInvitation(),
     'INSUFFICIENT_SHARE_CAPACITY' =>
-      const AssociationInvitationActionFailure.insufficientCapacity(),
+      AssociationInvitationActionFailure.insufficientCapacity(),
     'INVITATION_CREATION_FORBIDDEN' || 'INVITATION_CANCELLATION_FORBIDDEN' =>
-      const AssociationInvitationActionFailure.forbidden(),
+      AssociationInvitationActionFailure.forbidden(),
     'ASSOCIATION_INVITATION_NOT_FOUND' =>
-      const AssociationInvitationActionFailure.notFound(),
+      AssociationInvitationActionFailure.notFound(),
     'INVITATION_ALREADY_PROCESSED' =>
-      const AssociationInvitationActionFailure.conflict(),
+      AssociationInvitationActionFailure.conflict(),
     'ASSOCIATION_INVITATIONS_PRIVATE_ONLY' ||
     'ASSOCIATION_LIFECYCLE_CONFLICT' =>
-      const AssociationInvitationActionFailure.lifecycleReadOnly(),
+      AssociationInvitationActionFailure.lifecycleReadOnly(),
     _ when error.isRetryable =>
-      const AssociationInvitationActionFailure.unavailable(),
-    _ => const AssociationInvitationActionFailure.unknown(),
+      AssociationInvitationActionFailure.unavailable(),
+    _ => AssociationInvitationActionFailure.unknown(),
   };
 }
 
@@ -369,16 +368,16 @@ AssociationInvitationActionFailure _mapInvitationLoadFailureToAction(
 ) {
   return switch (error.type) {
     AssociationInvitationsFailureType.notFound =>
-      const AssociationInvitationActionFailure.notFound(),
+      AssociationInvitationActionFailure.notFound(),
     AssociationInvitationsFailureType.permissionDenied =>
-      const AssociationInvitationActionFailure.forbidden(),
+      AssociationInvitationActionFailure.forbidden(),
     AssociationInvitationsFailureType.managementDisabled =>
-      const AssociationInvitationActionFailure.lifecycleReadOnly(),
+      AssociationInvitationActionFailure.lifecycleReadOnly(),
     AssociationInvitationsFailureType.unavailable =>
-      const AssociationInvitationActionFailure.unavailable(),
+      AssociationInvitationActionFailure.unavailable(),
     AssociationInvitationsFailureType.inconsistentData ||
     AssociationInvitationsFailureType.unknown =>
-      const AssociationInvitationActionFailure.unknown(),
+      AssociationInvitationActionFailure.unknown(),
   };
 }
 

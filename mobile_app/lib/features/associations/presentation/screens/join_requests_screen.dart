@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/associations/domain/models/association_join_requests_models.dart';
 import 'package:darra_app/features/associations/presentation/providers/association_join_requests_provider.dart';
@@ -31,10 +32,10 @@ class JoinRequestsScreen extends ConsumerWidget {
       },
       data: (AssociationJoinRequestsData data) {
         if (!data.permissions.canReview) {
-          return const AssociationManagementStateView(
+          return AssociationManagementStateView(
             icon: Icons.lock_person_outlined,
-            title: 'Join Requests Access Required',
-            message: 'Only the Jam3ete owner can review join requests.',
+            title: context.l10n.joinRequestsAccessRequired,
+            message: context.l10n.joinRequestsOwnerOnly,
           );
         }
 
@@ -124,20 +125,22 @@ class JoinRequestsScreen extends ConsumerWidget {
     required WidgetRef ref,
     required AssociationJoinRequestSummary request,
   }) async {
-    final String sharesLabel = request.requestedShares == 1
-        ? '1 share'
-        : '${request.requestedShares} shares';
+    final String sharesLabel = context.l10n.sharesCountLower(
+      request.requestedShares,
+    );
 
     final bool? confirmed = await showDialog<bool>(
       context: context,
       builder: (BuildContext dialogContext) {
         return AlertDialog(
           key: Key('approve-join-request-dialog-${request.requestId}'),
-          title: const Text('Approve Join Request?'),
+          title: Text(context.l10n.approveJoinRequestQuestion),
           content: Text(
-            'Approve ${request.fullName}? '
-            'This will add ${request.fullName} as a member '
-            'with $sharesLabel.',
+            context.l10n.approveJoinRequestMessage(
+              request.fullName,
+              request.fullName,
+              sharesLabel,
+            ),
           ),
           actions: <Widget>[
             TextButton(
@@ -145,14 +148,14 @@ class JoinRequestsScreen extends ConsumerWidget {
               onPressed: () {
                 Navigator.of(dialogContext).pop(false);
               },
-              child: const Text('Cancel'),
+              child: Text(context.l10n.cancel),
             ),
             FilledButton(
               key: const Key('approve-join-request-confirm-button'),
               onPressed: () {
                 Navigator.of(dialogContext).pop(true);
               },
-              child: const Text('Approve'),
+              child: Text(context.l10n.approve),
             ),
           ],
         );
@@ -189,22 +192,24 @@ class JoinRequestsScreen extends ConsumerWidget {
       builder: (BuildContext dialogContext) {
         return AlertDialog(
           key: Key('reject-join-request-dialog-${request.requestId}'),
-          title: const Text('Reject Join Request?'),
-          content: Text("Reject ${request.fullName}'s join request?"),
+          title: Text(context.l10n.rejectJoinRequestQuestion),
+          content: Text(
+            context.l10n.rejectJoinRequestMessage(request.fullName),
+          ),
           actions: <Widget>[
             TextButton(
               key: const Key('reject-join-request-cancel-button'),
               onPressed: () {
                 Navigator.of(dialogContext).pop(false);
               },
-              child: const Text('Cancel'),
+              child: Text(context.l10n.cancel),
             ),
             FilledButton(
               key: const Key('reject-join-request-confirm-button'),
               onPressed: () {
                 Navigator.of(dialogContext).pop(true);
               },
-              child: const Text('Reject'),
+              child: Text(context.l10n.reject),
             ),
           ],
         );
@@ -231,7 +236,9 @@ class JoinRequestsScreen extends ConsumerWidget {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text('${result.applicantName} was rejected.')),
+        SnackBar(
+          content: Text(context.l10n.applicantRejected(result.applicantName)),
+        ),
       );
 
     ref.read(associationJoinRequestActionProvider.notifier).clearFeedback();
@@ -244,17 +251,10 @@ class JoinRequestsScreen extends ConsumerWidget {
   }) {
     final int turnsNeeded = result.receivingTurnsNeeded;
 
-    final String message;
-
-    if (turnsNeeded == 1) {
-      message =
-          '${result.applicantName} approved successfully. '
-          '1 receiving turn still needs assignment.';
-    } else {
-      message =
-          '${result.applicantName} approved successfully. '
-          '$turnsNeeded receiving turns still need assignment.';
-    }
+    final String message = context.l10n.joinRequestApprovedTurnsNeeded(
+      result.applicantName,
+      turnsNeeded,
+    );
 
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
 
@@ -265,7 +265,7 @@ class JoinRequestsScreen extends ConsumerWidget {
         content: Text(message),
         action: result.canAssignReceivingTurn
             ? SnackBarAction(
-                label: 'Assign Turn',
+                label: context.l10n.assignTurn,
                 onPressed: () {
                   final String? memberId = result.approvedMemberId;
 
@@ -294,8 +294,7 @@ class JoinRequestsScreen extends ConsumerWidget {
     );
 
     final AssociationJoinRequestActionFailure failure =
-        actionState.failure ??
-        const AssociationJoinRequestActionFailure.unknown();
+        actionState.failure ?? AssociationJoinRequestActionFailure.unknown();
 
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
 
@@ -306,7 +305,7 @@ class JoinRequestsScreen extends ConsumerWidget {
         content: Text(failure.message),
         action: failure.canRetry
             ? SnackBarAction(
-                label: 'Refresh',
+                label: context.l10n.refresh,
                 onPressed: () {
                   ref.invalidate(
                     associationJoinRequestsProvider(associationId),
@@ -328,7 +327,7 @@ class JoinRequestsScreen extends ConsumerWidget {
     final AssociationJoinRequestsFailure failure =
         error is AssociationJoinRequestsFailure
         ? error
-        : const AssociationJoinRequestsFailure.unknown();
+        : AssociationJoinRequestsFailure.unknown();
 
     final IconData icon;
     final String title;
@@ -336,27 +335,27 @@ class JoinRequestsScreen extends ConsumerWidget {
     switch (failure.type) {
       case AssociationJoinRequestsFailureType.notFound:
         icon = Icons.search_off_rounded;
-        title = 'Jam3ete Not Found';
+        title = context.l10n.jam3eteNotFoundTitle;
 
       case AssociationJoinRequestsFailureType.permissionDenied:
         icon = Icons.lock_person_outlined;
-        title = 'Join Requests Access Required';
+        title = context.l10n.joinRequestsAccessRequired;
 
       case AssociationJoinRequestsFailureType.managementDisabled:
         icon = Icons.block_outlined;
-        title = 'Join Requests Unavailable';
+        title = context.l10n.joinRequestsUnavailableTitle;
 
       case AssociationJoinRequestsFailureType.unavailable:
         icon = Icons.cloud_off_outlined;
-        title = 'Could Not Load Requests';
+        title = context.l10n.couldNotLoadRequests;
 
       case AssociationJoinRequestsFailureType.inconsistentData:
         icon = Icons.sync_problem_rounded;
-        title = 'Request Data Needs Refresh';
+        title = context.l10n.requestDataNeedsRefresh;
 
       case AssociationJoinRequestsFailureType.unknown:
         icon = Icons.error_outline_rounded;
-        title = 'Something Went Wrong';
+        title = context.l10n.somethingWentWrong;
     }
 
     return AssociationManagementStateView(
@@ -386,7 +385,7 @@ class _RequestsSectionHeader extends StatelessWidget {
       children: <Widget>[
         Expanded(
           child: Text(
-            'Current Queue',
+            context.l10n.currentQueue,
             style: theme.textTheme.titleMedium?.copyWith(
               color: colors.onSurface,
               fontWeight: FontWeight.w900,
@@ -394,7 +393,7 @@ class _RequestsSectionHeader extends StatelessWidget {
           ),
         ),
         Text(
-          count == 1 ? '1 request' : '$count requests',
+          context.l10n.requestsCount(count),
           style: theme.textTheme.labelMedium?.copyWith(
             color: colors.onSurfaceVariant,
             fontWeight: FontWeight.w700,
@@ -427,8 +426,7 @@ class _JoinRequestsTrainingNotice extends StatelessWidget {
           const SizedBox(width: 11),
           Expanded(
             child: Text(
-              'Training mode: join requests, memberships, shares, '
-              'and receiving turns are simulated.',
+              context.l10n.joinRequestsTrainingNotice,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colors.onSurfaceVariant,
                 height: 1.45,

@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_submission_models.dart';
 import 'package:darra_app/features/rentals/presentation/providers/rental_contract_share_provider.dart';
@@ -117,7 +118,7 @@ class RentalContractSavedScreen extends ConsumerWidget {
                               );
                             },
                       icon: const Icon(Icons.description_outlined),
-                      label: const Text('VIEW CONTRACT'),
+                      label: Text(context.l10n.viewContractUpper),
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size.fromHeight(52),
                         shape: RoundedRectangleBorder(
@@ -136,7 +137,7 @@ class RentalContractSavedScreen extends ConsumerWidget {
                             },
                       iconAlignment: IconAlignment.end,
                       icon: const Icon(Icons.arrow_forward_rounded),
-                      label: const Text('GO TO RENTALS HOME'),
+                      label: Text(context.l10n.goToRentalsHomeUpper),
                       style: FilledButton.styleFrom(
                         minimumSize: const Size.fromHeight(56),
                         shape: RoundedRectangleBorder(
@@ -176,8 +177,8 @@ class RentalContractSavedScreen extends ConsumerWidget {
     _showMessage(
       context,
       wasCopied
-          ? 'Contract Code copied.'
-          : state.errorMessage ?? 'The Contract Code could not be copied.',
+          ? context.l10n.contractCodeCopied
+          : state.errorMessage ?? context.l10n.contractCodeCouldNotCopy,
       isError: !wasCopied,
     );
   }
@@ -202,8 +203,8 @@ class RentalContractSavedScreen extends ConsumerWidget {
     _showMessage(
       context,
       wasCopied
-          ? 'Application link copied.'
-          : state.errorMessage ?? 'The application link could not be copied.',
+          ? context.l10n.applicationLinkCopied
+          : state.errorMessage ?? context.l10n.applicationLinkCouldNotCopy,
       isError: !wasCopied,
     );
   }
@@ -214,8 +215,8 @@ class RentalContractSavedScreen extends ConsumerWidget {
     RentalContractCreateResult result,
   ) async {
     final RentalContractSharePayload payload = RentalContractSharePayload(
-      title: 'Share ${result.contractName}',
-      subject: 'DARRA Rental Contract ${result.displayId}',
+      title: context.l10n.shareItem(result.contractName),
+      subject: context.l10n.darraRentalContractWithId(result.displayId),
       text: _buildShareText(result),
       sharePositionOrigin: _calculateShareOrigin(context),
     );
@@ -234,45 +235,36 @@ class RentalContractSavedScreen extends ConsumerWidget {
 
     _showMessage(
       context,
-      state.errorMessage ?? 'The contract could not be shared.',
+      state.errorMessage ?? context.l10n.contractCouldNotBeShared,
       isError: true,
     );
   }
 
   String _buildShareText(RentalContractCreateResult result) {
     final StringBuffer buffer = StringBuffer()
-      ..writeln('DARRA Rental Contract')
+      ..writeln(L10n.current.darraRentalContract)
       ..writeln()
       ..writeln('${result.contractName} (${result.displayId})')
       ..writeln();
 
     if (result.share.codeAvailable) {
       buffer
-        ..writeln('Contract Code: ${result.share.contractCode}')
+        ..writeln(L10n.current.contractCodeLine(result.share.contractCode))
         ..writeln();
     }
 
     buffer
-      ..writeln('Application Link:')
+      ..writeln(L10n.current.applicationLinkLabel)
       ..writeln(result.share.appLink)
       ..writeln();
 
     if (result.share.codeAvailable) {
-      buffer.writeln(
-        'Use the Contract Code or application link in DARRA to begin '
-        'the tenant verification process.',
-      );
+      buffer.writeln(L10n.current.shareUseCodeOrLink);
     } else {
-      buffer.writeln(
-        'Use the application link in DARRA to begin the tenant '
-        'verification process.',
-      );
+      buffer.writeln(L10n.current.shareUseLink);
     }
 
-    buffer.writeln(
-      'Contract details remain hidden until the landlord approves '
-      'the tenant username.',
-    );
+    buffer.writeln(L10n.current.contractHiddenUntilApproved);
 
     return buffer.toString().trim();
   }
@@ -362,7 +354,7 @@ class _SuccessHeader extends StatelessWidget {
         ),
         const SizedBox(height: 20),
         Text(
-          'Contract Saved',
+          context.l10n.contractSaved,
           textAlign: TextAlign.center,
           style: theme.textTheme.headlineSmall?.copyWith(
             color: colors.primary,
@@ -371,8 +363,7 @@ class _SuccessHeader extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          'Share the Contract Code or application link with the tenant '
-          'to begin the verification process.',
+          context.l10n.shareCodeWithTenant,
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: colors.onSurfaceVariant,
@@ -430,7 +421,7 @@ class _ContractSummaryCard extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  'Contract Summary',
+                  context.l10n.contractSummary,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w800,
                   ),
@@ -439,12 +430,12 @@ class _ContractSummaryCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 18),
-          _SummaryRow(label: 'Contract', value: result.contractName),
+          _SummaryRow(label: context.l10n.contract, value: result.contractName),
           const Divider(height: 24),
-          _SummaryRow(label: 'Contract ID', value: result.displayId),
+          _SummaryRow(label: context.l10n.contractId, value: result.displayId),
           const Divider(height: 24),
           _SummaryRow(
-            label: 'Status',
+            label: context.l10n.status,
             value: result.status.name.toUpperCase(),
             emphasize: true,
           ),
@@ -484,17 +475,17 @@ class _ContractCodeCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(
-            'SINGLE-USE CONTRACT CODE',
+            context.l10n.singleUseContractCodeUpper,
             style: theme.textTheme.labelMedium?.copyWith(
               color: colors.onSurfaceVariant,
               fontWeight: FontWeight.w800,
-              letterSpacing: 0.8,
+              letterSpacing: L10n.tracking(0.8),
             ),
           ),
           const SizedBox(height: 12),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(16, 12, 10, 12),
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 10, 12),
             decoration: BoxDecoration(
               color: colors.surfaceContainerLow,
               borderRadius: BorderRadius.circular(14),
@@ -505,7 +496,7 @@ class _ContractCodeCard extends StatelessWidget {
                   child: SelectableText(
                     isAvailable
                         ? result.share.contractCode
-                        : 'CODE UNAVAILABLE',
+                        : context.l10n.codeUnavailableUpper,
                     key: const Key('contract-code-value'),
                     textAlign: TextAlign.center,
                     style: theme.textTheme.titleLarge?.copyWith(
@@ -521,7 +512,7 @@ class _ContractCodeCard extends StatelessWidget {
                 IconButton.filledTonal(
                   key: const Key('copy-contract-code-button'),
                   onPressed: shareState.isBusy ? null : onCopy,
-                  tooltip: 'Copy Contract Code',
+                  tooltip: context.l10n.copyContractCode,
                   icon: shareState.isCopyingCode
                       ? const SizedBox(
                           width: 18,
@@ -542,8 +533,7 @@ class _ContractCodeCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'The Contract Code is unavailable. Return to the '
-                    'contract and try again later.',
+                    context.l10n.contractCodeUnavailableReturn,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: colors.error,
                       height: 1.4,
@@ -592,7 +582,7 @@ class _ApplicationLinkCard extends StatelessWidget {
               Icon(Icons.ios_share_rounded, color: colors.primary),
               const SizedBox(width: 10),
               Text(
-                'Share with Tenant',
+                context.l10n.shareWithTenant,
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w800,
                 ),
@@ -646,7 +636,7 @@ class _ApplicationLinkCard extends StatelessWidget {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.content_copy_rounded, size: 19),
-                  label: const Text('COPY LINK'),
+                  label: Text(context.l10n.copyLinkUpper),
                 ),
               ),
               const SizedBox(width: 10),
@@ -661,7 +651,7 @@ class _ApplicationLinkCard extends StatelessWidget {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.share_rounded, size: 19),
-                  label: const Text('SHARE'),
+                  label: Text(context.l10n.shareUpper),
                 ),
               ),
             ],
@@ -702,7 +692,7 @@ class _TenantVerificationGuidance extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  'Tenant verification comes next',
+                  context.l10n.tenantVerificationNext,
                   style: theme.textTheme.titleSmall?.copyWith(
                     color: colors.onSecondaryContainer,
                     fontWeight: FontWeight.w800,
@@ -711,10 +701,8 @@ class _TenantVerificationGuidance extends StatelessWidget {
                 const SizedBox(height: 5),
                 Text(
                   codeAvailable
-                      ? 'The tenant will not see contract details until '
-                            'you approve the username that uses this code.'
-                      : 'The tenant cannot begin code-based verification '
-                            'until a valid Contract Code is available.',
+                      ? context.l10n.tenantNoDetailsUntilApproved
+                      : context.l10n.tenantCannotVerifyWithoutCode,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: colors.onSecondaryContainer,
                     height: 1.45,
@@ -755,8 +743,7 @@ class _TrainingNotice extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Training mode: this contract, its payment schedule, '
-              'and all financial activity are simulated.',
+              context.l10n.contractTrainingNotice,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colors.onSurfaceVariant,
                 height: 1.4,
@@ -856,7 +843,7 @@ class _MissingContractResult extends StatelessWidget {
                     ),
                     const SizedBox(height: 22),
                     Text(
-                      'Contract Result Not Available',
+                      context.l10n.contractResultNotAvailable,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.w800,
@@ -864,9 +851,7 @@ class _MissingContractResult extends StatelessWidget {
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      'The saved contract result is no longer available '
-                      'on this device. Return to Rentals Home to open your '
-                      'contracts.',
+                      context.l10n.contractResultNotAvailableMessage,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyLarge?.copyWith(
                         color: colors.onSurfaceVariant,
@@ -878,7 +863,7 @@ class _MissingContractResult extends StatelessWidget {
                       key: const Key('missing-result-rentals-home-button'),
                       onPressed: onReturnHome,
                       icon: const Icon(Icons.home_outlined),
-                      label: const Text('GO TO RENTALS HOME'),
+                      label: Text(context.l10n.goToRentalsHomeUpper),
                       style: FilledButton.styleFrom(
                         minimumSize: const Size.fromHeight(54),
                         shape: RoundedRectangleBorder(

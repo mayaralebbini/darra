@@ -256,7 +256,7 @@ void main() {
       loadCount++;
 
       if (loadCount == 1) {
-        throw const AssociationMembersFailure.unavailable();
+        throw AssociationMembersFailure.unavailable();
       }
 
       return _membersData();
@@ -477,27 +477,27 @@ Future<AssociationMembersData> _testUpdateMemberShares({
   );
 
   if (memberIndex < 0) {
-    throw const AssociationMemberActionFailure.conflict();
+    throw AssociationMemberActionFailure.conflict();
   }
 
   final AssociationMemberSummary member = currentData.members[memberIndex];
 
   if (!currentData.canAdjustSharesFor(member)) {
-    throw const AssociationMemberActionFailure.forbidden();
+    throw AssociationMemberActionFailure.forbidden();
   }
 
   if (member.isOwner && sharesCount < 1) {
-    throw const AssociationMemberActionFailure.ownerMinimumShare();
+    throw AssociationMemberActionFailure.ownerMinimumShare();
   }
 
   if (sharesCount < 1) {
-    throw const AssociationMemberActionFailure.invalidShareCount();
+    throw AssociationMemberActionFailure.invalidShareCount();
   }
 
   final int shareDifference = sharesCount - member.sharesCount;
 
   if (shareDifference > currentData.availableShares) {
-    throw const AssociationMemberActionFailure.insufficientCapacity();
+    throw AssociationMemberActionFailure.insufficientCapacity();
   }
 
   final AssociationMemberSummary updatedMember = AssociationMemberSummary(
@@ -542,13 +542,13 @@ Future<AssociationMembersData> _testRemoveMember({
   );
 
   if (memberIndex < 0) {
-    throw const AssociationMemberActionFailure.conflict();
+    throw AssociationMemberActionFailure.conflict();
   }
 
   final AssociationMemberSummary member = currentData.members[memberIndex];
 
   if (!currentData.canRemoveMember(member)) {
-    throw const AssociationMemberActionFailure.forbidden();
+    throw AssociationMemberActionFailure.forbidden();
   }
 
   final List<AssociationMemberSummary> members =

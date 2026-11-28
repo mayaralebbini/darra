@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/profile/presentation/widgets/darra_logout_button.dart';
 import 'package:flutter/material.dart';
@@ -51,7 +52,7 @@ class ProfileScreen extends ConsumerWidget {
               const DarraLogoutButton(key: Key('profile-logout-button')),
               const SizedBox(height: 18),
               Text(
-                'Training mode — profile, wallet, and activity data are simulated.',
+                context.l10n.profileTrainingNotice,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -81,7 +82,9 @@ class _ProfileIdentity extends StatelessWidget {
           clipBehavior: Clip.none,
           children: <Widget>[
             Semantics(
-              label: '${profile.normalizedFullName} profile avatar',
+              label: context.l10n.profileAvatarLabel(
+                profile.normalizedFullName,
+              ),
               child: Container(
                 key: const Key('profile-avatar'),
                 width: 112,
@@ -105,12 +108,12 @@ class _ProfileIdentity extends StatelessWidget {
               ),
             ),
             if (profile.permissions.canEditProfile)
-              Positioned(
-                right: -2,
+              PositionedDirectional(
+                end: -2,
                 bottom: -2,
                 child: IconButton.filled(
                   key: const Key('profile-edit-avatar-button'),
-                  tooltip: 'Edit Profile',
+                  tooltip: context.l10n.editProfile,
                   onPressed: () {
                     context.go(AppRoutes.profileEdit);
                   },
@@ -129,7 +132,7 @@ class _ProfileIdentity extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          profile.displayUsername,
+          L10n.isolateLtr(profile.displayUsername),
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: colors.onSurfaceVariant,
@@ -163,7 +166,7 @@ class _ProfileSummaryCard extends StatelessWidget {
             Expanded(
               child: _SummaryItem(
                 value: '${profile.jam3eteCount}',
-                label: 'Jam3ete',
+                label: context.l10n.moduleJam3ete,
               ),
             ),
             VerticalDivider(
@@ -174,7 +177,7 @@ class _ProfileSummaryCard extends StatelessWidget {
             Expanded(
               child: _SummaryItem(
                 value: '${profile.rentalContractsCount}',
-                label: 'Contracts',
+                label: context.l10n.contracts,
               ),
             ),
             VerticalDivider(
@@ -192,7 +195,7 @@ class _ProfileSummaryCard extends StatelessWidget {
                 child: _SummaryItem(
                   value:
                       '${_formatAmount(profile.walletBalance)} ${profile.normalizedCurrencyCode}',
-                  label: 'Wallet',
+                  label: context.l10n.wallet,
                   showChevron: true,
                 ),
               ),
@@ -286,7 +289,7 @@ class _ProfileActions extends StatelessWidget {
           _ProfileActionTile(
             key: const Key('profile-edit-button'),
             icon: Icons.person_outline_rounded,
-            label: 'Edit Profile',
+            label: context.l10n.editProfile,
             enabled: profile.permissions.canEditProfile,
             onTap: () {
               context.go(AppRoutes.profileEdit);
@@ -296,7 +299,7 @@ class _ProfileActions extends StatelessWidget {
           _ProfileActionTile(
             key: const Key('profile-mock-card-button'),
             icon: Icons.credit_card_outlined,
-            label: 'Manage Mock Payment Card',
+            label: context.l10n.manageMockPaymentCard,
             enabled: profile.permissions.canManageMockCard,
             onTap: () {
               context.push(AppRoutes.walletCard);
@@ -306,7 +309,7 @@ class _ProfileActions extends StatelessWidget {
           _ProfileActionTile(
             key: const Key('profile-settings-button'),
             icon: Icons.settings_outlined,
-            label: 'Settings',
+            label: context.l10n.settings,
             enabled: profile.permissions.canOpenSettings,
             onTap: () {
               context.go(AppRoutes.profileSettings);
@@ -460,9 +463,10 @@ class _ProfileFailureView extends StatelessWidget {
         failure.type == DarraProfileFailureType.authenticationRequired;
 
     final String title = switch (failure.type) {
-      DarraProfileFailureType.authenticationRequired => 'Session Required',
-      DarraProfileFailureType.forbidden => 'Profile Unavailable',
-      _ => 'Could Not Load Profile',
+      DarraProfileFailureType.authenticationRequired =>
+        context.l10n.sessionRequired,
+      DarraProfileFailureType.forbidden => context.l10n.profileUnavailable,
+      _ => context.l10n.couldNotLoadProfile,
     };
 
     return Center(
@@ -501,20 +505,20 @@ class _ProfileFailureView extends StatelessWidget {
                 onPressed: () {
                   context.go(AppRoutes.login);
                 },
-                child: const Text('Sign In'),
+                child: Text(context.l10n.signIn),
               )
             else if (onRetry != null)
               FilledButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Try Again'),
+                label: Text(context.l10n.tryAgain),
               )
             else
               OutlinedButton(
                 onPressed: () {
                   context.go(AppRoutes.modules);
                 },
-                child: const Text('Back to Home'),
+                child: Text(context.l10n.backToHome),
               ),
           ],
         ),

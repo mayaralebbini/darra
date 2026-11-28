@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/associations/domain/models/association_schedule_models.dart';
 import 'package:darra_app/features/associations/presentation/providers/association_schedule_provider.dart';
@@ -171,9 +172,9 @@ class _ReceivingScheduleScreenState
     final AssociationScheduleFailure failure =
         error is AssociationScheduleFailure
         ? error
-        : const AssociationScheduleFailure(
+        : AssociationScheduleFailure(
             type: AssociationScheduleFailureType.unknown,
-            message: 'The receiving schedule could not be loaded.',
+            message: context.l10n.scheduleCouldNotLoad,
           );
 
     final IconData icon;
@@ -182,27 +183,27 @@ class _ReceivingScheduleScreenState
     switch (failure.type) {
       case AssociationScheduleFailureType.notFound:
         icon = Icons.search_off_rounded;
-        title = 'Jam3ete Not Found';
+        title = context.l10n.jam3eteNotFoundTitle;
 
       case AssociationScheduleFailureType.permissionDenied:
         icon = Icons.lock_person_outlined;
-        title = 'Schedule Management Access Required';
+        title = context.l10n.scheduleManagementAccessRequired;
 
       case AssociationScheduleFailureType.managementDisabled:
         icon = Icons.block_outlined;
-        title = 'Schedule Management Unavailable';
+        title = context.l10n.scheduleManagementUnavailable;
 
       case AssociationScheduleFailureType.unavailable:
         icon = Icons.cloud_off_outlined;
-        title = 'Could Not Load Schedule';
+        title = context.l10n.couldNotLoadSchedule;
 
       case AssociationScheduleFailureType.inconsistentData:
         icon = Icons.rule_folder_outlined;
-        title = 'Schedule Data Unavailable';
+        title = context.l10n.scheduleDataUnavailable;
 
       case AssociationScheduleFailureType.unknown:
         icon = Icons.error_outline_rounded;
-        title = 'Something Went Wrong';
+        title = context.l10n.somethingWentWrong;
     }
 
     return AssociationScheduleStateView(
@@ -264,8 +265,8 @@ class _ReceivingScheduleScreenState
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
               ..showSnackBar(
-                const SnackBar(
-                  content: Text('Receiving schedule saved successfully.'),
+                SnackBar(
+                  content: Text(context.l10n.scheduleSavedSuccessfully),
                   behavior: SnackBarBehavior.floating,
                 ),
               );
@@ -287,9 +288,9 @@ class _ReceivingScheduleScreenState
 
             final AssociationScheduleActionFailure failure =
                 next.failure ??
-                const AssociationScheduleActionFailure(
+                AssociationScheduleActionFailure(
                   type: AssociationScheduleActionFailureType.unknown,
-                  message: 'The receiving schedule could not be saved.',
+                  message: context.l10n.scheduleCouldNotSave,
                 );
 
             ScaffoldMessenger.of(context)
@@ -299,7 +300,10 @@ class _ReceivingScheduleScreenState
                   content: Text(failure.message),
                   behavior: SnackBarBehavior.floating,
                   action: failure.canRetry
-                      ? SnackBarAction(label: 'Dismiss', onPressed: () {})
+                      ? SnackBarAction(
+                          label: context.l10n.dismiss,
+                          onPressed: () {},
+                        )
                       : null,
                 ),
               );
@@ -350,7 +354,7 @@ class _ReceivingScheduleScreenState
         );
 
     if (!updated) {
-      _showLocalError('This member cannot be assigned to the selected turn.');
+      _showLocalError(context.l10n.memberCannotBeAssignedTurn);
     }
   }
 
@@ -363,7 +367,7 @@ class _ReceivingScheduleScreenState
         );
 
     if (!updated) {
-      _showLocalError('This receiving turn cannot be cleared.');
+      _showLocalError(context.l10n.turnCannotBeCleared);
     }
   }
 
@@ -437,25 +441,22 @@ class _ReceivingScheduleScreenState
         return AlertDialog(
           key: const Key('schedule-discard-changes-dialog'),
           icon: const Icon(Icons.warning_amber_rounded),
-          title: const Text('Discard schedule changes?'),
-          content: const Text(
-            'You have unsaved receiving-turn assignments. '
-            'Leaving now will discard those changes.',
-          ),
+          title: Text(context.l10n.discardScheduleChangesQuestion),
+          content: Text(context.l10n.discardScheduleChangesMessage),
           actions: <Widget>[
             TextButton(
               key: const Key('schedule-keep-editing-button'),
               onPressed: () {
                 Navigator.of(context).pop(false);
               },
-              child: const Text('Keep Editing'),
+              child: Text(context.l10n.keepEditing),
             ),
             FilledButton(
               key: const Key('schedule-discard-button'),
               onPressed: () {
                 Navigator.of(context).pop(true);
               },
-              child: const Text('Discard'),
+              child: Text(context.l10n.discard),
             ),
           ],
         );
@@ -494,7 +495,7 @@ class _SchedulePageHeader extends StatelessWidget {
         children: <Widget>[
           IconButton.filledTonal(
             key: const Key('schedule-back-button'),
-            tooltip: 'Back',
+            tooltip: context.l10n.back,
             onPressed: onBack,
             icon: const Icon(Icons.arrow_back_rounded),
           ),
@@ -504,7 +505,7 @@ class _SchedulePageHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: <Widget>[
                 Text(
-                  'Receiving Schedule',
+                  context.l10n.receivingSchedule,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.titleLarge?.copyWith(
@@ -514,7 +515,7 @@ class _SchedulePageHeader extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Assign one receiving turn for every share',
+                  context.l10n.assignTurnForEveryShare,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.labelSmall?.copyWith(
@@ -528,25 +529,21 @@ class _SchedulePageHeader extends StatelessWidget {
           const SizedBox(width: 12),
           IconButton.filledTonal(
             key: const Key('schedule-info-button'),
-            tooltip: 'Schedule information',
+            tooltip: context.l10n.scheduleInformation,
             onPressed: () {
               showDialog<void>(
                 context: context,
                 builder: (BuildContext context) {
                   return AlertDialog(
                     icon: const Icon(Icons.calendar_month_outlined),
-                    title: const Text('Receiving Schedule'),
-                    content: const Text(
-                      'Each share requires exactly one receiving turn. '
-                      'The owner turn selected during Jam3ete creation '
-                      'is reserved and cannot be changed.',
-                    ),
+                    title: Text(context.l10n.receivingSchedule),
+                    content: Text(context.l10n.scheduleInformationMessage),
                     actions: <Widget>[
                       TextButton(
                         onPressed: () {
                           Navigator.of(context).pop();
                         },
-                        child: const Text('Got It'),
+                        child: Text(context.l10n.gotIt),
                       ),
                     ],
                   );

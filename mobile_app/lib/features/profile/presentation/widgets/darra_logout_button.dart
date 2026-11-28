@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/auth/presentation/providers/auth_session_provider.dart';
 import 'package:flutter/material.dart';
@@ -5,9 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 class DarraLogoutButton extends ConsumerStatefulWidget {
-  const DarraLogoutButton({super.key, this.label = 'Log Out'});
+  const DarraLogoutButton({super.key, this.label});
 
-  final String label;
+  /// Optional custom label. Defaults to the localized "Log Out" label.
+  final String? label;
 
   @override
   ConsumerState<DarraLogoutButton> createState() => _DarraLogoutButtonState();
@@ -37,7 +39,11 @@ class _DarraLogoutButtonState extends ConsumerState<DarraLogoutButton> {
               ),
             )
           : const Icon(Icons.logout_rounded),
-      label: Text(_isLoggingOut ? 'Logging Out...' : widget.label),
+      label: Text(
+        _isLoggingOut
+            ? context.l10n.loggingOut
+            : (widget.label ?? context.l10n.logout),
+      ),
     );
   }
 
@@ -50,24 +56,20 @@ class _DarraLogoutButtonState extends ConsumerState<DarraLogoutButton> {
       context: context,
       builder: (BuildContext dialogContext) {
         return AlertDialog(
-          title: const Text('Log out of DARRA?'),
-          content: const Text(
-            'You will return to the Log In screen. '
-            'No real account or financial data is affected '
-            'in this training build.',
-          ),
+          title: Text(context.l10n.logoutConfirmTitle),
+          content: Text(context.l10n.logoutConfirmMessage),
           actions: <Widget>[
             TextButton(
               onPressed: () {
                 Navigator.of(dialogContext).pop(false);
               },
-              child: const Text('Cancel'),
+              child: Text(context.l10n.cancel),
             ),
             FilledButton(
               onPressed: () {
                 Navigator.of(dialogContext).pop(true);
               },
-              child: const Text('Log Out'),
+              child: Text(context.l10n.logout),
             ),
           ],
         );

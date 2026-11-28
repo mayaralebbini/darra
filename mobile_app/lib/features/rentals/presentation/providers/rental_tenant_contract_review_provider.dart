@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/network/api_failure.dart';
 import 'package:darra_app/features/rentals/data/rentals_repository.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_home_models.dart';
@@ -253,7 +254,7 @@ class RentalTenantContractReviewNotifier
 
       state = RentalTenantContractReviewState.ready(
         review: updatedReview,
-        feedbackMessage: 'Contract approved successfully.',
+        feedbackMessage: L10n.current.contractApprovedSuccessfully,
       );
 
       return result;
@@ -331,7 +332,7 @@ class RentalTenantContractReviewNotifier
 
       state = RentalTenantContractReviewState.ready(
         review: updatedReview,
-        feedbackMessage: 'Contract returned to the landlord with your notes.',
+        feedbackMessage: L10n.current.contractReturnedToLandlord,
       );
 
       return result;
@@ -386,13 +387,13 @@ class RentalTenantContractReviewNotifier
 
     final String feedbackMessage = switch (failure.type) {
       RentalTenantContractReviewFailureType.revisionConflict =>
-        'A newer contract revision is available. Review the latest version.',
+        L10n.current.newerRevisionAvailable,
 
       RentalTenantContractReviewFailureType.alreadyProcessed =>
-        'This contract review was refreshed to its latest status.',
+        L10n.current.contractReviewRefreshed,
 
       RentalTenantContractReviewFailureType.stateConflict =>
-        'The contract state changed. The latest review has been loaded.',
+        L10n.current.contractStateChangedReviewLoaded,
 
       _ => failure.message,
     };
@@ -492,10 +493,9 @@ void _validateLoadedReview({
   required RentalTenantContractReview review,
 }) {
   if (review.contractId.trim() != requestedContractId.trim()) {
-    throw const RentalTenantContractReviewFailure(
+    throw RentalTenantContractReviewFailure(
       type: RentalTenantContractReviewFailureType.inconsistentResponse,
-      message:
-          'The contract review response does not match the requested contract.',
+      message: L10n.current.contractReviewResponseMismatch,
     );
   }
 

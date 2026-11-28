@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/associations/domain/models/association_management_models.dart';
 import 'package:darra_app/features/associations/presentation/providers/association_management_provider.dart';
@@ -27,12 +28,10 @@ class Jam3eteManagementScreen extends ConsumerWidget {
       },
       data: (AssociationManagementData data) {
         if (!data.permissions.canManage) {
-          return const AssociationManagementStateView(
+          return AssociationManagementStateView(
             icon: Icons.admin_panel_settings_outlined,
-            title: 'Management Access Required',
-            message:
-                'Only the Jam3ete owner can access '
-                'this management area.',
+            title: context.l10n.managementAccessRequired,
+            message: context.l10n.managementOwnerOnly,
           );
         }
 
@@ -107,7 +106,7 @@ class Jam3eteManagementScreen extends ConsumerWidget {
     final AssociationManagementLoadFailure failure =
         error is AssociationManagementLoadFailure
         ? error
-        : const AssociationManagementLoadFailure.unknown();
+        : AssociationManagementLoadFailure.unknown();
 
     final IconData icon;
     final String title;
@@ -115,23 +114,23 @@ class Jam3eteManagementScreen extends ConsumerWidget {
     switch (failure.type) {
       case AssociationManagementFailureType.notFound:
         icon = Icons.search_off_rounded;
-        title = 'Jam3ete Not Found';
+        title = context.l10n.jam3eteNotFoundTitle;
 
       case AssociationManagementFailureType.permissionDenied:
         icon = Icons.lock_person_outlined;
-        title = 'Management Access Required';
+        title = context.l10n.managementAccessRequired;
 
       case AssociationManagementFailureType.managementDisabled:
         icon = Icons.block_outlined;
-        title = 'Management Unavailable';
+        title = context.l10n.managementUnavailable;
 
       case AssociationManagementFailureType.unavailable:
         icon = Icons.cloud_off_outlined;
-        title = 'Could Not Load Management';
+        title = context.l10n.couldNotLoadManagement;
 
       case AssociationManagementFailureType.unknown:
         icon = Icons.error_outline_rounded;
-        title = 'Something Went Wrong';
+        title = context.l10n.somethingWentWrong;
     }
 
     return AssociationManagementStateView(
@@ -177,7 +176,7 @@ class _ManagementHubHeader extends StatelessWidget {
       children: <Widget>[
         Expanded(
           child: Text(
-            'Management Hub',
+            context.l10n.managementHub,
             style: theme.textTheme.titleLarge?.copyWith(
               color: colors.onSurface,
               fontWeight: FontWeight.w900,
@@ -191,11 +190,13 @@ class _ManagementHubHeader extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
           ),
           child: Text(
-            data.isOwner ? 'OWNER VIEW' : 'MEMBER VIEW',
+            data.isOwner
+                ? context.l10n.ownerViewUpper
+                : context.l10n.memberViewUpper,
             style: theme.textTheme.labelSmall?.copyWith(
               color: colors.onPrimaryContainer,
               fontWeight: FontWeight.w900,
-              letterSpacing: 0.5,
+              letterSpacing: L10n.tracking(0.5),
             ),
           ),
         ),
@@ -222,17 +223,17 @@ class _ManagementHubGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String joinRequestsSubtitle = data.pendingJoinRequestsCount > 0
-        ? '${data.pendingJoinRequestsCount} awaiting review'
-        : 'No pending requests';
+        ? context.l10n.awaitingReview(data.pendingJoinRequestsCount)
+        : context.l10n.noPendingRequests;
 
     final String inviteSubtitle;
 
     if (data.isPrivate) {
       inviteSubtitle = data.canShareInvitation
-          ? 'Share private join code'
-          : 'Invitations unavailable';
+          ? context.l10n.sharePrivateJoinCode
+          : context.l10n.invitationsUnavailableLower;
     } else {
-      inviteSubtitle = 'Share public Jam3ete';
+      inviteSubtitle = context.l10n.sharePublicJam3ete;
     }
 
     return GridView.count(
@@ -245,21 +246,21 @@ class _ManagementHubGrid extends StatelessWidget {
       childAspectRatio: 0.96,
       children: <Widget>[
         AssociationManagementTile(
-          title: 'Members & Shares',
-          subtitle: '${data.activeMembersCount} active members',
+          title: context.l10n.membersAndShares,
+          subtitle: context.l10n.activeMembersCount(data.activeMembersCount),
           icon: Icons.groups_outlined,
           enabled: data.permissions.canOpenMembers,
           onTap: onOpenMembers,
         ),
         AssociationManagementTile(
-          title: 'Receiving Schedule',
-          subtitle: 'View receiving turns',
+          title: context.l10n.receivingSchedule,
+          subtitle: context.l10n.viewReceivingTurns,
           icon: Icons.event_repeat_rounded,
           enabled: data.permissions.canOpenSchedule,
           onTap: onOpenSchedule,
         ),
         AssociationManagementTile(
-          title: 'Join Requests',
+          title: context.l10n.joinRequests,
           subtitle: joinRequestsSubtitle,
           icon: Icons.person_add_alt_1_outlined,
           badgeText: data.pendingJoinRequestsCount > 0
@@ -269,7 +270,7 @@ class _ManagementHubGrid extends StatelessWidget {
           onTap: onOpenJoinRequests,
         ),
         AssociationManagementTile(
-          title: 'Invite Members',
+          title: context.l10n.inviteMembers,
           subtitle: inviteSubtitle,
           icon: data.isPrivate ? Icons.key_outlined : Icons.share_outlined,
           emphasized: true,
@@ -303,8 +304,7 @@ class _ManagementTrainingNotice extends StatelessWidget {
           const SizedBox(width: 11),
           Expanded(
             child: Text(
-              'Training mode: all members, shares, schedules, '
-              'payments, and wallet activity are simulated.',
+              context.l10n.managementTrainingNotice,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colors.onSurfaceVariant,
                 height: 1.45,

@@ -55,7 +55,7 @@ final receivedAssociationInvitationsProvider =
             _normalizeExpiredInvitations(await loader());
 
         if (data.hasInconsistentData) {
-          throw const ReceivedAssociationInvitationsFailure.inconsistentData();
+          throw ReceivedAssociationInvitationsFailure.inconsistentData();
         }
 
         return data;
@@ -64,9 +64,9 @@ final receivedAssociationInvitationsProvider =
       } on ApiFailure catch (error) {
         throw _mapReceivedLoadFailure(error);
       } on FormatException {
-        throw const ReceivedAssociationInvitationsFailure.inconsistentData();
+        throw ReceivedAssociationInvitationsFailure.inconsistentData();
       } catch (_) {
-        throw const ReceivedAssociationInvitationsFailure.unknown();
+        throw ReceivedAssociationInvitationsFailure.unknown();
       }
     }, retry: (int retryCount, Object error) => null);
 
@@ -119,7 +119,7 @@ class ReceivedAssociationInvitationActionNotifier
 
       if (acceptance.associationId != invitation.associationId ||
           acceptance.invitationId != invitationId) {
-        throw const ReceivedAssociationInvitationActionFailure.conflict();
+        throw ReceivedAssociationInvitationActionFailure.conflict();
       }
 
       _invalidateReads(invitation.associationId, includeMembers: true);
@@ -168,7 +168,7 @@ class ReceivedAssociationInvitationActionNotifier
       _setFailure(
         actionType: ReceivedAssociationInvitationActionType.accept,
         invitationId: invitationId,
-        failure: const ReceivedAssociationInvitationActionFailure.unknown(),
+        failure: ReceivedAssociationInvitationActionFailure.unknown(),
       );
       return null;
     }
@@ -245,7 +245,7 @@ class ReceivedAssociationInvitationActionNotifier
       _setFailure(
         actionType: ReceivedAssociationInvitationActionType.decline,
         invitationId: invitationId,
-        failure: const ReceivedAssociationInvitationActionFailure.unknown(),
+        failure: ReceivedAssociationInvitationActionFailure.unknown(),
       );
       return null;
     }
@@ -271,7 +271,7 @@ class ReceivedAssociationInvitationActionNotifier
     );
 
     if (invitation == null) {
-      throw const ReceivedAssociationInvitationActionFailure.invitationNotFound();
+      throw ReceivedAssociationInvitationActionFailure.invitationNotFound();
     }
 
     return invitation;
@@ -279,15 +279,15 @@ class ReceivedAssociationInvitationActionNotifier
 
   void _validatePendingInvitation(ReceivedAssociationInvitation invitation) {
     if (invitation.isExpired) {
-      throw const ReceivedAssociationInvitationActionFailure.invitationExpired();
+      throw ReceivedAssociationInvitationActionFailure.invitationExpired();
     }
 
     if (!invitation.isPending) {
-      throw const ReceivedAssociationInvitationActionFailure.invitationAlreadyProcessed();
+      throw ReceivedAssociationInvitationActionFailure.invitationAlreadyProcessed();
     }
 
     if (invitation.alreadyMember) {
-      throw const ReceivedAssociationInvitationActionFailure.alreadyMember();
+      throw ReceivedAssociationInvitationActionFailure.alreadyMember();
     }
   }
 
@@ -353,10 +353,10 @@ ReceivedAssociationInvitationsFailure _mapReceivedLoadFailure(
 ) {
   return switch (error.type) {
     ApiFailureType.authenticationRequired =>
-      const ReceivedAssociationInvitationsFailure.authenticationRequired(),
+      ReceivedAssociationInvitationsFailure.authenticationRequired(),
     _ when error.isRetryable =>
-      const ReceivedAssociationInvitationsFailure.unavailable(),
-    _ => const ReceivedAssociationInvitationsFailure.unknown(),
+      ReceivedAssociationInvitationsFailure.unavailable(),
+    _ => ReceivedAssociationInvitationsFailure.unknown(),
   };
 }
 
@@ -365,22 +365,22 @@ ReceivedAssociationInvitationActionFailure _mapReceivedActionFailure(
 ) {
   return switch (error.code) {
     'ASSOCIATION_INVITATION_NOT_FOUND' =>
-      const ReceivedAssociationInvitationActionFailure.invitationNotFound(),
+      ReceivedAssociationInvitationActionFailure.invitationNotFound(),
     'INVITATION_RESPONSE_FORBIDDEN' =>
-      const ReceivedAssociationInvitationActionFailure.forbidden(),
+      ReceivedAssociationInvitationActionFailure.forbidden(),
     'INVITATION_ALREADY_PROCESSED' =>
-      const ReceivedAssociationInvitationActionFailure.invitationAlreadyProcessed(),
+      ReceivedAssociationInvitationActionFailure.invitationAlreadyProcessed(),
     'INVITATION_EXPIRED' =>
-      const ReceivedAssociationInvitationActionFailure.invitationExpired(),
+      ReceivedAssociationInvitationActionFailure.invitationExpired(),
     'USER_ALREADY_ASSOCIATION_MEMBER' =>
-      const ReceivedAssociationInvitationActionFailure.alreadyMember(),
+      ReceivedAssociationInvitationActionFailure.alreadyMember(),
     'INSUFFICIENT_SHARE_CAPACITY' =>
-      const ReceivedAssociationInvitationActionFailure.insufficientCapacity(),
+      ReceivedAssociationInvitationActionFailure.insufficientCapacity(),
     'ASSOCIATION_LIFECYCLE_CONFLICT' =>
-      const ReceivedAssociationInvitationActionFailure.lifecycleReadOnly(),
+      ReceivedAssociationInvitationActionFailure.lifecycleReadOnly(),
     _ when error.isRetryable =>
-      const ReceivedAssociationInvitationActionFailure.unavailable(),
-    _ => const ReceivedAssociationInvitationActionFailure.unknown(),
+      ReceivedAssociationInvitationActionFailure.unavailable(),
+    _ => ReceivedAssociationInvitationActionFailure.unknown(),
   };
 }
 
@@ -389,11 +389,11 @@ ReceivedAssociationInvitationActionFailure _mapReceivedLoadFailureToAction(
 ) {
   return switch (error.type) {
     ReceivedAssociationInvitationsFailureType.authenticationRequired =>
-      const ReceivedAssociationInvitationActionFailure.forbidden(),
+      ReceivedAssociationInvitationActionFailure.forbidden(),
     ReceivedAssociationInvitationsFailureType.unavailable =>
-      const ReceivedAssociationInvitationActionFailure.unavailable(),
+      ReceivedAssociationInvitationActionFailure.unavailable(),
     ReceivedAssociationInvitationsFailureType.inconsistentData ||
     ReceivedAssociationInvitationsFailureType.unknown =>
-      const ReceivedAssociationInvitationActionFailure.unknown(),
+      ReceivedAssociationInvitationActionFailure.unknown(),
   };
 }

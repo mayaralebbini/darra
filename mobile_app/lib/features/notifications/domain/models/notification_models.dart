@@ -1,3 +1,5 @@
+import 'package:darra_app/core/localization/l10n.dart';
+
 enum DarraNotificationModule {
   jam3ete,
   rentals,
@@ -20,13 +22,13 @@ enum DarraNotificationModule {
   String get displayLabel {
     switch (this) {
       case DarraNotificationModule.jam3ete:
-        return 'Jam3ete';
+        return L10n.current.moduleJam3ete;
       case DarraNotificationModule.rentals:
-        return 'Rentals';
+        return L10n.current.moduleRentals;
       case DarraNotificationModule.wallet:
-        return 'Wallet';
+        return L10n.current.wallet;
       case DarraNotificationModule.system:
-        return 'System';
+        return L10n.current.notificationModuleSystem;
     }
   }
 }
@@ -103,13 +105,13 @@ enum DarraNotificationFilter {
   String get displayLabel {
     switch (this) {
       case DarraNotificationFilter.all:
-        return 'All';
+        return L10n.current.filterAll;
       case DarraNotificationFilter.jam3ete:
-        return 'Jam3ete';
+        return L10n.current.moduleJam3ete;
       case DarraNotificationFilter.rentals:
-        return 'Rentals';
+        return L10n.current.moduleRentals;
       case DarraNotificationFilter.wallet:
-        return 'Wallet';
+        return L10n.current.wallet;
     }
   }
 
@@ -581,53 +583,51 @@ class DarraNotificationsFailure implements Exception {
   }
 
   factory DarraNotificationsFailure.authenticationRequired() {
-    return const DarraNotificationsFailure(
+    return DarraNotificationsFailure(
       type: DarraNotificationsFailureType.authenticationRequired,
-      message: 'Your session has expired. Please sign in again.',
+      message: L10n.current.errorSessionExpired,
     );
   }
 
   factory DarraNotificationsFailure.forbidden() {
-    return const DarraNotificationsFailure(
+    return DarraNotificationsFailure(
       type: DarraNotificationsFailureType.forbidden,
-      message: 'You do not have access to these notifications.',
+      message: L10n.current.notificationsNoAccess,
     );
   }
 
   factory DarraNotificationsFailure.unavailable() {
-    return const DarraNotificationsFailure(
+    return DarraNotificationsFailure(
       type: DarraNotificationsFailureType.unavailable,
-      message: 'Notifications are temporarily unavailable.',
+      message: L10n.current.notificationsTemporarilyUnavailable,
     );
   }
 
   factory DarraNotificationsFailure.network() {
-    return const DarraNotificationsFailure(
+    return DarraNotificationsFailure(
       type: DarraNotificationsFailureType.network,
-      message:
-          'We could not load notifications. '
-          'Check your connection and try again.',
+      message: L10n.current.notificationsLoadConnection,
     );
   }
 
   factory DarraNotificationsFailure.inconsistentResponse() {
-    return const DarraNotificationsFailure(
+    return DarraNotificationsFailure(
       type: DarraNotificationsFailureType.inconsistentResponse,
-      message: 'Notification information could not be verified.',
+      message: L10n.current.notificationsCouldNotVerify,
     );
   }
 
   factory DarraNotificationsFailure.server() {
-    return const DarraNotificationsFailure(
+    return DarraNotificationsFailure(
       type: DarraNotificationsFailureType.server,
-      message: 'Notifications could not be loaded right now.',
+      message: L10n.current.notificationsCouldNotLoadNow,
     );
   }
 
   factory DarraNotificationsFailure.unknown() {
-    return const DarraNotificationsFailure(
+    return DarraNotificationsFailure(
       type: DarraNotificationsFailureType.unknown,
-      message: 'Something went wrong while loading notifications.',
+      message: L10n.current.notificationsLoadUnknown,
     );
   }
 

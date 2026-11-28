@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/profile/domain/models/profile_models.dart';
 import 'package:darra_app/features/profile/presentation/providers/profile_provider.dart';
@@ -118,7 +119,7 @@ class MockPaymentCardScreen extends ConsumerWidget {
 
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(const SnackBar(content: Text('Mock card created.')));
+    ).showSnackBar(SnackBar(content: Text(context.l10n.mockCardCreated)));
   }
 
   Future<void> _confirmRemove(BuildContext context, WidgetRef ref) async {
@@ -126,23 +127,20 @@ class MockPaymentCardScreen extends ConsumerWidget {
       context: context,
       builder: (BuildContext dialogContext) {
         return AlertDialog(
-          title: const Text('Remove Mock Card?'),
-          content: const Text(
-            'This removes the demo payment method from your account. '
-            'Past simulated payments and transactions will not be affected.',
-          ),
+          title: Text(context.l10n.removeMockCardTitle),
+          content: Text(context.l10n.removeMockCardMessage),
           actions: <Widget>[
             TextButton(
               onPressed: () {
                 Navigator.of(dialogContext).pop(false);
               },
-              child: const Text('Cancel'),
+              child: Text(context.l10n.cancel),
             ),
             FilledButton(
               onPressed: () {
                 Navigator.of(dialogContext).pop(true);
               },
-              child: const Text('Remove'),
+              child: Text(context.l10n.remove),
             ),
           ],
         );
@@ -163,7 +161,7 @@ class MockPaymentCardScreen extends ConsumerWidget {
 
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(const SnackBar(content: Text('Mock card removed.')));
+    ).showSnackBar(SnackBar(content: Text(context.l10n.mockCardRemoved)));
   }
 }
 
@@ -190,14 +188,14 @@ class _ActiveMockCardState extends StatelessWidget {
         _MockCardVisual(card: card, holderName: holderName),
         const SizedBox(height: 24),
         Text(
-          'Training Payment Method',
+          context.l10n.trainingPaymentMethod,
           style: theme.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.w700,
           ),
         ),
         const SizedBox(height: 6),
         Text(
-          'This card is used only for simulated DARRA payment flows.',
+          context.l10n.mockCardUsageNote,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
@@ -222,7 +220,9 @@ class _ActiveMockCardState extends StatelessWidget {
                   child: CircularProgressIndicator(strokeWidth: 2.2),
                 )
               : const Icon(Icons.delete_outline_rounded),
-          label: Text(isRemoving ? 'Removing...' : 'Remove Mock Card'),
+          label: Text(
+            isRemoving ? context.l10n.removing : context.l10n.removeMockCard,
+          ),
         ),
       ],
     );
@@ -241,7 +241,7 @@ class _MockCardVisual extends StatelessWidget {
     final ColorScheme colors = theme.colorScheme;
 
     return Semantics(
-      label: 'DARRA training mock payment card ending in ${card.last4}',
+      label: context.l10n.mockCardSemanticLabel(card.last4),
       child: AspectRatio(
         aspectRatio: 1.58,
         child: DecoratedBox(
@@ -283,7 +283,7 @@ class _MockCardVisual extends StatelessWidget {
                               style: theme.textTheme.titleMedium?.copyWith(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w800,
-                                letterSpacing: 1.1,
+                                letterSpacing: L10n.tracking(1.1),
                               ),
                             ),
                             const SizedBox(height: 6),
@@ -292,18 +292,18 @@ class _MockCardVisual extends StatelessWidget {
                                 color: Colors.white.withValues(alpha: 0.13),
                                 borderRadius: BorderRadius.circular(99),
                               ),
-                              child: const Padding(
+                              child: Padding(
                                 padding: EdgeInsets.symmetric(
                                   horizontal: 10,
                                   vertical: 5,
                                 ),
                                 child: Text(
-                                  'TRAINING / DEMO CARD',
+                                  context.l10n.trainingDemoCard,
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 10,
                                     fontWeight: FontWeight.w700,
-                                    letterSpacing: 0.8,
+                                    letterSpacing: L10n.tracking(0.8),
                                   ),
                                 ),
                               ),
@@ -325,7 +325,7 @@ class _MockCardVisual extends StatelessWidget {
                     style: theme.textTheme.titleLarge?.copyWith(
                       color: Colors.white,
                       fontWeight: FontWeight.w700,
-                      letterSpacing: 1.8,
+                      letterSpacing: L10n.tracking(1.8),
                     ),
                   ),
                   const SizedBox(height: 18),
@@ -334,13 +334,13 @@ class _MockCardVisual extends StatelessWidget {
                     children: <Widget>[
                       Expanded(
                         child: _CardLabelValue(
-                          label: 'CARD HOLDER',
+                          label: context.l10n.cardHolderPlaceholder,
                           value: holderName,
                         ),
                       ),
                       const SizedBox(width: 16),
                       _CardLabelValue(
-                        label: 'EXPIRES',
+                        label: context.l10n.expiresUpper,
                         value: card.formattedExpiry,
                         alignEnd: true,
                       ),
@@ -376,11 +376,11 @@ class _CardLabelValue extends StatelessWidget {
       children: <Widget>[
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             color: Colors.white60,
             fontSize: 9,
             fontWeight: FontWeight.w700,
-            letterSpacing: 0.8,
+            letterSpacing: L10n.tracking(0.8),
           ),
         ),
         const SizedBox(height: 3),
@@ -418,13 +418,19 @@ class _CardDetailsPanel extends StatelessWidget {
       ),
       child: Column(
         children: <Widget>[
-          const _DetailRow(label: 'Card Status', value: 'Active'),
+          _DetailRow(
+            label: context.l10n.cardStatus,
+            value: context.l10n.cardStatusActive,
+          ),
           const Divider(height: 1),
-          const _DetailRow(label: 'Card Type', value: 'DARRA Demo'),
+          _DetailRow(
+            label: context.l10n.cardType,
+            value: context.l10n.cardTypeDarraDemo,
+          ),
           const Divider(height: 1),
-          _DetailRow(label: 'Card Holder', value: holderName),
+          _DetailRow(label: context.l10n.cardHolder, value: holderName),
           const Divider(height: 1),
-          _DetailRow(label: 'Ending In', value: card.last4),
+          _DetailRow(label: context.l10n.endingIn, value: card.last4),
         ],
       ),
     );
@@ -501,14 +507,14 @@ class _EmptyMockCardState extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           Text(
-            'No Mock Card',
+            context.l10n.noMockCard,
             style: theme.textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 8),
           Text(
-            'Create a demo payment card to use in simulated DARRA payment experiences.',
+            context.l10n.noMockCardMessage,
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyLarge?.copyWith(
               color: colors.onSurfaceVariant,
@@ -531,12 +537,16 @@ class _EmptyMockCardState extends StatelessWidget {
                       ),
                     )
                   : const Icon(Icons.add_card_rounded),
-              label: Text(isCreating ? 'Creating...' : 'Create Mock Card'),
+              label: Text(
+                isCreating
+                    ? context.l10n.creating
+                    : context.l10n.createMockCard,
+              ),
             ),
           ),
           const SizedBox(height: 10),
           Text(
-            'No real banking or card information is required.',
+            context.l10n.noRealBankingRequired,
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall?.copyWith(
               color: colors.onSurfaceVariant,
@@ -574,7 +584,7 @@ class _TrainingSafetyNotice extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                'This is a DARRA training card. It contains no real card number, CVV, bank account, or payment credentials.',
+                context.l10n.mockCardDisclaimer,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colors.onSurfaceVariant,
                 ),
@@ -601,7 +611,7 @@ class _ActionFailureBanner extends StatelessWidget {
       color: colors.errorContainer.withValues(alpha: 0.55),
       borderRadius: BorderRadius.circular(14),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
+        padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 6, 10),
         child: Row(
           children: <Widget>[
             Icon(Icons.error_outline_rounded, color: colors.error),
@@ -613,7 +623,7 @@ class _ActionFailureBanner extends StatelessWidget {
               ),
             ),
             IconButton(
-              tooltip: 'Dismiss',
+              tooltip: context.l10n.dismiss,
               onPressed: onDismiss,
               icon: const Icon(Icons.close_rounded),
             ),
@@ -689,8 +699,8 @@ class _MockCardFailureView extends StatelessWidget {
             const SizedBox(height: 18),
             Text(
               authenticationRequired
-                  ? 'Session Required'
-                  : 'Mock Card Unavailable',
+                  ? context.l10n.sessionRequired
+                  : context.l10n.mockCardUnavailable,
               textAlign: TextAlign.center,
               style: theme.textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.w700,
@@ -710,20 +720,20 @@ class _MockCardFailureView extends StatelessWidget {
                 onPressed: () {
                   context.go(AppRoutes.login);
                 },
-                child: const Text('Sign In'),
+                child: Text(context.l10n.signIn),
               )
             else if (onRetry != null)
               FilledButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Try Again'),
+                label: Text(context.l10n.tryAgain),
               )
             else
               OutlinedButton(
                 onPressed: () {
                   _leaveMockCardScreen(context);
                 },
-                child: const Text('Back'),
+                child: Text(context.l10n.back),
               ),
           ],
         ),
@@ -760,8 +770,8 @@ class _ProfileGateFailureView extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               authenticationRequired
-                  ? 'Session Required'
-                  : 'Profile Unavailable',
+                  ? context.l10n.sessionRequired
+                  : context.l10n.profileUnavailable,
               textAlign: TextAlign.center,
               style: theme.textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.w700,
@@ -781,20 +791,20 @@ class _ProfileGateFailureView extends StatelessWidget {
                 onPressed: () {
                   context.go(AppRoutes.login);
                 },
-                child: const Text('Sign In'),
+                child: Text(context.l10n.signIn),
               )
             else if (onRetry != null)
               FilledButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Try Again'),
+                label: Text(context.l10n.tryAgain),
               )
             else
               OutlinedButton(
                 onPressed: () {
                   _leaveMockCardScreen(context);
                 },
-                child: const Text('Back'),
+                child: Text(context.l10n.back),
               ),
           ],
         ),
@@ -823,14 +833,14 @@ class _MockCardForbiddenView extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'Mock Card Unavailable',
+              context.l10n.mockCardUnavailable,
               style: theme.textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 10),
             Text(
-              'You are not allowed to manage a mock payment card.',
+              context.l10n.mockCardNotAllowed,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyLarge?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
@@ -841,7 +851,7 @@ class _MockCardForbiddenView extends StatelessWidget {
               onPressed: () {
                 _leaveMockCardScreen(context);
               },
-              child: const Text('Back'),
+              child: Text(context.l10n.back),
             ),
           ],
         ),

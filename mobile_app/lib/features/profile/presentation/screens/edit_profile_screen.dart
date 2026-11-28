@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/router/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -77,15 +78,15 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     );
 
     if (normalized.isEmpty) {
-      return 'Enter your full name.';
+      return context.l10n.validationEnterFullName;
     }
 
     if (normalized.length < 2) {
-      return 'Full name must be at least 2 characters.';
+      return context.l10n.validationFullNameMin;
     }
 
     if (normalized.length > 80) {
-      return 'Full name must be 80 characters or fewer.';
+      return context.l10n.validationFullNameMax80;
     }
 
     return null;
@@ -99,19 +100,19 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     }
 
     if (normalized.isEmpty) {
-      return 'Enter a username.';
+      return context.l10n.validationEnterUsername;
     }
 
     if (normalized.length < 3) {
-      return 'Username must be at least 3 characters.';
+      return context.l10n.validationUsernameMin;
     }
 
     if (normalized.length > 30) {
-      return 'Username must be 30 characters or fewer.';
+      return context.l10n.validationUsernameMax;
     }
 
     if (!RegExp(r'^[a-z0-9._]+$').hasMatch(normalized)) {
-      return 'Use letters, numbers, periods, or underscores only.';
+      return context.l10n.validationUsernameChars;
     }
 
     return null;
@@ -134,9 +135,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       return;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Profile updated successfully.')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(context.l10n.profileUpdated)));
 
     context.go(AppRoutes.profile);
   }
@@ -146,20 +147,20 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       context: context,
       builder: (BuildContext dialogContext) {
         return AlertDialog(
-          title: const Text('Discard changes?'),
-          content: const Text('Your unsaved profile changes will be lost.'),
+          title: Text(context.l10n.discardChangesTitle),
+          content: Text(context.l10n.editProfileDiscardMessage),
           actions: <Widget>[
             TextButton(
               onPressed: () {
                 Navigator.of(dialogContext).pop(false);
               },
-              child: const Text('Keep Editing'),
+              child: Text(context.l10n.keepEditing),
             ),
             FilledButton(
               onPressed: () {
                 Navigator.of(dialogContext).pop(true);
               },
-              child: const Text('Discard'),
+              child: Text(context.l10n.discard),
             ),
           ],
         );
@@ -266,15 +267,16 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   textInputAction: TextInputAction.next,
                   autofillHints: const <String>[AutofillHints.name],
                   validator: _validateFullName,
-                  decoration: const InputDecoration(
-                    labelText: 'Full Name',
-                    hintText: 'Enter your full name',
-                    helperText: 'Shown across your DARRA account.',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.fullNameLabel,
+                    hintText: context.l10n.fullNameInputHint,
+                    helperText: context.l10n.fullNameHelper,
                     prefixIcon: Icon(Icons.badge_outlined),
                   ),
                 ),
                 const SizedBox(height: 20),
                 TextFormField(
+                  textDirection: TextDirection.ltr,
                   key: const Key('edit-profile-username-field'),
                   controller: _usernameController,
                   enabled: !isSaving,
@@ -288,11 +290,10 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                       _save();
                     }
                   },
-                  decoration: const InputDecoration(
-                    labelText: 'Username',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.usernameLabel,
                     hintText: 'username',
-                    helperText:
-                        '3–30 characters. Letters, numbers, periods, and underscores.',
+                    helperText: context.l10n.usernameHelper,
                     prefixText: '@',
                     prefixIcon: Icon(Icons.alternate_email_rounded),
                   ),
@@ -318,7 +319,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                               color: Colors.white,
                             ),
                           )
-                        : const Text('Save Changes'),
+                        : Text(context.l10n.saveChanges),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -329,11 +330,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                       : () {
                           _requestExit(isSaving: isSaving);
                         },
-                  child: const Text('Cancel'),
+                  child: Text(context.l10n.cancel),
                 ),
                 const SizedBox(height: 20),
                 Text(
-                  'Training mode — profile changes are simulated and do not update a real account.',
+                  context.l10n.editProfileTrainingNotice,
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -417,7 +418,7 @@ class _IdentityPreview extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Text(
-          normalizedName.isEmpty ? 'Your Name' : normalizedName,
+          normalizedName.isEmpty ? context.l10n.yourName : normalizedName,
           textAlign: TextAlign.center,
           style: theme.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.w700,
@@ -425,7 +426,9 @@ class _IdentityPreview extends StatelessWidget {
         ),
         const SizedBox(height: 3),
         Text(
-          normalizedUsername.isEmpty ? '@username' : '@$normalizedUsername',
+          L10n.isolateLtr(
+            normalizedUsername.isEmpty ? '@username' : '@$normalizedUsername',
+          ),
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: colors.onSurfaceVariant,
@@ -460,7 +463,7 @@ class _AccountIdentifierNotice extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                'Email and mobile number are sign-in identifiers and are not editable in this training version.',
+                context.l10n.editProfileIdentifiersNote,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colors.onSurfaceVariant,
                 ),
@@ -574,8 +577,8 @@ class _EditProfileLoadFailure extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               authenticationRequired
-                  ? 'Session Required'
-                  : 'Could Not Load Profile',
+                  ? context.l10n.sessionRequired
+                  : context.l10n.couldNotLoadProfile,
               textAlign: TextAlign.center,
               style: theme.textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.w700,
@@ -595,20 +598,20 @@ class _EditProfileLoadFailure extends StatelessWidget {
                 onPressed: () {
                   context.go(AppRoutes.login);
                 },
-                child: const Text('Sign In'),
+                child: Text(context.l10n.signIn),
               )
             else if (onRetry != null)
               FilledButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Try Again'),
+                label: Text(context.l10n.tryAgain),
               )
             else
               OutlinedButton(
                 onPressed: () {
                   context.go(AppRoutes.profile);
                 },
-                child: const Text('Back to Profile'),
+                child: Text(context.l10n.backToProfile),
               ),
           ],
         ),
@@ -637,7 +640,7 @@ class _EditProfileForbiddenView extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'Profile Editing Unavailable',
+              context.l10n.profileEditingUnavailable,
               textAlign: TextAlign.center,
               style: theme.textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.w700,
@@ -645,7 +648,7 @@ class _EditProfileForbiddenView extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             Text(
-              'You are not allowed to edit this profile.',
+              context.l10n.editProfileNotAllowed,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyLarge?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
@@ -656,7 +659,7 @@ class _EditProfileForbiddenView extends StatelessWidget {
               onPressed: () {
                 context.go(AppRoutes.profile);
               },
-              child: const Text('Back to Profile'),
+              child: Text(context.l10n.backToProfile),
             ),
           ],
         ),

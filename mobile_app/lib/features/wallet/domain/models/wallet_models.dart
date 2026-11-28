@@ -1,3 +1,5 @@
+import 'package:darra_app/core/localization/l10n.dart';
+
 enum WalletTransactionDirection { credit, debit }
 
 extension WalletTransactionDirectionX on WalletTransactionDirection {
@@ -10,8 +12,8 @@ extension WalletTransactionDirectionX on WalletTransactionDirection {
 
   String get displayLabel {
     return switch (this) {
-      WalletTransactionDirection.credit => 'Added',
-      WalletTransactionDirection.debit => 'Deducted',
+      WalletTransactionDirection.credit => L10n.current.walletDirectionAdded,
+      WalletTransactionDirection.debit => L10n.current.walletDirectionDeducted,
     };
   }
 }
@@ -28,8 +30,8 @@ extension WalletTransactionModuleX on WalletTransactionModule {
 
   String get displayLabel {
     return switch (this) {
-      WalletTransactionModule.rentals => 'Rentals',
-      WalletTransactionModule.jam3ete => 'Jam3ete',
+      WalletTransactionModule.rentals => L10n.current.moduleRentals,
+      WalletTransactionModule.jam3ete => L10n.current.moduleJam3ete,
     };
   }
 }
@@ -73,10 +75,13 @@ extension WalletTransactionTypeX on WalletTransactionType {
 
   String get displayLabel {
     return switch (this) {
-      WalletTransactionType.rentalReceived => 'Rental Received',
-      WalletTransactionType.rentalPaid => 'Rental Paid',
-      WalletTransactionType.jam3etePayout => 'Jam3ete Payout',
-      WalletTransactionType.jam3eteContribution => 'Jam3ete Contribution',
+      WalletTransactionType.rentalReceived =>
+        L10n.current.walletTypeRentalReceived,
+      WalletTransactionType.rentalPaid => L10n.current.walletTypeRentalPaid,
+      WalletTransactionType.jam3etePayout =>
+        L10n.current.walletTypeJam3etePayout,
+      WalletTransactionType.jam3eteContribution =>
+        L10n.current.walletTypeJam3eteContribution,
     };
   }
 }
@@ -94,9 +99,9 @@ extension WalletTransactionStatusX on WalletTransactionStatus {
 
   String get displayLabel {
     return switch (this) {
-      WalletTransactionStatus.completed => 'Completed',
-      WalletTransactionStatus.pending => 'Pending',
-      WalletTransactionStatus.failed => 'Failed',
+      WalletTransactionStatus.completed => L10n.current.statusCompleted,
+      WalletTransactionStatus.pending => L10n.current.statusPending,
+      WalletTransactionStatus.failed => L10n.current.statusFailed,
     };
   }
 }
@@ -400,58 +405,58 @@ class WalletFailure implements Exception {
   }
 
   factory WalletFailure.authenticationRequired() {
-    return const WalletFailure(
+    return WalletFailure(
       type: WalletFailureType.authenticationRequired,
       code: 'AUTHENTICATION_REQUIRED',
-      message: 'Your session has expired. Please sign in again.',
+      message: L10n.current.errorSessionExpired,
     );
   }
 
   factory WalletFailure.forbidden() {
-    return const WalletFailure(
+    return WalletFailure(
       type: WalletFailureType.forbidden,
       code: 'WALLET_ACCESS_FORBIDDEN',
-      message: 'You do not have permission to view this wallet.',
+      message: L10n.current.walletNoPermission,
     );
   }
 
   factory WalletFailure.unavailable() {
-    return const WalletFailure(
+    return WalletFailure(
       type: WalletFailureType.unavailable,
       code: 'WALLET_UNAVAILABLE',
-      message: 'Wallet information is temporarily unavailable.',
+      message: L10n.current.walletTemporarilyUnavailable,
     );
   }
 
   factory WalletFailure.network() {
-    return const WalletFailure(
+    return WalletFailure(
       type: WalletFailureType.network,
       code: 'NETWORK_ERROR',
-      message: 'Unable to connect. Check your connection and try again.',
+      message: L10n.current.errorUnableToConnect,
     );
   }
 
   factory WalletFailure.inconsistentResponse() {
-    return const WalletFailure(
+    return WalletFailure(
       type: WalletFailureType.inconsistentResponse,
       code: 'WALLET_INCONSISTENT_RESPONSE',
-      message: 'Wallet information could not be verified.',
+      message: L10n.current.walletCouldNotVerify,
     );
   }
 
   factory WalletFailure.server() {
-    return const WalletFailure(
+    return WalletFailure(
       type: WalletFailureType.server,
       code: 'WALLET_SERVER_ERROR',
-      message: 'Wallet information could not be loaded right now.',
+      message: L10n.current.walletCouldNotLoadNow,
     );
   }
 
   factory WalletFailure.unknown() {
-    return const WalletFailure(
+    return WalletFailure(
       type: WalletFailureType.unknown,
       code: 'WALLET_UNKNOWN_ERROR',
-      message: 'Something went wrong while loading the wallet.',
+      message: L10n.current.walletLoadUnknown,
     );
   }
 

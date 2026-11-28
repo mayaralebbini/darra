@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/network/api_failure.dart';
 import 'package:darra_app/features/rentals/data/rentals_repository.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_edit_models.dart';
@@ -66,9 +67,9 @@ final rentalContractEditProvider = FutureProvider.autoDispose
       final String normalizedContractId = contractId.trim();
 
       if (normalizedContractId.isEmpty) {
-        throw const RentalContractEditFailure(
+        throw RentalContractEditFailure(
           type: RentalContractEditFailureType.invalidContractId,
-          message: 'A valid contract ID is required.',
+          message: L10n.current.validContractIdRequired,
         );
       }
 
@@ -80,9 +81,9 @@ final rentalContractEditProvider = FutureProvider.autoDispose
         final RentalContractEditData data = await loader(normalizedContractId);
 
         if (data.contractId != normalizedContractId) {
-          throw const RentalContractEditFailure(
+          throw RentalContractEditFailure(
             type: RentalContractEditFailureType.inconsistentData,
-            message: 'The backend returned data for a different contract.',
+            message: L10n.current.backendDifferentContract,
           );
         }
 
@@ -91,9 +92,9 @@ final rentalContractEditProvider = FutureProvider.autoDispose
         if (validationErrors.isNotEmpty) {
           throw RentalContractEditFailure(
             type: RentalContractEditFailureType.inconsistentData,
-            message:
-                'The editable contract data is inconsistent: '
-                '${validationErrors.join(' ')}',
+            message: L10n.current.editableDataInconsistent(
+              validationErrors.join(' '),
+            ),
           );
         }
 
@@ -105,19 +106,17 @@ final rentalContractEditProvider = FutureProvider.autoDispose
       } on RentalContractEditDataException catch (error) {
         throw RentalContractEditFailure(
           type: RentalContractEditFailureType.inconsistentData,
-          message:
-              'The editable contract response is invalid: '
-              '${error.message}',
+          message: L10n.current.editableResponseInvalidDetail(error.message),
         );
       } on FormatException {
-        throw const RentalContractEditFailure(
+        throw RentalContractEditFailure(
           type: RentalContractEditFailureType.inconsistentData,
-          message: 'The editable contract response is invalid.',
+          message: L10n.current.editableResponseInvalid,
         );
       } catch (_) {
-        throw const RentalContractEditFailure(
+        throw RentalContractEditFailure(
           type: RentalContractEditFailureType.unknown,
-          message: 'The contract could not be loaded for editing.',
+          message: L10n.current.contractCouldNotLoadForEditing,
         );
       }
     }, retry: (int retryCount, Object error) => null);
@@ -125,76 +124,76 @@ final rentalContractEditProvider = FutureProvider.autoDispose
 RentalContractEditFailure _mapEditApiFailure(ApiFailure error) {
   switch (error.code) {
     case 'RENTAL_CONTRACT_EDIT_FORBIDDEN':
-      return const RentalContractEditFailure(
+      return RentalContractEditFailure(
         type: RentalContractEditFailureType.forbidden,
-        message: 'You do not have permission to edit this contract.',
+        message: L10n.current.noPermissionEditContract,
       );
 
     case 'RENTAL_CONTRACT_NOT_FOUND':
-      return const RentalContractEditFailure(
+      return RentalContractEditFailure(
         type: RentalContractEditFailureType.notFound,
-        message: 'The rental contract could not be found.',
+        message: L10n.current.rentalContractCouldNotBeFound,
       );
 
     case 'RENTAL_CONTRACT_EDIT_STATE_CONFLICT':
-      return const RentalContractEditFailure(
+      return RentalContractEditFailure(
         type: RentalContractEditFailureType.stateConflict,
-        message: 'This contract is no longer available for editing.',
+        message: L10n.current.contractNoLongerAvailableEditing,
       );
 
     case 'RENTAL_CONTRACT_EDIT_UNAVAILABLE':
-      return const RentalContractEditFailure(
+      return RentalContractEditFailure(
         type: RentalContractEditFailureType.unavailable,
-        message: 'The latest contract revision is temporarily unavailable.',
+        message: L10n.current.latestRevisionTemporarilyUnavailable,
       );
   }
 
   return switch (error.type) {
-    ApiFailureType.authenticationRequired => const RentalContractEditFailure(
+    ApiFailureType.authenticationRequired => RentalContractEditFailure(
       type: RentalContractEditFailureType.authenticationRequired,
-      message: 'Your session has expired. Please sign in again.',
+      message: L10n.current.errorSessionExpired,
     ),
 
-    ApiFailureType.forbidden => const RentalContractEditFailure(
+    ApiFailureType.forbidden => RentalContractEditFailure(
       type: RentalContractEditFailureType.forbidden,
-      message: 'You do not have permission to edit this contract.',
+      message: L10n.current.noPermissionEditContract,
     ),
 
-    ApiFailureType.notFound => const RentalContractEditFailure(
+    ApiFailureType.notFound => RentalContractEditFailure(
       type: RentalContractEditFailureType.notFound,
-      message: 'The rental contract could not be found.',
+      message: L10n.current.rentalContractCouldNotBeFound,
     ),
 
-    ApiFailureType.conflict => const RentalContractEditFailure(
+    ApiFailureType.conflict => RentalContractEditFailure(
       type: RentalContractEditFailureType.stateConflict,
-      message: 'This contract is no longer available for editing.',
+      message: L10n.current.contractNoLongerAvailableEditing,
     ),
 
     ApiFailureType.network ||
-    ApiFailureType.timeout => const RentalContractEditFailure(
+    ApiFailureType.timeout => RentalContractEditFailure(
       type: RentalContractEditFailureType.network,
-      message: 'Check your connection and try loading the contract again.',
+      message: L10n.current.checkConnectionLoadContract,
     ),
 
-    ApiFailureType.unavailable => const RentalContractEditFailure(
+    ApiFailureType.unavailable => RentalContractEditFailure(
       type: RentalContractEditFailureType.unavailable,
-      message: 'The latest contract revision is temporarily unavailable.',
+      message: L10n.current.latestRevisionTemporarilyUnavailable,
     ),
 
-    ApiFailureType.server => const RentalContractEditFailure(
+    ApiFailureType.server => RentalContractEditFailure(
       type: RentalContractEditFailureType.server,
-      message: 'The contract could not be loaded right now. Please try again.',
+      message: L10n.current.contractCouldNotLoadNow,
     ),
 
     ApiFailureType.invalidResponse ||
-    ApiFailureType.badResponse => const RentalContractEditFailure(
+    ApiFailureType.badResponse => RentalContractEditFailure(
       type: RentalContractEditFailureType.inconsistentData,
-      message: 'The editable contract response is invalid.',
+      message: L10n.current.editableResponseInvalid,
     ),
 
-    _ => const RentalContractEditFailure(
+    _ => RentalContractEditFailure(
       type: RentalContractEditFailureType.unknown,
-      message: 'The contract could not be loaded for editing.',
+      message: L10n.current.contractCouldNotLoadForEditing,
     ),
   };
 }

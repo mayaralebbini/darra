@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_draft.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_edit_models.dart';
 import 'package:darra_app/features/rentals/presentation/providers/rental_contract_draft_provider.dart';
@@ -320,7 +321,7 @@ class _RentalContractFormScreenState
   ) {
     return _FormSection(
       icon: Icons.description_outlined,
-      title: 'Contract Information',
+      title: context.l10n.contractInformation,
       child: Column(
         children: <Widget>[
           TextFormField(
@@ -329,8 +330,8 @@ class _RentalContractFormScreenState
             textInputAction: TextInputAction.next,
             decoration: _fieldDecoration(
               context,
-              label: 'Contract Name',
-              hint: 'e.g. Al Yasmeen Apartment Lease',
+              label: context.l10n.contractNameLabel,
+              hint: context.l10n.contractNameHint,
               errorText: validation?.errorFor(
                 RentalContractDraftField.contractName,
               ),
@@ -348,7 +349,7 @@ class _RentalContractFormScreenState
               Expanded(
                 child: _RentalDateField(
                   key: const Key('rental_start_date_input'),
-                  label: 'Start Date',
+                  label: context.l10n.startDate,
                   value: draft.startDate,
                   errorText: validation?.errorFor(
                     RentalContractDraftField.startDate,
@@ -360,7 +361,7 @@ class _RentalContractFormScreenState
               Expanded(
                 child: _RentalDateField(
                   key: const Key('rental_end_date_input'),
-                  label: 'End Date',
+                  label: context.l10n.endDate,
                   value: draft.endDate,
                   errorText: validation?.errorFor(
                     RentalContractDraftField.endDate,
@@ -378,9 +379,9 @@ class _RentalContractFormScreenState
             textInputAction: TextInputAction.next,
             decoration: _fieldDecoration(
               context,
-              label: 'Monthly Rent',
+              label: context.l10n.monthlyRentTitle,
               hint: '0.00',
-              suffixText: 'JOD',
+              suffixText: L10n.current.currencyJod,
               errorText: validation?.errorFor(
                 RentalContractDraftField.monthlyRent,
               ),
@@ -393,7 +394,7 @@ class _RentalContractFormScreenState
           ),
           const SizedBox(height: 18),
           _FieldLabel(
-            label: 'Payment Frequency',
+            label: context.l10n.paymentFrequency,
             errorText: validation?.errorFor(
               RentalContractDraftField.paymentFrequency,
             ),
@@ -415,8 +416,8 @@ class _RentalContractFormScreenState
             maxLines: 4,
             decoration: _fieldDecoration(
               context,
-              label: 'Contract Description',
-              hint: 'Short description of this rental agreement.',
+              label: context.l10n.contractDescription,
+              hint: context.l10n.contractDescriptionHint,
             ),
             onChanged: (String value) {
               ref
@@ -432,8 +433,8 @@ class _RentalContractFormScreenState
             maxLines: 5,
             decoration: _fieldDecoration(
               context,
-              label: 'Terms',
-              hint: 'Additional contract conditions.',
+              label: context.l10n.terms,
+              hint: context.l10n.termsHint,
             ),
             onChanged: (String value) {
               ref.read(rentalContractDraftProvider.notifier).updateTerms(value);
@@ -447,8 +448,8 @@ class _RentalContractFormScreenState
             maxLines: 4,
             decoration: _fieldDecoration(
               context,
-              label: 'Landlord Notes',
-              hint: 'Optional notes about the contract.',
+              label: context.l10n.landlordNotes,
+              hint: context.l10n.landlordNotesHint,
             ),
             onChanged: (String value) {
               ref.read(rentalContractDraftProvider.notifier).updateNotes(value);
@@ -468,7 +469,7 @@ class _RentalContractFormScreenState
 
     return _FormSection(
       icon: Icons.location_on_outlined,
-      title: 'Property Information',
+      title: context.l10n.propertyInformation,
       child: Column(
         children: <Widget>[
           TextFormField(
@@ -477,8 +478,8 @@ class _RentalContractFormScreenState
             textInputAction: TextInputAction.next,
             decoration: _fieldDecoration(
               context,
-              label: 'Property Name',
-              hint: 'e.g. Al Yasmeen Apartment',
+              label: context.l10n.propertyName,
+              hint: context.l10n.propertyNameHint,
               errorText: validation?.errorFor(
                 RentalContractDraftField.propertyName,
               ),
@@ -496,7 +497,7 @@ class _RentalContractFormScreenState
             isExpanded: true,
             decoration: _fieldDecoration(
               context,
-              label: 'Property Type',
+              label: context.l10n.propertyType,
               errorText: validation?.errorFor(
                 RentalContractDraftField.propertyType,
               ),
@@ -525,7 +526,7 @@ class _RentalContractFormScreenState
             isExpanded: true,
             decoration: _fieldDecoration(
               context,
-              label: 'Governorate',
+              label: context.l10n.governorate,
               errorText: validation?.errorFor(
                 RentalContractDraftField.governorate,
               ),
@@ -534,7 +535,7 @@ class _RentalContractFormScreenState
                 .map(
                   (String governorate) => DropdownMenuItem<String>(
                     value: governorate,
-                    child: Text(governorate),
+                    child: Text(localizedGovernorate(governorate)),
                   ),
                 )
                 .toList(),
@@ -551,8 +552,8 @@ class _RentalContractFormScreenState
             textInputAction: TextInputAction.next,
             decoration: _fieldDecoration(
               context,
-              label: 'City / Area',
-              hint: 'e.g. Khalda',
+              label: context.l10n.cityArea,
+              hint: context.l10n.cityAreaHint,
               errorText: validation?.errorFor(
                 RentalContractDraftField.cityArea,
               ),
@@ -571,8 +572,8 @@ class _RentalContractFormScreenState
             maxLines: 4,
             decoration: _fieldDecoration(
               context,
-              label: 'Detailed Address',
-              hint: 'Street, landmark, and location details.',
+              label: context.l10n.detailedAddress,
+              hint: context.l10n.detailedAddressHint,
               errorText: validation?.errorFor(
                 RentalContractDraftField.detailedAddress,
               ),
@@ -594,8 +595,8 @@ class _RentalContractFormScreenState
                   textInputAction: TextInputAction.next,
                   decoration: _fieldDecoration(
                     context,
-                    label: 'Building',
-                    hint: 'No.',
+                    label: context.l10n.building,
+                    hint: context.l10n.numberHint,
                   ),
                   onChanged: (String value) {
                     ref
@@ -612,8 +613,8 @@ class _RentalContractFormScreenState
                   textInputAction: TextInputAction.next,
                   decoration: _fieldDecoration(
                     context,
-                    label: 'Floor',
-                    hint: 'Floor',
+                    label: context.l10n.floor,
+                    hint: context.l10n.floor,
                   ),
                   onChanged: (String value) {
                     ref
@@ -630,8 +631,8 @@ class _RentalContractFormScreenState
                   textInputAction: TextInputAction.next,
                   decoration: _fieldDecoration(
                     context,
-                    label: 'Unit',
-                    hint: 'Unit',
+                    label: context.l10n.unit,
+                    hint: context.l10n.unit,
                   ),
                   onChanged: (String value) {
                     ref
@@ -654,13 +655,13 @@ class _RentalContractFormScreenState
   ) {
     return _FormSection(
       icon: Icons.home_work_outlined,
-      title: 'Property Details',
+      title: context.l10n.propertyDetails,
       child: Column(
         children: <Widget>[
           _CounterField(
             key: const Key('rental_rooms_counter'),
-            title: 'Rooms',
-            subtitle: 'Total room count',
+            title: context.l10n.rooms,
+            subtitle: context.l10n.totalRoomCount,
             value: draft.rooms,
             errorText: validation?.errorFor(RentalContractDraftField.rooms),
             onDecrease: () {
@@ -685,8 +686,8 @@ class _RentalContractFormScreenState
           const Divider(height: 28),
           _CounterField(
             key: const Key('rental_bathrooms_counter'),
-            title: 'Bathrooms',
-            subtitle: 'Total bathroom count',
+            title: context.l10n.bathrooms,
+            subtitle: context.l10n.totalBathroomCount,
             value: draft.bathrooms,
             errorText: validation?.errorFor(RentalContractDraftField.bathrooms),
             onDecrease: () {
@@ -711,10 +712,10 @@ class _RentalContractFormScreenState
           const Divider(height: 28),
           _BooleanSettingRow(
             key: const Key('rental_furnished_toggle'),
-            title: 'Furnished',
+            title: context.l10n.furnished,
             subtitle: draft.furnished
-                ? 'This property is furnished.'
-                : 'This property is unfurnished.',
+                ? context.l10n.propertyFurnished
+                : context.l10n.propertyUnfurnished,
             value: draft.furnished,
             onChanged: (bool value) {
               ref
@@ -730,9 +731,9 @@ class _RentalContractFormScreenState
             textInputAction: TextInputAction.next,
             decoration: _fieldDecoration(
               context,
-              label: 'Approximate Area',
+              label: context.l10n.approximateArea,
               hint: '120',
-              suffixText: 'm²',
+              suffixText: context.l10n.squareMeterUnit,
               errorText: validation?.errorFor(
                 RentalContractDraftField.approximateAreaSqM,
               ),
@@ -751,8 +752,8 @@ class _RentalContractFormScreenState
             maxLines: 4,
             decoration: _fieldDecoration(
               context,
-              label: 'Property Description',
-              hint: 'Optional description of the property.',
+              label: context.l10n.propertyDescription,
+              hint: context.l10n.propertyDescriptionHint,
             ),
             onChanged: (String value) {
               ref
@@ -772,14 +773,13 @@ class _RentalContractFormScreenState
   ) {
     return _FormSection(
       icon: Icons.payments_outlined,
-      title: 'Payment Configuration',
+      title: context.l10n.paymentConfiguration,
       child: Column(
         children: <Widget>[
           _BooleanSettingRow(
             key: const Key('rental_upfront_toggle'),
-            title: 'Upfront Payment',
-            subtitle:
-                'Was any amount received when the agreement was prepared?',
+            title: context.l10n.upfrontPayment,
+            subtitle: context.l10n.upfrontReceivedQuestion,
             value: draft.upfrontReceived,
             onChanged: (bool value) {
               ref
@@ -801,9 +801,9 @@ class _RentalContractFormScreenState
               ),
               decoration: _fieldDecoration(
                 context,
-                label: 'Upfront Amount',
+                label: context.l10n.upfrontAmount,
                 hint: '0.00',
-                suffixText: 'JOD',
+                suffixText: L10n.current.currencyJod,
                 errorText: validation?.errorFor(
                   RentalContractDraftField.upfrontAmount,
                 ),
@@ -887,9 +887,7 @@ class _RentalContractFormScreenState
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(
-            content: Text('Review the highlighted fields before continuing.'),
-          ),
+          SnackBar(content: Text(context.l10n.reviewHighlightedFields)),
         );
 
       return;
@@ -920,20 +918,20 @@ class _RentalContractFormScreenState
           context: context,
           builder: (BuildContext dialogContext) {
             return AlertDialog(
-              title: const Text('Discard Changes?'),
-              content: const Text('Discard unsaved contract changes?'),
+              title: Text(context.l10n.discardChangesQuestion),
+              content: Text(context.l10n.discardContractChangesMessage),
               actions: <Widget>[
                 TextButton(
                   onPressed: () {
                     Navigator.of(dialogContext).pop(false);
                   },
-                  child: const Text('Keep Editing'),
+                  child: Text(context.l10n.keepEditing),
                 ),
                 FilledButton(
                   onPressed: () {
                     Navigator.of(dialogContext).pop(true);
                   },
-                  child: const Text('Discard'),
+                  child: Text(context.l10n.discard),
                 ),
               ],
             );
@@ -1076,7 +1074,9 @@ class _RentalContractFormHero extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Text(
-            isEditMode ? 'Update Rental Contract' : 'Create Rental Contract',
+            isEditMode
+                ? context.l10n.updateRentalContract
+                : context.l10n.createRentalContract,
             style: theme.textTheme.headlineSmall?.copyWith(
               color: colors.onPrimaryContainer,
               fontWeight: FontWeight.w800,
@@ -1085,10 +1085,8 @@ class _RentalContractFormHero extends StatelessWidget {
           const SizedBox(height: 7),
           Text(
             isEditMode
-                ? 'Update the returned contract, review the tenant notes, '
-                      'then send the revised version for review again.'
-                : 'Enter the agreement and property information. '
-                      'You will review everything before creating the contract.',
+                ? context.l10n.updateReturnedContractIntro
+                : context.l10n.createContractIntro,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: colors.onPrimaryContainer,
               height: 1.45,
@@ -1125,8 +1123,7 @@ class _RentalContractFormHero extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'The landlord is taken from your signed-in account. '
-                  'A tenant is not selected on this screen.',
+                  context.l10n.landlordFromAccountNote,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colors.onPrimaryContainer,
                     height: 1.4,
@@ -1168,7 +1165,7 @@ class _TenantReturnNotesCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  'Tenant Return Notes',
+                  L10n.current.tenantReturnNotes,
                   style: theme.textTheme.titleSmall?.copyWith(
                     color: colors.onSecondaryContainer,
                     fontWeight: FontWeight.w800,
@@ -1184,7 +1181,7 @@ class _TenantReturnNotesCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Read-only • Revision ${context.revisionNumber}',
+                  L10n.current.readOnlyRevision(context.revisionNumber),
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: colors.onSecondaryContainer,
                     fontWeight: FontWeight.w700,
@@ -1220,7 +1217,7 @@ class _ValidationSummaryCard extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Review the highlighted fields before continuing.',
+              context.l10n.reviewHighlightedFields,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colors.onErrorContainer,
                 fontWeight: FontWeight.w700,
@@ -1338,8 +1335,8 @@ class _PaymentFrequencySelector extends StatelessWidget {
 
         return Expanded(
           child: Padding(
-            padding: EdgeInsets.only(
-              right: frequency == RentalPaymentFrequency.values.last ? 0 : 8,
+            padding: EdgeInsetsDirectional.only(
+              end: frequency == RentalPaymentFrequency.values.last ? 0 : 8,
             ),
             child: InkWell(
               key: Key('rental_payment_frequency_${frequency.months}'),
@@ -1416,7 +1413,7 @@ class _RentalDateField extends StatelessWidget {
           suffixIcon: const Icon(Icons.calendar_today_outlined, size: 20),
         ),
         child: Text(
-          value == null ? 'Select date' : _formatDate(value!),
+          value == null ? context.l10n.selectDate : _formatDate(value!),
           style: theme.textTheme.bodyMedium?.copyWith(
             color: value == null
                 ? theme.colorScheme.onSurfaceVariant
@@ -1488,7 +1485,7 @@ class _CounterField extends StatelessWidget {
                 children: <Widget>[
                   IconButton(
                     key: Key('${key.toString()}_decrease'),
-                    tooltip: 'Decrease $title',
+                    tooltip: context.l10n.decreaseItem(title),
                     onPressed: current <= 1 ? null : onDecrease,
                     icon: const Icon(Icons.remove),
                   ),
@@ -1504,7 +1501,7 @@ class _CounterField extends StatelessWidget {
                   ),
                   IconButton.filled(
                     key: Key('${key.toString()}_increase'),
-                    tooltip: 'Increase $title',
+                    tooltip: context.l10n.increaseItem(title),
                     onPressed: onIncrease,
                     icon: const Icon(Icons.add),
                   ),
@@ -1587,7 +1584,7 @@ class _UpfrontCoverageMessage extends StatelessWidget {
         draft.monthlyRent == null ||
         draft.monthlyRent! <= 0) {
       return Text(
-        'Enter the monthly rent and upfront amount to preview coverage.',
+        context.l10n.enterRentToPreview,
         style: theme.textTheme.bodySmall?.copyWith(
           color: colors.onSurfaceVariant,
           height: 1.4,
@@ -1614,12 +1611,10 @@ class _UpfrontCoverageMessage extends StatelessWidget {
             const SizedBox(width: 9),
             Expanded(
               child: Text(
-                'This amount covers '
-                '${draft.fullMonthsCovered} full '
-                '${draft.fullMonthsCovered == 1 ? 'month' : 'months'} '
-                'with ${_formatMoney(draft.upfrontRemainderAmount)} JOD '
-                'remaining. How that remainder is applied is intentionally '
-                'not assumed in the mobile app.',
+                context.l10n.upfrontCoverageRemainder(
+                  draft.fullMonthsCovered,
+                  _formatMoney(draft.upfrontRemainderAmount),
+                ),
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colors.onSecondaryContainer,
                   height: 1.4,
@@ -1638,9 +1633,7 @@ class _UpfrontCoverageMessage extends StatelessWidget {
         const SizedBox(width: 7),
         Expanded(
           child: Text(
-            'Covers ${draft.fullMonthsCovered} full '
-            '${draft.fullMonthsCovered == 1 ? 'month' : 'months'} '
-            'of rent.',
+            context.l10n.upfrontCoverageExact(draft.fullMonthsCovered),
             style: theme.textTheme.bodySmall?.copyWith(
               color: colors.primary,
               fontWeight: FontWeight.w700,
@@ -1681,7 +1674,7 @@ class _PaymentPreviewCard extends StatelessWidget {
               Icon(Icons.calculate_outlined, color: colors.primary),
               const SizedBox(width: 9),
               Text(
-                'Payment Preview',
+                context.l10n.paymentPreview,
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w800,
                 ),
@@ -1690,33 +1683,35 @@ class _PaymentPreviewCard extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           _PreviewRow(
-            label: 'Scheduled payment',
-            value: '${_formatMoney(preview.scheduledPaymentAmount)} JOD',
+            label: context.l10n.scheduledPaymentLower,
+            value: L10n.current.amountJod(
+              _formatMoney(preview.scheduledPaymentAmount),
+            ),
           ),
           const SizedBox(height: 10),
           _PreviewRow(
-            label: 'Upfront received',
-            value: '${_formatMoney(preview.upfrontAmount)} JOD',
+            label: context.l10n.upfrontReceivedLower,
+            value: L10n.current.amountJod(_formatMoney(preview.upfrontAmount)),
           ),
           const SizedBox(height: 10),
           _PreviewRow(
-            label: 'Full months covered',
+            label: context.l10n.fullMonthsCoveredLower,
             value: '${preview.fullMonthsCovered}',
           ),
           if (preview.remainderAmount > 0) ...<Widget>[
             const SizedBox(height: 10),
             _PreviewRow(
-              label: 'Unresolved remainder',
-              value: '${_formatMoney(preview.remainderAmount)} JOD',
+              label: context.l10n.unresolvedRemainder,
+              value: L10n.current.amountJod(
+                _formatMoney(preview.remainderAmount),
+              ),
             ),
           ],
           const SizedBox(height: 14),
           Text(
             hasRemainder
-                ? 'Preview only. The remainder policy is still an '
-                      'open business rule and is not applied by Flutter.'
-                : 'These values are a mobile preview. The backend will '
-                      'recalculate authoritative payment values.',
+                ? context.l10n.previewRemainderPolicyNote
+                : context.l10n.mobilePreviewNote,
             style: theme.textTheme.bodySmall?.copyWith(
               color: colors.onSurfaceVariant,
               height: 1.4,
@@ -1782,8 +1777,7 @@ class _RentalTrainingNotice extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Training mode: rental contracts and payment activity '
-              'are simulated. No real payment or money transfer occurs.',
+              context.l10n.rentalFormTrainingNotice,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colors.onSurfaceVariant,
                 height: 1.45,
@@ -1829,7 +1823,11 @@ class _ReviewContractFooter extends StatelessWidget {
             onPressed: onPressed,
             iconAlignment: IconAlignment.end,
             icon: const Icon(Icons.arrow_forward),
-            label: Text(isEditMode ? 'Review Changes' : 'Review Contract'),
+            label: Text(
+              isEditMode
+                  ? context.l10n.reviewChanges
+                  : context.l10n.reviewContract,
+            ),
           ),
         ),
       ),
@@ -1874,7 +1872,7 @@ class _RentalEditErrorView extends StatelessWidget {
         : null;
 
     final String message =
-        failure?.message ?? 'The contract could not be loaded for editing.';
+        failure?.message ?? context.l10n.contractCouldNotLoadForEditing;
 
     final bool retryable = failure?.isRetryable ?? true;
 
@@ -1900,7 +1898,7 @@ class _RentalEditErrorView extends StatelessWidget {
             ),
             const SizedBox(height: 18),
             Text(
-              'Unable to Edit Contract',
+              context.l10n.unableToEditContract,
               textAlign: TextAlign.center,
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w800,
@@ -1923,7 +1921,7 @@ class _RentalEditErrorView extends StatelessWidget {
                   key: const Key('rental_contract_edit_retry_button'),
                   onPressed: onRetry,
                   icon: const Icon(Icons.refresh),
-                  label: const Text('Retry'),
+                  label: Text(context.l10n.retry),
                 ),
               ),
             if (retryable) const SizedBox(height: 10),
@@ -1932,7 +1930,7 @@ class _RentalEditErrorView extends StatelessWidget {
               child: OutlinedButton(
                 key: const Key('rental_contract_edit_back_button'),
                 onPressed: onBack,
-                child: const Text('Back to Rentals'),
+                child: Text(context.l10n.backToRentals),
               ),
             ),
           ],

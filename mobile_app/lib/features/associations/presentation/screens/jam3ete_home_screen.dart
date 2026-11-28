@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/associations/domain/models/association_home_models.dart';
 import 'package:darra_app/features/associations/presentation/providers/association_home_provider.dart';
@@ -12,14 +13,11 @@ class Jam3eteHomeScreen extends ConsumerStatefulWidget {
   const Jam3eteHomeScreen({super.key});
 
   @override
-  ConsumerState<Jam3eteHomeScreen> createState() =>
-      _Jam3eteHomeScreenState();
+  ConsumerState<Jam3eteHomeScreen> createState() => _Jam3eteHomeScreenState();
 }
 
-class _Jam3eteHomeScreenState
-    extends ConsumerState<Jam3eteHomeScreen> {
-  AssociationHomeTab _selectedTab =
-      AssociationHomeTab.created;
+class _Jam3eteHomeScreenState extends ConsumerState<Jam3eteHomeScreen> {
+  AssociationHomeTab _selectedTab = AssociationHomeTab.created;
 
   Future<void> _refresh() async {
     ref.invalidate(associationHomeProvider);
@@ -28,19 +26,15 @@ class _Jam3eteHomeScreenState
 
   @override
   Widget build(BuildContext context) {
-    final AsyncValue<AssociationHomeData> homeState =
-        ref.watch(associationHomeProvider);
+    final AsyncValue<AssociationHomeData> homeState = ref.watch(
+      associationHomeProvider,
+    );
 
     return RefreshIndicator(
       onRefresh: _refresh,
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(
-          20,
-          22,
-          20,
-          36,
-        ),
+        padding: const EdgeInsets.fromLTRB(20, 22, 20, 36),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
@@ -48,8 +42,7 @@ class _Jam3eteHomeScreenState
             const SizedBox(height: 28),
             _QuickActions(
               invitationCount: homeState.when(
-                data: (AssociationHomeData data) =>
-                    data.invitationCount,
+                data: (AssociationHomeData data) => data.invitationCount,
                 loading: () => 0,
                 error: (_, _) => 0,
               ),
@@ -73,8 +66,9 @@ class _Jam3eteHomeScreenState
   }
 
   Widget _buildLoadedContent(AssociationHomeData data) {
-    final List<AssociationGroupSummary> selectedGroups =
-        data.groupsFor(_selectedTab);
+    final List<AssociationGroupSummary> selectedGroups = data.groupsFor(
+      _selectedTab,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -82,31 +76,24 @@ class _Jam3eteHomeScreenState
         _SummaryCounts(data: data),
         const SizedBox(height: 28),
         Text(
-          'My Jam3ete Groups',
-          style: Theme.of(context)
-              .textTheme
-              .titleLarge
-              ?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+          context.l10n.myJam3eteGroups,
+          style: Theme.of(
+            context,
+          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 14),
         SegmentedButton<AssociationHomeTab>(
           showSelectedIcon: false,
           segments: AssociationHomeTab.values
               .map(
-                (AssociationHomeTab tab) =>
-                    ButtonSegment<AssociationHomeTab>(
+                (AssociationHomeTab tab) => ButtonSegment<AssociationHomeTab>(
                   value: tab,
                   label: Text(tab.label),
                 ),
               )
               .toList(),
-          selected: <AssociationHomeTab>{
-            _selectedTab,
-          },
-          onSelectionChanged:
-              (Set<AssociationHomeTab> selection) {
+          selected: <AssociationHomeTab>{_selectedTab},
+          onSelectionChanged: (Set<AssociationHomeTab> selection) {
             setState(() {
               _selectedTab = selection.first;
             });
@@ -122,14 +109,9 @@ class _Jam3eteHomeScreenState
               child: Jam3eteGroupCard(
                 group: group,
                 onTap: () {
-                  final String route =
-                      group.role == AssociationRole.owner
-                          ? AppRoutes.associationManage(
-                              group.id,
-                            )
-                          : AppRoutes.associationDetails(
-                              group.id,
-                            );
+                  final String route = group.role == AssociationRole.owner
+                      ? AppRoutes.associationManage(group.id)
+                      : AppRoutes.associationDetails(group.id);
 
                   context.push(route);
                 },
@@ -139,13 +121,10 @@ class _Jam3eteHomeScreenState
         if (data.pendingActions.isNotEmpty) ...<Widget>[
           const SizedBox(height: 20),
           Text(
-            'Needs Attention',
-            style: Theme.of(context)
-                .textTheme
-                .titleLarge
-                ?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+            context.l10n.needsAttention,
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 14),
           ...data.pendingActions.map(
@@ -155,13 +134,11 @@ class _Jam3eteHomeScreenState
                 action: action,
                 onReview: () {
                   final String route =
-                      action.type ==
-                              AssociationPendingActionType
-                                  .invitation
-                          ? AppRoutes.associationsInvitations
-                          : AppRoutes.associationManagementJoinRequests(
-                              action.associationId,
-                            );
+                      action.type == AssociationPendingActionType.invitation
+                      ? AppRoutes.associationsInvitations
+                      : AppRoutes.associationManagementJoinRequests(
+                          action.associationId,
+                        );
 
                   context.push(route);
                 },
@@ -187,10 +164,7 @@ class _HeroSection extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: <Color>[
-            Color(0x0D000666),
-            Color(0x1A000666),
-          ],
+          colors: <Color>[Color(0x0D000666), Color(0x1A000666)],
         ),
         borderRadius: BorderRadius.circular(18),
       ),
@@ -202,25 +176,23 @@ class _HeroSection extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  'SOCIAL SAVINGS',
+                  context.l10n.socialSavingsUpper,
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                     fontWeight: FontWeight.w700,
-                    letterSpacing: 0.7,
+                    letterSpacing: L10n.tracking(0.7),
                   ),
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Community Pools',
+                  context.l10n.communityPools,
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 9),
                 Text(
-                  'Manage your Jam3ete groups, contributions, '
-                  'members, and receiving cycles with clear '
-                  'simulated tracking.',
+                  context.l10n.jam3eteHomeIntro,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                     height: 1.45,
@@ -250,9 +222,7 @@ class _HeroSection extends StatelessWidget {
 }
 
 class _QuickActions extends StatelessWidget {
-  const _QuickActions({
-    required this.invitationCount,
-  });
+  const _QuickActions({required this.invitationCount});
 
   final int invitationCount;
 
@@ -262,13 +232,10 @@ class _QuickActions extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Text(
-          'Quick Actions',
-          style: Theme.of(context)
-              .textTheme
-              .titleLarge
-              ?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+          context.l10n.quickActions,
+          style: Theme.of(
+            context,
+          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 14),
         GridView.count(
@@ -280,40 +247,32 @@ class _QuickActions extends StatelessWidget {
           childAspectRatio: 1.55,
           children: <Widget>[
             Jam3eteQuickAction(
-              label: 'Browse Public',
+              label: context.l10n.browsePublic,
               icon: Icons.explore_outlined,
               onTap: () {
-                context.push(
-                  AppRoutes.associationsPublic,
-                );
+                context.push(AppRoutes.associationsPublic);
               },
             ),
             Jam3eteQuickAction(
-              label: 'Join by Code',
+              label: context.l10n.joinByCode,
               icon: Icons.key_outlined,
               onTap: () {
-                context.push(
-                  AppRoutes.associationsJoinCode,
-                );
+                context.push(AppRoutes.associationsJoinCode);
               },
             ),
             Jam3eteQuickAction(
-              label: 'Create Jam3ete',
+              label: context.l10n.createJam3ete,
               icon: Icons.add_circle_outline,
               onTap: () {
-                context.push(
-                  AppRoutes.associationsCreate,
-                );
+                context.push(AppRoutes.associationsCreate);
               },
             ),
             Jam3eteQuickAction(
-              label: 'Invitations',
+              label: context.l10n.invitations,
               icon: Icons.mail_outline,
               badgeCount: invitationCount,
               onTap: () {
-                context.push(
-                  AppRoutes.associationsInvitations,
-                );
+                context.push(AppRoutes.associationsInvitations);
               },
             ),
           ],
@@ -324,9 +283,7 @@ class _QuickActions extends StatelessWidget {
 }
 
 class _SummaryCounts extends StatelessWidget {
-  const _SummaryCounts({
-    required this.data,
-  });
+  const _SummaryCounts({required this.data});
 
   final AssociationHomeData data;
 
@@ -336,21 +293,21 @@ class _SummaryCounts extends StatelessWidget {
       children: <Widget>[
         Expanded(
           child: _CountCard(
-            label: 'Created',
+            label: context.l10n.tabCreated,
             count: data.createdCount,
           ),
         ),
         const SizedBox(width: 10),
         Expanded(
           child: _CountCard(
-            label: 'Joined',
+            label: context.l10n.tabJoined,
             count: data.joinedCount,
           ),
         ),
         const SizedBox(width: 10),
         Expanded(
           child: _CountCard(
-            label: 'Pending',
+            label: context.l10n.statusPending,
             count: data.pendingCount,
           ),
         ),
@@ -360,10 +317,7 @@ class _SummaryCounts extends StatelessWidget {
 }
 
 class _CountCard extends StatelessWidget {
-  const _CountCard({
-    required this.label,
-    required this.count,
-  });
+  const _CountCard({required this.label, required this.count});
 
   final String label;
   final int count;
@@ -373,16 +327,11 @@ class _CountCard extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
 
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 10,
-        vertical: 14,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: theme.colorScheme.outlineVariant,
-        ),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
       ),
       child: Column(
         children: <Widget>[
@@ -408,42 +357,29 @@ class _CountCard extends StatelessWidget {
 }
 
 class _EmptyTabState extends StatelessWidget {
-  const _EmptyTabState({
-    required this.tab,
-  });
+  const _EmptyTabState({required this.tab});
 
   final AssociationHomeTab tab;
 
   @override
   Widget build(BuildContext context) {
     final String message = switch (tab) {
-      AssociationHomeTab.created =>
-        'You have not created any Jam3ete groups yet.',
-      AssociationHomeTab.joined =>
-        'You have not joined any Jam3ete groups yet.',
-      AssociationHomeTab.pending =>
-        'You have no pending Jam3ete requests.',
+      AssociationHomeTab.created => context.l10n.noCreatedJam3ete,
+      AssociationHomeTab.joined => context.l10n.noJoinedJam3ete,
+      AssociationHomeTab.pending => context.l10n.noPendingJam3eteRequests,
     };
 
     return Container(
       padding: const EdgeInsets.all(26),
       decoration: BoxDecoration(
-        color: Theme.of(context)
-            .colorScheme
-            .surfaceContainerLow,
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         children: <Widget>[
-          const Icon(
-            Icons.inbox_outlined,
-            size: 42,
-          ),
+          const Icon(Icons.inbox_outlined, size: 42),
           const SizedBox(height: 12),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-          ),
+          Text(message, textAlign: TextAlign.center),
         ],
       ),
     );
@@ -462,9 +398,7 @@ class _LoadingContent extends StatelessWidget {
           height: index == 0 ? 78 : 190,
           margin: const EdgeInsets.only(bottom: 14),
           decoration: BoxDecoration(
-            color: Theme.of(context)
-                .colorScheme
-                .surfaceContainerHigh,
+            color: Theme.of(context).colorScheme.surfaceContainerHigh,
             borderRadius: BorderRadius.circular(18),
           ),
         ),
@@ -474,16 +408,13 @@ class _LoadingContent extends StatelessWidget {
 }
 
 class _ErrorContent extends StatelessWidget {
-  const _ErrorContent({
-    required this.onRetry,
-  });
+  const _ErrorContent({required this.onRetry});
 
   final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme colors =
-        Theme.of(context).colorScheme;
+    final ColorScheme colors = Theme.of(context).colorScheme;
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -500,17 +431,12 @@ class _ErrorContent extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            'We could not load your Jam3ete information.',
+            context.l10n.couldNotLoadJam3eteInfo,
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: colors.onErrorContainer,
-            ),
+            style: TextStyle(color: colors.onErrorContainer),
           ),
           const SizedBox(height: 12),
-          TextButton(
-            onPressed: onRetry,
-            child: const Text('Retry'),
-          ),
+          TextButton(onPressed: onRetry, child: Text(context.l10n.retry)),
         ],
       ),
     );
@@ -523,13 +449,11 @@ class _TrainingNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(
-      'Training mode — all Jam3ete activity is simulated.',
+      context.l10n.jam3eteTrainingNotice,
       textAlign: TextAlign.center,
       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: Theme.of(context)
-                .colorScheme
-                .onSurfaceVariant,
-          ),
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
+      ),
     );
   }
 }

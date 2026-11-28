@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/network/api_failure.dart';
 import 'package:darra_app/features/associations/data/associations_repository.dart';
 import 'package:darra_app/features/associations/domain/models/association_schedule_models.dart';
@@ -84,16 +85,16 @@ final associationScheduleProvider = FutureProvider.autoDispose
 
         if (data.associationId != associationId ||
             !data.isStructurallyConsistent) {
-          throw const AssociationScheduleFailure(
+          throw AssociationScheduleFailure(
             type: AssociationScheduleFailureType.inconsistentData,
-            message: 'The receiving schedule contains inconsistent data.',
+            message: L10n.current.scheduleInconsistentData,
           );
         }
 
         if (!data.canOpenSchedule) {
-          throw const AssociationScheduleFailure(
+          throw AssociationScheduleFailure(
             type: AssociationScheduleFailureType.permissionDenied,
-            message: 'You are not allowed to manage the receiving schedule.',
+            message: L10n.current.scheduleNotAllowedManage,
           );
         }
 
@@ -103,14 +104,14 @@ final associationScheduleProvider = FutureProvider.autoDispose
       } on ApiFailure catch (error) {
         throw _mapScheduleLoadApiFailure(error);
       } on FormatException {
-        throw const AssociationScheduleFailure(
+        throw AssociationScheduleFailure(
           type: AssociationScheduleFailureType.inconsistentData,
-          message: 'The receiving schedule contains inconsistent data.',
+          message: L10n.current.scheduleInconsistentData,
         );
       } catch (_) {
-        throw const AssociationScheduleFailure(
+        throw AssociationScheduleFailure(
           type: AssociationScheduleFailureType.unknown,
-          message: 'The receiving schedule could not be loaded.',
+          message: L10n.current.scheduleCouldNotLoad,
         );
       }
     }, retry: (int retryCount, Object error) => null);
@@ -346,11 +347,11 @@ class AssociationScheduleActionNotifier
     )[associationId];
 
     if (draftState == null) {
-      state = const AssociationScheduleActionState.failure(
+      state = AssociationScheduleActionState.failure(
         actionType: AssociationScheduleActionType.saveSchedule,
         actionFailure: AssociationScheduleActionFailure(
           type: AssociationScheduleActionFailureType.invalidSchedule,
-          message: 'The receiving schedule is not ready to be saved.',
+          message: L10n.current.scheduleNotReadyToSave,
         ),
       );
 
@@ -360,12 +361,11 @@ class AssociationScheduleActionNotifier
     final AssociationScheduleData draft = draftState.data;
 
     if (!draft.canEditSchedule) {
-      state = const AssociationScheduleActionState.failure(
+      state = AssociationScheduleActionState.failure(
         actionType: AssociationScheduleActionType.saveSchedule,
         actionFailure: AssociationScheduleActionFailure(
           type: AssociationScheduleActionFailureType.lifecycleReadOnly,
-          message:
-              'The receiving schedule is read-only for the current Jam3ete status.',
+          message: L10n.current.scheduleReadOnlyStatus,
         ),
       );
 
@@ -373,11 +373,11 @@ class AssociationScheduleActionNotifier
     }
 
     if (!draft.isStructurallyConsistent) {
-      state = const AssociationScheduleActionState.failure(
+      state = AssociationScheduleActionState.failure(
         actionType: AssociationScheduleActionType.saveSchedule,
         actionFailure: AssociationScheduleActionFailure(
           type: AssociationScheduleActionFailureType.inconsistentData,
-          message: 'The receiving schedule contains inconsistent data.',
+          message: L10n.current.scheduleInconsistentData,
         ),
       );
 
@@ -398,10 +398,9 @@ class AssociationScheduleActionNotifier
       );
 
       if (currentData.version != draftState.sourceVersion) {
-        throw const AssociationScheduleActionFailure(
+        throw AssociationScheduleActionFailure(
           type: AssociationScheduleActionFailureType.conflict,
-          message:
-              'The receiving schedule changed. Reload it before saving again.',
+          message: L10n.current.scheduleChangedReload,
         );
       }
 
@@ -420,9 +419,9 @@ class AssociationScheduleActionNotifier
       if (savedData.associationId != associationId ||
           !savedData.isStructurallyConsistent ||
           savedData.version <= draftState.sourceVersion) {
-        throw const AssociationScheduleActionFailure(
+        throw AssociationScheduleActionFailure(
           type: AssociationScheduleActionFailureType.inconsistentData,
-          message: 'The saved receiving schedule contains inconsistent data.',
+          message: L10n.current.savedScheduleInconsistent,
         );
       }
 
@@ -464,21 +463,21 @@ class AssociationScheduleActionNotifier
 
       return false;
     } on FormatException {
-      state = const AssociationScheduleActionState.failure(
+      state = AssociationScheduleActionState.failure(
         actionType: AssociationScheduleActionType.saveSchedule,
         actionFailure: AssociationScheduleActionFailure(
           type: AssociationScheduleActionFailureType.inconsistentData,
-          message: 'The saved receiving schedule contains inconsistent data.',
+          message: L10n.current.savedScheduleInconsistent,
         ),
       );
 
       return false;
     } catch (_) {
-      state = const AssociationScheduleActionState.failure(
+      state = AssociationScheduleActionState.failure(
         actionType: AssociationScheduleActionType.saveSchedule,
         actionFailure: AssociationScheduleActionFailure(
           type: AssociationScheduleActionFailureType.unknown,
-          message: 'The receiving schedule could not be saved.',
+          message: L10n.current.scheduleCouldNotSave,
         ),
       );
 
@@ -518,57 +517,57 @@ AssociationScheduleData _recountMemberAssignments(
 AssociationScheduleFailure _mapScheduleLoadApiFailure(ApiFailure failure) {
   switch (failure.code) {
     case 'ASSOCIATION_NOT_FOUND':
-      return const AssociationScheduleFailure(
+      return AssociationScheduleFailure(
         type: AssociationScheduleFailureType.notFound,
-        message: 'The Jam3ete could not be found.',
+        message: L10n.current.jam3eteCouldNotBeFound,
       );
 
     case 'ASSOCIATION_SCHEDULE_FORBIDDEN':
-      return const AssociationScheduleFailure(
+      return AssociationScheduleFailure(
         type: AssociationScheduleFailureType.permissionDenied,
-        message: 'You are not allowed to manage the receiving schedule.',
+        message: L10n.current.scheduleNotAllowedManage,
       );
 
     case 'ASSOCIATION_SCHEDULE_INCONSISTENT':
-      return const AssociationScheduleFailure(
+      return AssociationScheduleFailure(
         type: AssociationScheduleFailureType.inconsistentData,
-        message: 'The receiving schedule contains inconsistent data.',
+        message: L10n.current.scheduleInconsistentData,
       );
   }
 
   return switch (failure.type) {
     ApiFailureType.authenticationRequired ||
-    ApiFailureType.forbidden => const AssociationScheduleFailure(
+    ApiFailureType.forbidden => AssociationScheduleFailure(
       type: AssociationScheduleFailureType.permissionDenied,
-      message: 'You are not allowed to manage the receiving schedule.',
+      message: L10n.current.scheduleNotAllowedManage,
     ),
 
-    ApiFailureType.notFound => const AssociationScheduleFailure(
+    ApiFailureType.notFound => AssociationScheduleFailure(
       type: AssociationScheduleFailureType.notFound,
-      message: 'The Jam3ete could not be found.',
+      message: L10n.current.jam3eteCouldNotBeFound,
     ),
 
     ApiFailureType.network ||
     ApiFailureType.timeout ||
     ApiFailureType.rateLimited ||
     ApiFailureType.server ||
-    ApiFailureType.unavailable => const AssociationScheduleFailure(
+    ApiFailureType.unavailable => AssociationScheduleFailure(
       type: AssociationScheduleFailureType.unavailable,
-      message: 'The receiving schedule is temporarily unavailable.',
+      message: L10n.current.scheduleTemporarilyUnavailable,
     ),
 
     ApiFailureType.conflict ||
     ApiFailureType.validation ||
     ApiFailureType.invalidResponse ||
-    ApiFailureType.badResponse => const AssociationScheduleFailure(
+    ApiFailureType.badResponse => AssociationScheduleFailure(
       type: AssociationScheduleFailureType.inconsistentData,
-      message: 'The receiving schedule contains inconsistent data.',
+      message: L10n.current.scheduleInconsistentData,
     ),
 
     ApiFailureType.cancelled ||
-    ApiFailureType.unknown => const AssociationScheduleFailure(
+    ApiFailureType.unknown => AssociationScheduleFailure(
       type: AssociationScheduleFailureType.unknown,
-      message: 'The receiving schedule could not be loaded.',
+      message: L10n.current.scheduleCouldNotLoad,
     ),
   };
 }
@@ -580,67 +579,65 @@ AssociationScheduleActionFailure _mapScheduleActionApiFailure(
     case 'INVALID_ASSOCIATION_SCHEDULE':
     case 'OWNER_RESERVED_TURN_REQUIRED':
     case 'MEMBER_TURN_CAPACITY_EXCEEDED':
-      return const AssociationScheduleActionFailure(
+      return AssociationScheduleActionFailure(
         type: AssociationScheduleActionFailureType.invalidSchedule,
-        message: 'The receiving schedule is invalid.',
+        message: L10n.current.scheduleInvalid,
       );
 
     case 'ASSOCIATION_SCHEDULE_UPDATE_FORBIDDEN':
-      return const AssociationScheduleActionFailure(
+      return AssociationScheduleActionFailure(
         type: AssociationScheduleActionFailureType.permissionDenied,
-        message: 'You are not allowed to save the receiving schedule.',
+        message: L10n.current.scheduleNotAllowedSave,
       );
 
     case 'ASSOCIATION_LIFECYCLE_READ_ONLY':
-      return const AssociationScheduleActionFailure(
+      return AssociationScheduleActionFailure(
         type: AssociationScheduleActionFailureType.lifecycleReadOnly,
-        message:
-            'The receiving schedule is read-only for the current Jam3ete status.',
+        message: L10n.current.scheduleReadOnlyStatus,
       );
 
     case 'ASSOCIATION_SCHEDULE_VERSION_CONFLICT':
     case 'ASSOCIATION_SCHEDULE_STATE_CONFLICT':
     case 'ASSOCIATION_NOT_FOUND':
-      return const AssociationScheduleActionFailure(
+      return AssociationScheduleActionFailure(
         type: AssociationScheduleActionFailureType.conflict,
-        message:
-            'The receiving schedule changed. Reload it before saving again.',
+        message: L10n.current.scheduleChangedReload,
       );
   }
 
   return switch (failure.type) {
     ApiFailureType.authenticationRequired ||
-    ApiFailureType.forbidden => const AssociationScheduleActionFailure(
+    ApiFailureType.forbidden => AssociationScheduleActionFailure(
       type: AssociationScheduleActionFailureType.permissionDenied,
-      message: 'You are not allowed to save the receiving schedule.',
+      message: L10n.current.scheduleNotAllowedSave,
     ),
 
     ApiFailureType.network ||
     ApiFailureType.timeout ||
     ApiFailureType.rateLimited ||
     ApiFailureType.server ||
-    ApiFailureType.unavailable => const AssociationScheduleActionFailure(
+    ApiFailureType.unavailable => AssociationScheduleActionFailure(
       type: AssociationScheduleActionFailureType.unavailable,
-      message: 'The receiving schedule could not be saved right now.',
+      message: L10n.current.scheduleCouldNotSaveNow,
     ),
 
     ApiFailureType.invalidResponse ||
-    ApiFailureType.badResponse => const AssociationScheduleActionFailure(
+    ApiFailureType.badResponse => AssociationScheduleActionFailure(
       type: AssociationScheduleActionFailureType.inconsistentData,
-      message: 'The saved receiving schedule contains inconsistent data.',
+      message: L10n.current.savedScheduleInconsistent,
     ),
 
     ApiFailureType.notFound ||
     ApiFailureType.conflict ||
-    ApiFailureType.validation => const AssociationScheduleActionFailure(
+    ApiFailureType.validation => AssociationScheduleActionFailure(
       type: AssociationScheduleActionFailureType.conflict,
-      message: 'The receiving schedule changed. Reload it before saving again.',
+      message: L10n.current.scheduleChangedReload,
     ),
 
     ApiFailureType.cancelled ||
-    ApiFailureType.unknown => const AssociationScheduleActionFailure(
+    ApiFailureType.unknown => AssociationScheduleActionFailure(
       type: AssociationScheduleActionFailureType.unknown,
-      message: 'The receiving schedule could not be saved.',
+      message: L10n.current.scheduleCouldNotSave,
     ),
   };
 }
@@ -650,39 +647,37 @@ AssociationScheduleActionFailure _mapScheduleFailureToActionFailure(
 ) {
   return switch (failure.type) {
     AssociationScheduleFailureType.permissionDenied =>
-      const AssociationScheduleActionFailure(
+      AssociationScheduleActionFailure(
         type: AssociationScheduleActionFailureType.permissionDenied,
-        message: 'You are not allowed to save the receiving schedule.',
+        message: L10n.current.scheduleNotAllowedSave,
       ),
 
     AssociationScheduleFailureType.managementDisabled =>
-      const AssociationScheduleActionFailure(
+      AssociationScheduleActionFailure(
         type: AssociationScheduleActionFailureType.lifecycleReadOnly,
-        message: 'Receiving schedule management is currently disabled.',
+        message: L10n.current.scheduleManagementDisabled,
       ),
 
     AssociationScheduleFailureType.unavailable =>
-      const AssociationScheduleActionFailure(
+      AssociationScheduleActionFailure(
         type: AssociationScheduleActionFailureType.unavailable,
-        message: 'The receiving schedule is temporarily unavailable.',
+        message: L10n.current.scheduleTemporarilyUnavailable,
       ),
 
     AssociationScheduleFailureType.inconsistentData =>
-      const AssociationScheduleActionFailure(
+      AssociationScheduleActionFailure(
         type: AssociationScheduleActionFailureType.inconsistentData,
-        message: 'The receiving schedule contains inconsistent data.',
+        message: L10n.current.scheduleInconsistentData,
       ),
 
-    AssociationScheduleFailureType.notFound =>
-      const AssociationScheduleActionFailure(
-        type: AssociationScheduleActionFailureType.conflict,
-        message: 'The Jam3ete or receiving schedule no longer exists.',
-      ),
+    AssociationScheduleFailureType.notFound => AssociationScheduleActionFailure(
+      type: AssociationScheduleActionFailureType.conflict,
+      message: L10n.current.scheduleNoLongerExists,
+    ),
 
-    AssociationScheduleFailureType.unknown =>
-      const AssociationScheduleActionFailure(
-        type: AssociationScheduleActionFailureType.unknown,
-        message: 'The receiving schedule could not be saved.',
-      ),
+    AssociationScheduleFailureType.unknown => AssociationScheduleActionFailure(
+      type: AssociationScheduleActionFailureType.unknown,
+      message: L10n.current.scheduleCouldNotSave,
+    ),
   };
 }

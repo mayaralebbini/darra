@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/features/associations/domain/models/public_association_models.dart';
 import 'package:flutter/material.dart';
 
@@ -18,7 +19,7 @@ class PublicJam3eteCard extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: 'Open ${association.name} details',
+      label: context.l10n.openNameDetails(association.name),
       child: Material(
         color: colors.surfaceContainerLowest,
         elevation: 1.5,
@@ -58,7 +59,9 @@ class PublicJam3eteCard extends StatelessWidget {
                               const SizedBox(width: 6),
                               Expanded(
                                 child: Text(
-                                  'Owner: ${association.ownerName}',
+                                  context.l10n.ownerWithName(
+                                    association.ownerName,
+                                  ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: theme.textTheme.bodySmall?.copyWith(
@@ -92,16 +95,17 @@ class PublicJam3eteCard extends StatelessWidget {
                   children: <Widget>[
                     Expanded(
                       child: _InformationItem(
-                        label: 'MONTHLY CONTRIBUTION',
-                        value:
-                            '${association.monthlyContribution.toStringAsFixed(0)} JOD',
+                        label: context.l10n.monthlyContributionUpper,
+                        value: L10n.current.amountJod(
+                          association.monthlyContribution.toStringAsFixed(0),
+                        ),
                         icon: Icons.payments_outlined,
                       ),
                     ),
                     const SizedBox(width: 14),
                     Expanded(
                       child: _InformationItem(
-                        label: 'STARTING',
+                        label: context.l10n.startingUpper,
                         value: _formatMonthYear(association.startDate),
                         icon: Icons.calendar_month_outlined,
                       ),
@@ -113,8 +117,10 @@ class PublicJam3eteCard extends StatelessWidget {
                   children: <Widget>[
                     Expanded(
                       child: Text(
-                        '${association.filledShares} of '
-                        '${association.totalShares} shares filled',
+                        context.l10n.sharesFilledOf(
+                          association.filledShares,
+                          association.totalShares,
+                        ),
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colors.onSurfaceVariant,
                         ),
@@ -158,7 +164,7 @@ class PublicJam3eteCard extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'View Details',
+                        context.l10n.viewDetailsTitle,
                         style: theme.textTheme.labelLarge?.copyWith(
                           color: colors.primary,
                           fontWeight: FontWeight.w700,
@@ -168,7 +174,7 @@ class PublicJam3eteCard extends StatelessWidget {
                     Text(
                       association.status.acceptsJoinRequests &&
                               association.availableShares > 0
-                          ? 'Owner approval required'
+                          ? context.l10n.ownerApprovalRequired
                           : association.status.label,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colors.onSurfaceVariant,
@@ -187,34 +193,13 @@ class PublicJam3eteCard extends StatelessWidget {
   static String _availabilityLabel(PublicAssociationSummary association) {
     final int available = association.availableShares;
 
-    if (available == 0) {
-      return 'No shares available';
-    }
-
-    if (available == 1) {
-      return 'Only 1 share available';
-    }
-
-    return '$available shares available';
+    return L10n.current.availabilityText(available);
   }
 
   static String _formatMonthYear(DateTime date) {
-    const List<String> months = <String>[
-      'January',
-      'February',
-      'March',
-      'April',
-      'May',
-      'June',
-      'July',
-      'August',
-      'September',
-      'October',
-      'November',
-      'December',
-    ];
+    final List<String> months = L10n.monthNames;
 
-    return '${months[date.month - 1]} ${date.year}';
+    return L10n.current.dateMonthYear(months[date.month - 1], date.year);
   }
 }
 
@@ -248,7 +233,7 @@ class _InformationItem extends StatelessWidget {
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: colors.onSurfaceVariant,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: 0.45,
+                  letterSpacing: L10n.tracking(0.45),
                 ),
               ),
             ),
@@ -279,11 +264,11 @@ class _PublicBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(30),
       ),
       child: Text(
-        'PUBLIC',
+        context.l10n.publicUpper,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
           color: Theme.of(context).colorScheme.primary,
           fontWeight: FontWeight.w800,
-          letterSpacing: 0.5,
+          letterSpacing: L10n.tracking(0.5),
         ),
       ),
     );
@@ -340,7 +325,7 @@ class _StatusBadge extends StatelessWidget {
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
               color: foreground,
               fontWeight: FontWeight.w800,
-              letterSpacing: 0.35,
+              letterSpacing: L10n.tracking(0.35),
             ),
           ),
         ],

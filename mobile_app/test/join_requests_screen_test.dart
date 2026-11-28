@@ -258,7 +258,7 @@ void main() {
     await tester.pumpWidget(
       buildScreen(
         loader: ({required String associationId}) async {
-          throw const AssociationJoinRequestsFailure.permissionDenied();
+          throw AssociationJoinRequestsFailure.permissionDenied();
         },
       ),
     );
@@ -535,7 +535,7 @@ class _TestAssociationJoinRequestActionNotifier
       _setTestFailure(
         requestId: requestId,
         actionType: AssociationJoinRequestActionType.approve,
-        failure: const AssociationJoinRequestActionFailure.notFound(),
+        failure: AssociationJoinRequestActionFailure.notFound(),
       );
 
       return null;
@@ -545,8 +545,7 @@ class _TestAssociationJoinRequestActionNotifier
       _setTestFailure(
         requestId: requestId,
         actionType: AssociationJoinRequestActionType.approve,
-        failure:
-            const AssociationJoinRequestActionFailure.insufficientCapacity(),
+        failure: AssociationJoinRequestActionFailure.insufficientCapacity(),
       );
 
       return null;
@@ -612,7 +611,7 @@ class _TestAssociationJoinRequestActionNotifier
       _setTestFailure(
         requestId: requestId,
         actionType: AssociationJoinRequestActionType.reject,
-        failure: const AssociationJoinRequestActionFailure.notFound(),
+        failure: AssociationJoinRequestActionFailure.notFound(),
       );
 
       return null;

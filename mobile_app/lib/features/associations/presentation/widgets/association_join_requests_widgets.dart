@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/features/associations/domain/models/association_join_requests_models.dart';
 import 'package:flutter/material.dart';
 
@@ -33,7 +34,7 @@ class AssociationJoinRequestsSummaryCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      'Pending Requests',
+                      context.l10n.pendingRequests,
                       style: theme.textTheme.titleLarge?.copyWith(
                         color: colors.onSurface,
                         fontWeight: FontWeight.w900,
@@ -41,7 +42,7 @@ class AssociationJoinRequestsSummaryCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Review people requesting to join your Jam3ete.',
+                      context.l10n.pendingRequestsIntro,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: colors.onSurfaceVariant,
                         height: 1.4,
@@ -82,7 +83,7 @@ class AssociationJoinRequestsSummaryCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        'Available Shares',
+                        context.l10n.availableSharesTitle,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colors.onSurfaceVariant,
                           fontWeight: FontWeight.w700,
@@ -101,7 +102,10 @@ class AssociationJoinRequestsSummaryCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${data.filledShares}/${data.totalShares} filled',
+                  context.l10n.filledFraction(
+                    data.filledShares,
+                    data.totalShares,
+                  ),
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: colors.onSurfaceVariant,
                     fontWeight: FontWeight.w700,
@@ -138,7 +142,7 @@ class _PendingBadge extends StatelessWidget {
         style: theme.textTheme.labelSmall?.copyWith(
           color: colors.onPrimaryContainer,
           fontWeight: FontWeight.w900,
-          letterSpacing: 0.4,
+          letterSpacing: L10n.tracking(0.4),
         ),
       ),
     );
@@ -228,7 +232,9 @@ class AssociationJoinRequestCard extends StatelessWidget {
               const SizedBox(width: 7),
               Expanded(
                 child: Text(
-                  'Requested ${_formatRequestDate(request.requestedAt)}',
+                  context.l10n.requestedOn(
+                    _formatRequestDate(request.requestedAt),
+                  ),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colors.onSurfaceVariant,
                     fontWeight: FontWeight.w600,
@@ -246,7 +252,7 @@ class AssociationJoinRequestCard extends StatelessWidget {
                     key: Key('reject-join-request-${request.requestId}'),
                     onPressed: isProcessing ? null : onReject,
                     icon: const Icon(Icons.close_rounded),
-                    label: const Text('Reject'),
+                    label: Text(context.l10n.reject),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -261,7 +267,11 @@ class AssociationJoinRequestCard extends StatelessWidget {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.check_rounded),
-                    label: Text(isProcessing ? 'Processing...' : 'Approve'),
+                    label: Text(
+                      isProcessing
+                          ? context.l10n.processing
+                          : context.l10n.approve,
+                    ),
                   ),
                 ),
               ],
@@ -336,7 +346,7 @@ class _RequestSourceChip extends StatelessWidget {
         style: theme.textTheme.labelSmall?.copyWith(
           color: colors.onSurfaceVariant,
           fontWeight: FontWeight.w900,
-          letterSpacing: 0.35,
+          letterSpacing: L10n.tracking(0.35),
         ),
       ),
     );
@@ -353,9 +363,7 @@ class _RequestedSharesChip extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final ColorScheme colors = theme.colorScheme;
 
-    final String label = requestedShares == 1
-        ? '1 Share'
-        : '$requestedShares Shares';
+    final String label = context.l10n.sharesCount(requestedShares);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
@@ -401,7 +409,7 @@ class AssociationJoinRequestsReadOnlyBanner extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  'Read-only',
+                  context.l10n.readOnly,
                   style: theme.textTheme.titleSmall?.copyWith(
                     color: colors.onSurface,
                     fontWeight: FontWeight.w900,
@@ -409,7 +417,7 @@ class AssociationJoinRequestsReadOnlyBanner extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  'Join requests can be viewed, but they cannot be changed in the current Jam3ete status.',
+                  context.l10n.joinRequestsReadOnlyNote,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colors.onSurfaceVariant,
                     height: 1.45,
@@ -459,7 +467,7 @@ class AssociationJoinRequestsEmptyView extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            'No Pending Requests',
+            context.l10n.noPendingRequestsTitle,
             textAlign: TextAlign.center,
             style: theme.textTheme.titleMedium?.copyWith(
               color: colors.onSurface,
@@ -468,7 +476,7 @@ class AssociationJoinRequestsEmptyView extends StatelessWidget {
           ),
           const SizedBox(height: 7),
           Text(
-            'Your queue is clear. New join requests will appear here.',
+            context.l10n.queueClear,
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: colors.onSurfaceVariant,
@@ -480,7 +488,7 @@ class AssociationJoinRequestsEmptyView extends StatelessWidget {
             key: const Key('join-requests-empty-refresh-button'),
             onPressed: onRefresh,
             icon: const Icon(Icons.refresh_rounded),
-            label: const Text('Refresh'),
+            label: Text(context.l10n.refresh),
           ),
         ],
       ),
@@ -489,21 +497,8 @@ class AssociationJoinRequestsEmptyView extends StatelessWidget {
 }
 
 String _formatRequestDate(DateTime date) {
-  const List<String> months = <String>[
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
+  final List<String> months = L10n.monthShortNames;
 
   final String month = months[date.month - 1];
-  return '$month ${date.day}, ${date.year}';
+  return L10n.current.dateMonthDayYear(month, date.day, date.year);
 }

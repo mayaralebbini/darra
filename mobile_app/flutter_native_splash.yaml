@@ -3,7 +3,7 @@ flutter_native_splash:
   image: "assets/brand/DARRA_Icon_Transparent.png"
 
   android: true
-  ios: false
+  ios: true
   web: false
 
   android_gravity: center

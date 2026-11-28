@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'dart:async';
 
 import 'package:darra_app/core/network/api_failure.dart';
@@ -15,7 +16,15 @@ final AsyncNotifierProvider<AuthSessionController, PersistedAuthSession?>
 authSessionProvider =
     AsyncNotifierProvider<AuthSessionController, PersistedAuthSession?>(
       AuthSessionController.new,
+      // Never retry session restoration automatically. Riverpod's default
+      // retry keeps the provider loading while it rebuilds after a failed
+      // startup refresh (for example an unreachable API), which left the
+      // Splash screen waiting forever. A failed restore must complete so the
+      // Splash can send the user to Login.
+      retry: _neverRetry,
     );
+
+Duration? _neverRetry(int retryCount, Object error) => null;
 
 class AuthSessionController extends AsyncNotifier<PersistedAuthSession?> {
   Future<AuthTokenSet?>? _refreshInFlight;
@@ -113,10 +122,10 @@ class AuthSessionController extends AsyncNotifier<PersistedAuthSession?> {
     final PersistedAuthSession? session = currentSession;
 
     if (session == null) {
-      throw const ApiFailure(
+      throw ApiFailure(
         type: ApiFailureType.authenticationRequired,
         code: 'AUTHENTICATION_REQUIRED',
-        message: 'Authentication is required.',
+        message: L10n.current.errorAuthenticationRequired,
       );
     }
 

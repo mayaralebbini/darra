@@ -1,11 +1,9 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/features/associations/domain/models/jam3ete_creation_models.dart';
 import 'package:flutter/material.dart';
 
 class Jam3eteReviewHeader extends StatelessWidget {
-  const Jam3eteReviewHeader({
-    required this.draft,
-    super.key,
-  });
+  const Jam3eteReviewHeader({required this.draft, super.key});
 
   final Jam3eteCreationDraft draft;
 
@@ -14,8 +12,7 @@ class Jam3eteReviewHeader extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final ColorScheme colors = theme.colorScheme;
 
-    final bool isPrivate =
-        draft.type == Jam3eteCreationType.privateGroup;
+    final bool isPrivate = draft.type == Jam3eteCreationType.privateGroup;
 
     return Container(
       key: const Key('jam3ete_review_header'),
@@ -25,10 +22,7 @@ class Jam3eteReviewHeader extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: <Color>[
-            colors.primary,
-            colors.primaryContainer,
-          ],
+          colors: <Color>[colors.primary, colors.primaryContainer],
         ),
         borderRadius: BorderRadius.circular(20),
         boxShadow: <BoxShadow>[
@@ -89,31 +83,25 @@ class Jam3eteReviewHeader extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          'READY FOR REVIEW',
+                          context.l10n.readyForReviewUpper,
                           style: theme.textTheme.labelSmall?.copyWith(
-                            color: colors.onPrimary.withValues(
-                              alpha: 0.78,
-                            ),
+                            color: colors.onPrimary.withValues(alpha: 0.78),
                             fontWeight: FontWeight.w800,
-                            letterSpacing: 0.8,
+                            letterSpacing: L10n.tracking(0.8),
                           ),
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          'Review before creation',
+                          context.l10n.reviewBeforeCreation,
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: colors.onPrimary.withValues(
-                              alpha: 0.86,
-                            ),
+                            color: colors.onPrimary.withValues(alpha: 0.86),
                           ),
                         ),
                       ],
                     ),
                   ),
                   Container(
-                    key: const Key(
-                      'jam3ete_review_visibility_badge',
-                    ),
+                    key: const Key('jam3ete_review_visibility_badge'),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 11,
                       vertical: 7,
@@ -141,7 +129,7 @@ class Jam3eteReviewHeader extends StatelessWidget {
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: colors.onPrimary,
                             fontWeight: FontWeight.w800,
-                            letterSpacing: 0.45,
+                            letterSpacing: L10n.tracking(0.45),
                           ),
                         ),
                       ],
@@ -162,11 +150,9 @@ class Jam3eteReviewHeader extends StatelessWidget {
               const SizedBox(height: 9),
               Text(
                 isPrivate
-                    ? 'Accessible using a private code or invitation.'
-                    : 'Visible in the Public Jam3ete directory.',
-                key: const Key(
-                  'jam3ete_review_visibility_description',
-                ),
+                    ? context.l10n.accessiblePrivateCode
+                    : context.l10n.visibleInPublicDirectory,
+                key: const Key('jam3ete_review_visibility_description'),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: colors.onPrimary.withValues(alpha: 0.84),
                   height: 1.4,
@@ -191,12 +177,9 @@ class Jam3eteReviewHeader extends StatelessWidget {
                     const SizedBox(width: 9),
                     Expanded(
                       child: Text(
-                        'Review all information carefully. '
-                        'Nothing has been created yet.',
+                        context.l10n.reviewAllCarefully,
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: colors.onPrimary.withValues(
-                            alpha: 0.86,
-                          ),
+                          color: colors.onPrimary.withValues(alpha: 0.86),
                           height: 1.4,
                         ),
                       ),

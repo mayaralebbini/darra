@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/network/api_failure.dart';
 import 'package:darra_app/features/rentals/data/rentals_repository.dart';
 import 'package:darra_app/features/rentals/data/mock/rental_mock_catalog.dart';
@@ -441,17 +442,15 @@ class RentalHomeFailure implements Exception {
   String get message {
     return switch (type) {
       RentalHomeFailureType.authenticationRequired =>
-        'Your session has expired. Please sign in again.',
-      RentalHomeFailureType.forbidden =>
-        'You are not allowed to access Rentals.',
+        L10n.current.errorSessionExpired,
+      RentalHomeFailureType.forbidden => L10n.current.rentalsNotAllowed,
       RentalHomeFailureType.inconsistentData =>
-        'Rental information could not be displayed safely.',
+        L10n.current.rentalInfoNotDisplayed,
       RentalHomeFailureType.unavailable =>
-        'Rentals are temporarily unavailable. Please try again.',
+        L10n.current.rentalsTemporarilyUnavailable,
       RentalHomeFailureType.network =>
-        'Rental information could not be loaded. Check your connection.',
-      RentalHomeFailureType.unknown =>
-        'Something went wrong while loading your rentals.',
+        L10n.current.rentalInfoCouldNotLoadConnection,
+      RentalHomeFailureType.unknown => L10n.current.rentalsLoadUnknown,
     };
   }
 

@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_types.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_home_models.dart';
@@ -233,24 +234,22 @@ class _RentalTenantContractReviewScreenState
           builder: (BuildContext dialogContext) {
             return AlertDialog(
               key: const Key('tenant-contract-review-approve-dialog'),
-              title: const Text('Approve Contract'),
-              content: const Text(
-                'Approve this contract and its simulated payment schedule?',
-              ),
+              title: Text(context.l10n.approveContract),
+              content: Text(context.l10n.approveContractQuestion),
               actions: <Widget>[
                 TextButton(
                   key: const Key('tenant-contract-review-approve-cancel'),
                   onPressed: () {
                     Navigator.of(dialogContext).pop(false);
                   },
-                  child: const Text('CANCEL'),
+                  child: Text(context.l10n.cancelUpper),
                 ),
                 FilledButton(
                   key: const Key('tenant-contract-review-approve-confirm'),
                   onPressed: () {
                     Navigator.of(dialogContext).pop(true);
                   },
-                  child: const Text('APPROVE'),
+                  child: Text(context.l10n.approveUpper),
                 ),
               ],
             );
@@ -273,7 +272,7 @@ class _RentalTenantContractReviewScreenState
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        const SnackBar(content: Text('Contract approved successfully.')),
+        SnackBar(content: Text(context.l10n.contractApprovedSuccessfully)),
       );
 
     _openContract(result.contractId);
@@ -308,9 +307,7 @@ class _RentalTenantContractReviewScreenState
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        const SnackBar(
-          content: Text('Contract returned to the landlord with your notes.'),
-        ),
+        SnackBar(content: Text(context.l10n.contractReturnedToLandlord)),
       );
 
     _goToRentalsHome();
@@ -363,7 +360,7 @@ class _ReviewHeader extends StatelessWidget {
         ),
         const SizedBox(height: 18),
         Text(
-          'Contract Review',
+          context.l10n.contractReview,
           key: const Key('tenant-contract-review-heading'),
           textAlign: TextAlign.center,
           style: theme.textTheme.headlineSmall?.copyWith(
@@ -393,7 +390,7 @@ class _ReviewHeader extends StatelessWidget {
             ),
             _StatusPill(
               key: const Key('tenant-contract-review-revision'),
-              label: 'Revision ${review.revisionNumber}',
+              label: context.l10n.revisionNumberLabel(review.revisionNumber),
               icon: Icons.history_rounded,
               isProcessed: false,
             ),
@@ -405,22 +402,19 @@ class _ReviewHeader extends StatelessWidget {
 
   String _supportingText(RentalTenantContractReview review) {
     if (review.isApproved) {
-      return 'You approved this revision. '
-          'The contract review is now read-only.';
+      return L10n.current.tenantApprovedRevisionNote;
     }
 
     if (review.isReturnedWithNotes) {
-      return 'You returned this revision to the landlord. '
-          'Wait for a newer revision before reviewing again.';
+      return L10n.current.tenantReturnedRevisionNote;
     }
 
-    return 'Review the complete contract and simulated payment schedule '
-        'before making your decision.';
+    return L10n.current.reviewCompleteContractDecision;
   }
 
   String _reviewStatusLabel(RentalTenantContractReview review) {
     if (review.isWaitingForTenantReview) {
-      return 'Pending Tenant Review';
+      return L10n.current.pendingTenantReview;
     }
 
     return review.status.label;
@@ -528,11 +522,11 @@ class _LandlordCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  'LANDLORD',
+                  context.l10n.landlordUpper,
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: colors.onSurfaceVariant,
                     fontWeight: FontWeight.w800,
-                    letterSpacing: 0.6,
+                    letterSpacing: L10n.tracking(0.6),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -562,37 +556,52 @@ class _ContractInformationCard extends StatelessWidget {
     return _ReviewSectionCard(
       key: const Key('tenant-contract-review-contract-information'),
       icon: Icons.description_outlined,
-      title: 'Contract Information',
+      title: context.l10n.contractInformation,
       children: <Widget>[
-        _InfoRow(label: 'Contract Name', value: review.contractName),
+        _InfoRow(
+          label: context.l10n.contractNameLabel,
+          value: review.contractName,
+        ),
         const _SectionDivider(),
-        _InfoRow(label: 'Contract ID', value: review.displayId),
-        const _SectionDivider(),
-        _InfoRow(label: 'Revision', value: 'Revision ${review.revisionNumber}'),
-        const _SectionDivider(),
-        _InfoRow(label: 'Start Date', value: _formatDate(review.startDate)),
-        const _SectionDivider(),
-        _InfoRow(label: 'End Date', value: _formatDate(review.endDate)),
+        _InfoRow(label: context.l10n.contractId, value: review.displayId),
         const _SectionDivider(),
         _InfoRow(
-          label: 'Monthly Rent',
+          label: context.l10n.revision,
+          value: context.l10n.revisionNumberLabel(review.revisionNumber),
+        ),
+        const _SectionDivider(),
+        _InfoRow(
+          label: context.l10n.startDate,
+          value: _formatDate(review.startDate),
+        ),
+        const _SectionDivider(),
+        _InfoRow(
+          label: context.l10n.endDate,
+          value: _formatDate(review.endDate),
+        ),
+        const _SectionDivider(),
+        _InfoRow(
+          label: context.l10n.monthlyRentTitle,
           value: _formatJod(review.monthlyRent),
           emphasize: true,
         ),
         const _SectionDivider(),
         _InfoRow(
-          label: 'Payment Frequency',
+          label: context.l10n.paymentFrequency,
           value: review.paymentFrequency.label,
         ),
         const _SectionDivider(),
         _InfoRow(
-          label: 'Scheduled Payment',
+          label: context.l10n.scheduledPayment,
           value: _formatJod(review.scheduledPaymentAmount),
           emphasize: true,
         ),
         if (review.hasDescription) ...<Widget>[
           const _SectionDivider(),
-          _LongTextValue(label: 'DESCRIPTION', value: review.description),
+          _LongTextValue(
+            label: context.l10n.descriptionUpper,
+            value: review.description,
+          ),
         ],
       ],
     );
@@ -609,40 +618,52 @@ class _PropertyCard extends StatelessWidget {
     return _ReviewSectionCard(
       key: const Key('tenant-contract-review-property'),
       icon: Icons.home_work_outlined,
-      title: 'Property',
+      title: context.l10n.property,
       children: <Widget>[
-        _InfoRow(label: 'Property Name', value: property.name),
+        _InfoRow(label: context.l10n.propertyName, value: property.name),
         const _SectionDivider(),
-        _InfoRow(label: 'Property Type', value: property.type.label),
+        _InfoRow(label: context.l10n.propertyType, value: property.type.label),
         const _SectionDivider(),
-        _InfoRow(label: 'Governorate', value: property.governorate),
+        _InfoRow(
+          label: context.l10n.governorate,
+          value: localizedGovernorate(property.governorate),
+        ),
         const _SectionDivider(),
-        _InfoRow(label: 'City / Area', value: property.cityArea),
+        _InfoRow(label: context.l10n.cityArea, value: property.cityArea),
         const _SectionDivider(),
         _LongTextValue(
-          label: 'DETAILED ADDRESS',
+          label: context.l10n.detailedAddressUpper,
           value: property.detailedAddress,
         ),
         if (property.hasBuildingNumber) ...<Widget>[
           const _SectionDivider(),
-          _InfoRow(label: 'Building Number', value: property.buildingNumber),
+          _InfoRow(
+            label: context.l10n.buildingNumber,
+            value: property.buildingNumber,
+          ),
         ],
         if (property.hasFloorNumber) ...<Widget>[
           const _SectionDivider(),
-          _InfoRow(label: 'Floor Number', value: property.floorNumber),
+          _InfoRow(
+            label: context.l10n.floorNumber,
+            value: property.floorNumber,
+          ),
         ],
         if (property.hasUnitNumber) ...<Widget>[
           const _SectionDivider(),
-          _InfoRow(label: 'Unit Number', value: property.unitNumber),
+          _InfoRow(label: context.l10n.unitNumber, value: property.unitNumber),
         ],
         const _SectionDivider(),
         _PropertyMetrics(property: property),
         const _SectionDivider(),
-        _InfoRow(label: 'Furnished', value: property.furnished ? 'Yes' : 'No'),
+        _InfoRow(
+          label: context.l10n.furnished,
+          value: property.furnished ? context.l10n.yes : context.l10n.no,
+        ),
         if (property.hasDescription) ...<Widget>[
           const _SectionDivider(),
           _LongTextValue(
-            label: 'PROPERTY DESCRIPTION',
+            label: context.l10n.propertyDescriptionUpper,
             value: property.description,
           ),
         ],
@@ -663,7 +684,7 @@ class _PropertyMetrics extends StatelessWidget {
         Expanded(
           child: _MetricBox(
             icon: Icons.bed_outlined,
-            label: 'ROOMS',
+            label: context.l10n.roomsUpper,
             value: property.rooms.toString(),
           ),
         ),
@@ -671,7 +692,7 @@ class _PropertyMetrics extends StatelessWidget {
         Expanded(
           child: _MetricBox(
             icon: Icons.bathtub_outlined,
-            label: 'BATHROOMS',
+            label: context.l10n.bathroomsUpper,
             value: property.bathrooms.toString(),
           ),
         ),
@@ -679,7 +700,7 @@ class _PropertyMetrics extends StatelessWidget {
         Expanded(
           child: _MetricBox(
             icon: Icons.square_foot_rounded,
-            label: 'AREA',
+            label: context.l10n.areaUpper,
             value: _formatArea(property.approximateAreaSqM),
           ),
         ),
@@ -748,51 +769,56 @@ class _PaymentConfigurationCard extends StatelessWidget {
     return _ReviewSectionCard(
       key: const Key('tenant-contract-review-payment-configuration'),
       icon: Icons.account_balance_wallet_outlined,
-      title: 'Payment Configuration',
+      title: context.l10n.paymentConfiguration,
       children: <Widget>[
-        _InfoRow(label: 'Monthly Rent', value: _formatJod(review.monthlyRent)),
+        _InfoRow(
+          label: context.l10n.monthlyRentTitle,
+          value: _formatJod(review.monthlyRent),
+        ),
         const _SectionDivider(),
         _InfoRow(
-          label: 'Payment Frequency',
+          label: context.l10n.paymentFrequency,
           value: review.paymentFrequency.label,
         ),
         const _SectionDivider(),
         _InfoRow(
-          label: 'Scheduled Payment',
+          label: context.l10n.scheduledPayment,
           value: _formatJod(review.scheduledPaymentAmount),
           emphasize: true,
         ),
         const _SectionDivider(),
         _InfoRow(
-          label: 'Upfront Payment',
-          value: upfront.received ? 'Received' : 'Not received',
+          label: context.l10n.upfrontPayment,
+          value: upfront.received
+              ? context.l10n.received
+              : context.l10n.notReceived,
         ),
         const _SectionDivider(),
-        _InfoRow(label: 'Upfront Amount', value: _formatJod(upfront.amount)),
+        _InfoRow(
+          label: context.l10n.upfrontAmount,
+          value: _formatJod(upfront.amount),
+        ),
         const _SectionDivider(),
         _InfoRow(
-          label: 'Full Months Covered',
+          label: context.l10n.fullMonthsCovered,
           value: upfront.fullMonthsCovered.toString(),
         ),
         const _SectionDivider(),
         _InfoRow(
-          label: 'Remainder Amount',
+          label: context.l10n.remainderAmount,
           value: _formatJod(upfront.remainderAmount),
         ),
         if (upfront.hasFirstDeductionDate) ...<Widget>[
           const _SectionDivider(),
           _InfoRow(
-            label: 'First Deduction Date',
+            label: context.l10n.firstDeductionDate,
             value: _formatDate(upfront.firstDeductionDate!),
           ),
         ],
         if (upfront.hasRemainder) ...<Widget>[
           const SizedBox(height: 14),
-          const _InformationNotice(
-            message:
-                'The backend controls how an upfront remainder affects '
-                'the authoritative schedule. DARRA does not calculate '
-                'a remainder rule on this screen.',
+          _InformationNotice(
+            message: context.l10n.backendControlsRemainderScreen,
           ),
         ],
       ],
@@ -819,13 +845,10 @@ class _ScheduleCard extends StatelessWidget {
     return _ReviewSectionCard(
       key: const Key('tenant-contract-review-schedule'),
       icon: Icons.calendar_month_outlined,
-      title: 'Payment Schedule',
+      title: context.l10n.paymentSchedule,
       children: <Widget>[
         if (!review.hasSchedule)
-          const _EmptySectionMessage(
-            message:
-                'No scheduled payment rows were returned for this revision.',
-          )
+          _EmptySectionMessage(message: context.l10n.noScheduledRowsRevision)
         else ...<Widget>[
           const _ScheduleTableHeader(),
           const SizedBox(height: 8),
@@ -847,20 +870,17 @@ class _ScheduleCard extends StatelessWidget {
                 ),
                 label: Text(
                   showFullSchedule
-                      ? 'SHOW LESS'
-                      : 'VIEW FULL SCHEDULE '
-                            '(${review.schedule.length})',
+                      ? context.l10n.showLessUpper
+                      : context.l10n.viewFullScheduleCountUpper(
+                          review.schedule.length,
+                        ),
                 ),
               ),
             ),
           ],
         ],
         const SizedBox(height: 12),
-        const _InformationNotice(
-          message:
-              'This is the backend-authoritative simulated payment '
-              'schedule for the revision you are reviewing.',
-        ),
+        _InformationNotice(message: context.l10n.backendScheduleForRevision),
       ],
     );
   }
@@ -877,16 +897,20 @@ class _ScheduleTableHeader extends StatelessWidget {
     final TextStyle? style = theme.textTheme.labelSmall?.copyWith(
       color: colors.onSurfaceVariant,
       fontWeight: FontWeight.w800,
-      letterSpacing: 0.4,
+      letterSpacing: L10n.tracking(0.4),
     );
 
     return Row(
       children: <Widget>[
         SizedBox(width: 38, child: Text('#', style: style)),
-        Expanded(flex: 3, child: Text('PERIOD', style: style)),
+        Expanded(flex: 3, child: Text(context.l10n.periodUpper, style: style)),
         Expanded(
           flex: 2,
-          child: Text('AMOUNT', textAlign: TextAlign.end, style: style),
+          child: Text(
+            context.l10n.amountUpper,
+            textAlign: TextAlign.end,
+            style: style,
+          ),
         ),
       ],
     );
@@ -929,7 +953,7 @@ class _ScheduleRow extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                'Scheduled ${_formatDate(item.scheduledDate)}',
+                context.l10n.scheduledOn(_formatDate(item.scheduledDate)),
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: colors.onSurfaceVariant,
                 ),
@@ -971,22 +995,25 @@ class _TermsAndNotesCard extends StatelessWidget {
     return _ReviewSectionCard(
       key: const Key('tenant-contract-review-terms-notes'),
       icon: Icons.notes_outlined,
-      title: 'Terms & Notes',
+      title: context.l10n.termsAndNotes,
       children: <Widget>[
         if (review.hasTerms)
-          _LongTextValue(label: 'TERMS', value: review.terms)
+          _LongTextValue(label: context.l10n.termsUpper, value: review.terms)
         else
-          const _LongTextValue(
-            label: 'TERMS',
-            value: 'No contract terms were provided.',
+          _LongTextValue(
+            label: context.l10n.termsUpper,
+            value: context.l10n.noContractTerms,
           ),
         const _SectionDivider(),
         if (review.hasLandlordNotes)
-          _LongTextValue(label: 'LANDLORD NOTES', value: review.notes)
+          _LongTextValue(
+            label: context.l10n.landlordNotesUpper,
+            value: review.notes,
+          )
         else
-          const _LongTextValue(
-            label: 'LANDLORD NOTES',
-            value: 'No landlord notes were provided.',
+          _LongTextValue(
+            label: context.l10n.landlordNotesUpper,
+            value: context.l10n.noLandlordNotesProvided,
           ),
       ],
     );
@@ -1003,12 +1030,10 @@ class _RevisionHistoryCard extends StatelessWidget {
     return _ReviewSectionCard(
       key: const Key('tenant-contract-review-revision-history'),
       icon: Icons.history_rounded,
-      title: 'Revision History',
+      title: context.l10n.revisionHistory,
       children: <Widget>[
         if (history.isEmpty)
-          const _EmptySectionMessage(
-            message: 'There are no prior tenant review decisions.',
-          )
+          _EmptySectionMessage(message: context.l10n.noPriorDecisions)
         else
           for (int index = 0; index < history.length; index++) ...<Widget>[
             _RevisionHistoryItem(item: history[index]),
@@ -1036,7 +1061,7 @@ class _RevisionHistoryItem extends StatelessWidget {
           children: <Widget>[
             Expanded(
               child: Text(
-                'Revision ${item.revisionNumber}',
+                context.l10n.revisionNumberLabel(item.revisionNumber),
                 style: theme.textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.w900,
                 ),
@@ -1064,7 +1089,7 @@ class _RevisionHistoryItem extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          'Submitted ${_formatDateTime(item.submittedAt)}',
+          context.l10n.submittedOn(_formatDateTime(item.submittedAt)),
           style: theme.textTheme.bodySmall?.copyWith(
             color: colors.onSurfaceVariant,
           ),
@@ -1072,7 +1097,7 @@ class _RevisionHistoryItem extends StatelessWidget {
         if (item.decidedAt != null) ...<Widget>[
           const SizedBox(height: 4),
           Text(
-            'Decided ${_formatDateTime(item.decidedAt!)}',
+            context.l10n.decidedOn(_formatDateTime(item.decidedAt!)),
             style: theme.textTheme.bodySmall?.copyWith(
               color: colors.onSurfaceVariant,
             ),
@@ -1227,7 +1252,7 @@ class _LongTextValue extends StatelessWidget {
           style: theme.textTheme.labelSmall?.copyWith(
             color: colors.onSurfaceVariant,
             fontWeight: FontWeight.w800,
-            letterSpacing: 0.5,
+            letterSpacing: L10n.tracking(0.5),
           ),
         ),
         const SizedBox(height: 7),
@@ -1339,7 +1364,11 @@ class _PendingReviewActions extends StatelessWidget {
                   ),
                 )
               : const Icon(Icons.check_circle_outline_rounded),
-          label: Text(state.isApproving ? 'APPROVING...' : 'APPROVE CONTRACT'),
+          label: Text(
+            state.isApproving
+                ? context.l10n.approvingUpper
+                : context.l10n.approveContractUpper,
+          ),
           style: FilledButton.styleFrom(
             minimumSize: const Size.fromHeight(56),
             shape: RoundedRectangleBorder(
@@ -1361,7 +1390,11 @@ class _PendingReviewActions extends StatelessWidget {
                   child: CircularProgressIndicator(strokeWidth: 2.2),
                 )
               : const Icon(Icons.assignment_return_outlined),
-          label: Text(state.isReturning ? 'RETURNING...' : 'RETURN WITH NOTES'),
+          label: Text(
+            state.isReturning
+                ? context.l10n.returningUpper
+                : context.l10n.returnWithNotesUpper,
+          ),
           style: OutlinedButton.styleFrom(
             minimumSize: const Size.fromHeight(56),
             foregroundColor: colors.error,
@@ -1426,8 +1459,8 @@ class _ProcessedReviewActions extends StatelessWidget {
               Expanded(
                 child: Text(
                   approved
-                      ? 'APPROVED — contract review completed'
-                      : 'RETURNED WITH NOTES — waiting for landlord revision',
+                      ? context.l10n.approvedReviewCompleted
+                      : context.l10n.returnedWaitingLandlord,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: approved
                         ? colors.onPrimaryContainer
@@ -1445,7 +1478,7 @@ class _ProcessedReviewActions extends StatelessWidget {
             key: const Key('tenant-contract-review-open-contract-button'),
             onPressed: onOpenContract,
             icon: const Icon(Icons.description_outlined),
-            label: const Text('OPEN CONTRACT'),
+            label: Text(context.l10n.openContractUpper),
             style: OutlinedButton.styleFrom(
               minimumSize: const Size.fromHeight(52),
             ),
@@ -1457,7 +1490,7 @@ class _ProcessedReviewActions extends StatelessWidget {
           onPressed: onReturnHome,
           iconAlignment: IconAlignment.end,
           icon: const Icon(Icons.arrow_forward_rounded),
-          label: const Text('BACK TO RENTALS'),
+          label: Text(context.l10n.backToRentalsUpper),
           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
         ),
         if (state.isLoading) ...<Widget>[
@@ -1538,15 +1571,14 @@ class _ReturnWithNotesSheetState extends State<_ReturnWithNotesSheet> {
             ),
             const SizedBox(height: 22),
             Text(
-              'Return with Notes',
+              context.l10n.returnWithNotes,
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w900,
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              'Tell the landlord what should be corrected before '
-              'you review the next revision.',
+              context.l10n.returnWithNotesIntro,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colors.onSurfaceVariant,
                 height: 1.5,
@@ -1560,10 +1592,9 @@ class _ReturnWithNotesSheetState extends State<_ReturnWithNotesSheet> {
               maxLines: 6,
               autofocus: true,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'What should the landlord change?',
-                hintText:
-                    'Describe the correction needed for the next revision.',
+              decoration: InputDecoration(
+                labelText: context.l10n.whatShouldLandlordChange,
+                hintText: context.l10n.describeCorrectionNeeded,
                 alignLabelWithHint: true,
                 border: OutlineInputBorder(),
               ),
@@ -1577,7 +1608,7 @@ class _ReturnWithNotesSheetState extends State<_ReturnWithNotesSheet> {
                     }
                   : null,
               icon: const Icon(Icons.assignment_return_outlined),
-              label: const Text('RETURN CONTRACT'),
+              label: Text(context.l10n.returnContractUpper),
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(54),
               ),
@@ -1588,7 +1619,7 @@ class _ReturnWithNotesSheetState extends State<_ReturnWithNotesSheet> {
               onPressed: () {
                 Navigator.of(context).pop();
               },
-              child: const Text('CANCEL'),
+              child: Text(context.l10n.cancelUpper),
             ),
           ],
         ),
@@ -1696,7 +1727,7 @@ class _InlineFailureBanner extends StatelessWidget {
             TextButton(
               key: const Key('tenant-contract-review-inline-retry'),
               onPressed: onRetry,
-              child: const Text('RETRY'),
+              child: Text(context.l10n.retryUpper),
             ),
           ],
         ],
@@ -1727,10 +1758,7 @@ class _TrainingNotice extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Training mode: this contract, property, payment schedule, '
-              'balances, and financial activity use simulated data only. '
-              'In-app approval is not represented as a legal '
-              'electronic signature.',
+              context.l10n.tenantReviewTrainingNotice,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colors.onSurfaceVariant,
                 height: 1.45,
@@ -1907,7 +1935,7 @@ class _ContractReviewFailureView extends StatelessWidget {
                     key: const Key('tenant-contract-review-retry-button'),
                     onPressed: onRetry,
                     icon: const Icon(Icons.refresh_rounded),
-                    label: const Text('RETRY'),
+                    label: Text(context.l10n.retryUpper),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -1918,7 +1946,7 @@ class _ContractReviewFailureView extends StatelessWidget {
                   key: const Key('tenant-contract-review-failure-home-button'),
                   onPressed: onReturnHome,
                   icon: const Icon(Icons.home_outlined),
-                  label: const Text('BACK TO RENTALS'),
+                  label: Text(context.l10n.backToRentalsUpper),
                 ),
               ),
             ],
@@ -1932,45 +1960,44 @@ class _ContractReviewFailureView extends StatelessWidget {
     RentalTenantContractReviewFailure failure,
   ) {
     return switch (failure.type) {
-        RentalTenantContractReviewFailureType.authenticationRequired =>
-  const _FailurePresentation(
-    title: 'Session Required',
-    icon: Icons.lock_clock_outlined,
-    isError: true,
-  ),
+      RentalTenantContractReviewFailureType.authenticationRequired =>
+        _FailurePresentation(
+          title: L10n.current.sessionRequired,
+          icon: Icons.lock_clock_outlined,
+          isError: true,
+        ),
       RentalTenantContractReviewFailureType.permissionDenied =>
-        const _FailurePresentation(
-          title: 'Access Not Available',
+        _FailurePresentation(
+          title: L10n.current.accessNotAvailable,
           icon: Icons.lock_outline_rounded,
           isError: true,
         ),
-      RentalTenantContractReviewFailureType.notFound =>
-        const _FailurePresentation(
-          title: 'Contract Not Found',
-          icon: Icons.search_off_rounded,
-          isError: false,
-        ),
+      RentalTenantContractReviewFailureType.notFound => _FailurePresentation(
+        title: L10n.current.contractNotFound,
+        icon: Icons.search_off_rounded,
+        isError: false,
+      ),
       RentalTenantContractReviewFailureType.revisionConflict =>
-        const _FailurePresentation(
-          title: 'Newer Revision Available',
+        _FailurePresentation(
+          title: L10n.current.newerRevisionAvailableTitle,
           icon: Icons.history_toggle_off_rounded,
           isError: false,
         ),
       RentalTenantContractReviewFailureType.alreadyProcessed ||
       RentalTenantContractReviewFailureType.stateConflict =>
-        const _FailurePresentation(
-          title: 'Contract Review Updated',
+        _FailurePresentation(
+          title: L10n.current.contractReviewUpdated,
           icon: Icons.sync_problem_outlined,
           isError: false,
         ),
       RentalTenantContractReviewFailureType.inconsistentResponse =>
-        const _FailurePresentation(
-          title: 'Unable to Display Contract',
+        _FailurePresentation(
+          title: L10n.current.unableToDisplayContract,
           icon: Icons.warning_amber_rounded,
           isError: true,
         ),
-      _ => const _FailurePresentation(
-        title: 'Unable to Load Contract',
+      _ => _FailurePresentation(
+        title: L10n.current.unableToLoadContract,
         icon: Icons.error_outline_rounded,
         isError: true,
       ),
@@ -1991,7 +2018,7 @@ class _FailurePresentation {
 }
 
 String _formatJod(double value) {
-  return 'JOD ${value.toStringAsFixed(2)}';
+  return L10n.current.jodAmount(value.toStringAsFixed(2));
 }
 
 String _formatArea(double value) {
@@ -1999,29 +2026,19 @@ String _formatArea(double value) {
       ? value.toStringAsFixed(0)
       : value.toStringAsFixed(1);
 
-  return '$formatted m²';
+  return L10n.current.areaSquareMeters(formatted);
 }
 
 String _formatDate(DateTime value) {
   final DateTime localValue = value.toLocal();
 
-  const List<String> months = <String>[
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
+  final List<String> months = L10n.monthShortNames;
 
-  return '${months[localValue.month - 1]} '
-      '${localValue.day}, ${localValue.year}';
+  return L10n.current.dateMonthDayYear(
+    months[localValue.month - 1],
+    localValue.day,
+    localValue.year,
+  );
 }
 
 String _formatDateTime(DateTime value) {
@@ -2031,17 +2048,21 @@ String _formatDateTime(DateTime value) {
 
   final String minute = localValue.minute.toString().padLeft(2, '0');
 
-  final String period = localValue.hour >= 12 ? 'PM' : 'AM';
+  final String period = localValue.hour >= 12
+      ? L10n.current.timePm
+      : L10n.current.timeAm;
 
-  return '${_formatDate(localValue)} • '
-      '$hour12:$minute $period';
+  return L10n.current.dateWithTime(
+    _formatDate(localValue),
+    '$hour12:$minute $period',
+  );
 }
 
 String _statusLabel(String value) {
   final String normalized = value.trim();
 
   if (normalized.isEmpty) {
-    return 'Unknown';
+    return L10n.current.unknown;
   }
 
   return normalized

@@ -1,3 +1,5 @@
+import 'package:darra_app/core/localization/l10n.dart';
+
 enum JoinCodeValidationStatus {
   valid,
   invalid,
@@ -9,11 +11,11 @@ enum JoinCodeValidationStatus {
 extension JoinCodeValidationStatusLabel on JoinCodeValidationStatus {
   String get label {
     return switch (this) {
-      JoinCodeValidationStatus.valid => 'Code Verified',
-      JoinCodeValidationStatus.invalid => 'Invalid Code',
-      JoinCodeValidationStatus.expired => 'Code Expired',
-      JoinCodeValidationStatus.alreadyUsed => 'Code Already Used',
-      JoinCodeValidationStatus.unavailable => 'Code Unavailable',
+      JoinCodeValidationStatus.valid => L10n.current.codeVerified,
+      JoinCodeValidationStatus.invalid => L10n.current.invalidCode,
+      JoinCodeValidationStatus.expired => L10n.current.codeExpired,
+      JoinCodeValidationStatus.alreadyUsed => L10n.current.codeAlreadyUsed,
+      JoinCodeValidationStatus.unavailable => L10n.current.codeUnavailable,
     };
   }
 }
@@ -75,35 +77,35 @@ class JoinCodeValidationResult {
     this.preview,
   });
 
-  const JoinCodeValidationResult.valid({required JoinCodePreview preview})
+  JoinCodeValidationResult.valid({required JoinCodePreview preview})
     : this._(
         status: JoinCodeValidationStatus.valid,
-        message: 'Code verified. Review the Jam3ete details before continuing.',
+        message: L10n.current.codeVerifiedMessage,
         preview: preview,
       );
 
-  const JoinCodeValidationResult.invalid()
+  JoinCodeValidationResult.invalid()
     : this._(
         status: JoinCodeValidationStatus.invalid,
-        message: 'This code is invalid. Check the code and try again.',
+        message: L10n.current.codeInvalidMessage,
       );
 
-  const JoinCodeValidationResult.expired()
+  JoinCodeValidationResult.expired()
     : this._(
         status: JoinCodeValidationStatus.expired,
-        message: 'This code has expired. Ask the Jam3ete owner for a new code.',
+        message: L10n.current.codeExpiredMessage,
       );
 
-  const JoinCodeValidationResult.alreadyUsed()
+  JoinCodeValidationResult.alreadyUsed()
     : this._(
         status: JoinCodeValidationStatus.alreadyUsed,
-        message: 'This code has already been used and cannot be used again.',
+        message: L10n.current.codeAlreadyUsedMessage,
       );
 
-  const JoinCodeValidationResult.unavailable()
+  JoinCodeValidationResult.unavailable()
     : this._(
         status: JoinCodeValidationStatus.unavailable,
-        message: 'This Jam3ete code cannot currently be used.',
+        message: L10n.current.codeUnavailableMessage,
       );
 
   final JoinCodeValidationStatus status;
@@ -116,11 +118,11 @@ class JoinCodeValidationResult {
 }
 
 class JoinCodeValidationException implements Exception {
-  const JoinCodeValidationException({
-    this.message = 'Unable to validate the code right now. Please try again.',
-  });
+  const JoinCodeValidationException({this._message});
 
-  final String message;
+  final String? _message;
+
+  String get message => _message ?? L10n.current.unableToValidateCode;
 
   @override
   String toString() {

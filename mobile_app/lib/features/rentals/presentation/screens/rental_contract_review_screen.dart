@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_draft.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_review_models.dart';
@@ -92,7 +93,9 @@ class _RentalContractReviewScreenState
                           _ValidationWarningCard(
                             message:
                                 snapshot.firstValidationError ??
-                                'Review the contract details before continuing.',
+                                context
+                                    .l10n
+                                    .reviewContractDetailsBeforeContinuing,
                           ),
                           const SizedBox(height: 16),
                         ],
@@ -101,26 +104,26 @@ class _RentalContractReviewScreenState
                         const SizedBox(height: 16),
 
                         _ContractTextCard(
-                          title: 'Contract Description',
+                          title: context.l10n.contractDescription,
                           icon: Icons.subject_rounded,
                           value: draft.description,
-                          emptyText: 'No description provided.',
+                          emptyText: context.l10n.noDescriptionProvided,
                         ),
                         const SizedBox(height: 16),
 
                         _ContractTextCard(
-                          title: 'Terms',
+                          title: context.l10n.terms,
                           icon: Icons.gavel_rounded,
                           value: draft.terms,
-                          emptyText: 'No additional terms provided.',
+                          emptyText: context.l10n.noAdditionalTerms,
                         ),
                         const SizedBox(height: 16),
 
                         _ContractTextCard(
-                          title: 'Landlord Notes',
+                          title: context.l10n.landlordNotes,
                           icon: Icons.sticky_note_2_outlined,
                           value: draft.notes,
-                          emptyText: 'No landlord notes.',
+                          emptyText: context.l10n.noLandlordNotes,
                         ),
                         const SizedBox(height: 16),
 
@@ -216,7 +219,7 @@ class _RentalContractReviewScreenState
         SnackBar(
           content: Text(
             snapshot.firstValidationError ??
-                'Review the contract details before continuing.',
+                context.l10n.reviewContractDetailsBeforeContinuing,
           ),
         ),
       );
@@ -315,11 +318,13 @@ class _ReviewHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(
-          snapshot.isResubmitMode ? 'FINAL CHANGE REVIEW' : 'FINAL REVIEW',
+          snapshot.isResubmitMode
+              ? context.l10n.finalChangeReviewUpper
+              : context.l10n.finalReviewUpper,
           style: Theme.of(context).textTheme.labelMedium?.copyWith(
             color: colors.primary,
             fontWeight: FontWeight.w800,
-            letterSpacing: 0.8,
+            letterSpacing: L10n.tracking(0.8),
           ),
         ),
         const SizedBox(height: 7),
@@ -344,7 +349,7 @@ class _ReviewHeader extends StatelessWidget {
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
                 color: colors.onSecondaryContainer,
                 fontWeight: FontWeight.w800,
-                letterSpacing: 0.5,
+                letterSpacing: L10n.tracking(0.5),
               ),
             ),
           ),
@@ -384,7 +389,7 @@ class _TenantReturnCard extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Changes Requested by Tenant',
+                  context.l10n.changesRequestedByTenant,
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     color: colors.onSecondaryContainer,
                     fontWeight: FontWeight.w800,
@@ -403,8 +408,10 @@ class _TenantReturnCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            'Returned on ${_formatDateTime(contextData.returnedAt)} '
-            '• Revision ${contextData.revisionNumber}',
+            context.l10n.returnedOnRevision(
+              _formatDateTime(contextData.returnedAt),
+              contextData.revisionNumber,
+            ),
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
               color: colors.onSecondaryContainer.withValues(alpha: 0.8),
               fontWeight: FontWeight.w600,
@@ -462,40 +469,43 @@ class _ContractInfoCard extends StatelessWidget {
     final RentalContractDraft draft = snapshot.draft;
 
     return _ReviewCard(
-      title: 'Contract Info',
+      title: context.l10n.contractInfo,
       icon: Icons.description_outlined,
       child: Column(
         children: <Widget>[
           _TwoColumnInfo(
             left: _InfoValue(
-              label: 'CONTRACT NAME',
+              label: context.l10n.contractNameUpper,
               value: draft.contractName.trim(),
             ),
             right: _InfoValue(
-              label: 'FREQUENCY',
+              label: context.l10n.frequencyUpper,
               value: _paymentFrequencyLabel(draft.paymentFrequency),
             ),
           ),
           const SizedBox(height: 18),
           _TwoColumnInfo(
             left: _InfoValue(
-              label: 'MONTHLY RENT',
+              label: context.l10n.monthlyRentUpper,
               value: _formatJod(draft.monthlyRent ?? 0),
               emphasize: true,
             ),
-            right: _InfoValue(label: 'DURATION', value: snapshot.durationLabel),
+            right: _InfoValue(
+              label: context.l10n.durationUpper,
+              value: snapshot.durationLabel,
+            ),
           ),
           const SizedBox(height: 18),
           const Divider(height: 1),
           const SizedBox(height: 15),
           Align(
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: Text(
-              'VALIDITY PERIOD',
+              context.l10n.validityPeriodUpper,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
                 fontWeight: FontWeight.w800,
-                letterSpacing: 0.65,
+                letterSpacing: L10n.tracking(0.65),
               ),
             ),
           ),
@@ -538,41 +548,53 @@ class _PropertyCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _ReviewCard(
-      title: 'Property',
+      title: context.l10n.property,
       icon: Icons.apartment_rounded,
       child: Column(
         children: <Widget>[
-          _SingleInfo(label: 'PROPERTY NAME', value: draft.propertyName),
+          _SingleInfo(
+            label: context.l10n.propertyNameUpper,
+            value: draft.propertyName,
+          ),
           const SizedBox(height: 16),
           _TwoColumnInfo(
             left: _InfoValue(
-              label: 'TYPE',
+              label: context.l10n.typeUpper,
               value: _propertyTypeLabel(draft.propertyType),
             ),
             right: _InfoValue(
-              label: 'FURNISHED',
-              value: draft.furnished ? 'Yes' : 'No',
+              label: context.l10n.furnishedUpper,
+              value: draft.furnished ? context.l10n.yes : context.l10n.no,
             ),
           ),
           const SizedBox(height: 16),
           _TwoColumnInfo(
-            left: _InfoValue(label: 'GOVERNORATE', value: draft.governorate),
-            right: _InfoValue(label: 'CITY / AREA', value: draft.cityArea),
+            left: _InfoValue(
+              label: context.l10n.governorateUpper,
+              value: localizedGovernorate(draft.governorate),
+            ),
+            right: _InfoValue(
+              label: context.l10n.cityAreaUpper,
+              value: draft.cityArea,
+            ),
           ),
           const SizedBox(height: 16),
-          _SingleInfo(label: 'DETAILED ADDRESS', value: draft.detailedAddress),
+          _SingleInfo(
+            label: context.l10n.detailedAddressUpper,
+            value: draft.detailedAddress,
+          ),
           const SizedBox(height: 16),
           _ThreeColumnInfo(
             first: _InfoValue(
-              label: 'BUILDING',
+              label: context.l10n.buildingUpper,
               value: _optionalText(draft.buildingNumber),
             ),
             second: _InfoValue(
-              label: 'FLOOR',
+              label: context.l10n.floorUpper,
               value: _optionalText(draft.floorNumber),
             ),
             third: _InfoValue(
-              label: 'UNIT',
+              label: context.l10n.unitUpper,
               value: _optionalText(draft.unitNumber),
             ),
           ),
@@ -589,21 +611,21 @@ class _PropertyCard extends StatelessWidget {
                   child: _PropertyMetric(
                     icon: Icons.bed_outlined,
                     value: '${draft.rooms ?? 0}',
-                    label: 'Rooms',
+                    label: context.l10n.rooms,
                   ),
                 ),
                 Expanded(
                   child: _PropertyMetric(
                     icon: Icons.bathtub_outlined,
                     value: '${draft.bathrooms ?? 0}',
-                    label: 'Bathrooms',
+                    label: context.l10n.bathrooms,
                   ),
                 ),
                 Expanded(
                   child: _PropertyMetric(
                     icon: Icons.straighten_rounded,
                     value: _formatArea(draft.approximateAreaSqM),
-                    label: 'Sq M',
+                    label: context.l10n.sqM,
                   ),
                 ),
               ],
@@ -612,7 +634,7 @@ class _PropertyCard extends StatelessWidget {
           if (draft.propertyDescription.trim().isNotEmpty) ...<Widget>[
             const SizedBox(height: 16),
             _SingleInfo(
-              label: 'PROPERTY DESCRIPTION',
+              label: context.l10n.propertyDescriptionUpper,
               value: draft.propertyDescription,
             ),
           ],
@@ -633,22 +655,22 @@ class _PaymentConfigurationCard extends StatelessWidget {
     final RentalPaymentPreview payment = snapshot.paymentPreview;
 
     return _ReviewCard(
-      title: 'Payment Configuration',
+      title: context.l10n.paymentConfiguration,
       icon: Icons.payments_outlined,
       child: Column(
         children: <Widget>[
           _PaymentRow(
-            label: 'Monthly Rent',
+            label: context.l10n.monthlyRentTitle,
             value: _formatJod(draft.monthlyRent ?? 0),
           ),
           const SizedBox(height: 13),
           _PaymentRow(
-            label: 'Payment Frequency',
+            label: context.l10n.paymentFrequency,
             value: _paymentFrequencyLabel(draft.paymentFrequency),
           ),
           const SizedBox(height: 13),
           _PaymentRow(
-            label: 'Scheduled Payment',
+            label: context.l10n.scheduledPayment,
             value: _formatJod(payment.scheduledPaymentAmount),
             emphasize: true,
           ),
@@ -656,37 +678,34 @@ class _PaymentConfigurationCard extends StatelessWidget {
           const Divider(height: 1),
           const SizedBox(height: 13),
           _PaymentRow(
-            label: 'Upfront Received',
-            value: draft.upfrontReceived ? 'Yes' : 'No',
+            label: context.l10n.upfrontReceived,
+            value: draft.upfrontReceived ? context.l10n.yes : context.l10n.no,
           ),
           const SizedBox(height: 13),
           _PaymentRow(
-            label: 'Upfront Amount',
+            label: context.l10n.upfrontAmount,
             value: _formatJod(payment.upfrontAmount),
           ),
           const SizedBox(height: 13),
           _PaymentRow(
-            label: 'Full Months Covered',
+            label: context.l10n.fullMonthsCovered,
             value: '${payment.fullMonthsCovered}',
           ),
           const SizedBox(height: 13),
           _PaymentRow(
-            label: 'Remainder',
+            label: context.l10n.remainder,
             value: _formatJod(payment.remainderAmount),
           ),
           const SizedBox(height: 13),
           _PaymentRow(
-            label: 'First Deduction Preview',
+            label: context.l10n.firstDeductionPreview,
             value: snapshot.firstDeductionDatePreview == null
-                ? 'Backend confirmation required'
+                ? context.l10n.backendConfirmationRequired
                 : _formatDate(snapshot.firstDeductionDatePreview),
           ),
           if (payment.hasRemainder) ...<Widget>[
             const SizedBox(height: 16),
-            _InlineWarning(
-              text:
-                  'The upfront amount contains a remainder. DARRA does not assume how that remainder changes the payment schedule.',
-            ),
+            _InlineWarning(text: context.l10n.upfrontRemainderScheduleNote),
           ],
         ],
       ),
@@ -714,7 +733,7 @@ class _SchedulePreviewCard extends StatelessWidget {
         : preview.firstThreeItems;
 
     return _ReviewCard(
-      title: 'Schedule Preview',
+      title: context.l10n.schedulePreview,
       icon: Icons.calendar_month_outlined,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -748,9 +767,10 @@ class _SchedulePreviewCard extends StatelessWidget {
                   ),
                   label: Text(
                     showFullSchedule
-                        ? 'SHOW FIRST 3 PAYMENTS'
-                        : 'VIEW FULL SCHEDULE '
-                              '(${preview.totalPayments} PAYMENTS)',
+                        ? context.l10n.showFirst3PaymentsUpper
+                        : context.l10n.viewFullScheduleUpper(
+                            preview.totalPayments,
+                          ),
                   ),
                 ),
               ),
@@ -770,18 +790,25 @@ class _ScheduleHeader extends StatelessWidget {
     final TextStyle? style = Theme.of(context).textTheme.labelSmall?.copyWith(
       color: Theme.of(context).colorScheme.onSurfaceVariant,
       fontWeight: FontWeight.w800,
-      letterSpacing: 0.55,
+      letterSpacing: L10n.tracking(0.55),
     );
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 9),
       child: Row(
         children: <Widget>[
-          Expanded(flex: 4, child: Text('DATE', style: style)),
-          Expanded(flex: 3, child: Text('AMOUNT', style: style)),
+          Expanded(flex: 4, child: Text(context.l10n.dateUpper, style: style)),
           Expanded(
             flex: 3,
-            child: Text('STATUS', textAlign: TextAlign.right, style: style),
+            child: Text(context.l10n.amountUpper, style: style),
+          ),
+          Expanded(
+            flex: 3,
+            child: Text(
+              context.l10n.statusUpper,
+              textAlign: TextAlign.end,
+              style: style,
+            ),
           ),
         ],
       ),
@@ -830,7 +857,7 @@ class _ScheduleRow extends StatelessWidget {
           Expanded(
             flex: 3,
             child: Align(
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerEnd,
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                 decoration: BoxDecoration(
@@ -865,15 +892,15 @@ class _EmptyScheduleState extends StatelessWidget {
 
     switch (state) {
       case RentalSchedulePreviewState.upfrontCoversEntireContract:
-        title = 'No scheduled deductions in the local preview.';
+        title = context.l10n.noScheduledDeductionsPreview;
       case RentalSchedulePreviewState.unavailableUpfrontRemainder:
-        title = 'Schedule preview requires backend confirmation.';
+        title = context.l10n.schedulePreviewRequiresBackend;
       case RentalSchedulePreviewState.unavailableInvalidDraft:
-        title = 'Schedule preview is unavailable.';
+        title = context.l10n.schedulePreviewUnavailable;
       case RentalSchedulePreviewState.requiresBackendConfirmation:
-        title = 'Complete schedule requires backend confirmation.';
+        title = context.l10n.completeScheduleRequiresBackend;
       case RentalSchedulePreviewState.available:
-        title = 'No payment rows to preview.';
+        title = context.l10n.noPaymentRowsPreview;
     }
 
     return Container(
@@ -980,8 +1007,8 @@ class _SubmissionFailureCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   requiresRefresh
-                      ? 'Contract Data Changed'
-                      : 'Submission Failed',
+                      ? context.l10n.contractDataChanged
+                      : context.l10n.submissionFailed,
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     color: colors.onErrorContainer,
                     fontWeight: FontWeight.w800,
@@ -1011,7 +1038,7 @@ class _SubmissionFailureCard extends StatelessWidget {
           if (requiresRefresh || canRetry) ...<Widget>[
             const SizedBox(height: 10),
             Align(
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerEnd,
               child: TextButton.icon(
                 onPressed: requiresRefresh ? onRefresh : onRetry,
                 icon: Icon(
@@ -1019,7 +1046,11 @@ class _SubmissionFailureCard extends StatelessWidget {
                       ? Icons.refresh_rounded
                       : Icons.replay_rounded,
                 ),
-                label: Text(requiresRefresh ? 'RELOAD CONTRACT' : 'TRY AGAIN'),
+                label: Text(
+                  requiresRefresh
+                      ? context.l10n.reloadContractUpper
+                      : context.l10n.tryAgainUpper,
+                ),
               ),
             ),
           ],
@@ -1048,8 +1079,8 @@ class _TrainingNotice extends StatelessWidget {
         Expanded(
           child: Text(
             isResubmit
-                ? 'This is a simulated training contract. Resubmission creates a new revision and sends it back to the tenant for review.'
-                : 'This is a simulated training contract. The Contract Code and authoritative payment schedule are generated by the backend after submission.',
+                ? context.l10n.resubmissionTrainingNote
+                : context.l10n.submissionTrainingNote,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
               height: 1.45,
@@ -1095,7 +1126,7 @@ class _BottomActions extends StatelessWidget {
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size.fromHeight(50),
                   ),
-                  child: const Text('EDIT DETAILS'),
+                  child: Text(context.l10n.editDetailsUpper),
                 ),
               ),
               const SizedBox(width: 12),
@@ -1109,7 +1140,7 @@ class _BottomActions extends StatelessWidget {
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 160),
                     child: isSubmitting
-                        ? const Row(
+                        ? Row(
                             key: ValueKey<String>('submitting'),
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: <Widget>[
@@ -1121,7 +1152,7 @@ class _BottomActions extends StatelessWidget {
                                 ),
                               ),
                               SizedBox(width: 10),
-                              Text('SUBMITTING...'),
+                              Text(context.l10n.submittingUpper),
                             ],
                           )
                         : Row(
@@ -1136,7 +1167,8 @@ class _BottomActions extends StatelessWidget {
                               ),
                               const SizedBox(width: 8),
                               Icon(
-                                actionLabel.contains('GENERATE')
+                                actionLabel ==
+                                        context.l10n.saveAndGenerateCodeUpper
                                     ? Icons.qr_code_2_rounded
                                     : Icons.send_rounded,
                                 size: 19,
@@ -1183,7 +1215,7 @@ class _MissingDraftView extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                'Contract review is not available.',
+                context.l10n.contractReviewNotAvailable,
                 textAlign: TextAlign.center,
                 style: Theme.of(
                   context,
@@ -1192,8 +1224,8 @@ class _MissingDraftView extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 isEditMode
-                    ? 'Reload the editable contract before reviewing the revised version.'
-                    : 'Complete the contract details before opening the final review.',
+                    ? context.l10n.reloadEditableContract
+                    : context.l10n.completeContractDetailsFirst,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -1204,7 +1236,9 @@ class _MissingDraftView extends StatelessWidget {
               FilledButton(
                 onPressed: isSubmitting ? null : onBack,
                 child: Text(
-                  isEditMode ? 'RETURN TO CONTRACT' : 'CREATE CONTRACT',
+                  isEditMode
+                      ? context.l10n.returnToContractUpper
+                      : context.l10n.createContractUpper,
                 ),
               ),
             ],
@@ -1242,7 +1276,7 @@ class _InvalidReviewContextView extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                'Review context changed.',
+                context.l10n.reviewContextChanged,
                 textAlign: TextAlign.center,
                 style: Theme.of(
                   context,
@@ -1250,7 +1284,7 @@ class _InvalidReviewContextView extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                'The current contract draft does not match this review route. Return to the contract editor before continuing.',
+                context.l10n.draftMismatchRoute,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -1261,7 +1295,9 @@ class _InvalidReviewContextView extends StatelessWidget {
               FilledButton(
                 onPressed: isSubmitting ? null : onBack,
                 child: Text(
-                  isEditMode ? 'RETURN TO EDITOR' : 'RETURN TO CONTRACT',
+                  isEditMode
+                      ? context.l10n.returnToEditorUpper
+                      : context.l10n.returnToContractUpper,
                 ),
               ),
             ],
@@ -1414,12 +1450,14 @@ class _InfoBlock extends StatelessWidget {
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
             color: colors.onSurfaceVariant,
             fontWeight: FontWeight.w800,
-            letterSpacing: 0.6,
+            letterSpacing: L10n.tracking(0.6),
           ),
         ),
         const SizedBox(height: 5),
         Text(
-          info.value.trim().isEmpty ? 'Not provided' : info.value.trim(),
+          info.value.trim().isEmpty
+              ? context.l10n.notProvided
+              : info.value.trim(),
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
             color: info.emphasize ? colors.primary : colors.onSurface,
             fontWeight: info.emphasize ? FontWeight.w800 : FontWeight.w600,
@@ -1499,7 +1537,7 @@ class _PaymentRow extends StatelessWidget {
         const SizedBox(width: 16),
         Text(
           value,
-          textAlign: TextAlign.right,
+          textAlign: TextAlign.end,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
             color: emphasize ? colors.primary : colors.onSurface,
             fontWeight: FontWeight.w800,
@@ -1589,32 +1627,34 @@ class _PreviewNotice extends StatelessWidget {
 
 String _paymentFrequencyLabel(RentalPaymentFrequency? frequency) {
   if (frequency == null) {
-    return 'Not selected';
+    return L10n.current.notSelected;
   }
 
   return switch (frequency) {
-    RentalPaymentFrequency.monthly => 'Monthly',
-    RentalPaymentFrequency.everyThreeMonths => 'Every 3 Months',
-    RentalPaymentFrequency.everySixMonths => 'Every 6 Months',
+    RentalPaymentFrequency.monthly => L10n.current.frequencyMonthly,
+    RentalPaymentFrequency.everyThreeMonths =>
+      L10n.current.frequencyEvery3MonthsTitle,
+    RentalPaymentFrequency.everySixMonths =>
+      L10n.current.frequencyEvery6MonthsTitle,
   };
 }
 
 String _propertyTypeLabel(RentalPropertyType? type) {
   if (type == null) {
-    return 'Not selected';
+    return L10n.current.notSelected;
   }
 
   return switch (type) {
-    RentalPropertyType.apartment => 'Apartment',
-    RentalPropertyType.studio => 'Studio',
-    RentalPropertyType.house => 'House',
-    RentalPropertyType.villa => 'Villa',
-    RentalPropertyType.other => 'Other',
+    RentalPropertyType.apartment => L10n.current.propertyApartment,
+    RentalPropertyType.studio => L10n.current.propertyStudio,
+    RentalPropertyType.house => L10n.current.propertyHouse,
+    RentalPropertyType.villa => L10n.current.propertyVilla,
+    RentalPropertyType.other => L10n.current.propertyOther,
   };
 }
 
 String _formatJod(double value) {
-  return '${value.toStringAsFixed(2)} JOD';
+  return L10n.current.amountJod(value.toStringAsFixed(2));
 }
 
 String _formatArea(double? value) {
@@ -1636,27 +1676,16 @@ String _optionalText(String value) {
 
 String _formatDate(DateTime? date) {
   if (date == null) {
-    return 'Not available';
+    return L10n.current.notAvailable;
   }
 
-  const List<String> months = <String>[
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
+  final List<String> months = L10n.monthShortNames;
 
-  return '${months[date.month - 1]} '
-      '${date.day.toString().padLeft(2, '0')}, '
-      '${date.year}';
+  return L10n.current.dateMonthDayYear(
+    months[date.month - 1],
+    date.day.toString().padLeft(2, '0'),
+    date.year,
+  );
 }
 
 String _formatDateTime(DateTime date) {

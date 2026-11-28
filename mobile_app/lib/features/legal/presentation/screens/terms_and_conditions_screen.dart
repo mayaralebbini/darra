@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/constants/app_assets.dart';
 import 'package:darra_app/core/network/api_failure.dart';
 import 'package:darra_app/core/router/app_routes.dart';
@@ -129,9 +130,7 @@ class _TermsAndConditionsScreenState
       }
     } catch (_) {
       setState(() {
-        _errorMessage =
-            'We could not save your acceptance. '
-            'Check your connection and try again.';
+        _errorMessage = context.l10n.termsSaveAcceptanceFailed;
       });
     } finally {
       if (mounted) {
@@ -146,9 +145,9 @@ class _TermsAndConditionsScreenState
     }
 
     if (destination == AppRoutes.modules) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Terms and Conditions accepted.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.termsAccepted)));
     }
 
     context.go(destination);
@@ -157,12 +156,10 @@ class _TermsAndConditionsScreenState
   String _messageForFailure(ApiFailure failure) {
     switch (failure.code) {
       case 'TERMS_VERSION_MISMATCH':
-        return 'The current Terms and Conditions '
-            'could not be verified. Please try again later.';
+        return context.l10n.termsCouldNotVerify;
 
       default:
-        return 'We could not save your acceptance. '
-            'Check your connection and try again.';
+        return context.l10n.termsSaveAcceptanceFailed;
     }
   }
 
@@ -175,27 +172,24 @@ class _TermsAndConditionsScreenState
       context: context,
       builder: (BuildContext dialogContext) {
         return AlertDialog(
-          title: const Text('Decline Terms and Conditions?'),
+          title: Text(context.l10n.termsDeclineTitle),
           content: Text(
             _isRegistrationMode
-                ? 'You cannot create an account '
-                      'without accepting the '
-                      'Terms and Conditions.'
-                : 'You cannot continue without '
-                      'accepting the Terms and Conditions.',
+                ? context.l10n.termsDeclineRegisterMessage
+                : context.l10n.termsDeclineContinueMessage,
           ),
           actions: <Widget>[
             TextButton(
               onPressed: () {
                 Navigator.of(dialogContext).pop(false);
               },
-              child: const Text('Keep Reading'),
+              child: Text(context.l10n.keepReading),
             ),
             FilledButton(
               onPressed: () {
                 Navigator.of(dialogContext).pop(true);
               },
-              child: const Text('Decline'),
+              child: Text(context.l10n.decline),
             ),
           ],
         );
@@ -256,7 +250,7 @@ class _TermsAndConditionsScreenState
         backgroundColor: const Color(0xFFF8F9FB),
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
-          tooltip: 'Back',
+          tooltip: context.l10n.back,
           onPressed: _isSaving ? null : _goBack,
           icon: const Icon(Icons.arrow_back),
         ),
@@ -293,7 +287,7 @@ class _TermsAndConditionsScreenState
               const _TrainingBanner(),
               const SizedBox(height: 28),
               Text(
-                'Terms and Conditions',
+                context.l10n.termsAndConditions,
                 style: textTheme.headlineMedium?.copyWith(
                   color: const Color(0xFF191C1E),
                   fontWeight: FontWeight.w700,
@@ -301,18 +295,17 @@ class _TermsAndConditionsScreenState
               ),
               const SizedBox(height: 8),
               Text(
-                'Version ${LegalContent.termsVersion} '
-                '• Effective '
-                '${LegalContent.effectiveDateLabel}',
+                context.l10n.termsVersionEffective(
+                  LegalContent.termsVersion,
+                  LegalContent.effectiveDateLabel,
+                ),
                 style: textTheme.bodyMedium?.copyWith(
                   color: const Color(0xFF676875),
                 ),
               ),
               const SizedBox(height: 10),
               Text(
-                'These are training-scope conditions '
-                'and are not a substitute for '
-                'production legal review.',
+                context.l10n.termsTrainingScopeNote,
                 style: textTheme.bodyMedium?.copyWith(
                   color: const Color(0xFF676875),
                   fontStyle: FontStyle.italic,
@@ -346,7 +339,7 @@ class _TrainingBanner extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: const Color(0x33FEB300)),
       ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Icon(Icons.info, color: Color(0xFF7E5700)),
@@ -356,18 +349,16 @@ class _TrainingBanner extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  'TRAINING ENVIRONMENT',
+                  context.l10n.trainingEnvironment,
                   style: TextStyle(
                     color: Color(0xFF6A4800),
                     fontWeight: FontWeight.w700,
-                    letterSpacing: 0.6,
+                    letterSpacing: L10n.tracking(0.6),
                   ),
                 ),
                 SizedBox(height: 6),
                 Text(
-                  'All data and financial activity '
-                  'are simulated. '
-                  'No real money is processed.',
+                  context.l10n.termsSimulatedNotice,
                   style: TextStyle(color: Color(0xFF6A4800), height: 1.4),
                 ),
               ],
@@ -506,7 +497,11 @@ class _LegalFooter extends StatelessWidget {
                           color: Colors.white,
                         ),
                       )
-                    : Text(isSettingsMode ? 'Done' : 'I Accept and Continue'),
+                    : Text(
+                        isSettingsMode
+                            ? context.l10n.done
+                            : context.l10n.acceptAndContinue,
+                      ),
               ),
             ),
             if (!isSettingsMode) ...<Widget>[
@@ -516,7 +511,7 @@ class _LegalFooter extends StatelessWidget {
                 height: 46,
                 child: TextButton(
                   onPressed: isSaving ? null : onDecline,
-                  child: const Text('Decline'),
+                  child: Text(context.l10n.decline),
                 ),
               ),
             ],
