@@ -1,5 +1,5 @@
 import { randomBytes, randomUUID } from 'node:crypto';
-import { mkdtemp, readdir, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 
@@ -17,8 +17,13 @@ import { ObjectStorageService } from '../src/storage/object-storage.service';
 import {
   buildHeic,
   buildJpeg,
+  buildJpegWithMetadata,
   buildPng,
+  buildPngWithMetadata,
   buildWebp,
+  buildWebpWithMetadata,
+  SECRET_CAMERA,
+  SECRET_LOCATION,
 } from './utils/rental-attachment-images';
 
 jest.setTimeout(180_000);
@@ -561,6 +566,64 @@ describe('DARRA Rentals contract image attachments (e2e)', () => {
         ),
       );
       expect(row.uploadedByUserId).toBe(landlord.id);
+    }
+  });
+
+  it('strips EXIF/GPS and other metadata before storing images', async () => {
+    const { contractId } = await createDraft();
+
+    const inputs = [
+      {
+        content: buildJpegWithMetadata(1200, 1600, 6),
+        type: 'image/jpeg',
+        name: 'IMG_0001.jpg',
+      },
+      { content: buildPngWithMetadata(), type: 'image/png', name: 'scan.png' },
+      {
+        content: buildWebpWithMetadata(800, 600),
+        type: 'image/webp',
+        name: 'page.webp',
+      },
+    ];
+
+    for (const input of inputs) {
+      expect(input.content.includes(SECRET_LOCATION)).toBe(true);
+
+      const page = await uploadOk(contractId, input.content, {
+        filename: input.name,
+        contentType: input.type,
+      });
+
+      const streamed = await content(
+        contractId,
+        page.attachmentId,
+        landlord,
+      ).expect(200);
+      const body = streamed.body as Buffer;
+
+      expect(body.includes(SECRET_LOCATION)).toBe(false);
+      expect(body.includes(SECRET_CAMERA)).toBe(false);
+      // Reported size matches the cleaned object actually stored.
+      expect(page.sizeBytes).toBe(body.length);
+      expect(page.sizeBytes).toBeLessThan(input.content.length);
+    }
+
+    // The JPEG keeps only its Orientation (6) so it still displays upright.
+    const [jpegPage] = (await list(contractId, landlord)).attachments;
+    const jpeg = (
+      await content(contractId, jpegPage.attachmentId, landlord).expect(200)
+    ).body as Buffer;
+    const exif = jpeg.indexOf(Buffer.from('Exif\0\0', 'binary'));
+    expect(exif).toBeGreaterThan(0);
+    expect(jpeg.readUInt16BE(exif + 6 + 18)).toBe(6);
+    expect(jpegPage).toMatchObject({ width: 1200, height: 1600 });
+
+    // Nothing with metadata was written to private storage either.
+    const directory = path.join(storageRoot, 'rental-contracts', contractId);
+    for (const name of await readdir(directory)) {
+      const stored = await readFile(path.join(directory, name));
+      expect(stored.includes(SECRET_LOCATION)).toBe(false);
+      expect(stored.includes(SECRET_CAMERA)).toBe(false);
     }
   });
 

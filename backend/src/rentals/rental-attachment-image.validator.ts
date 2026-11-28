@@ -231,9 +231,14 @@ function parsePng(buffer: Buffer): DetectedRentalAttachmentImage | null {
     return null;
   }
 
-  const tail = buffer.subarray(buffer.length - 12);
+  // An IEND chunk must be present (a truncated file has none). Bytes after
+  // it are tolerated here and removed by the metadata sanitizer.
+  const iend = buffer.indexOf(
+    Buffer.from([0, 0, 0, 0, 0x49, 0x45, 0x4e, 0x44]),
+    33,
+  );
 
-  if (tail.readUInt32BE(0) !== 0 || tail.toString('ascii', 4, 8) !== 'IEND') {
+  if (iend < 0 || iend + 12 > buffer.length) {
     return null;
   }
 

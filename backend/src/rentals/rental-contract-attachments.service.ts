@@ -37,6 +37,7 @@ import {
   sanitizeAttachmentFilename,
   validateRentalAttachmentImage,
 } from './rental-attachment-image.validator';
+import { stripImageMetadata } from './rental-attachment-metadata.sanitizer';
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -159,9 +160,28 @@ export class RentalContractAttachmentsService {
       throw this.validationError(validation.reason);
     }
 
-    const image = validation.image;
+    /*
+     * Strip EXIF (incl. GPS location), XMP, IPTC, comments and embedded
+     * secondary images before anything is hashed or stored. The cleaned
+     * image is validated again so only well-formed images are persisted.
+     */
+    const cleaned = stripImageMetadata(file.buffer, validation.image.mimeType);
 
-    const sha256 = createHash('sha256').update(file.buffer).digest('hex');
+    const revalidation =
+      cleaned === null ? null : validateRentalAttachmentImage(cleaned);
+
+    if (
+      cleaned === null ||
+      revalidation === null ||
+      !revalidation.ok ||
+      revalidation.image.mimeType !== validation.image.mimeType
+    ) {
+      throw this.validationError('MALFORMED');
+    }
+
+    const image = revalidation.image;
+
+    const sha256 = createHash('sha256').update(cleaned).digest('hex');
 
     const uploadKeyHash = createHash('sha256').update(keyValue).digest('hex');
 
@@ -198,7 +218,7 @@ export class RentalContractAttachmentsService {
     const storageKey = `rental-contracts/${contractId}/${randomUUID()}.${image.extension}`;
 
     try {
-      await this.storage.putObject(storageKey, file.buffer, image.mimeType);
+      await this.storage.putObject(storageKey, cleaned, image.mimeType);
     } catch (error) {
       this.logStorageFailure('store', error);
       throw this.storageUnavailable();
@@ -217,7 +237,7 @@ export class RentalContractAttachmentsService {
           image.extension,
         ),
         mimeType: image.mimeType,
-        sizeBytes: file.buffer.length,
+        sizeBytes: cleaned.length,
         sha256,
         width: image.width,
         height: image.height,
