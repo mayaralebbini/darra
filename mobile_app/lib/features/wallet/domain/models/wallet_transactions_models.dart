@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'wallet_models.dart';
 
 enum WalletTransactionsModuleFilter { all, rentals, jam3ete }
@@ -13,9 +14,9 @@ extension WalletTransactionsModuleFilterX on WalletTransactionsModuleFilter {
 
   String get displayLabel {
     return switch (this) {
-      WalletTransactionsModuleFilter.all => 'All Modules',
-      WalletTransactionsModuleFilter.rentals => 'Rentals',
-      WalletTransactionsModuleFilter.jam3ete => 'Jam3ete',
+      WalletTransactionsModuleFilter.all => L10n.current.filterAllModules,
+      WalletTransactionsModuleFilter.rentals => L10n.current.moduleRentals,
+      WalletTransactionsModuleFilter.jam3ete => L10n.current.moduleJam3ete,
     };
   }
 
@@ -42,9 +43,11 @@ extension WalletTransactionsDirectionFilterX
 
   String get displayLabel {
     return switch (this) {
-      WalletTransactionsDirectionFilter.all => 'All Directions',
-      WalletTransactionsDirectionFilter.added => 'Added',
-      WalletTransactionsDirectionFilter.deducted => 'Deducted',
+      WalletTransactionsDirectionFilter.all => L10n.current.filterAllDirections,
+      WalletTransactionsDirectionFilter.added =>
+        L10n.current.walletDirectionAdded,
+      WalletTransactionsDirectionFilter.deducted =>
+        L10n.current.walletDirectionDeducted,
     };
   }
 
@@ -73,10 +76,10 @@ extension WalletTransactionsStatusFilterX on WalletTransactionsStatusFilter {
 
   String get displayLabel {
     return switch (this) {
-      WalletTransactionsStatusFilter.all => 'All Statuses',
-      WalletTransactionsStatusFilter.completed => 'Completed',
-      WalletTransactionsStatusFilter.pending => 'Pending',
-      WalletTransactionsStatusFilter.failed => 'Failed',
+      WalletTransactionsStatusFilter.all => L10n.current.filterAllStatuses,
+      WalletTransactionsStatusFilter.completed => L10n.current.statusCompleted,
+      WalletTransactionsStatusFilter.pending => L10n.current.statusPending,
+      WalletTransactionsStatusFilter.failed => L10n.current.statusFailed,
     };
   }
 

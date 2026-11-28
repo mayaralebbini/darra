@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/associations/domain/models/association_details_models.dart';
 import 'package:darra_app/features/associations/domain/models/received_association_invitations_models.dart';
@@ -100,7 +101,7 @@ class _Jam3eteDetailsScreenState extends ConsumerState<Jam3eteDetailsScreen> {
       return;
     }
 
-    _showMessage('Your join request was sent to the Jam3ete owner.');
+    _showMessage(context.l10n.joinRequestSentToOwner);
     ref
         .read(associationMembershipRequestActionProvider.notifier)
         .clearFeedback();
@@ -110,17 +111,14 @@ class _Jam3eteDetailsScreenState extends ConsumerState<Jam3eteDetailsScreen> {
     final String? requestId = details.pendingRequestId;
 
     if (requestId == null || requestId.trim().isEmpty) {
-      _showMessage('This join request is no longer available.');
+      _showMessage(context.l10n.joinRequestNoLongerAvailable);
       return;
     }
 
     final bool confirmed = await _showConfirmation(
-      title: 'Cancel Join Request?',
-      message:
-          'Your pending request will be cancelled. '
-          'You may submit a new request later if shares '
-          'remain available.',
-      confirmLabel: 'Cancel Request',
+      title: context.l10n.cancelJoinRequestQuestion,
+      message: context.l10n.cancelJoinRequestMessage,
+      confirmLabel: context.l10n.cancelRequest,
       destructive: true,
     );
 
@@ -151,7 +149,7 @@ class _Jam3eteDetailsScreenState extends ConsumerState<Jam3eteDetailsScreen> {
       return;
     }
 
-    _showMessage('Your join request was cancelled.');
+    _showMessage(context.l10n.joinRequestCancelled);
     ref
         .read(associationMembershipRequestActionProvider.notifier)
         .clearFeedback();
@@ -163,7 +161,7 @@ class _Jam3eteDetailsScreenState extends ConsumerState<Jam3eteDetailsScreen> {
         .failure;
 
     _showMessage(
-      failure?.message ?? 'The join request could not be processed right now.',
+      failure?.message ?? context.l10n.joinRequestCouldNotProcessNow,
     );
 
     ref
@@ -175,17 +173,14 @@ class _Jam3eteDetailsScreenState extends ConsumerState<Jam3eteDetailsScreen> {
     final String? invitationId = details.invitationId;
 
     if (invitationId == null || invitationId.trim().isEmpty) {
-      _showMessage('This invitation is no longer available.');
+      _showMessage(context.l10n.invitationNoLongerAvailable);
       return;
     }
 
     final bool confirmed = await _showConfirmation(
-      title: 'Accept Invitation?',
-      message:
-          'You will become a member of this Jam3ete. '
-          'Your receiving turn will be assigned later '
-          'by the Jam3ete owner.',
-      confirmLabel: 'Accept Invitation',
+      title: context.l10n.acceptInvitationQuestion,
+      message: context.l10n.acceptInvitationDetailsMessage,
+      confirmLabel: context.l10n.acceptInvitation,
       destructive: false,
     );
 
@@ -224,27 +219,21 @@ class _Jam3eteDetailsScreenState extends ConsumerState<Jam3eteDetailsScreen> {
       _isBusy = false;
     });
 
-    _showMessage(
-      'Invitation accepted. You are now a member of '
-      '${result.associationName}.',
-    );
+    _showMessage(context.l10n.invitationAcceptedMember(result.associationName));
   }
 
   Future<void> _rejectInvitation(AssociationDetails details) async {
     final String? invitationId = details.invitationId;
 
     if (invitationId == null || invitationId.trim().isEmpty) {
-      _showMessage('This invitation is no longer available.');
+      _showMessage(context.l10n.invitationNoLongerAvailable);
       return;
     }
 
     final bool confirmed = await _showConfirmation(
-      title: 'Decline Invitation?',
-      message:
-          'You will not become a member of this '
-          'Jam3ete group. The invitation will move '
-          'to your history.',
-      confirmLabel: 'Decline Invitation',
+      title: context.l10n.declineInvitationQuestion,
+      message: context.l10n.declineInvitationDetailsMessage,
+      confirmLabel: context.l10n.declineInvitation,
       destructive: true,
     );
 
@@ -283,7 +272,7 @@ class _Jam3eteDetailsScreenState extends ConsumerState<Jam3eteDetailsScreen> {
       _isBusy = false;
     });
 
-    _showMessage('Invitation declined.');
+    _showMessage(context.l10n.invitationDeclined);
   }
 
   Future<void> _showInvitationActionFailure() async {
@@ -295,7 +284,7 @@ class _Jam3eteDetailsScreenState extends ConsumerState<Jam3eteDetailsScreen> {
         actionState.failure;
 
     if (failure == null) {
-      _showMessage('The invitation action could not be completed.');
+      _showMessage(context.l10n.invitationActionNotCompleted);
       return;
     }
 
@@ -310,7 +299,7 @@ class _Jam3eteDetailsScreenState extends ConsumerState<Jam3eteDetailsScreen> {
               onPressed: () {
                 Navigator.of(dialogContext).pop();
               },
-              child: const Text('OK'),
+              child: Text(context.l10n.ok),
             ),
           ],
         );
@@ -442,7 +431,7 @@ class _Jam3eteDetailsScreenState extends ConsumerState<Jam3eteDetailsScreen> {
               onPressed: () {
                 Navigator.of(dialogContext).pop(false);
               },
-              child: const Text('Keep'),
+              child: Text(context.l10n.keep),
             ),
             destructive
                 ? FilledButton(
@@ -495,7 +484,7 @@ class _CapacitySection extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text(
-              'Capacity & Participation',
+              context.l10n.capacityAndParticipation,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w800,
               ),
@@ -503,25 +492,25 @@ class _CapacitySection extends StatelessWidget {
             const SizedBox(height: 16),
             _SummaryRow(
               icon: Icons.pie_chart_outline_rounded,
-              label: 'Total shares',
+              label: context.l10n.totalSharesLower,
               value: '${details.totalShares}',
             ),
             const SizedBox(height: 12),
             _SummaryRow(
               icon: Icons.check_circle_outline_rounded,
-              label: 'Filled shares',
+              label: context.l10n.filledSharesLower,
               value: '${details.filledShares}',
             ),
             const SizedBox(height: 12),
             _SummaryRow(
               icon: Icons.group_outlined,
-              label: 'Approved members',
+              label: context.l10n.approvedMembersLower,
               value: '${details.approvedMembers}',
             ),
             const SizedBox(height: 12),
             _SummaryRow(
               icon: Icons.event_available_outlined,
-              label: 'Available shares',
+              label: context.l10n.availableSharesLower,
               value: '${details.availableShares}',
             ),
           ],
@@ -551,7 +540,7 @@ class _ConditionsSection extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text(
-              'Conditions & Description',
+              context.l10n.conditionsAndDescription,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w800,
               ),
@@ -657,8 +646,7 @@ class _TrainingNotice extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Training mode: all shares, contributions, '
-              'balances, and transfers are simulated.',
+              context.l10n.detailsTrainingNotice,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colors.onSurfaceVariant,
               ),
@@ -743,8 +731,8 @@ class _DetailsErrorView extends StatelessWidget {
         const SizedBox(height: 18),
         Text(
           notFound
-              ? 'This Jam3ete group could not be found.'
-              : 'We could not load this information.',
+              ? context.l10n.jam3eteGroupNotFound
+              : context.l10n.couldNotLoadInfo,
           textAlign: TextAlign.center,
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.w800,
@@ -753,8 +741,8 @@ class _DetailsErrorView extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           notFound
-              ? 'It may no longer be available.'
-              : 'Check your connection and try again.',
+              ? context.l10n.mayNoLongerBeAvailable
+              : context.l10n.checkConnectionTryAgain,
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: colors.onSurfaceVariant,
@@ -766,7 +754,7 @@ class _DetailsErrorView extends StatelessWidget {
             child: FilledButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Retry'),
+              label: Text(context.l10n.retry),
             ),
           ),
         ],

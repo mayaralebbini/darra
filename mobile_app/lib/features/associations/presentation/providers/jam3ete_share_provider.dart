@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -107,7 +108,7 @@ class Jam3eteShareNotifier extends Notifier<Jam3eteShareState> {
       state = state.copyWith(
         isCopying: false,
         isCopied: false,
-        errorMessage: 'The join code is not available.',
+        errorMessage: L10n.current.joinCodeNotAvailable,
       );
 
       return false;
@@ -139,7 +140,7 @@ class Jam3eteShareNotifier extends Notifier<Jam3eteShareState> {
       state = state.copyWith(
         isCopying: false,
         isCopied: false,
-        errorMessage: 'The join code could not be copied. Please try again.',
+        errorMessage: L10n.current.joinCodeCopyFailed,
       );
 
       return false;
@@ -154,7 +155,7 @@ class Jam3eteShareNotifier extends Notifier<Jam3eteShareState> {
     if (payload.text.trim().isEmpty) {
       state = state.copyWith(
         isSharing: false,
-        errorMessage: 'The invitation information is not available.',
+        errorMessage: L10n.current.invitationInfoNotAvailable,
       );
 
       return false;
@@ -175,7 +176,7 @@ class Jam3eteShareNotifier extends Notifier<Jam3eteShareState> {
     } catch (_) {
       state = state.copyWith(
         isSharing: false,
-        errorMessage: 'The invitation could not be shared. Please try again.',
+        errorMessage: L10n.current.invitationShareFailed,
       );
 
       return false;

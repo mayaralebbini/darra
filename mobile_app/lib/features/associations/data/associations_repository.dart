@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/network/api_client.dart';
 import 'package:darra_app/features/associations/domain/models/association_details_models.dart';
 import 'package:darra_app/features/associations/domain/models/association_home_models.dart';
@@ -953,7 +954,7 @@ List<AssociationGroupSummary> _decodeHomeGroups(Object? value, String label) {
             'monthlyContribution',
           ),
           startDateLabel: associationStatus == AssociationStatus.pending
-              ? 'Pending approval'
+              ? L10n.current.pendingApproval
               : _formatMonthYear(_requireDate(group['startDate'], 'startDate')),
           filledShares: filledShares,
           totalShares: totalShares,
@@ -977,22 +978,22 @@ AssociationStatus _decodeHomeStatus(String value) {
 
 String _nextHomeAction(AssociationRole role, AssociationStatus status) {
   if (status == AssociationStatus.pending) {
-    return 'View request';
+    return L10n.current.viewRequest;
   }
 
   if (status == AssociationStatus.suspended) {
-    return 'View group';
+    return L10n.current.viewGroup;
   }
 
   if (role == AssociationRole.owner) {
     return status == AssociationStatus.ready
-        ? 'Review schedule'
-        : 'Manage group';
+        ? L10n.current.reviewSchedule
+        : L10n.current.manageGroup;
   }
 
   return status == AssociationStatus.active || status == AssociationStatus.ready
-      ? 'View schedule'
-      : 'View group';
+      ? L10n.current.viewSchedule
+      : L10n.current.viewGroup;
 }
 
 List<PublicAssociationSummary> _decodePublicAssociations(Object? value) {
@@ -2289,20 +2290,7 @@ String _normalizeUsername(String value) {
 }
 
 String _formatMonthYear(DateTime value) {
-  const List<String> months = <String>[
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-  ];
+  final List<String> months = L10n.monthNames;
 
-  return '${months[value.month - 1]} ${value.year}';
+  return L10n.current.dateMonthYear(months[value.month - 1], value.year);
 }

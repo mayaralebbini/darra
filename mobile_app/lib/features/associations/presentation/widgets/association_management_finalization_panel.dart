@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'dart:async';
 
 import 'package:darra_app/features/associations/domain/models/association_management_models.dart';
@@ -48,16 +49,14 @@ class AssociationManagementFinalizationPanel extends ConsumerWidget {
         return StatefulBuilder(
           builder: (BuildContext context, StateSetter setState) {
             return AlertDialog(
-              title: const Text('Withdraw shares'),
+              title: Text(context.l10n.withdrawSharesLower),
               content: SizedBox(
                 width: double.maxFinite,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    const Text(
-                      'Withdraw the selected share(s) before the association starts?',
-                    ),
+                    Text(context.l10n.withdrawSharesQuestion),
                     const SizedBox(height: 12),
                     ...data.ownedShares.map((AssociationOwnedShare share) {
                       final bool checked = selected.contains(share.shareId);
@@ -65,11 +64,15 @@ class AssociationManagementFinalizationPanel extends ConsumerWidget {
                       return CheckboxListTile(
                         value: checked,
                         contentPadding: EdgeInsets.zero,
-                        title: Text('Share #${share.shareNumber}'),
+                        title: Text(
+                          context.l10n.shareNumberHash(share.shareNumber),
+                        ),
                         subtitle: share.receivingTurnNumber == null
-                            ? const Text('No receiving turn assigned')
+                            ? Text(context.l10n.noReceivingTurnAssigned)
                             : Text(
-                                'Receiving turn #${share.receivingTurnNumber}',
+                                context.l10n.receivingTurnHash(
+                                  share.receivingTurnNumber!,
+                                ),
                               ),
                         onChanged: (bool? value) {
                           setState(() {
@@ -90,7 +93,7 @@ class AssociationManagementFinalizationPanel extends ConsumerWidget {
                   onPressed: () {
                     Navigator.of(dialogContext).pop();
                   },
-                  child: const Text('Keep Shares'),
+                  child: Text(context.l10n.keepShares),
                 ),
                 FilledButton(
                   onPressed: selected.isEmpty
@@ -100,7 +103,7 @@ class AssociationManagementFinalizationPanel extends ConsumerWidget {
                             dialogContext,
                           ).pop(selected.toList(growable: false));
                         },
-                  child: const Text('Withdraw'),
+                  child: Text(context.l10n.withdraw),
                 ),
               ],
             );
@@ -126,11 +129,7 @@ class AssociationManagementFinalizationPanel extends ConsumerWidget {
       }
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Selected share(s) withdrawn. The owner has been notified.',
-          ),
-        ),
+        SnackBar(content: Text(context.l10n.sharesWithdrawnOwnerNotified)),
       );
 
       if (result.membershipEnded) {
@@ -152,22 +151,20 @@ class AssociationManagementFinalizationPanel extends ConsumerWidget {
       context: context,
       builder: (BuildContext dialogContext) {
         return AlertDialog(
-          title: const Text('Cancel Jam3ete?'),
-          content: const Text(
-            'Cancel this association? This is allowed only before it starts.',
-          ),
+          title: Text(context.l10n.cancelJam3eteQuestion),
+          content: Text(context.l10n.cancelAssociationMessage),
           actions: <Widget>[
             TextButton(
               onPressed: () {
                 Navigator.of(dialogContext).pop(false);
               },
-              child: const Text('Keep Association'),
+              child: Text(context.l10n.keepAssociation),
             ),
             FilledButton(
               onPressed: () {
                 Navigator.of(dialogContext).pop(true);
               },
-              child: const Text('Cancel Association'),
+              child: Text(context.l10n.cancelAssociation),
             ),
           ],
         );
@@ -187,9 +184,9 @@ class AssociationManagementFinalizationPanel extends ConsumerWidget {
         return;
       }
 
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Association cancelled.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.associationCancelled)),
+      );
     } on AssociationManagementActionFailure catch (error) {
       if (!context.mounted) {
         return;
@@ -218,37 +215,37 @@ class _ReadinessCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text(
-              'Start Readiness',
+              context.l10n.startReadiness,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w800,
               ),
             ),
             const SizedBox(height: 12),
             _ReadinessRow(
-              label: 'All shares assigned',
+              label: context.l10n.allSharesAssigned,
               complete: readiness.sharesAssigned,
             ),
             _ReadinessRow(
-              label: 'Members approved',
+              label: context.l10n.membersApproved,
               complete: readiness.membersApproved,
             ),
             _ReadinessRow(
-              label: 'Invitations resolved',
+              label: context.l10n.invitationsResolved,
               complete: readiness.invitationsResolved,
             ),
             _ReadinessRow(
-              label: 'Receiving turns assigned',
+              label: context.l10n.receivingTurnsAssigned,
               complete: readiness.turnsAssigned,
             ),
             _ReadinessRow(
-              label: 'Mock payment cards ready',
+              label: context.l10n.mockPaymentCardsReady,
               complete: readiness.paymentCardsReady,
             ),
             if (!readiness.isComplete &&
                 readiness.missingItems.isNotEmpty) ...<Widget>[
               const SizedBox(height: 10),
               Text(
-                'This association cannot start until all readiness items are complete.',
+                context.l10n.cannotStartUntilReady,
                 style: theme.textTheme.bodySmall,
               ),
             ],
@@ -309,7 +306,7 @@ class _LifecycleActions extends StatelessWidget {
                 key: const Key('management-withdraw-shares-button'),
                 onPressed: onWithdraw,
                 icon: const Icon(Icons.undo_rounded),
-                label: const Text('Withdraw Shares'),
+                label: Text(context.l10n.withdrawShares),
               ),
             if (data.permissions.canWithdrawShares &&
                 data.permissions.canCancelAssociation)
@@ -319,7 +316,7 @@ class _LifecycleActions extends StatelessWidget {
                 key: const Key('management-cancel-association-button'),
                 onPressed: onCancel,
                 icon: const Icon(Icons.cancel_outlined),
-                label: const Text('Cancel Association'),
+                label: Text(context.l10n.cancelAssociation),
               ),
           ],
         ),

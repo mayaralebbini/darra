@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'association_details_models.dart';
 
 enum AssociationInvitationStatus { pending, accepted, declined, cancelled }
@@ -86,7 +87,7 @@ class AssociationInvitationSummary {
   }
 
   String get sharesLabel {
-    return requestedShares == 1 ? '1 Share' : '$requestedShares Shares';
+    return L10n.current.sharesCount(requestedShares);
   }
 
   AssociationInvitationSummary copyWith({
@@ -315,35 +316,34 @@ class AssociationInvitationsFailure implements Exception {
     required this.canRetry,
   });
 
-  const AssociationInvitationsFailure.notFound()
+  AssociationInvitationsFailure.notFound()
     : type = AssociationInvitationsFailureType.notFound,
-      message = 'This Jam3ete could not be found.',
+      message = L10n.current.jam3eteNotFound,
       canRetry = false;
 
-  const AssociationInvitationsFailure.permissionDenied()
+  AssociationInvitationsFailure.permissionDenied()
     : type = AssociationInvitationsFailureType.permissionDenied,
-      message = 'Only the Jam3ete owner can access member invitations.',
+      message = L10n.current.invitationsOwnerOnly,
       canRetry = false;
 
-  const AssociationInvitationsFailure.managementDisabled()
+  AssociationInvitationsFailure.managementDisabled()
     : type = AssociationInvitationsFailureType.managementDisabled,
-      message = 'Member invitations are currently unavailable.',
+      message = L10n.current.invitationsUnavailable,
       canRetry = false;
 
-  const AssociationInvitationsFailure.inconsistentData()
+  AssociationInvitationsFailure.inconsistentData()
     : type = AssociationInvitationsFailureType.inconsistentData,
-      message =
-          'The returned invitation information is incomplete or inconsistent.',
+      message = L10n.current.invitationDataIncomplete,
       canRetry = true;
 
-  const AssociationInvitationsFailure.unavailable()
+  AssociationInvitationsFailure.unavailable()
     : type = AssociationInvitationsFailureType.unavailable,
-      message = 'Invitation information is temporarily unavailable.',
+      message = L10n.current.invitationTemporarilyUnavailable,
       canRetry = true;
 
-  const AssociationInvitationsFailure.unknown()
+  AssociationInvitationsFailure.unknown()
     : type = AssociationInvitationsFailureType.unknown,
-      message = 'Something went wrong while loading invitations.',
+      message = L10n.current.invitationsLoadUnknown,
       canRetry = true;
 
   final AssociationInvitationsFailureType type;
@@ -364,79 +364,76 @@ class AssociationInvitationActionFailure implements Exception {
     required this.canRetry,
   });
 
-  const AssociationInvitationActionFailure.invalidUsername()
+  AssociationInvitationActionFailure.invalidUsername()
     : type = AssociationInvitationActionFailureType.invalidUsername,
-      title = 'Invalid Username',
-      message = 'Enter a valid username.',
+      title = L10n.current.invalidUsernameTitle,
+      message = L10n.current.invalidUsernameMessage,
       canRetry = false;
 
-  const AssociationInvitationActionFailure.invalidShareCount()
+  AssociationInvitationActionFailure.invalidShareCount()
     : type = AssociationInvitationActionFailureType.invalidShareCount,
-      title = 'Invalid Share Count',
-      message = 'Enter a valid number of shares for this invitation.',
+      title = L10n.current.invalidShareCountTitle,
+      message = L10n.current.invalidInvitationShareCount,
       canRetry = false;
 
-  const AssociationInvitationActionFailure.userNotFound()
+  AssociationInvitationActionFailure.userNotFound()
     : type = AssociationInvitationActionFailureType.userNotFound,
-      title = 'User Not Found',
-      message = 'No DARRA user was found with this username.',
+      title = L10n.current.userNotFoundTitle,
+      message = L10n.current.userNotFoundMessage,
       canRetry = false;
 
-  const AssociationInvitationActionFailure.memberAlreadyExists()
+  AssociationInvitationActionFailure.memberAlreadyExists()
     : type = AssociationInvitationActionFailureType.memberAlreadyExists,
-      title = 'Already a Member',
-      message = 'This user is already a member of this Jam3ete.',
+      title = L10n.current.alreadyMemberTitle,
+      message = L10n.current.userAlreadyMember,
       canRetry = false;
 
-  const AssociationInvitationActionFailure.duplicatePendingInvitation()
+  AssociationInvitationActionFailure.duplicatePendingInvitation()
     : type = AssociationInvitationActionFailureType.duplicatePendingInvitation,
-      title = 'Invitation Already Pending',
-      message = 'This user already has a pending invitation.',
+      title = L10n.current.invitationAlreadyPendingTitle,
+      message = L10n.current.invitationAlreadyPendingMessage,
       canRetry = false;
 
-  const AssociationInvitationActionFailure.insufficientCapacity()
+  AssociationInvitationActionFailure.insufficientCapacity()
     : type = AssociationInvitationActionFailureType.insufficientCapacity,
-      title = 'Not Enough Available Shares',
-      message =
-          'The requested share count exceeds the currently available shares.',
+      title = L10n.current.notEnoughSharesTitle,
+      message = L10n.current.invitationSharesExceed,
       canRetry = false;
 
-  const AssociationInvitationActionFailure.forbidden()
+  AssociationInvitationActionFailure.forbidden()
     : type = AssociationInvitationActionFailureType.forbidden,
-      title = 'Action Not Allowed',
-      message = 'You do not have permission to perform this action.',
+      title = L10n.current.actionNotAllowedTitle,
+      message = L10n.current.noPermissionAction,
       canRetry = false;
 
-  const AssociationInvitationActionFailure.notFound()
+  AssociationInvitationActionFailure.notFound()
     : type = AssociationInvitationActionFailureType.notFound,
-      title = 'Invitation Not Found',
-      message = 'This invitation no longer exists.',
+      title = L10n.current.invitationNotFoundTitle,
+      message = L10n.current.invitationNoLongerExists,
       canRetry = false;
 
-  const AssociationInvitationActionFailure.conflict()
+  AssociationInvitationActionFailure.conflict()
     : type = AssociationInvitationActionFailureType.conflict,
-      title = 'Invitation Data Changed',
-      message = 'The invitation information changed. Refresh and try again.',
+      title = L10n.current.invitationDataChangedTitle,
+      message = L10n.current.invitationInfoChanged,
       canRetry = true;
 
-  const AssociationInvitationActionFailure.lifecycleReadOnly()
+  AssociationInvitationActionFailure.lifecycleReadOnly()
     : type = AssociationInvitationActionFailureType.lifecycleReadOnly,
-      title = 'Invitations Are Read-only',
-      message =
-          'New invitations are not allowed in the current Jam3ete status.',
+      title = L10n.current.invitationsReadOnlyTitle,
+      message = L10n.current.invitationsNotAllowedStatus,
       canRetry = false;
 
-  const AssociationInvitationActionFailure.unavailable()
+  AssociationInvitationActionFailure.unavailable()
     : type = AssociationInvitationActionFailureType.unavailable,
-      title = 'Action Temporarily Unavailable',
-      message = 'The invitation action could not be completed right now.',
+      title = L10n.current.actionTemporarilyUnavailableTitle,
+      message = L10n.current.invitationActionUnavailable,
       canRetry = true;
 
-  const AssociationInvitationActionFailure.unknown()
+  AssociationInvitationActionFailure.unknown()
     : type = AssociationInvitationActionFailureType.unknown,
-      title = 'Unable to Process Invitation',
-      message =
-          'An unexpected error occurred while processing this invitation.',
+      title = L10n.current.unableToProcessInvitationTitle,
+      message = L10n.current.invitationUnexpectedError,
       canRetry = true;
 
   final AssociationInvitationActionFailureType type;

@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/network/api_failure.dart';
 import 'package:darra_app/features/rentals/data/rentals_repository.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_details_models.dart';
@@ -374,30 +375,29 @@ class RentalTerminationFailure implements Exception {
   String get message {
     return switch (type) {
       RentalTerminationFailureType.invalidRequest =>
-        'Enter a reason for the termination request.',
+        L10n.current.enterTerminationReason,
       RentalTerminationFailureType.authenticationRequired =>
-        'Your session has expired. Please sign in again.',
+        L10n.current.errorSessionExpired,
       RentalTerminationFailureType.forbidden =>
-        'You are not allowed to request termination for this contract.',
+        L10n.current.terminationNotAllowed,
       RentalTerminationFailureType.notFound =>
-        'This rental contract could not be found.',
+        L10n.current.rentalContractNotFound,
       RentalTerminationFailureType.alreadyPending =>
-        'A termination request is already pending for this contract.',
+        L10n.current.terminationAlreadyPending,
       RentalTerminationFailureType.requestConflict =>
-        'This request can no longer be safely repeated. '
-            'Please submit the termination request again.',
+        L10n.current.terminationNotRepeatable,
       RentalTerminationFailureType.stateConflict =>
-        'The contract changed and can no longer use this termination request.',
+        L10n.current.contractChangedTermination,
       RentalTerminationFailureType.inconsistentResponse =>
-        'Termination information could not be displayed safely.',
+        L10n.current.terminationInfoNotDisplayed,
       RentalTerminationFailureType.network =>
-        'The termination request could not be sent. Check your connection.',
+        L10n.current.terminationCouldNotSendConnection,
       RentalTerminationFailureType.unavailable =>
-        'Contract termination is temporarily unavailable. Please try again.',
+        L10n.current.terminationTemporarilyUnavailable,
       RentalTerminationFailureType.server =>
-        'The termination request could not be completed. Please try again.',
+        L10n.current.terminationCouldNotComplete,
       RentalTerminationFailureType.unknown =>
-        'Something went wrong while processing the termination request.',
+        L10n.current.terminationProcessingUnknown,
     };
   }
 

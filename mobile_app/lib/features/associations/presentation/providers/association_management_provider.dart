@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/network/api_failure.dart';
 import 'package:darra_app/features/associations/data/associations_repository.dart';
 import 'package:darra_app/features/associations/domain/models/association_management_models.dart';
@@ -93,9 +94,9 @@ final associationManagementProvider = FutureProvider.autoDispose
       } on ApiFailure catch (error) {
         throw _mapManagementLoadFailure(error);
       } on FormatException {
-        throw const AssociationManagementLoadFailure.unknown();
+        throw AssociationManagementLoadFailure.unknown();
       } catch (_) {
-        throw const AssociationManagementLoadFailure.unknown();
+        throw AssociationManagementLoadFailure.unknown();
       }
     }, retry: (int retryCount, Object error) => null);
 
@@ -148,16 +149,16 @@ final associationManagementActionsProvider =
 AssociationManagementLoadFailure _mapManagementLoadFailure(ApiFailure failure) {
   switch (failure.code) {
     case 'ASSOCIATION_NOT_FOUND':
-      return const AssociationManagementLoadFailure.notFound();
+      return AssociationManagementLoadFailure.notFound();
 
     case 'ASSOCIATION_MANAGEMENT_FORBIDDEN':
-      return const AssociationManagementLoadFailure.permissionDenied();
+      return AssociationManagementLoadFailure.permissionDenied();
 
     case 'ASSOCIATION_MANAGEMENT_DISABLED':
-      return const AssociationManagementLoadFailure.managementDisabled();
+      return AssociationManagementLoadFailure.managementDisabled();
 
     default:
-      return const AssociationManagementLoadFailure.unavailable();
+      return AssociationManagementLoadFailure.unavailable();
   }
 }
 
@@ -167,34 +168,34 @@ AssociationManagementActionFailure _mapManagementActionFailure(
   switch (failure.code) {
     case 'ASSOCIATION_WITHDRAWAL_FORBIDDEN':
     case 'ASSOCIATION_CANCELLATION_FORBIDDEN':
-      return const AssociationManagementActionFailure(
-        'You do not have permission to perform this action.',
+      return AssociationManagementActionFailure(
+        L10n.current.noPermissionAction,
       );
 
     case 'ASSOCIATION_WITHDRAWAL_NOT_ALLOWED':
-      return const AssociationManagementActionFailure(
-        'Withdrawal is not allowed after the association starts.',
+      return AssociationManagementActionFailure(
+        L10n.current.withdrawalNotAllowedAfterStart,
       );
 
     case 'ASSOCIATION_SHARE_NOT_OWNED':
-      return const AssociationManagementActionFailure(
-        'One or more selected shares are no longer available to withdraw.',
+      return AssociationManagementActionFailure(
+        L10n.current.sharesNoLongerAvailableToWithdraw,
       );
 
     case 'ASSOCIATION_CANCELLATION_NOT_ALLOWED':
-      return const AssociationManagementActionFailure(
-        'This association can no longer be cancelled.',
+      return AssociationManagementActionFailure(
+        L10n.current.associationCannotBeCancelled,
       );
 
     case 'ASSOCIATION_WITHDRAWAL_CONFLICT':
     case 'ASSOCIATION_CANCELLATION_CONFLICT':
-      return const AssociationManagementActionFailure(
-        'The association changed. Refresh and try again.',
+      return AssociationManagementActionFailure(
+        L10n.current.associationChanged,
       );
 
     default:
-      return const AssociationManagementActionFailure(
-        'We could not complete this action. Check your connection and try again.',
+      return AssociationManagementActionFailure(
+        L10n.current.actionCouldNotCompleteConnection,
       );
   }
 }

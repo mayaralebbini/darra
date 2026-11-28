@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/constants/app_assets.dart';
 import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/auth/domain/models/auth_session_models.dart';
@@ -191,7 +192,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                                   child: FadeTransition(
                                     opacity: _logoOpacity,
                                     child: Semantics(
-                                      label: 'DARRA logo',
+                                      label: context.l10n.darraLogo,
                                       image: true,
                                       child: Container(
                                         width: 122,

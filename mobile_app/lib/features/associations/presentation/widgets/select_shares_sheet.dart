@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:flutter/material.dart';
 
 class SelectSharesSheet extends StatefulWidget {
@@ -51,14 +52,14 @@ class _SelectSharesSheetState extends State<SelectSharesSheet> {
               children: <Widget>[
                 Expanded(
                   child: Text(
-                    'Select Shares',
+                    context.l10n.selectShares,
                     style: theme.textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w800,
                     ),
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Close',
+                  tooltip: context.l10n.close,
                   onPressed: () {
                     Navigator.of(context).pop();
                   },
@@ -68,8 +69,7 @@ class _SelectSharesSheetState extends State<SelectSharesSheet> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Choose how many shares you want to request. '
-              'The Jam3ete owner must approve your request.',
+              context.l10n.chooseSharesOwnerApprove,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colors.onSurfaceVariant,
               ),
@@ -87,7 +87,7 @@ class _SelectSharesSheetState extends State<SelectSharesSheet> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'Available shares',
+                      context.l10n.availableSharesLower,
                       style: theme.textTheme.bodyMedium,
                     ),
                   ),
@@ -104,7 +104,7 @@ class _SelectSharesSheetState extends State<SelectSharesSheet> {
             ),
             const SizedBox(height: 26),
             Text(
-              'Requested Shares',
+              context.l10n.requestedShares,
               style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
@@ -122,7 +122,7 @@ class _SelectSharesSheetState extends State<SelectSharesSheet> {
                 children: <Widget>[
                   IconButton.filledTonal(
                     key: const Key('select_shares_decrement'),
-                    tooltip: 'Decrease shares',
+                    tooltip: context.l10n.decreaseShares,
                     onPressed: _selectedShares > 1
                         ? () {
                             setState(() {
@@ -146,7 +146,7 @@ class _SelectSharesSheetState extends State<SelectSharesSheet> {
                   ),
                   IconButton.filled(
                     key: const Key('select_shares_increment'),
-                    tooltip: 'Increase shares',
+                    tooltip: context.l10n.increaseShares,
                     onPressed: _selectedShares < widget.availableShares
                         ? () {
                             setState(() {
@@ -161,12 +161,14 @@ class _SelectSharesSheetState extends State<SelectSharesSheet> {
             ),
             const SizedBox(height: 22),
             _CalculationRow(
-              label: 'Contribution per share',
-              value: '${_formatAmount(widget.monthlyContributionPerShare)} JOD',
+              label: context.l10n.contributionPerShare,
+              value: L10n.current.amountJod(
+                _formatAmount(widget.monthlyContributionPerShare),
+              ),
             ),
             const SizedBox(height: 10),
             _CalculationRow(
-              label: 'Requested shares',
+              label: context.l10n.requestedSharesLower,
               value: '$_selectedShares',
             ),
             const Padding(
@@ -174,8 +176,10 @@ class _SelectSharesSheetState extends State<SelectSharesSheet> {
               child: Divider(),
             ),
             _CalculationRow(
-              label: 'Total monthly contribution',
-              value: '${_formatAmount(totalMonthlyContribution)} JOD',
+              label: context.l10n.totalMonthlyContribution,
+              value: L10n.current.amountJod(
+                _formatAmount(totalMonthlyContribution),
+              ),
               highlighted: true,
             ),
             const SizedBox(height: 20),
@@ -196,8 +200,7 @@ class _SelectSharesSheetState extends State<SelectSharesSheet> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Receiving turns are assigned by the '
-                      'Jam3ete owner before the group starts.',
+                      context.l10n.receivingTurnsAssignedByOwner,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),
@@ -214,7 +217,7 @@ class _SelectSharesSheetState extends State<SelectSharesSheet> {
                     onPressed: () {
                       Navigator.of(context).pop();
                     },
-                    child: const Text('Cancel'),
+                    child: Text(context.l10n.cancel),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -228,7 +231,7 @@ class _SelectSharesSheetState extends State<SelectSharesSheet> {
                           }
                         : null,
                     icon: const Icon(Icons.send_outlined),
-                    label: const Text('Submit Join Request'),
+                    label: Text(context.l10n.submitJoinRequest),
                   ),
                 ),
               ],

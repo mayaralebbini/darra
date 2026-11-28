@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/features/associations/domain/models/jam3ete_creation_result_models.dart';
 import 'package:darra_app/features/associations/presentation/providers/jam3ete_creation_provider.dart';
 import 'package:darra_app/features/associations/presentation/providers/jam3ete_share_provider.dart';
@@ -89,7 +90,7 @@ class Jam3eteCreatedScreen extends ConsumerWidget {
                             },
                       iconAlignment: IconAlignment.end,
                       icon: const Icon(Icons.arrow_forward_rounded),
-                      label: const Text('Go to Management'),
+                      label: Text(context.l10n.goToManagement),
                       style: FilledButton.styleFrom(
                         minimumSize: const Size.fromHeight(56),
                         shape: RoundedRectangleBorder(
@@ -112,7 +113,7 @@ class Jam3eteCreatedScreen extends ConsumerWidget {
                         textStyle: Theme.of(context).textTheme.titleMedium
                             ?.copyWith(fontWeight: FontWeight.w700),
                       ),
-                      child: const Text('Back to Jam3ete Home'),
+                      child: Text(context.l10n.backToJam3eteHome),
                     ),
                   ],
                 ),
@@ -151,8 +152,8 @@ class Jam3eteCreatedScreen extends ConsumerWidget {
     _showMessage(
       context,
       wasCopied
-          ? 'Jam3ete code copied.'
-          : state.errorMessage ?? 'The join code could not be copied.',
+          ? context.l10n.jam3eteCodeCopied
+          : state.errorMessage ?? context.l10n.joinCodeCouldNotBeCopied,
       isError: !wasCopied,
     );
   }
@@ -167,8 +168,8 @@ class Jam3eteCreatedScreen extends ConsumerWidget {
         : _buildPublicInvitation(result);
 
     final Jam3eteSharePayload payload = Jam3eteSharePayload(
-      title: 'Invite to ${result.name}',
-      subject: 'Join ${result.name} on DARRA',
+      title: context.l10n.inviteTo(result.name),
+      subject: context.l10n.joinOnDarraSubject(result.name),
       text: text,
       sharePositionOrigin: _calculateShareOrigin(context),
     );
@@ -185,23 +186,17 @@ class Jam3eteCreatedScreen extends ConsumerWidget {
 
     _showMessage(
       context,
-      state.errorMessage ?? 'The invitation could not be shared.',
+      state.errorMessage ?? context.l10n.invitationCouldNotBeShared,
       isError: true,
     );
   }
 
   String _buildPrivateInvitation(Jam3eteCreationResult result) {
-    return 'Join "${result.name}" on DARRA using code '
-        '${result.joinCode}.\n\n'
-        'Open DARRA → Jam3ete → Join by Code.\n\n'
-        'Your request will be sent to the owner for approval.';
+    return L10n.current.shareMessagePrivate(result.name, '${result.joinCode}');
   }
 
   String _buildPublicInvitation(Jam3eteCreationResult result) {
-    return 'Join "${result.name}" on DARRA.\n\n'
-        'Open DARRA → Jam3ete → Public Jam3ete, '
-        'then search for "${result.name}".\n\n'
-        'Your request will be sent to the owner for approval.';
+    return L10n.current.shareMessagePublic(result.name, result.name);
   }
 
   Rect? _calculateShareOrigin(BuildContext context) {
@@ -296,7 +291,7 @@ class _CreatedSummaryCard extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               Text(
-                'Created Summary',
+                context.l10n.createdSummary,
                 style: theme.textTheme.titleMedium?.copyWith(
                   color: colors.onSurface,
                   fontWeight: FontWeight.w800,
@@ -305,20 +300,22 @@ class _CreatedSummaryCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 18),
-          _SummaryRow(label: 'Status', value: result.status.label),
+          _SummaryRow(label: context.l10n.status, value: result.status.label),
           const Divider(height: 24),
           _SummaryRow(
-            label: 'Monthly Contribution',
-            value: '${_formatAmount(result.monthlyContributionPerShare)} JOD',
+            label: context.l10n.monthlyContribution,
+            value: L10n.current.amountJod(
+              _formatAmount(result.monthlyContributionPerShare),
+            ),
           ),
           const Divider(height: 24),
           _SummaryRow(
-            label: 'Available Shares',
+            label: context.l10n.availableShares,
             value: result.availableShares.toString(),
           ),
           const Divider(height: 24),
           _SummaryRow(
-            label: 'Start Date',
+            label: context.l10n.startDate,
             value: _formatDate(result.startDate),
           ),
         ],
@@ -335,22 +332,13 @@ class _CreatedSummaryCard extends StatelessWidget {
   }
 
   static String _formatDate(DateTime date) {
-    const List<String> months = <String>[
-      'January',
-      'February',
-      'March',
-      'April',
-      'May',
-      'June',
-      'July',
-      'August',
-      'September',
-      'October',
-      'November',
-      'December',
-    ];
+    final List<String> months = L10n.monthNames;
 
-    return '${months[date.month - 1]} ${date.day}, ${date.year}';
+    return L10n.current.dateMonthDayYear(
+      months[date.month - 1],
+      date.day,
+      date.year,
+    );
   }
 }
 
@@ -403,14 +391,12 @@ class _NextStepGuidance extends StatelessWidget {
     final ColorScheme colors = theme.colorScheme;
 
     final String title = isPrivate
-        ? 'Owner approval is still required'
-        : 'Your Jam3ete is now discoverable';
+        ? context.l10n.ownerApprovalStillRequired
+        : context.l10n.jam3eteNowDiscoverable;
 
     final String message = isPrivate
-        ? 'Share the join code only with people you trust. '
-              'Every join request must still be approved by you.'
-        : 'Members can find your Jam3ete in the public directory. '
-              'Every join request must still be approved by you.';
+        ? context.l10n.shareCodeTrustedNote
+        : context.l10n.publicDirectoryNote;
 
     return Container(
       width: double.infinity,
@@ -480,8 +466,7 @@ class _TrainingNotice extends StatelessWidget {
           const SizedBox(width: 11),
           Expanded(
             child: Text(
-              'Training mode: all payments and wallet activity '
-              'are simulated.',
+              context.l10n.paymentsTrainingNotice,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colors.onSurfaceVariant,
                 height: 1.4,
@@ -528,7 +513,7 @@ class _MissingCreationResult extends StatelessWidget {
                   ),
                   const SizedBox(height: 24),
                   Text(
-                    'Creation Result Not Available',
+                    context.l10n.creationResultNotAvailable,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.headlineSmall?.copyWith(
                       color: colors.onSurface,
@@ -537,9 +522,7 @@ class _MissingCreationResult extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'The creation result is no longer available '
-                    'on this device. Open Jam3ete Home to view '
-                    'your Jam3ete groups.',
+                    context.l10n.creationResultNotAvailableMessage,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyLarge?.copyWith(
                       color: colors.onSurfaceVariant,
@@ -553,7 +536,7 @@ class _MissingCreationResult extends StatelessWidget {
                       context.go('/associations');
                     },
                     icon: const Icon(Icons.home_outlined),
-                    label: const Text('Go to Jam3ete Home'),
+                    label: Text(context.l10n.goToJam3eteHome),
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(54),
                       shape: RoundedRectangleBorder(

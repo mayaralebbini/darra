@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'dart:async';
 
 import 'package:darra_app/core/network/api_failure.dart';
@@ -113,10 +114,10 @@ class AuthSessionController extends AsyncNotifier<PersistedAuthSession?> {
     final PersistedAuthSession? session = currentSession;
 
     if (session == null) {
-      throw const ApiFailure(
+      throw ApiFailure(
         type: ApiFailureType.authenticationRequired,
         code: 'AUTHENTICATION_REQUIRED',
-        message: 'Authentication is required.',
+        message: L10n.current.errorAuthenticationRequired,
       );
     }
 

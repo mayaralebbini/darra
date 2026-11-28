@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -79,8 +80,8 @@ class _PaymentDetailsContent extends StatelessWidget {
               ),
               label: Text(
                 details.source.module == WalletTransactionModule.jam3ete
-                    ? 'VIEW JAM3ETE DETAILS'
-                    : 'VIEW RENTAL CONTRACT',
+                    ? context.l10n.viewJam3eteDetailsUpper
+                    : context.l10n.viewRentalContractUpper,
               ),
             ),
           ),
@@ -99,7 +100,7 @@ class _PaymentDetailsContent extends StatelessWidget {
                 );
               },
               icon: const Icon(Icons.receipt_long_outlined),
-              label: const Text('VIEW TRANSACTION DETAILS'),
+              label: Text(context.l10n.viewTransactionDetailsUpper),
             ),
           ),
         ],
@@ -110,7 +111,7 @@ class _PaymentDetailsContent extends StatelessWidget {
             key: const Key('wallet-payment-back-wallet'),
             onPressed: () => context.go(AppRoutes.wallet),
             icon: const Icon(Icons.account_balance_wallet_outlined),
-            label: const Text('BACK TO WALLET'),
+            label: Text(context.l10n.backToWalletUpper),
           ),
         ),
         const SizedBox(height: 14),
@@ -128,8 +129,7 @@ class _PaymentDetailsContent extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'No real money was processed. '
-                  'This payment record is for training only.',
+                  context.l10n.paymentTrainingNotice,
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
@@ -195,11 +195,11 @@ class _PaymentHero extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         Text(
-          'PAYMENT',
+          context.l10n.paymentUpper,
           style: Theme.of(context).textTheme.labelMedium?.copyWith(
             color: colors.onSurfaceVariant,
             fontWeight: FontWeight.w800,
-            letterSpacing: 0.8,
+            letterSpacing: L10n.tracking(0.8),
           ),
         ),
         const SizedBox(height: 5),
@@ -250,13 +250,13 @@ class _PaymentInfoCard extends StatelessWidget {
         child: Column(
           children: <Widget>[
             _InfoRow(
-              label: 'Payment Number',
+              label: context.l10n.paymentNumber,
               value: details.normalizedPaymentNumber,
               icon: Icons.tag_outlined,
             ),
             const SizedBox(height: 18),
             _InfoRow(
-              label: 'Due Date',
+              label: context.l10n.dueDate,
               value: _formatDate(context, details.dueDate),
               icon: Icons.event_outlined,
             ),
@@ -264,7 +264,7 @@ class _PaymentInfoCard extends StatelessWidget {
             _CoverageRow(coverage: details.coverage),
             const SizedBox(height: 18),
             _InfoRow(
-              label: 'Source Module',
+              label: context.l10n.sourceModule,
               value: details.source.module.displayLabel,
               icon: details.source.module == WalletTransactionModule.jam3ete
                   ? Icons.groups_outlined
@@ -275,7 +275,7 @@ class _PaymentInfoCard extends StatelessWidget {
             if (details.paidAt != null) ...<Widget>[
               const SizedBox(height: 18),
               _InfoRow(
-                label: 'Paid At',
+                label: context.l10n.paidAt,
                 value: _formatDateTime(context, details.paidAt!),
                 icon: Icons.check_circle_outline,
               ),
@@ -283,7 +283,7 @@ class _PaymentInfoCard extends StatelessWidget {
             if (details.hasTransactionReference) ...<Widget>[
               const SizedBox(height: 18),
               _InfoRow(
-                label: 'Related Transaction',
+                label: context.l10n.relatedTransaction,
                 value: details.normalizedTransactionId!,
                 icon: Icons.receipt_long_outlined,
               ),
@@ -309,7 +309,7 @@ class _CoverageRow extends StatelessWidget {
     switch (coverage) {
       case WalletRentalPaymentCoverage rentalCoverage:
         return _InfoRow(
-          label: 'Covered Period',
+          label: context.l10n.coveredPeriod,
           value:
               '${_formatDate(context, rentalCoverage.periodStart)}'
               ' – '
@@ -319,10 +319,11 @@ class _CoverageRow extends StatelessWidget {
 
       case WalletJam3etePaymentCoverage jam3eteCoverage:
         return _InfoRow(
-          label: 'Jam3ete Cycle',
-          value:
-              'Cycle ${jam3eteCoverage.cycleNumber} '
-              '• Share ${jam3eteCoverage.shareNumber}',
+          label: context.l10n.jam3eteCycle,
+          value: context.l10n.cycleAndShare(
+            jam3eteCoverage.cycleNumber,
+            jam3eteCoverage.shareNumber,
+          ),
           icon: Icons.autorenew_outlined,
         );
     }
@@ -389,7 +390,7 @@ class _RelatedSourceRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(
-          'Related To',
+          context.l10n.relatedTo,
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
             color: colors.onSurfaceVariant,
             fontWeight: FontWeight.w700,
@@ -428,7 +429,7 @@ class _RelatedSourceRow extends StatelessWidget {
         if (!details.canOpenSourceDetails) ...<Widget>[
           const SizedBox(height: 4),
           Text(
-            'Source details are no longer available.',
+            context.l10n.sourceDetailsUnavailable,
             style: Theme.of(
               context,
             ).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
@@ -450,7 +451,7 @@ class _PaymentReferenceRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(
-          'Payment ID',
+          context.l10n.paymentId,
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
             fontWeight: FontWeight.w700,
@@ -481,11 +482,11 @@ class _PaymentReferenceRow extends StatelessWidget {
                 ScaffoldMessenger.of(context)
                   ..hideCurrentSnackBar()
                   ..showSnackBar(
-                    const SnackBar(content: Text('Payment ID copied.')),
+                    SnackBar(content: Text(context.l10n.paymentIdCopied)),
                   );
               },
               icon: const Icon(Icons.content_copy, size: 18),
-              label: const Text('COPY'),
+              label: Text(context.l10n.copyUpper),
             ),
           ],
         ),
@@ -519,7 +520,7 @@ class _PaymentTimelineCard extends StatelessWidget {
                 Icon(Icons.timeline_outlined, size: 20, color: colors.primary),
                 const SizedBox(width: 8),
                 Text(
-                  'Payment Status Timeline',
+                  context.l10n.paymentStatusTimeline,
                   style: Theme.of(
                     context,
                   ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
@@ -689,7 +690,7 @@ class _PaymentStatusBadge extends StatelessWidget {
           color: foreground,
           fontWeight: FontWeight.w800,
           fontSize: 10,
-          letterSpacing: 0.3,
+          letterSpacing: L10n.tracking(0.3),
         ),
       ),
     );
@@ -788,22 +789,27 @@ class _PaymentDetailsErrorView extends StatelessWidget {
 
     final String title = switch (failure.type) {
       WalletPaymentDetailsFailureType.authenticationRequired =>
-        'Session Required',
+        context.l10n.sessionRequired,
 
-      WalletPaymentDetailsFailureType.forbidden => 'Access Restricted',
+      WalletPaymentDetailsFailureType.forbidden =>
+        context.l10n.accessRestricted,
 
-      WalletPaymentDetailsFailureType.notFound => 'Payment Not Found',
+      WalletPaymentDetailsFailureType.notFound =>
+        context.l10n.paymentNotFoundTitle,
 
-      WalletPaymentDetailsFailureType.network => 'Connection Problem',
+      WalletPaymentDetailsFailureType.network => context.l10n.connectionProblem,
 
-      WalletPaymentDetailsFailureType.unavailable => 'Payment Unavailable',
+      WalletPaymentDetailsFailureType.unavailable =>
+        context.l10n.paymentUnavailable,
 
       WalletPaymentDetailsFailureType.inconsistentResponse =>
-        'Unable to Verify Payment',
+        context.l10n.unableToVerifyPayment,
 
-      WalletPaymentDetailsFailureType.server => 'Unable to Load Payment',
+      WalletPaymentDetailsFailureType.server =>
+        context.l10n.unableToLoadPayment,
 
-      WalletPaymentDetailsFailureType.unknown => 'Unable to Load Payment',
+      WalletPaymentDetailsFailureType.unknown =>
+        context.l10n.unableToLoadPayment,
     };
 
     return ListView(
@@ -831,20 +837,20 @@ class _PaymentDetailsErrorView extends StatelessWidget {
           FilledButton(
             key: const Key('wallet-payment-details-sign-in'),
             onPressed: () => context.go(AppRoutes.login),
-            child: const Text('SIGN IN'),
+            child: Text(context.l10n.signInUpper),
           )
         else if (forbidden || notFound)
           FilledButton(
             key: const Key('wallet-payment-details-back-wallet'),
             onPressed: () => context.go(AppRoutes.wallet),
-            child: const Text('BACK TO WALLET'),
+            child: Text(context.l10n.backToWalletUpper),
           )
         else if (onRetry != null)
           FilledButton.icon(
             key: const Key('wallet-payment-details-retry'),
             onPressed: onRetry,
             icon: const Icon(Icons.refresh),
-            label: const Text('RETRY'),
+            label: Text(context.l10n.retryUpper),
           ),
       ],
     );
@@ -911,11 +917,9 @@ Color _statusColor(BuildContext context, WalletPaymentStatus status) {
 
 String? _statusMessage(WalletPaymentStatus status) {
   return switch (status) {
-    WalletPaymentStatus.failed => 'This simulated payment was not completed.',
+    WalletPaymentStatus.failed => L10n.current.paymentNotCompletedNotice,
 
-    WalletPaymentStatus.overdue =>
-      'This simulated payment is overdue. '
-          'No penalty has been added.',
+    WalletPaymentStatus.overdue => L10n.current.paymentOverdueNotice,
 
     WalletPaymentStatus.scheduled ||
     WalletPaymentStatus.due ||

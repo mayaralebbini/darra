@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/features/associations/domain/models/jam3ete_creation_models.dart';
 import 'package:flutter/material.dart';
 
@@ -20,11 +21,11 @@ class Jam3eteTypeSelector extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(
-          'JAM3ETE TYPE',
+          context.l10n.jam3eteTypeUpper,
           style: theme.textTheme.labelSmall?.copyWith(
             color: colors.onSurfaceVariant,
             fontWeight: FontWeight.w700,
-            letterSpacing: 0.7,
+            letterSpacing: L10n.tracking(0.7),
           ),
         ),
         const SizedBox(height: 9),
@@ -35,21 +36,21 @@ class Jam3eteTypeSelector extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
           ),
           child: Row(
-            children: Jam3eteCreationType.values.map(
-              (Jam3eteCreationType type) {
-                final bool isSelected = selectedType == type;
+            children: Jam3eteCreationType.values.map((
+              Jam3eteCreationType type,
+            ) {
+              final bool isSelected = selectedType == type;
 
-                return Expanded(
-                  child: _TypeOption(
-                    type: type,
-                    isSelected: isSelected,
-                    onPressed: () {
-                      onChanged(type);
-                    },
-                  ),
-                );
-              },
-            ).toList(),
+              return Expanded(
+                child: _TypeOption(
+                  type: type,
+                  isSelected: isSelected,
+                  onPressed: () {
+                    onChanged(type);
+                  },
+                ),
+              );
+            }).toList(),
           ),
         ),
         const SizedBox(height: 10),
@@ -60,8 +61,7 @@ class Jam3eteTypeSelector extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Icon(
-                selectedType ==
-                        Jam3eteCreationType.publicGroup
+                selectedType == Jam3eteCreationType.publicGroup
                     ? Icons.public_rounded
                     : Icons.lock_outline_rounded,
                 size: 18,
@@ -71,9 +71,7 @@ class Jam3eteTypeSelector extends StatelessWidget {
               Expanded(
                 child: Text(
                   selectedType.description,
-                  key: const Key(
-                    'jam3ete_type_description',
-                  ),
+                  key: const Key('jam3ete_type_description'),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colors.onSurfaceVariant,
                     height: 1.4,
@@ -104,8 +102,7 @@ class _TypeOption extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final ColorScheme colors = theme.colorScheme;
 
-    final String semanticLabel =
-        '${type.label} Jam3ete type';
+    final String semanticLabel = context.l10n.jam3eteTypeSemantic(type.label);
 
     return Semantics(
       button: true,
@@ -122,9 +119,7 @@ class _TypeOption extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
           height: 45,
-          padding: const EdgeInsets.symmetric(
-            horizontal: 10,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
             color: isSelected
                 ? colors.surfaceContainerLowest
@@ -133,9 +128,7 @@ class _TypeOption extends StatelessWidget {
             boxShadow: isSelected
                 ? <BoxShadow>[
                     BoxShadow(
-                      color: Colors.black.withValues(
-                        alpha: 0.07,
-                      ),
+                      color: Colors.black.withValues(alpha: 0.07),
                       blurRadius: 8,
                       offset: const Offset(0, 2),
                     ),
@@ -146,14 +139,11 @@ class _TypeOption extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
               Icon(
-                type ==
-                        Jam3eteCreationType.publicGroup
+                type == Jam3eteCreationType.publicGroup
                     ? Icons.public_rounded
                     : Icons.lock_outline_rounded,
                 size: 19,
-                color: isSelected
-                    ? colors.primary
-                    : colors.onSurfaceVariant,
+                color: isSelected ? colors.primary : colors.onSurfaceVariant,
               ),
               const SizedBox(width: 7),
               Flexible(

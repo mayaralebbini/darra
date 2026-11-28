@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/notifications/domain/models/notification_models.dart';
 import 'package:darra_app/features/notifications/presentation/providers/notifications_provider.dart';
@@ -146,7 +147,11 @@ class _NotificationsContent extends ConsumerWidget {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.expand_more_rounded),
-                label: Text(state.isLoadingMore ? 'Loading...' : 'Load More'),
+                label: Text(
+                  state.isLoadingMore
+                      ? context.l10n.loading
+                      : context.l10n.loadMore,
+                ),
               ),
             ),
           ],
@@ -175,7 +180,7 @@ class _NotificationsContent extends ConsumerWidget {
           style: Theme.of(context).textTheme.labelMedium?.copyWith(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
             fontWeight: FontWeight.w700,
-            letterSpacing: 0.8,
+            letterSpacing: L10n.tracking(0.8),
           ),
         ),
       );
@@ -247,7 +252,7 @@ class _NotificationsContent extends ConsumerWidget {
     }
 
     if (previousUnreadCount > 0 && latest.unreadCount == 0) {
-      _showMessage(context, 'All notifications marked as read.');
+      _showMessage(context, context.l10n.notificationsAllMarkedRead);
     }
   }
 
@@ -288,14 +293,14 @@ class _NotificationsContent extends ConsumerWidget {
     }
 
     if (!notification.canOpenTarget) {
-      _showMessage(context, 'This notification target is no longer available.');
+      _showMessage(context, context.l10n.notificationTargetUnavailable);
       return;
     }
 
     final String? route = _routeForNotification(notification);
 
     if (route == null) {
-      _showMessage(context, 'This notification target is no longer available.');
+      _showMessage(context, context.l10n.notificationTargetUnavailable);
       return;
     }
 
@@ -339,25 +344,23 @@ class _NotificationsHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
-                'STAY UPDATED',
+                context.l10n.stayUpdated,
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
                   color: colors.primary,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: 1.0,
+                  letterSpacing: L10n.tracking(1.0),
                 ),
               ),
               const SizedBox(height: 2),
               Text(
-                'Inbox',
+                context.l10n.inbox,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
-                unreadCount == 1
-                    ? '1 unread notification'
-                    : '$unreadCount unread notifications',
+                context.l10n.notificationsUnreadCount(unreadCount),
                 key: const Key('notifications-unread-count'),
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: colors.onSurfaceVariant,
@@ -376,7 +379,7 @@ class _NotificationsHeader extends StatelessWidget {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.done_all_rounded),
-          label: const Text('Mark all read'),
+          label: Text(context.l10n.markAllRead),
         ),
       ],
     );
@@ -452,7 +455,7 @@ class _NotificationTile extends StatelessWidget {
       onTap: isMarkingRead ? null : onTap,
       borderRadius: BorderRadius.circular(18),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 14, 14, 0),
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 14, 0),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
@@ -541,8 +544,8 @@ class _NotificationTile extends StatelessWidget {
                                 const SizedBox(width: 4),
                                 Text(
                                   notification.canOpenTarget
-                                      ? 'View details'
-                                      : 'Target unavailable',
+                                      ? context.l10n.viewDetails
+                                      : context.l10n.targetUnavailable,
                                   style: Theme.of(context).textTheme.labelMedium
                                       ?.copyWith(
                                         color: notification.canOpenTarget
@@ -635,7 +638,7 @@ class _NotificationsEmptyState extends StatelessWidget {
           ),
           const SizedBox(height: 22),
           Text(
-            'You have no notifications.',
+            context.l10n.notificationsEmptyTitle,
             textAlign: TextAlign.center,
             style: Theme.of(
               context,
@@ -644,8 +647,8 @@ class _NotificationsEmptyState extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             filter == DarraNotificationFilter.all
-                ? 'Check back later for updates from Jam3ete, Rentals, and Wallet.'
-                : 'There are no ${filter.displayLabel} notifications to show.',
+                ? context.l10n.notificationsEmptyAll
+                : context.l10n.notificationsEmptyFilter(filter.displayLabel),
             textAlign: TextAlign.center,
             style: Theme.of(
               context,
@@ -691,7 +694,7 @@ class _InlineFailureCard extends StatelessWidget {
           ),
           if (onRetry != null) ...<Widget>[
             const SizedBox(width: 8),
-            TextButton(onPressed: onRetry, child: const Text('Retry')),
+            TextButton(onPressed: onRetry, child: Text(context.l10n.retry)),
           ],
         ],
       ),
@@ -716,18 +719,21 @@ class _NotificationsBlockingErrorView extends StatelessWidget {
 
     final (String title, IconData icon) = switch (failure.type) {
       DarraNotificationsFailureType.authenticationRequired => (
-        'Session Required',
+        context.l10n.sessionRequired,
         Icons.lock_outline_rounded,
       ),
       DarraNotificationsFailureType.forbidden => (
-        'Access Restricted',
+        context.l10n.accessRestricted,
         Icons.shield_outlined,
       ),
       DarraNotificationsFailureType.network => (
-        'Connection Problem',
+        context.l10n.connectionProblem,
         Icons.wifi_off_rounded,
       ),
-      _ => ('Notifications Unavailable', Icons.notifications_off_outlined),
+      _ => (
+        context.l10n.notificationsUnavailable,
+        Icons.notifications_off_outlined,
+      ),
     };
 
     return ListView(
@@ -758,13 +764,13 @@ class _NotificationsBlockingErrorView extends StatelessWidget {
             key: const Key('notifications-retry'),
             onPressed: onRetry,
             icon: const Icon(Icons.refresh_rounded),
-            label: const Text('Try Again'),
+            label: Text(context.l10n.tryAgain),
           ),
         if (onSignIn != null)
           FilledButton(
             key: const Key('notifications-sign-in'),
             onPressed: onSignIn,
-            child: const Text('Sign In'),
+            child: Text(context.l10n.signIn),
           ),
       ],
     );
@@ -807,7 +813,7 @@ class _NotificationsLoadingView extends StatelessWidget {
             (int index) => Expanded(
               child: Container(
                 height: 38,
-                margin: EdgeInsets.only(right: index == 3 ? 0 : 8),
+                margin: EdgeInsetsDirectional.only(end: index == 3 ? 0 : 8),
                 decoration: BoxDecoration(
                   color: colors.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(18),
@@ -956,14 +962,18 @@ String _groupLabel(DateTime value) {
   final int dayDifference = today.difference(notificationDate).inDays;
 
   if (dayDifference == 0) {
-    return 'Today';
+    return L10n.current.today;
   }
 
   if (dayDifference == 1) {
-    return 'Yesterday';
+    return L10n.current.yesterday;
   }
 
-  return '${_monthName(localValue.month)} ${localValue.day}, ${localValue.year}';
+  return L10n.current.dateMonthDayYear(
+    _monthName(localValue.month),
+    localValue.day,
+    localValue.year,
+  );
 }
 
 String _formatNotificationTime(DateTime value) {
@@ -972,15 +982,15 @@ String _formatNotificationTime(DateTime value) {
   final Duration difference = now.difference(localValue);
 
   if (!difference.isNegative && difference.inMinutes < 1) {
-    return 'Now';
+    return L10n.current.now;
   }
 
   if (!difference.isNegative && difference.inHours < 1) {
-    return '${difference.inMinutes}m ago';
+    return L10n.current.minutesAgo(difference.inMinutes);
   }
 
   if (!difference.isNegative && difference.inHours < 24) {
-    return '${difference.inHours}h ago';
+    return L10n.current.hoursAgo(difference.inHours);
   }
 
   final DateTime today = DateTime(now.year, now.month, now.day);
@@ -991,27 +1001,17 @@ String _formatNotificationTime(DateTime value) {
   );
 
   if (today.difference(notificationDate).inDays == 1) {
-    return 'Yesterday';
+    return L10n.current.yesterday;
   }
 
-  return '${_monthName(localValue.month)} ${localValue.day}';
+  return L10n.current.dateMonthDay(
+    _monthName(localValue.month),
+    localValue.day,
+  );
 }
 
 String _monthName(int month) {
-  const List<String> months = <String>[
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
+  final List<String> months = L10n.monthShortNames;
 
   if (month < 1 || month > 12) {
     return '';
@@ -1023,7 +1023,7 @@ String _monthName(int month) {
 String _keySafe(String value) {
   return value
       .toLowerCase()
-      .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
+      .replaceAll(RegExp(r'[^\p{L}\p{N}]+', unicode: true), '-')
       .replaceAll(RegExp(r'^-+|-+$'), '');
 }
 

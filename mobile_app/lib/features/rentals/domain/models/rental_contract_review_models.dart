@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'rental_contract_draft.dart';
 
 enum RentalContractReviewMode { create, resubmit }
@@ -5,24 +6,22 @@ enum RentalContractReviewMode { create, resubmit }
 extension RentalContractReviewModeLabel on RentalContractReviewMode {
   String get title {
     return switch (this) {
-      RentalContractReviewMode.create => 'Review Contract',
-      RentalContractReviewMode.resubmit => 'Review Changes',
+      RentalContractReviewMode.create => L10n.current.reviewContract,
+      RentalContractReviewMode.resubmit => L10n.current.reviewChanges,
     };
   }
 
   String get actionLabel {
     return switch (this) {
-      RentalContractReviewMode.create => 'SAVE & GENERATE CODE',
-      RentalContractReviewMode.resubmit => 'RESUBMIT TO TENANT',
+      RentalContractReviewMode.create => L10n.current.saveAndGenerateCodeUpper,
+      RentalContractReviewMode.resubmit => L10n.current.resubmitToTenantUpper,
     };
   }
 
   String get supportingText {
     return switch (this) {
-      RentalContractReviewMode.create =>
-        'Review the complete contract before it is created.',
-      RentalContractReviewMode.resubmit =>
-        'Review the corrected revision before sending it back to the tenant.',
+      RentalContractReviewMode.create => L10n.current.reviewCompleteContract,
+      RentalContractReviewMode.resubmit => L10n.current.reviewCorrectedRevision,
     };
   }
 }
@@ -38,20 +37,19 @@ enum RentalSchedulePreviewState {
 extension RentalSchedulePreviewStateLabel on RentalSchedulePreviewState {
   String get message {
     return switch (this) {
-      RentalSchedulePreviewState.available =>
-        'This schedule is a local preview. The backend will calculate the authoritative schedule when the contract is submitted.',
+      RentalSchedulePreviewState.available => L10n.current.schedulePreviewLocal,
 
       RentalSchedulePreviewState.unavailableInvalidDraft =>
-        'The payment schedule cannot be previewed until the contract draft is valid.',
+        L10n.current.schedulePreviewInvalidDraft,
 
       RentalSchedulePreviewState.unavailableUpfrontRemainder =>
-        'The upfront amount contains a remainder. DARRA will not assume how that remainder changes the first deduction or later schedule.',
+        L10n.current.upfrontRemainderNote,
 
       RentalSchedulePreviewState.upfrontCoversEntireContract =>
-        'The upfront amount appears to cover the complete contract period. The backend will confirm the authoritative coverage when submitted.',
+        L10n.current.upfrontCoversPeriodNote,
 
       RentalSchedulePreviewState.requiresBackendConfirmation =>
-        'The complete local schedule cannot be determined without assuming an unsupported calendar-boundary or partial-period rule. The backend will validate the authoritative schedule.',
+        L10n.current.scheduleCannotDetermineNote,
     };
   }
 
@@ -327,18 +325,18 @@ class RentalSchedulePreviewItem {
 
 String _durationLabel(DateTime? startDate, DateTime? endDate) {
   if (startDate == null || endDate == null || !endDate.isAfter(startDate)) {
-    return 'Not available';
+    return L10n.current.notAvailable;
   }
 
   final int? exactMonths = _exactRentalMonths(startDate, endDate);
 
   if (exactMonths != null) {
-    return exactMonths == 1 ? '1 Month' : '$exactMonths Months';
+    return L10n.current.monthsDuration(exactMonths);
   }
 
   final int days = endDate.difference(startDate).inDays + 1;
 
-  return days == 1 ? '1 Day' : '$days Days';
+  return L10n.current.daysDuration(days);
 }
 
 int? _exactRentalMonths(DateTime startDate, DateTime endDate) {

@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/network/api_failure.dart';
 import 'package:darra_app/features/associations/data/associations_repository.dart';
 import 'package:darra_app/features/associations/domain/models/association_members_models.dart';
@@ -119,11 +120,11 @@ final associationMembersProvider = FutureProvider.autoDispose
         );
 
         if (data.associationId != associationId || data.hasInconsistentData) {
-          throw const AssociationMembersFailure.inconsistentData();
+          throw AssociationMembersFailure.inconsistentData();
         }
 
         if (!data.permissions.canOpenMembers) {
-          throw const AssociationMembersFailure.permissionDenied();
+          throw AssociationMembersFailure.permissionDenied();
         }
 
         return data;
@@ -132,9 +133,9 @@ final associationMembersProvider = FutureProvider.autoDispose
       } on ApiFailure catch (error) {
         throw _mapMembersLoadFailure(error);
       } on FormatException {
-        throw const AssociationMembersFailure.inconsistentData();
+        throw AssociationMembersFailure.inconsistentData();
       } catch (_) {
-        throw const AssociationMembersFailure.unknown();
+        throw AssociationMembersFailure.unknown();
       }
     }, retry: (int retryCount, Object error) => null);
 
@@ -212,7 +213,7 @@ class AssociationMemberActionNotifier
 
       if (updatedData.associationId != associationId ||
           updatedData.hasInconsistentData) {
-        throw const AssociationMemberActionFailure.conflict();
+        throw AssociationMemberActionFailure.conflict();
       }
 
       ref.read(associationMembersStoreProvider.notifier).save(updatedData);
@@ -220,9 +221,7 @@ class AssociationMemberActionNotifier
       state = AssociationMemberActionState.succeeded(
         actionType: AssociationMemberActionType.adjustShares,
         memberId: memberId,
-        successMessage: sharesCount == 1
-            ? 'Member shares updated to 1 share.'
-            : 'Member shares updated to $sharesCount shares.',
+        successMessage: L10n.current.memberSharesUpdated(sharesCount),
       );
 
       return true;
@@ -254,7 +253,7 @@ class AssociationMemberActionNotifier
       state = AssociationMemberActionState.failed(
         actionType: AssociationMemberActionType.adjustShares,
         memberId: memberId,
-        failure: const AssociationMemberActionFailure.conflict(),
+        failure: AssociationMemberActionFailure.conflict(),
       );
 
       return false;
@@ -262,7 +261,7 @@ class AssociationMemberActionNotifier
       state = AssociationMemberActionState.failed(
         actionType: AssociationMemberActionType.adjustShares,
         memberId: memberId,
-        failure: const AssociationMemberActionFailure.unknown(),
+        failure: AssociationMemberActionFailure.unknown(),
       );
 
       return false;
@@ -298,7 +297,7 @@ class AssociationMemberActionNotifier
 
       if (updatedData.associationId != associationId ||
           updatedData.hasInconsistentData) {
-        throw const AssociationMemberActionFailure.conflict();
+        throw AssociationMemberActionFailure.conflict();
       }
 
       ref.read(associationMembersStoreProvider.notifier).save(updatedData);
@@ -306,7 +305,7 @@ class AssociationMemberActionNotifier
       state = AssociationMemberActionState.succeeded(
         actionType: AssociationMemberActionType.removeMember,
         memberId: memberId,
-        successMessage: 'Member removed and their shares are available again.',
+        successMessage: L10n.current.memberRemovedSharesAvailable,
       );
 
       return true;
@@ -338,7 +337,7 @@ class AssociationMemberActionNotifier
       state = AssociationMemberActionState.failed(
         actionType: AssociationMemberActionType.removeMember,
         memberId: memberId,
-        failure: const AssociationMemberActionFailure.conflict(),
+        failure: AssociationMemberActionFailure.conflict(),
       );
 
       return false;
@@ -346,7 +345,7 @@ class AssociationMemberActionNotifier
       state = AssociationMemberActionState.failed(
         actionType: AssociationMemberActionType.removeMember,
         memberId: memberId,
-        failure: const AssociationMemberActionFailure.unknown(),
+        failure: AssociationMemberActionFailure.unknown(),
       );
 
       return false;
@@ -380,79 +379,76 @@ class AssociationMemberActionNotifier
 
 AssociationMembersFailure _mapMembersLoadFailure(ApiFailure failure) {
   if (failure.code == 'ASSOCIATION_NOT_FOUND') {
-    return const AssociationMembersFailure.notFound();
+    return AssociationMembersFailure.notFound();
   }
 
   if (failure.code == 'ASSOCIATION_MEMBERS_FORBIDDEN') {
-    return const AssociationMembersFailure.permissionDenied();
+    return AssociationMembersFailure.permissionDenied();
   }
 
   return switch (failure.type) {
-    ApiFailureType.authenticationRequired || ApiFailureType.forbidden =>
-      const AssociationMembersFailure.permissionDenied(),
+    ApiFailureType.authenticationRequired ||
+    ApiFailureType.forbidden => AssociationMembersFailure.permissionDenied(),
 
     ApiFailureType.network ||
     ApiFailureType.timeout ||
     ApiFailureType.rateLimited ||
     ApiFailureType.server ||
-    ApiFailureType.unavailable => const AssociationMembersFailure.unavailable(),
+    ApiFailureType.unavailable => AssociationMembersFailure.unavailable(),
 
-    ApiFailureType.notFound => const AssociationMembersFailure.notFound(),
+    ApiFailureType.notFound => AssociationMembersFailure.notFound(),
 
     ApiFailureType.conflict ||
     ApiFailureType.validation ||
     ApiFailureType.invalidResponse ||
-    ApiFailureType.badResponse =>
-      const AssociationMembersFailure.inconsistentData(),
+    ApiFailureType.badResponse => AssociationMembersFailure.inconsistentData(),
 
     ApiFailureType.cancelled ||
-    ApiFailureType.unknown => const AssociationMembersFailure.unknown(),
+    ApiFailureType.unknown => AssociationMembersFailure.unknown(),
   };
 }
 
 AssociationMemberActionFailure _mapMemberActionApiFailure(ApiFailure failure) {
   switch (failure.code) {
     case 'INVALID_MEMBER_SHARE_COUNT':
-      return const AssociationMemberActionFailure.invalidShareCount();
+      return AssociationMemberActionFailure.invalidShareCount();
 
     case 'OWNER_MINIMUM_SHARE_REQUIRED':
-      return const AssociationMemberActionFailure.ownerMinimumShare();
+      return AssociationMemberActionFailure.ownerMinimumShare();
 
     case 'INSUFFICIENT_SHARE_CAPACITY':
-      return const AssociationMemberActionFailure.insufficientCapacity();
+      return AssociationMemberActionFailure.insufficientCapacity();
 
     case 'MEMBER_SHARE_UPDATE_FORBIDDEN':
     case 'MEMBER_REMOVAL_FORBIDDEN':
     case 'OWNER_REMOVAL_FORBIDDEN':
     case 'ASSOCIATION_LIFECYCLE_READ_ONLY':
-      return const AssociationMemberActionFailure.forbidden();
+      return AssociationMemberActionFailure.forbidden();
 
     case 'ASSOCIATION_MEMBER_NOT_FOUND':
     case 'MEMBER_SHARE_UPDATE_CONFLICT':
     case 'MEMBER_REMOVAL_CONFLICT':
-      return const AssociationMemberActionFailure.conflict();
+      return AssociationMemberActionFailure.conflict();
   }
 
   return switch (failure.type) {
-    ApiFailureType.authenticationRequired || ApiFailureType.forbidden =>
-      const AssociationMemberActionFailure.forbidden(),
+    ApiFailureType.authenticationRequired ||
+    ApiFailureType.forbidden => AssociationMemberActionFailure.forbidden(),
 
     ApiFailureType.network ||
     ApiFailureType.timeout ||
     ApiFailureType.rateLimited ||
     ApiFailureType.server ||
-    ApiFailureType.unavailable =>
-      const AssociationMemberActionFailure.unavailable(),
+    ApiFailureType.unavailable => AssociationMemberActionFailure.unavailable(),
 
     ApiFailureType.notFound ||
     ApiFailureType.conflict ||
     ApiFailureType.validation ||
     ApiFailureType.invalidResponse ||
-    ApiFailureType.badResponse =>
-      const AssociationMemberActionFailure.conflict(),
+    ApiFailureType.badResponse => AssociationMemberActionFailure.conflict(),
 
     ApiFailureType.cancelled ||
-    ApiFailureType.unknown => const AssociationMemberActionFailure.unknown(),
+    ApiFailureType.unknown => AssociationMemberActionFailure.unknown(),
   };
 }
 
@@ -462,16 +458,16 @@ AssociationMemberActionFailure _mapLoadFailureToActionFailure(
   return switch (failure.type) {
     AssociationMembersFailureType.permissionDenied ||
     AssociationMembersFailureType.managementDisabled =>
-      const AssociationMemberActionFailure.forbidden(),
+      AssociationMemberActionFailure.forbidden(),
 
     AssociationMembersFailureType.unavailable =>
-      const AssociationMemberActionFailure.unavailable(),
+      AssociationMemberActionFailure.unavailable(),
 
     AssociationMembersFailureType.notFound ||
     AssociationMembersFailureType.inconsistentData =>
-      const AssociationMemberActionFailure.conflict(),
+      AssociationMemberActionFailure.conflict(),
 
     AssociationMembersFailureType.unknown =>
-      const AssociationMemberActionFailure.unknown(),
+      AssociationMemberActionFailure.unknown(),
   };
 }

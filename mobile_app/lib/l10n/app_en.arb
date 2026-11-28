@@ -1,0 +1,2901 @@
+{
+  "@@locale": "en",
+  "appTitle": "DARRA",
+  "@appTitle": {
+    "description": "Application brand name."
+  },
+  "monthJanuary": "January",
+  "monthFebruary": "February",
+  "monthMarch": "March",
+  "monthApril": "April",
+  "monthMay": "May",
+  "monthJune": "June",
+  "monthJuly": "July",
+  "monthAugust": "August",
+  "monthSeptember": "September",
+  "monthOctober": "October",
+  "monthNovember": "November",
+  "monthDecember": "December",
+  "monthShortJan": "Jan",
+  "monthShortFeb": "Feb",
+  "monthShortMar": "Mar",
+  "monthShortApr": "Apr",
+  "monthShortMay": "May",
+  "monthShortJun": "Jun",
+  "monthShortJul": "Jul",
+  "monthShortAug": "Aug",
+  "monthShortSep": "Sep",
+  "monthShortOct": "Oct",
+  "monthShortNov": "Nov",
+  "monthShortDec": "Dec",
+  "currencyJod": "JOD",
+  "amountJod": "{amount} JOD",
+  "@amountJod": {
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
+  "jodAmount": "JOD {amount}",
+  "@jodAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
+  "settingsLanguage": "Language",
+  "settingsLanguageArabic": "العربية",
+  "settingsLanguageEnglish": "English",
+  "settingsLanguageSheetTitle": "Choose Language",
+  "settingsLanguageUpdated": "Language updated.",
+  "errorRequestNotCompletedRetry": "The request could not be completed. Please try again.",
+  "errorInvalidServerResponse": "DARRA received an invalid response from the server.",
+  "errorRequestCancelled": "The request was cancelled.",
+  "errorRequestTimedOut": "The request timed out. Please try again.",
+  "errorNetworkUnavailable": "We could not reach DARRA. Check your connection and try again.",
+  "errorSessionInvalid": "Your session is no longer valid. Please sign in again.",
+  "errorNotAuthorized": "You are not authorized to perform this action.",
+  "errorNotFound": "The requested information could not be found.",
+  "errorConflict": "The information changed before this request was completed.",
+  "errorValidation": "One or more submitted values are invalid.",
+  "errorRateLimited": "Too many requests were sent. Please try again shortly.",
+  "errorServer": "DARRA could not complete the request. Please try again.",
+  "errorServiceUnavailable": "This service is temporarily unavailable. Please try again.",
+  "errorRequestNotCompleted": "The request could not be completed.",
+  "contractTerminationTitle": "Contract Termination",
+  "contractTerminationChooseAction": "Choose a supported contract termination action from Contract Details.",
+  "pageNotFoundTitle": "Page Not Found",
+  "pageNotFoundMessage": "The requested page could not be found.",
+  "trainingModeNotice": "Training mode — all activity is simulated.",
+  "homeActiveCycles": "{count, plural, =1{1 Active Cycle} other{{count} Active Cycles}}",
+  "@homeActiveCycles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homePaymentsDue": "{count, plural, =0{No Payments Due} =1{1 Payment Due} other{{count} Payments Due}}",
+  "@homePaymentsDue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recoveryStepReady": "If the account exists, the recovery step is ready.",
+  "recoveryPasswordUpdated": "Your password has been updated. Sign in with your new password.",
+  "recoveryInvalidIdentifier": "Enter a valid email address or mobile number.",
+  "recoveryInvalidPassword": "Enter a password that meets all password requirements.",
+  "recoveryPasswordsMismatch": "The passwords do not match.",
+  "recoveryStepExpired": "This recovery step is no longer valid. Start again.",
+  "errorLoadInfoConnection": "We could not load this information. Check your connection and try again.",
+  "recoveryStartFailed": "We could not start password recovery. Please try again.",
+  "recoveryUnavailable": "Password recovery is temporarily unavailable. Please try again.",
+  "recoveryResponseUnverified": "The password recovery response could not be verified.",
+  "recoveryUpdateFailed": "We could not update your password. Please try again.",
+  "errorAuthenticationRequired": "Authentication is required.",
+  "homeLoadingSummary": "Loading summary",
+  "homeSummaryUnavailable": "Summary unavailable",
+  "moduleJam3ete": "Jam3ete",
+  "moduleJam3eteDescription": "Manage savings groups, contributions, members, and receiving cycles.",
+  "moduleRentals": "Rentals",
+  "moduleRentalsDescription": "Manage contracts, rental schedules, payments, and property commitments.",
+  "homeWelcome": "Welcome",
+  "homeWhatToManage": "What would you like to manage today?",
+  "homeGoodMorning": "Good morning",
+  "homeGoodAfternoon": "Good afternoon",
+  "homeGoodEvening": "Good evening",
+  "homeSummaryUnavailableMessage": "Summary information is unavailable. You can still open either module.",
+  "retry": "Retry",
+  "openItem": "Open {title}",
+  "@openItem": {
+    "placeholders": {
+      "title": {
+        "type": "Object"
+      }
+    }
+  },
+  "back": "Back",
+  "darraLogo": "DARRA logo",
+  "notifications": "Notifications",
+  "openProfile": "Open profile",
+  "home": "Home",
+  "publicJam3ete": "Public Jam3ete",
+  "joinByCode": "Join by Code",
+  "createJam3ete": "Create Jam3ete",
+  "invitations": "Invitations",
+  "reviewJoinRequest": "Review Join Request",
+  "manageJam3ete": "Manage Jam3ete",
+  "jam3eteDetails": "Jam3ete Details",
+  "createContract": "Create Contract",
+  "reviewContract": "Review Contract",
+  "contractSaved": "Contract Saved",
+  "tenantVerification": "Tenant Verification",
+  "requestTermination": "Request Termination",
+  "reviewTermination": "Review Termination",
+  "contractDetails": "Contract Details",
+  "unifiedWallet": "Unified Wallet",
+  "allTransactions": "All Transactions",
+  "transactionDetails": "Transaction Details",
+  "paymentDetails": "Payment Details",
+  "mockPaymentCard": "Mock Payment Card",
+  "profile": "Profile",
+  "editProfile": "Edit Profile",
+  "settings": "Settings",
+  "wallet": "Wallet",
+  "backToLogin": "Back to Login",
+  "forgotPasswordTitle": "Forgot Password",
+  "forgotPasswordIntro": "Enter the email address or mobile number linked to your account to continue with password recovery.",
+  "emailOrMobileLabel": "Email or Mobile Number",
+  "emailOrMobileHint": "Email or mobile number",
+  "forgotPasswordIdentifierHelper": "Enter the email or mobile linked to your account.",
+  "continuing": "Continuing...",
+  "continueAction": "Continue",
+  "forgotPasswordPrivacyNote": "For privacy, DARRA does not confirm whether an email address or mobile number is registered.",
+  "rememberedIt": "Remembered it?",
+  "forgotPasswordTrainingNotice": "Training mode — no real email or SMS is sent.",
+  "loginInvalidCredentials": "The email/mobile or password is incorrect.",
+  "loginInactiveAccount": "This account is inactive. Contact the training administrator.",
+  "validationEnterEmailOrMobile": "Enter your email or mobile number.",
+  "validationEnterPassword": "Enter your password.",
+  "validationPasswordMinLength": "Password must be at least {minLength} characters.",
+  "@validationPasswordMinLength": {
+    "placeholders": {
+      "minLength": {
+        "type": "Object"
+      }
+    }
+  },
+  "loginWelcomeBack": "Welcome back",
+  "loginIdentifierHint": "Enter your email or mobile number",
+  "passwordLabel": "Password",
+  "passwordHint": "Enter your password",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "rememberMe": "Remember me",
+  "forgotPasswordQuestion": "Forgot Password?",
+  "login": "Log In",
+  "noAccountQuestion": "Don't have an account?",
+  "createAccount": "Create Account",
+  "loginTrainingNotice": "Training mode: all data and activity are simulated.",
+  "registerGeneralError": "We could not create your account. Check your connection and try again.",
+  "cardHolderPlaceholder": "CARD HOLDER",
+  "validationEnterFullName": "Enter your full name.",
+  "validationFullNameLength": "Full name must be between 2 and 100 characters.",
+  "validationChooseUsername": "Choose a username.",
+  "validationUsernameFormat": "Use 3-30 letters, numbers, dots, or underscores.",
+  "validationEnterMobile": "Enter your mobile number.",
+  "validationInvalidMobile": "Enter a valid mobile number.",
+  "validationEnterEmail": "Enter your email address.",
+  "validationInvalidEmail": "Enter a valid email address.",
+  "validationPasswordMaxLength": "Password must not exceed {maxLength} characters.",
+  "@validationPasswordMaxLength": {
+    "placeholders": {
+      "maxLength": {
+        "type": "Object"
+      }
+    }
+  },
+  "validationPasswordLetterNumber": "Password must contain at least one letter and one number.",
+  "validationConfirmPassword": "Confirm your password.",
+  "validationPasswordsMustMatch": "Passwords must match.",
+  "registerUsernameInUse": "This username is already in use.",
+  "registerEmailInUse": "This email address is already in use.",
+  "registerMobileInUse": "This mobile number is already in use.",
+  "registerAccountExists": "An account already exists with one of the provided identifiers.",
+  "registerTermsMustBeAccepted": "The current Terms and Conditions must be accepted.",
+  "registerDiscardTitle": "Discard registration?",
+  "registerDiscardMessage": "Discard the information you entered?",
+  "keepEditing": "Keep Editing",
+  "discard": "Discard",
+  "registerMustAcceptTerms": "You must accept the Terms and Conditions.",
+  "registerJoinCommunity": "Join the DARRA community today",
+  "fullNameLabel": "Full Name",
+  "fullNameHint": "e.g. Ahmad Al-Zoubi",
+  "usernameLabel": "Username",
+  "mobileNumberLabel": "Mobile Number",
+  "emailAddressLabel": "Email Address",
+  "registerPasswordHelper": "Use 8-72 characters with at least one letter and one number.",
+  "confirmPasswordLabel": "Confirm Password",
+  "confirmPasswordHint": "Confirm your password",
+  "registerMockCardNotice": "A synthetic mock card is generated automatically after account creation. No real card data is collected here.",
+  "registerAgreePrefix": "I agree to the ",
+  "termsAndConditions": "Terms and Conditions",
+  "registerAgreeAnd": " and ",
+  "privacyPolicy": "Privacy Policy",
+  "alreadyHaveAccount": "Already have an account?",
+  "demoMockPaymentData": "DEMO / MOCK PAYMENT DATA",
+  "cardNumberLabel": "Card Number",
+  "expiryLabel": "Expiry",
+  "validationConfirmNewPassword": "Confirm your new password.",
+  "resetPasswordTitle": "Set a New Password",
+  "resetPasswordIntro": "Create a new password for your DARRA training account.",
+  "newPasswordLabel": "New Password",
+  "newPasswordHint": "Enter a new password",
+  "confirmNewPasswordLabel": "Confirm New Password",
+  "confirmNewPasswordHint": "Re-enter your new password",
+  "updating": "Updating...",
+  "updatePassword": "Update Password",
+  "resetPasswordTrainingNotice": "Training recovery flow — password recovery applies to DARRA training accounts only.",
+  "passwordRuleMinLength": "At least {minLength} characters",
+  "@passwordRuleMinLength": {
+    "placeholders": {
+      "minLength": {
+        "type": "Object"
+      }
+    }
+  },
+  "passwordRuleLetter": "Contains at least one letter",
+  "passwordRuleNumber": "Contains at least one number",
+  "passwordRequirements": "Password requirements",
+  "tryAgain": "Try Again",
+  "resetPassword": "Reset Password",
+  "returnToLogin": "Return to Login",
+  "loggingOut": "Logging Out...",
+  "logoutConfirmTitle": "Log out of DARRA?",
+  "logoutConfirmMessage": "You will return to the Log In screen. No real account or financial data is affected in this training build.",
+  "cancel": "Cancel",
+  "logout": "Log Out",
+  "legalEffectiveDate": "August 4, 2026",
+  "legalAboutTitle": "1. About DARRA",
+  "legalAboutP1": "These Terms and Conditions govern the use of DARRA, a training application for simulated Jam3ete activities and rental payment tracking.",
+  "legalAboutP2": "DARRA is a training ledger and workflow platform. It is not a bank, payment processor, licensed financial institution, or legal electronic-signature service.",
+  "legalTrainingTitle": "2. Training Scope and Simulated Activity",
+  "legalTrainingP1": "All users, balances, cards, payments, deductions, credits, transfers, associations, properties, and contracts in this version are synthetic or simulated.",
+  "legalTrainingP2": "No real money is processed and no real financial transaction is completed through DARRA.",
+  "legalTrainingB1": "Do not enter real payment-card or banking information.",
+  "legalTrainingB2": "Do not enter a real PIN, CVV, CVC, or security code.",
+  "legalTrainingB3": "Do not treat simulated balances as real funds.",
+  "legalResponsibilitiesTitle": "3. User Responsibilities",
+  "legalResponsibilitiesP1": "You are responsible for keeping your account credentials private and for using the training application only for its intended learning and demonstration purposes.",
+  "legalResponsibilitiesB1": "Provide appropriate training information.",
+  "legalResponsibilitiesB2": "Use only accounts and records you are authorized to access.",
+  "legalResponsibilitiesB3": "Communicate respectfully with other training users.",
+  "legalResponsibilitiesB4": "Report unexpected behavior to the training administrator.",
+  "legalJam3eteTitle": "4. Jam3ete",
+  "legalJam3eteP1": "Jam3ete features simulate rotating savings associations. Memberships, shares, receiving turns, contributions, deductions, and transfers are training records only.",
+  "legalJam3eteP2": "Joining, approval, withdrawal, and payment statuses follow the approved DARRA training workflows and do not create real financial obligations.",
+  "legalRentalsTitle": "5. Rentals",
+  "legalRentalsP1": "The Rentals module simulates contract creation, approval, payment schedules, and payment tracking.",
+  "legalRentalsP2": "A contract or approval recorded in this training application does not replace a legally signed lease and does not process real rent payments.",
+  "legalWalletTitle": "6. Mock Wallet and Payment Card",
+  "legalWalletP1": "The DARRA wallet and payment card are simulated features. Displayed balances, card numbers, deductions, credits, and transfers have no real financial value.",
+  "legalWalletP2": "DARRA must never request or store a real card security code, PIN, CVV, or CVC.",
+  "legalPrivacyTitle": "7. Privacy and Data Use",
+  "legalPrivacyP1": "Training profile information may include your displayed name, username, mobile number, email address, and activity metadata required to demonstrate DARRA workflows.",
+  "legalPrivacyP2": "This information is used to operate and test the training experience. The training build must not be used to store sensitive real-world banking or identity-security data.",
+  "legalPrivacyP3": "Production privacy, retention, security, and compliance commitments require separate approval before any production deployment.",
+  "legalAccessTitle": "8. Account Access",
+  "legalAccessP1": "Access may be restricted when an account is inactive, a session expires, or the user does not have permission to open a specific record.",
+  "legalAccessP2": "You must not attempt to access another user’s protected training information without authorization.",
+  "legalAcceptanceTitle": "9. Acceptance and Future Changes",
+  "legalAcceptanceP1": "By selecting I Accept and Continue, you confirm that you have read and accepted the current version of these training Terms and Conditions.",
+  "legalAcceptanceP2": "The accepted terms version and acceptance time are recorded by DARRA for authenticated account workflows.",
+  "legalAcceptanceP3": "A later material update may require you to review and accept a new version before continuing to use DARRA.",
+  "termsSaveAcceptanceFailed": "We could not save your acceptance. Check your connection and try again.",
+  "termsAccepted": "Terms and Conditions accepted.",
+  "termsCouldNotVerify": "The current Terms and Conditions could not be verified. Please try again later.",
+  "termsDeclineTitle": "Decline Terms and Conditions?",
+  "termsDeclineRegisterMessage": "You cannot create an account without accepting the Terms and Conditions.",
+  "termsDeclineContinueMessage": "You cannot continue without accepting the Terms and Conditions.",
+  "keepReading": "Keep Reading",
+  "decline": "Decline",
+  "termsVersionEffective": "Version {version} • Effective {date}",
+  "@termsVersionEffective": {
+    "placeholders": {
+      "version": {
+        "type": "Object"
+      },
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "termsTrainingScopeNote": "These are training-scope conditions and are not a substitute for production legal review.",
+  "trainingEnvironment": "TRAINING ENVIRONMENT",
+  "termsSimulatedNotice": "All data and financial activity are simulated. No real money is processed.",
+  "done": "Done",
+  "acceptAndContinue": "I Accept and Continue",
+  "errorSessionExpired": "Your session has expired. Please sign in again.",
+  "editProfileNotAllowed": "You are not allowed to edit this profile.",
+  "usernameInUse": "That username is already in use.",
+  "editProfileCheckInfo": "Check the profile information and try again.",
+  "editProfileSaveConnection": "We could not save your profile. Check your connection and try again.",
+  "editProfileSaveUnavailable": "DARRA could not save your profile right now.",
+  "editProfileSaveUnknown": "Something went wrong while saving your profile.",
+  "profileNoAccess": "You do not have access to this profile.",
+  "profileTemporarilyUnavailable": "Profile information is temporarily unavailable.",
+  "profileCouldNotVerify": "Profile information could not be verified.",
+  "profileLoadUnavailable": "DARRA could not load your profile right now.",
+  "profileLoadUnknown": "Something went wrong while loading your profile.",
+  "settingsNotAllowed": "You are not allowed to open account settings.",
+  "settingsLoadConnection": "We could not load your settings. Check your connection and try again.",
+  "settingsTemporarilyUnavailable": "Your account settings are temporarily unavailable.",
+  "settingsCouldNotVerify": "Your account settings could not be verified.",
+  "settingsUpdateUnavailable": "DARRA could not update your settings right now.",
+  "settingsUnknown": "Something went wrong with your account settings.",
+  "validationFullNameMin": "Full name must be at least 2 characters.",
+  "validationFullNameMax80": "Full name must be 80 characters or fewer.",
+  "validationEnterUsername": "Enter a username.",
+  "validationUsernameMin": "Username must be at least 3 characters.",
+  "validationUsernameMax": "Username must be 30 characters or fewer.",
+  "validationUsernameChars": "Use letters, numbers, periods, or underscores only.",
+  "profileUpdated": "Profile updated successfully.",
+  "discardChangesTitle": "Discard changes?",
+  "editProfileDiscardMessage": "Your unsaved profile changes will be lost.",
+  "fullNameInputHint": "Enter your full name",
+  "fullNameHelper": "Shown across your DARRA account.",
+  "usernameHelper": "3–30 characters. Letters, numbers, periods, and underscores.",
+  "saveChanges": "Save Changes",
+  "editProfileTrainingNotice": "Training mode — profile changes are simulated and do not update a real account.",
+  "yourName": "Your Name",
+  "editProfileIdentifiersNote": "Email and mobile number are sign-in identifiers and are not editable in this training version.",
+  "sessionRequired": "Session Required",
+  "couldNotLoadProfile": "Could Not Load Profile",
+  "signIn": "Sign In",
+  "backToProfile": "Back to Profile",
+  "profileEditingUnavailable": "Profile Editing Unavailable",
+  "profileTrainingNotice": "Training mode — profile, wallet, and activity data are simulated.",
+  "profileAvatarLabel": "{name} profile avatar",
+  "@profileAvatarLabel": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "contracts": "Contracts",
+  "manageMockPaymentCard": "Manage Mock Payment Card",
+  "profileUnavailable": "Profile Unavailable",
+  "backToHome": "Back to Home",
+  "settingsPreferences": "Preferences",
+  "settingsLegal": "Legal",
+  "settingsReviewTerms": "Review DARRA training terms",
+  "settingsAccount": "Account",
+  "notificationPreferenceUpdated": "Notification preference updated.",
+  "inAppNotifications": "In-app Notifications",
+  "inAppNotificationsControl": "Control future in-app notifications from DARRA.",
+  "inAppNotificationsManaged": "This preference is managed by your account permissions.",
+  "settingsTrainingNotice": "DARRA Training Version — simulated data only. Notification settings affect the training experience only.",
+  "dismiss": "Dismiss",
+  "settingsUnavailable": "Settings Unavailable",
+  "notificationsUnreadCount": "{count, plural, =1{1 unread notification} other{{count} unread notifications}}",
+  "@notificationsUnreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dateMonthDayYear": "{month} {day}, {year}",
+  "@dateMonthDayYear": {
+    "placeholders": {
+      "month": {
+        "type": "Object"
+      },
+      "day": {
+        "type": "Object"
+      },
+      "year": {
+        "type": "Object"
+      }
+    }
+  },
+  "dateMonthDay": "{month} {day}",
+  "@dateMonthDay": {
+    "placeholders": {
+      "month": {
+        "type": "Object"
+      },
+      "day": {
+        "type": "Object"
+      }
+    }
+  },
+  "dateMonthYear": "{month} {year}",
+  "@dateMonthYear": {
+    "placeholders": {
+      "month": {
+        "type": "Object"
+      },
+      "year": {
+        "type": "Object"
+      }
+    }
+  },
+  "dateDayMonthYear": "{day} {month} {year}",
+  "@dateDayMonthYear": {
+    "placeholders": {
+      "day": {
+        "type": "Object"
+      },
+      "month": {
+        "type": "Object"
+      },
+      "year": {
+        "type": "Object"
+      }
+    }
+  },
+  "notificationModuleSystem": "System",
+  "filterAll": "All",
+  "notificationsNoAccess": "You do not have access to these notifications.",
+  "notificationsTemporarilyUnavailable": "Notifications are temporarily unavailable.",
+  "notificationsLoadConnection": "We could not load notifications. Check your connection and try again.",
+  "notificationsCouldNotVerify": "Notification information could not be verified.",
+  "notificationsCouldNotLoadNow": "Notifications could not be loaded right now.",
+  "notificationsLoadUnknown": "Something went wrong while loading notifications.",
+  "loading": "Loading...",
+  "loadMore": "Load More",
+  "notificationsAllMarkedRead": "All notifications marked as read.",
+  "notificationTargetUnavailable": "This notification target is no longer available.",
+  "stayUpdated": "STAY UPDATED",
+  "inbox": "Inbox",
+  "markAllRead": "Mark all read",
+  "viewDetails": "View details",
+  "targetUnavailable": "Target unavailable",
+  "notificationsEmptyTitle": "You have no notifications.",
+  "notificationsEmptyAll": "Check back later for updates from Jam3ete, Rentals, and Wallet.",
+  "notificationsEmptyFilter": "There are no {module} notifications to show.",
+  "@notificationsEmptyFilter": {
+    "placeholders": {
+      "module": {
+        "type": "Object"
+      }
+    }
+  },
+  "accessRestricted": "Access Restricted",
+  "connectionProblem": "Connection Problem",
+  "notificationsUnavailable": "Notifications Unavailable",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "now": "Now",
+  "minutesAgo": "{minutes}m ago",
+  "@minutesAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "Object"
+      }
+    }
+  },
+  "hoursAgo": "{hours}h ago",
+  "@hoursAgo": {
+    "placeholders": {
+      "hours": {
+        "type": "Object"
+      }
+    }
+  },
+  "timeAm": "AM",
+  "timePm": "PM",
+  "areaSquareMeters": "{value} m²",
+  "@areaSquareMeters": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "dateWithTime": "{date} • {time}",
+  "@dateWithTime": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      },
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "mockCardNotAllowed": "You are not allowed to manage a mock payment card.",
+  "mockCardAlreadyExists": "A mock card already exists.",
+  "mockCardAlreadyRemoved": "Mock card was already removed.",
+  "mockCardLoadConnection": "We could not load the mock card. Check your connection and try again.",
+  "mockCardTemporarilyUnavailable": "Mock payment card information is temporarily unavailable.",
+  "mockCardCouldNotVerify": "Mock payment card information could not be verified.",
+  "mockCardUpdateUnavailable": "DARRA could not update the mock card right now.",
+  "mockCardUnknown": "Something went wrong with the mock payment card.",
+  "walletDirectionAdded": "Added",
+  "walletDirectionDeducted": "Deducted",
+  "walletTypeRentalReceived": "Rental Received",
+  "walletTypeRentalPaid": "Rental Paid",
+  "walletTypeJam3etePayout": "Jam3ete Payout",
+  "walletTypeJam3eteContribution": "Jam3ete Contribution",
+  "statusCompleted": "Completed",
+  "statusPending": "Pending",
+  "statusFailed": "Failed",
+  "walletNoPermission": "You do not have permission to view this wallet.",
+  "walletTemporarilyUnavailable": "Wallet information is temporarily unavailable.",
+  "errorUnableToConnect": "Unable to connect. Check your connection and try again.",
+  "walletCouldNotVerify": "Wallet information could not be verified.",
+  "walletCouldNotLoadNow": "Wallet information could not be loaded right now.",
+  "walletLoadUnknown": "Something went wrong while loading the wallet.",
+  "paymentStatusScheduled": "Scheduled",
+  "paymentStatusDue": "Due",
+  "paymentStatusProcessing": "Processing",
+  "paymentStatusPaid": "Paid",
+  "paymentStatusRetrying": "Retrying",
+  "paymentStatusOverdue": "Overdue",
+  "paymentNoAccess": "You do not have access to this payment.",
+  "paymentNotFound": "This payment could not be found.",
+  "paymentTemporarilyUnavailable": "This payment is temporarily unavailable.",
+  "paymentCouldNotVerify": "Payment information could not be verified.",
+  "paymentCouldNotLoadNow": "Payment information could not be loaded right now.",
+  "paymentLoadUnknown": "Something went wrong while loading this payment.",
+  "transactionNoAccess": "You do not have access to this transaction.",
+  "transactionNotFound": "This transaction could not be found.",
+  "transactionTemporarilyUnavailable": "This transaction is temporarily unavailable.",
+  "transactionCouldNotVerify": "Transaction information could not be verified.",
+  "transactionCouldNotLoadNow": "Transaction information could not be loaded right now.",
+  "transactionLoadUnknown": "Something went wrong while loading this transaction.",
+  "filterAllModules": "All Modules",
+  "filterAllDirections": "All Directions",
+  "filterAllStatuses": "All Statuses",
+  "weekdayMonday": "Monday",
+  "weekdayTuesday": "Tuesday",
+  "weekdayWednesday": "Wednesday",
+  "weekdayThursday": "Thursday",
+  "weekdayFriday": "Friday",
+  "weekdaySaturday": "Saturday",
+  "weekdaySunday": "Sunday",
+  "mockCardCreated": "Mock card created.",
+  "removeMockCardTitle": "Remove Mock Card?",
+  "removeMockCardMessage": "This removes the demo payment method from your account. Past simulated payments and transactions will not be affected.",
+  "remove": "Remove",
+  "mockCardRemoved": "Mock card removed.",
+  "trainingPaymentMethod": "Training Payment Method",
+  "mockCardUsageNote": "This card is used only for simulated DARRA payment flows.",
+  "removing": "Removing...",
+  "removeMockCard": "Remove Mock Card",
+  "mockCardSemanticLabel": "DARRA training mock payment card ending in {last4}",
+  "@mockCardSemanticLabel": {
+    "placeholders": {
+      "last4": {
+        "type": "Object"
+      }
+    }
+  },
+  "trainingDemoCard": "TRAINING / DEMO CARD",
+  "cardStatus": "Card Status",
+  "cardStatusActive": "Active",
+  "cardType": "Card Type",
+  "cardTypeDarraDemo": "DARRA Demo",
+  "cardHolder": "Card Holder",
+  "endingIn": "Ending In",
+  "noMockCard": "No Mock Card",
+  "noMockCardMessage": "Create a demo payment card to use in simulated DARRA payment experiences.",
+  "creating": "Creating...",
+  "createMockCard": "Create Mock Card",
+  "noRealBankingRequired": "No real banking or card information is required.",
+  "mockCardDisclaimer": "This is a DARRA training card. It contains no real card number, CVV, bank account, or payment credentials.",
+  "mockCardUnavailable": "Mock Card Unavailable",
+  "totalBalance": "TOTAL BALANCE",
+  "manageMockCard": "Manage Mock Card",
+  "simulatedWallet": "Simulated Wallet",
+  "totalAdded": "Total Added",
+  "totalDeducted": "Total Deducted",
+  "thisMonth": "This Month",
+  "jam3etePayouts": "Jam3ete Payouts",
+  "jam3eteContributions": "Jam3ete Contributions",
+  "recentActivity": "Recent Activity",
+  "seeAll": "SEE ALL",
+  "noWalletActivity": "No wallet activity yet",
+  "noWalletActivityMessage": "Simulated Jam3ete and Rentals transactions will appear here.",
+  "walletTrainingNotice": "Training mode: wallet balances, payments, and transactions are simulated. No real money is stored or transferred.",
+  "signInUpper": "SIGN IN",
+  "tryAgainUpper": "TRY AGAIN",
+  "backToHomeUpper": "BACK TO HOME",
+  "walletUnavailable": "Wallet Unavailable",
+  "temporarilyUnavailable": "Temporarily Unavailable",
+  "walletCouldNotBeVerified": "Wallet Could Not Be Verified",
+  "somethingWentWrong": "Something Went Wrong",
+  "viewJam3eteDetailsUpper": "VIEW JAM3ETE DETAILS",
+  "viewRentalContractUpper": "VIEW RENTAL CONTRACT",
+  "viewTransactionDetailsUpper": "VIEW TRANSACTION DETAILS",
+  "backToWalletUpper": "BACK TO WALLET",
+  "paymentTrainingNotice": "No real money was processed. This payment record is for training only.",
+  "paymentNumber": "Payment Number",
+  "dueDate": "Due Date",
+  "sourceModule": "Source Module",
+  "paidAt": "Paid At",
+  "relatedTransaction": "Related Transaction",
+  "coveredPeriod": "Covered Period",
+  "jam3eteCycle": "Jam3ete Cycle",
+  "cycleAndShare": "Cycle {cycle} • Share {share}",
+  "@cycleAndShare": {
+    "placeholders": {
+      "cycle": {
+        "type": "Object"
+      },
+      "share": {
+        "type": "Object"
+      }
+    }
+  },
+  "relatedTo": "Related To",
+  "sourceDetailsUnavailable": "Source details are no longer available.",
+  "paymentId": "Payment ID",
+  "paymentIdCopied": "Payment ID copied.",
+  "paymentStatusTimeline": "Payment Status Timeline",
+  "paymentNotFoundTitle": "Payment Not Found",
+  "paymentUnavailable": "Payment Unavailable",
+  "unableToVerifyPayment": "Unable to Verify Payment",
+  "unableToLoadPayment": "Unable to Load Payment",
+  "paymentNotCompletedNotice": "This simulated payment was not completed.",
+  "paymentOverdueNotice": "This simulated payment is overdue. No penalty has been added.",
+  "viewPaymentDetailsUpper": "VIEW PAYMENT DETAILS",
+  "transactionTrainingNotice": "This is a simulated transaction and is not financial proof.",
+  "transactionType": "Transaction Type",
+  "dateAndTime": "Date & Time",
+  "relatedPayment": "Related Payment",
+  "transactionId": "Transaction ID",
+  "transactionIdCopied": "Transaction ID copied.",
+  "transactionNotFoundTitle": "Transaction Not Found",
+  "transactionUnavailable": "Transaction Unavailable",
+  "unableToVerifyTransaction": "Unable to Verify Transaction",
+  "unableToLoadTransaction": "Unable to Load Transaction",
+  "filterTransactions": "Filter Transactions",
+  "clearAllWithCount": "CLEAR ALL ({count})",
+  "@clearAllWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "clearAllUpper": "CLEAR ALL",
+  "allJam3ete": "All Jam3ete",
+  "allContracts": "All Contracts",
+  "allSources": "All Sources",
+  "filterByJam3ete": "Filter by Jam3ete",
+  "filterByRentalContract": "Filter by Rental Contract",
+  "endOfTransactions": "You have reached the end of your transactions.",
+  "loadMoreUpper": "LOAD MORE",
+  "noTransactionsMatchFilters": "No transactions match these filters",
+  "noTransactionsFound": "No transactions found",
+  "adjustFiltersMessage": "Adjust or clear your filters to view other simulated wallet activity.",
+  "transactionsEmptyMessage": "Your simulated Jam3ete and Rentals activity will appear here.",
+  "clearFiltersUpper": "CLEAR FILTERS",
+  "transactionsUnavailable": "Transactions unavailable",
+  "transactionsTrainingNotice": "Training mode: wallet transactions and amounts are simulated. No real money is stored or transferred.",
+  "filterModule": "Module",
+  "filterDirection": "Direction",
+  "filterStatus": "Status",
+  "filterByDateUpper": "FILTER BY DATE",
+  "fromDateAfterToDate": "The From date cannot be after the To date.",
+  "dateRange": "Date Range",
+  "fromDate": "From {date}",
+  "@fromDate": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "untilDate": "Until {date}",
+  "@untilDate": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "todayWithDate": "Today, {date}",
+  "@todayWithDate": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "yesterdayWithDate": "Yesterday, {date}",
+  "@yesterdayWithDate": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "weekdayWithDate": "{weekday}, {date}",
+  "@weekdayWithDate": {
+    "placeholders": {
+      "weekday": {
+        "type": "Object"
+      },
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "sharesCount": "{count, plural, =1{1 Share} other{{count} Shares}}",
+  "@sharesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "memberSharesUpdated": "{count, plural, =1{Member shares updated to 1 share.} other{Member shares updated to {count} shares.}}",
+  "@memberSharesUpdated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pendingApproval": "Pending approval",
+  "viewRequest": "View request",
+  "viewGroup": "View group",
+  "reviewSchedule": "Review schedule",
+  "manageGroup": "Manage group",
+  "viewSchedule": "View schedule",
+  "visibilityPublic": "Public",
+  "visibilityPrivate": "Private",
+  "statusDraft": "Draft",
+  "statusOpenForJoining": "Open for Joining",
+  "statusFull": "Full",
+  "statusReadyToStart": "Ready to Start",
+  "statusActive": "Active",
+  "statusSuspended": "Suspended",
+  "statusCancelled": "Cancelled",
+  "relationshipNotJoined": "Not Joined",
+  "relationshipRequestPending": "Request Pending",
+  "roleOwner": "Owner",
+  "roleMember": "Member",
+  "relationshipInvited": "Invited",
+  "associationDetailsNotFound": "Association details could not be found.",
+  "roleRequester": "Requester",
+  "statusOpen": "Open",
+  "statusReady": "Ready",
+  "tabCreated": "Created",
+  "tabJoined": "Joined",
+  "pendingActionInvitation": "Invitation",
+  "pendingActionJoinRequest": "Join Request",
+  "jam3eteNotFound": "This Jam3ete could not be found.",
+  "invitationsOwnerOnly": "Only the Jam3ete owner can access member invitations.",
+  "invitationsUnavailable": "Member invitations are currently unavailable.",
+  "invitationDataIncomplete": "The returned invitation information is incomplete or inconsistent.",
+  "invitationTemporarilyUnavailable": "Invitation information is temporarily unavailable.",
+  "invitationsLoadUnknown": "Something went wrong while loading invitations.",
+  "invalidUsernameTitle": "Invalid Username",
+  "invalidUsernameMessage": "Enter a valid username.",
+  "invalidShareCountTitle": "Invalid Share Count",
+  "invalidInvitationShareCount": "Enter a valid number of shares for this invitation.",
+  "userNotFoundTitle": "User Not Found",
+  "userNotFoundMessage": "No DARRA user was found with this username.",
+  "alreadyMemberTitle": "Already a Member",
+  "userAlreadyMember": "This user is already a member of this Jam3ete.",
+  "invitationAlreadyPendingTitle": "Invitation Already Pending",
+  "invitationAlreadyPendingMessage": "This user already has a pending invitation.",
+  "notEnoughSharesTitle": "Not Enough Available Shares",
+  "invitationSharesExceed": "The requested share count exceeds the currently available shares.",
+  "actionNotAllowedTitle": "Action Not Allowed",
+  "noPermissionAction": "You do not have permission to perform this action.",
+  "invitationNotFoundTitle": "Invitation Not Found",
+  "invitationNoLongerExists": "This invitation no longer exists.",
+  "invitationDataChangedTitle": "Invitation Data Changed",
+  "invitationInfoChanged": "The invitation information changed. Refresh and try again.",
+  "invitationsReadOnlyTitle": "Invitations Are Read-only",
+  "invitationsNotAllowedStatus": "New invitations are not allowed in the current Jam3ete status.",
+  "actionTemporarilyUnavailableTitle": "Action Temporarily Unavailable",
+  "invitationActionUnavailable": "The invitation action could not be completed right now.",
+  "unableToProcessInvitationTitle": "Unable to Process Invitation",
+  "invitationUnexpectedError": "An unexpected error occurred while processing this invitation.",
+  "sourcePrivateCode": "PRIVATE CODE",
+  "joinRequestsShareTotalsInconsistent": "The Jam3ete share totals are inconsistent.",
+  "joinRequestsDuplicateIds": "Duplicate join-request identifiers were returned.",
+  "joinRequestsInvalidData": "One or more join requests contain invalid data.",
+  "joinRequestsPermissionsInconsistent": "Join-request permissions are inconsistent.",
+  "joinRequestsOwnerOnly": "Only the Jam3ete owner can review join requests.",
+  "joinRequestsManagementUnavailable": "Join-request management is currently unavailable.",
+  "joinRequestsTemporarilyUnavailable": "Join requests are temporarily unavailable.",
+  "joinRequestsDataInconsistent": "Join-request data is currently inconsistent.",
+  "joinRequestsLoadUnknown": "Something went wrong while loading join requests.",
+  "joinRequestInvalid": "The join request is not valid.",
+  "joinRequestNotAllowed": "You are not allowed to process this join request.",
+  "joinRequestNoLongerExists": "This join request no longer exists.",
+  "joinRequestNotEnoughShares": "There are not enough available shares for this request.",
+  "joinRequestJam3eteChanged": "The Jam3ete changed while this request was being processed. Refresh and try again.",
+  "joinRequestChangesNotAllowed": "This Jam3ete no longer allows join-request changes.",
+  "requestCouldNotBeProcessed": "The request could not be processed right now.",
+  "requestProcessingUnknown": "Something went wrong while processing the request.",
+  "managementNotAuthorized": "You are not authorized to access this Jam3ete management area.",
+  "managementActionsUnavailable": "Management actions are currently unavailable.",
+  "managementDataUnavailable": "Management data is temporarily unavailable.",
+  "managementLoadUnknown": "Something went wrong while loading management data.",
+  "contributionNotStarted": "Not Started",
+  "sortTurn": "Turn",
+  "sortName": "Name",
+  "sortShares": "Shares",
+  "unassigned": "Unassigned",
+  "turnsAssignedOf": "{assigned} of {total} turns assigned",
+  "@turnsAssignedOf": {
+    "placeholders": {
+      "assigned": {
+        "type": "Object"
+      },
+      "total": {
+        "type": "Object"
+      }
+    }
+  },
+  "turnNumber": "Turn {turn}",
+  "@turnNumber": {
+    "placeholders": {
+      "turn": {
+        "type": "Object"
+      }
+    }
+  },
+  "turnsList": "Turns {turns}",
+  "@turnsList": {
+    "placeholders": {
+      "turns": {
+        "type": "Object"
+      }
+    }
+  },
+  "membersOwnerOnly": "Only the Jam3ete owner can manage members and shares.",
+  "membersManagementUnavailable": "Members and shares management is currently unavailable.",
+  "memberDataIncomplete": "The returned member information is incomplete or inconsistent.",
+  "memberTemporarilyUnavailable": "Member information is temporarily unavailable.",
+  "membersLoadUnknown": "Something went wrong while loading members and shares.",
+  "invalidMemberShareCount": "Enter a valid number of shares for this member.",
+  "ownerShareRequiredTitle": "Owner Share Required",
+  "ownerShareRequiredMessage": "The Jam3ete owner must keep at least one share.",
+  "memberSharesExceedCapacity": "The requested share count exceeds the available capacity.",
+  "memberDataChangedTitle": "Member Data Changed",
+  "memberInfoChanged": "The member information changed. Refresh the screen and try again.",
+  "actionCouldNotComplete": "The action could not be completed. Please try again.",
+  "unableToUpdateMemberTitle": "Unable to Update Member",
+  "memberUpdateUnexpectedError": "An unexpected error occurred while updating this member.",
+  "ownerReserved": "Owner Reserved",
+  "assigned": "Assigned",
+  "upcoming": "Upcoming",
+  "current": "Current",
+  "assignedOf": "{assigned} of {total} assigned",
+  "@assignedOf": {
+    "placeholders": {
+      "assigned": {
+        "type": "Object"
+      },
+      "total": {
+        "type": "Object"
+      }
+    }
+  },
+  "scheduleInvalidTotalShares": "The schedule has an invalid total share count.",
+  "scheduleTurnCountMismatch": "The number of receiving turns does not match the total shares.",
+  "scheduleDuplicateTurn": "The schedule contains a duplicated receiving turn.",
+  "scheduleInvalidTurnNumber": "The schedule contains an invalid receiving turn number.",
+  "scheduleInvalidAssignments": "One or more receiving-turn assignments are invalid.",
+  "scheduleUnknownMember": "A receiving turn is assigned to an unknown member.",
+  "scheduleMemberBeyondShares": "A member has more receiving turns than owned shares.",
+  "scheduleSharesExceedCapacity": "Member shares exceed the Jam3ete share capacity.",
+  "scheduleOwnerMissing": "The Jam3ete owner is missing from the schedule members.",
+  "scheduleMultipleOwners": "The schedule contains more than one Jam3ete owner.",
+  "scheduleOwnerTurnMissing": "The owner reserved receiving turn is missing.",
+  "scheduleMultipleOwnerTurns": "The schedule contains more than one owner reserved turn.",
+  "scheduleOwnerTurnNonOwner": "The owner reserved turn is assigned to a non-owner member.",
+  "creationPublicDescription": "Appears in the Public Jam3ete directory. Joining still requires your approval.",
+  "creationPrivateDescription": "Hidden from the public directory. Members access it using a private code or invitation.",
+  "validationEnterJam3eteName": "Enter a Jam3ete name.",
+  "validationJam3eteNameMin": "The Jam3ete name must contain at least {min} characters.",
+  "@validationJam3eteNameMin": {
+    "placeholders": {
+      "min": {
+        "type": "Object"
+      }
+    }
+  },
+  "validationJam3eteNameMax": "The Jam3ete name must not exceed {max} characters.",
+  "@validationJam3eteNameMax": {
+    "placeholders": {
+      "max": {
+        "type": "Object"
+      }
+    }
+  },
+  "validationEnterMonthlyReceiving": "Enter the monthly receiving amount.",
+  "validationMonthlyReceivingPositive": "The monthly receiving amount must be greater than zero.",
+  "validationMonthlyReceivingTooLarge": "The monthly receiving amount is too large.",
+  "validationTotalSharesRange": "Total shares must be between {min} and {max}.",
+  "@validationTotalSharesRange": {
+    "placeholders": {
+      "min": {
+        "type": "Object"
+      },
+      "max": {
+        "type": "Object"
+      }
+    }
+  },
+  "validationSelectStartDate": "Select a start date.",
+  "validationStartDateFuture": "The start date must be in the future.",
+  "validationOwnerTurnRange": "Select an owner receiving turn between 1 and {total}.",
+  "@validationOwnerTurnRange": {
+    "placeholders": {
+      "total": {
+        "type": "Object"
+      }
+    }
+  },
+  "validationEnterDescription": "Enter a short Jam3ete description.",
+  "validationDescriptionMin": "The description must contain at least {min} characters.",
+  "@validationDescriptionMin": {
+    "placeholders": {
+      "min": {
+        "type": "Object"
+      }
+    }
+  },
+  "validationDescriptionMax": "The description must not exceed {max} characters.",
+  "@validationDescriptionMax": {
+    "placeholders": {
+      "max": {
+        "type": "Object"
+      }
+    }
+  },
+  "validationEnterConditions": "Enter the Jam3ete conditions.",
+  "validationConditionsMin": "The conditions must contain at least {min} characters.",
+  "@validationConditionsMin": {
+    "placeholders": {
+      "min": {
+        "type": "Object"
+      }
+    }
+  },
+  "validationConditionsMax": "The conditions must not exceed {max} characters.",
+  "@validationConditionsMax": {
+    "placeholders": {
+      "max": {
+        "type": "Object"
+      }
+    }
+  },
+  "draftNeedsAttentionTitle": "Draft Needs Attention",
+  "draftNeedsAttentionMessage": "Some creation information is missing or no longer valid. Return to the form and review the highlighted fields.",
+  "creationNotCompletedTitle": "Creation Could Not Be Completed",
+  "creationConflictMessage": "The creation information conflicts with the latest Jam3ete rules. Review the draft and try again.",
+  "creationConnectionMessage": "The Jam3ete could not be created because the service could not be reached. Your draft is still saved.",
+  "unableToCreateJam3eteTitle": "Unable to Create Jam3ete",
+  "creationServiceMessage": "The creation service could not complete the request. Your draft is still saved. Please try again.",
+  "creationUnexpectedMessage": "An unexpected error occurred. Your draft is still saved. Please try again.",
+  "codeVerified": "Code Verified",
+  "invalidCode": "Invalid Code",
+  "codeExpired": "Code Expired",
+  "codeAlreadyUsed": "Code Already Used",
+  "codeUnavailable": "Code Unavailable",
+  "codeVerifiedMessage": "Code verified. Review the Jam3ete details before continuing.",
+  "codeInvalidMessage": "This code is invalid. Check the code and try again.",
+  "codeExpiredMessage": "This code has expired. Ask the Jam3ete owner for a new code.",
+  "codeAlreadyUsedMessage": "This code has already been used and cannot be used again.",
+  "codeUnavailableMessage": "This Jam3ete code cannot currently be used.",
+  "filterStartingSoon": "Starting Soon",
+  "filterFewSharesLeft": "Few Shares Left",
+  "tabHistory": "History",
+  "signInToViewInvitations": "Please sign in to view your Jam3ete invitations.",
+  "receivedInvitationsUnavailable": "Your Jam3ete invitations are temporarily unavailable.",
+  "receivedInvitationsLoadUnknown": "Something went wrong while loading your invitations.",
+  "invitationAlreadyProcessedTitle": "Invitation Already Processed",
+  "invitationAlreadyProcessedMessage": "This invitation has already been accepted, declined, cancelled, or expired.",
+  "invitationExpiredTitle": "Invitation Expired",
+  "invitationNoLongerActive": "This invitation is no longer active.",
+  "youAreAlreadyMember": "You are already a member of this Jam3ete.",
+  "sharesNoLongerAvailableTitle": "Shares No Longer Available",
+  "notEnoughSharesToAccept": "There are not enough available shares to accept this invitation.",
+  "notAllowedRespondInvitation": "You are not allowed to respond to this invitation.",
+  "invitationUnavailableTitle": "Invitation Unavailable",
+  "invitationAcceptanceNotAllowed": "This Jam3ete no longer allows invitation acceptance.",
+  "invitationChangedTitle": "Invitation Changed",
+  "joinRequestCouldNotProcessNow": "The join request could not be processed right now.",
+  "joinRequestIsInvalid": "The join request is invalid.",
+  "pendingJoinRequestInvalid": "The pending join request is invalid.",
+  "withdrawalNotAllowedAfterStart": "Withdrawal is not allowed after the association starts.",
+  "sharesNoLongerAvailableToWithdraw": "One or more selected shares are no longer available to withdraw.",
+  "associationCannotBeCancelled": "This association can no longer be cancelled.",
+  "associationChanged": "The association changed. Refresh and try again.",
+  "actionCouldNotCompleteConnection": "We could not complete this action. Check your connection and try again.",
+  "memberRemovedSharesAvailable": "Member removed and their shares are available again.",
+  "scheduleInconsistentData": "The receiving schedule contains inconsistent data.",
+  "scheduleNotAllowedManage": "You are not allowed to manage the receiving schedule.",
+  "scheduleCouldNotLoad": "The receiving schedule could not be loaded.",
+  "scheduleNotReadyToSave": "The receiving schedule is not ready to be saved.",
+  "scheduleReadOnlyStatus": "The receiving schedule is read-only for the current Jam3ete status.",
+  "scheduleChangedReload": "The receiving schedule changed. Reload it before saving again.",
+  "savedScheduleInconsistent": "The saved receiving schedule contains inconsistent data.",
+  "scheduleCouldNotSave": "The receiving schedule could not be saved.",
+  "jam3eteCouldNotBeFound": "The Jam3ete could not be found.",
+  "scheduleTemporarilyUnavailable": "The receiving schedule is temporarily unavailable.",
+  "scheduleInvalid": "The receiving schedule is invalid.",
+  "scheduleNotAllowedSave": "You are not allowed to save the receiving schedule.",
+  "scheduleCouldNotSaveNow": "The receiving schedule could not be saved right now.",
+  "scheduleManagementDisabled": "Receiving schedule management is currently disabled.",
+  "scheduleNoLongerExists": "The Jam3ete or receiving schedule no longer exists.",
+  "joinCodeNotAvailable": "The join code is not available.",
+  "joinCodeCopyFailed": "The join code could not be copied. Please try again.",
+  "invitationInfoNotAvailable": "The invitation information is not available.",
+  "invitationShareFailed": "The invitation could not be shared. Please try again.",
+  "invitationsCount": "{count, plural, =1{1 invitation} other{{count} invitations}}",
+  "@invitationsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "requestsCount": "{count, plural, =1{1 request} other{{count} requests}}",
+  "@requestsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharesCountLower": "{count, plural, =1{1 share} other{{count} shares}}",
+  "@sharesCountLower": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "joinRequestApprovedTurnsNeeded": "{count, plural, =1{{name} approved successfully. 1 receiving turn still needs assignment.} other{{name} approved successfully. {count} receiving turns still need assignment.}}",
+  "@joinRequestApprovedTurnsNeeded": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "acceptInvitationQuestion": "Accept Invitation?",
+  "acceptInvitationJoinMessage": "You will join {association} with {shares}. Receiving turns will be assigned later by the Jam3ete owner.",
+  "@acceptInvitationJoinMessage": {
+    "placeholders": {
+      "association": {
+        "type": "Object"
+      },
+      "shares": {
+        "type": "Object"
+      }
+    }
+  },
+  "acceptInvitation": "Accept Invitation",
+  "invitationAcceptedMember": "Invitation accepted. You are now a member of {association}.",
+  "@invitationAcceptedMember": {
+    "placeholders": {
+      "association": {
+        "type": "Object"
+      }
+    }
+  },
+  "declineInvitationQuestion": "Decline Invitation?",
+  "declineInvitationJoinMessage": "You will not join {association}. This invitation will move to your history.",
+  "@declineInvitationJoinMessage": {
+    "placeholders": {
+      "association": {
+        "type": "Object"
+      }
+    }
+  },
+  "declineInvitation": "Decline Invitation",
+  "invitationDeclined": "Invitation declined.",
+  "invitationActionNotCompleted": "The invitation action could not be completed.",
+  "keepInvitation": "Keep Invitation",
+  "yourInvitations": "Your Invitations",
+  "yourInvitationsIntro": "Review invitations sent to you and decide whether you want to join each Jam3ete.",
+  "selectJam3eteStartDate": "Select Jam3ete start date",
+  "discardCreationDraftTitle": "Discard creation draft?",
+  "discardCreationDraftMessage": "Your entered Jam3ete information will be lost.",
+  "discardDraft": "Discard Draft",
+  "reviewHighlightedFields": "Review the highlighted fields before continuing.",
+  "basicInformation": "Basic Information",
+  "basicInformationDescription": "Choose a clear name and decide how members can discover this Jam3ete.",
+  "jam3eteNameLabel": "Jam3ete Name",
+  "jam3eteNameHint": "Example: Future Builders",
+  "financialConfiguration": "Financial Configuration",
+  "financialConfigurationDescription": "Set the amount received each month and the total number of shares.",
+  "monthlyReceivingAmount": "Monthly Receiving Amount",
+  "enterAmount": "Enter amount",
+  "scheduleConfiguration": "Schedule Configuration",
+  "scheduleConfigurationDescription": "Choose the planned start date and the owner receiving turn.",
+  "startDate": "Start Date",
+  "clearStartDate": "Clear start date",
+  "selectFutureDate": "Select a future date",
+  "ownerReceivingTurn": "Owner Receiving Turn",
+  "selectAvailableOwnerTurn": "Select an available owner receiving turn.",
+  "ownerTurnNote": "This turn belongs to the owner. Other members do not select their receiving turns.",
+  "descriptionAndConditions": "Description and Conditions",
+  "descriptionAndConditionsIntro": "Explain the purpose separately from the membership rules.",
+  "descriptionLabel": "Description",
+  "descriptionHint": "Describe the purpose of this Jam3ete.",
+  "conditionsLabel": "Conditions",
+  "conditionsHint": "Enter the membership and commitment rules.",
+  "createTrainingNotice": "Training mode: all financial activity and future deductions are simulated.",
+  "reviewJam3ete": "Review Jam3ete",
+  "nothingCreatedUntilConfirm": "Nothing will be created until you confirm the information on the review screen.",
+  "newJam3eteUpper": "NEW JAM3ETE",
+  "buildYourJam3ete": "Build your Jam3ete",
+  "buildYourJam3eteIntro": "Configure the group now and review everything before creation.",
+  "invitationAccessRequired": "Invitation Access Required",
+  "invitationSentTo": "Invitation sent to {name}.",
+  "@invitationSentTo": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "cancelInvitationQuestion": "Cancel Invitation?",
+  "cancelInvitationMessage": "Cancel the pending invitation sent to {name}?",
+  "@cancelInvitationMessage": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "cancelInvitation": "Cancel Invitation",
+  "invitationCancelledFor": "{name} invitation cancelled.",
+  "@invitationCancelledFor": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "privateJoinCodeCopied": "Private join code copied.",
+  "joinPrivateCodeMessage": "Join {name} on DARRA using private code {code}.",
+  "@joinPrivateCodeMessage": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      },
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "shareInvitation": "Share Invitation",
+  "shareInvitationIntro": "Copy this invitation message and share it using any app.",
+  "invitationMessageCopied": "Invitation message copied.",
+  "copyInvitationMessage": "Copy Invitation Message",
+  "refresh": "Refresh",
+  "jam3eteNotFoundTitle": "Jam3ete Not Found",
+  "invitationsUnavailableTitle": "Invitations Unavailable",
+  "invitationDataNeedsRefresh": "Invitation Data Needs Refresh",
+  "couldNotLoadInvitations": "Could Not Load Invitations",
+  "invitationsPrivateOnly": "Member invitations are available only for private Jam3ete groups.",
+  "allSharesFilledInvitationsDisabled": "All shares are currently filled. New invitations are disabled until capacity becomes available.",
+  "invitationsNotAllowedLifecycle": "New invitations and invitation cancellations are not allowed in the current Jam3ete status.",
+  "sentInvitations": "Sent Invitations",
+  "inviteTrainingNotice": "Training mode: invitations, memberships, shares, and private access codes are simulated.",
+  "goToManagement": "Go to Management",
+  "backToJam3eteHome": "Back to Jam3ete Home",
+  "jam3eteCodeCopied": "Jam3ete code copied.",
+  "joinCodeCouldNotBeCopied": "The join code could not be copied.",
+  "inviteTo": "Invite to {name}",
+  "@inviteTo": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "joinOnDarraSubject": "Join {name} on DARRA",
+  "@joinOnDarraSubject": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "invitationCouldNotBeShared": "The invitation could not be shared.",
+  "shareMessagePrivate": "Join \"{name}\" on DARRA using code {code}.\n\nOpen DARRA → Jam3ete → Join by Code.\n\nYour request will be sent to the owner for approval.",
+  "@shareMessagePrivate": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      },
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "shareMessagePublic": "Join \"{name}\" on DARRA.\n\nOpen DARRA → Jam3ete → Public Jam3ete, then search for \"{name2}\".\n\nYour request will be sent to the owner for approval.",
+  "@shareMessagePublic": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      },
+      "name2": {
+        "type": "Object"
+      }
+    }
+  },
+  "createdSummary": "Created Summary",
+  "status": "Status",
+  "monthlyContribution": "Monthly Contribution",
+  "availableShares": "Available Shares",
+  "ownerApprovalStillRequired": "Owner approval is still required",
+  "jam3eteNowDiscoverable": "Your Jam3ete is now discoverable",
+  "shareCodeTrustedNote": "Share the join code only with people you trust. Every join request must still be approved by you.",
+  "publicDirectoryNote": "Members can find your Jam3ete in the public directory. Every join request must still be approved by you.",
+  "paymentsTrainingNotice": "Training mode: all payments and wallet activity are simulated.",
+  "creationResultNotAvailable": "Creation Result Not Available",
+  "creationResultNotAvailableMessage": "The creation result is no longer available on this device. Open Jam3ete Home to view your Jam3ete groups.",
+  "goToJam3eteHome": "Go to Jam3ete Home",
+  "joinRequestSentToOwner": "Your join request was sent to the Jam3ete owner.",
+  "joinRequestNoLongerAvailable": "This join request is no longer available.",
+  "cancelJoinRequestQuestion": "Cancel Join Request?",
+  "cancelJoinRequestMessage": "Your pending request will be cancelled. You may submit a new request later if shares remain available.",
+  "cancelRequest": "Cancel Request",
+  "joinRequestCancelled": "Your join request was cancelled.",
+  "invitationNoLongerAvailable": "This invitation is no longer available.",
+  "acceptInvitationDetailsMessage": "You will become a member of this Jam3ete. Your receiving turn will be assigned later by the Jam3ete owner.",
+  "declineInvitationDetailsMessage": "You will not become a member of this Jam3ete group. The invitation will move to your history.",
+  "keep": "Keep",
+  "capacityAndParticipation": "Capacity & Participation",
+  "totalSharesLower": "Total shares",
+  "filledSharesLower": "Filled shares",
+  "approvedMembersLower": "Approved members",
+  "availableSharesLower": "Available shares",
+  "conditionsAndDescription": "Conditions & Description",
+  "detailsTrainingNotice": "Training mode: all shares, contributions, balances, and transfers are simulated.",
+  "jam3eteGroupNotFound": "This Jam3ete group could not be found.",
+  "couldNotLoadInfo": "We could not load this information.",
+  "mayNoLongerBeAvailable": "It may no longer be available.",
+  "checkConnectionTryAgain": "Check your connection and try again.",
+  "myJam3eteGroups": "My Jam3ete Groups",
+  "needsAttention": "Needs Attention",
+  "socialSavingsUpper": "SOCIAL SAVINGS",
+  "communityPools": "Community Pools",
+  "jam3eteHomeIntro": "Manage your Jam3ete groups, contributions, members, and receiving cycles with clear simulated tracking.",
+  "quickActions": "Quick Actions",
+  "browsePublic": "Browse Public",
+  "noCreatedJam3ete": "You have not created any Jam3ete groups yet.",
+  "noJoinedJam3ete": "You have not joined any Jam3ete groups yet.",
+  "noPendingJam3eteRequests": "You have no pending Jam3ete requests.",
+  "couldNotLoadJam3eteInfo": "We could not load your Jam3ete information.",
+  "jam3eteTrainingNotice": "Training mode — all Jam3ete activity is simulated.",
+  "managementAccessRequired": "Management Access Required",
+  "managementOwnerOnly": "Only the Jam3ete owner can access this management area.",
+  "managementUnavailable": "Management Unavailable",
+  "couldNotLoadManagement": "Could Not Load Management",
+  "managementHub": "Management Hub",
+  "ownerViewUpper": "OWNER VIEW",
+  "memberViewUpper": "MEMBER VIEW",
+  "awaitingReview": "{count} awaiting review",
+  "@awaitingReview": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "noPendingRequests": "No pending requests",
+  "sharePrivateJoinCode": "Share private join code",
+  "invitationsUnavailableLower": "Invitations unavailable",
+  "sharePublicJam3ete": "Share public Jam3ete",
+  "membersAndShares": "Members & Shares",
+  "activeMembersCount": "{count} active members",
+  "@activeMembersCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "receivingSchedule": "Receiving Schedule",
+  "viewReceivingTurns": "View receiving turns",
+  "joinRequests": "Join Requests",
+  "inviteMembers": "Invite Members",
+  "managementTrainingNotice": "Training mode: all members, shares, schedules, payments, and wallet activity are simulated.",
+  "unableToValidateCode": "Unable to validate the code right now. Please try again.",
+  "enterValidJam3eteCode": "Enter a valid 6-character Jam3ete code.",
+  "noAvailableSharesJam3ete": "This Jam3ete does not currently have any available shares.",
+  "unableToSubmitJoinRequestNow": "Unable to submit your join request right now. Please try again.",
+  "alreadyPendingRequest": "You already have a pending request for this Jam3ete.",
+  "requestedSharesNoLongerAvailable": "The requested shares are no longer available.",
+  "notAcceptingJoinRequests": "This Jam3ete is not accepting join requests right now.",
+  "notPermittedRequestMembership": "You are not permitted to request membership in this Jam3ete.",
+  "jam3eteNoLongerAvailable": "This Jam3ete is no longer available.",
+  "joinCodeNoLongerValid": "This join code is no longer valid. Please validate the code again.",
+  "unableToSubmitJoinRequestConnection": "Unable to submit your join request. Check your connection and try again.",
+  "privateJam3eteCode": "Private Jam3ete Code",
+  "enterSixCharCode": "Enter the 6-character code shared with you by the Jam3ete owner.",
+  "clearCode": "Clear code",
+  "validatingCode": "Validating Code...",
+  "validateCode": "Validate Code",
+  "validationUnavailable": "Validation Unavailable",
+  "editCode": "Edit Code",
+  "jam3etePreview": "Jam3ete Preview",
+  "codeVerifiedLower": "Code verified",
+  "chooseSharesToRequest": "Choose the number of shares you want to request. The Jam3ete owner must approve the request before membership is created.",
+  "submittingRequest": "Submitting Request...",
+  "selectSharesAndRequest": "Select Shares & Request to Join",
+  "requestNotSubmitted": "Request Not Submitted",
+  "joinPrivateJam3ete": "Join a Private Jam3ete",
+  "joinPrivateJam3eteIntro": "Validate your code, review the safe group summary, select your shares, and send a request to the owner.",
+  "codeFormatNote": "Codes contain 6 uppercase letters or numbers and are single-use.",
+  "joinRequestsAccessRequired": "Join Requests Access Required",
+  "approveJoinRequestQuestion": "Approve Join Request?",
+  "approveJoinRequestMessage": "Approve {name}? This will add {name2} as a member with {shares}.",
+  "@approveJoinRequestMessage": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      },
+      "name2": {
+        "type": "Object"
+      },
+      "shares": {
+        "type": "Object"
+      }
+    }
+  },
+  "approve": "Approve",
+  "rejectJoinRequestQuestion": "Reject Join Request?",
+  "rejectJoinRequestMessage": "Reject {name}'s join request?",
+  "@rejectJoinRequestMessage": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "reject": "Reject",
+  "applicantRejected": "{name} was rejected.",
+  "@applicantRejected": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "assignTurn": "Assign Turn",
+  "joinRequestsUnavailableTitle": "Join Requests Unavailable",
+  "couldNotLoadRequests": "Could Not Load Requests",
+  "requestDataNeedsRefresh": "Request Data Needs Refresh",
+  "currentQueue": "Current Queue",
+  "joinRequestsTrainingNotice": "Training mode: join requests, memberships, shares, and receiving turns are simulated.",
+  "membersManagementAccessRequired": "Members Management Access Required",
+  "membersManagementUnavailableTitle": "Members Management Unavailable",
+  "memberDataUnavailableTitle": "Member Data Unavailable",
+  "couldNotLoadMembers": "Could Not Load Members",
+  "memberInformationUpdated": "Member information updated.",
+  "backToManagement": "Back to management",
+  "ownerManagement": "Owner management",
+  "inviteMembersLower": "Invite members",
+  "invitationsCurrentlyUnavailable": "Invitations are currently unavailable",
+  "searchPublicJam3ete": "Search public Jam3ete groups",
+  "clearSearch": "Clear search",
+  "couldNotLoadPublicJam3ete": "We could not load public Jam3ete groups.",
+  "noPublicJam3eteMatch": "No public Jam3ete groups match your search or filters.",
+  "noPublicJam3eteAvailable": "No public Jam3ete groups are available right now.",
+  "clearFiltersTryAgain": "Clear the filters and try again.",
+  "createNewTrainingJam3ete": "You can create a new training Jam3ete group instead.",
+  "clearFilters": "Clear Filters",
+  "scheduleManagementAccessRequired": "Schedule Management Access Required",
+  "scheduleManagementUnavailable": "Schedule Management Unavailable",
+  "couldNotLoadSchedule": "Could Not Load Schedule",
+  "scheduleDataUnavailable": "Schedule Data Unavailable",
+  "scheduleSavedSuccessfully": "Receiving schedule saved successfully.",
+  "memberCannotBeAssignedTurn": "This member cannot be assigned to the selected turn.",
+  "turnCannotBeCleared": "This receiving turn cannot be cleared.",
+  "discardScheduleChangesQuestion": "Discard schedule changes?",
+  "discardScheduleChangesMessage": "You have unsaved receiving-turn assignments. Leaving now will discard those changes.",
+  "assignTurnForEveryShare": "Assign one receiving turn for every share",
+  "scheduleInformation": "Schedule information",
+  "scheduleInformationMessage": "Each share requires exactly one receiving turn. The owner turn selected during Jam3ete creation is reserved and cannot be changed.",
+  "gotIt": "Got It",
+  "edit": "Edit",
+  "creatingJam3ete": "Creating Jam3ete...",
+  "confirmAndCreate": "Confirm & Create",
+  "creationDraftNotFound": "Creation Draft Not Found",
+  "draftNeedsAttentionRequiredFields": "Some creation information is missing or no longer valid. Return to the form and review the required fields.",
+  "returnToCreateMessage": "Return to Create Jam3ete and complete the creation form before opening the review screen.",
+  "editDraft": "Edit Draft",
+  "startCreation": "Start Creation",
+  "turnsRemainingLabel": "{count, plural, =1{Turn remaining} other{Turns remaining}}",
+  "@turnsRemainingLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "memberNeedsMoreTurns": "{count, plural, =1{{name} needs 1 more receiving turn.} other{{name} needs {count} more receiving turns.}}",
+  "@memberNeedsMoreTurns": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "receivingTurnsStillNeeded": "{count, plural, =1{1 receiving turn still needed} other{{count} receiving turns still needed}}",
+  "@receivingTurnsStillNeeded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharesAvailablePlural": "{count, plural, =1{1 share available} other{{count} shares available}}",
+  "@sharesAvailablePlural": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "availabilityText": "{count, plural, =0{No shares available} =1{Only 1 share available} other{{count} shares available}}",
+  "@availabilityText": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareWord": "{count, plural, =1{Share} other{Shares}}",
+  "@shareWord": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "assignedUpper": "ASSIGNED",
+  "remainingUpper": "REMAINING",
+  "availableSharesTitle": "Available Shares",
+  "filledFraction": "{filled}/{total} filled",
+  "@filledFraction": {
+    "placeholders": {
+      "filled": {
+        "type": "Object"
+      },
+      "total": {
+        "type": "Object"
+      }
+    }
+  },
+  "inviteByUsername": "Invite by Username",
+  "inviteByUsernameIntro": "Enter the DARRA username and choose how many shares to offer.",
+  "usernameExampleHint": "e.g. maya.khalil",
+  "sending": "Sending...",
+  "sendInvitation": "Send Invitation",
+  "privateAccess": "Private Access",
+  "privateAccessNote": "Members can also use this private join code to request access.",
+  "copyCode": "Copy Code",
+  "share": "Share",
+  "sentOn": "Sent {date}",
+  "@sentOn": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "cancelling": "Cancelling...",
+  "noInvitationsYet": "No Invitations Yet",
+  "invitationsWillAppearHere": "Invitations you send will appear here.",
+  "pendingRequests": "Pending Requests",
+  "pendingRequestsIntro": "Review people requesting to join your Jam3ete.",
+  "requestedOn": "Requested {date}",
+  "@requestedOn": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "processing": "Processing...",
+  "readOnly": "Read-only",
+  "joinRequestsReadOnlyNote": "Join requests can be viewed, but they cannot be changed in the current Jam3ete status.",
+  "noPendingRequestsTitle": "No Pending Requests",
+  "queueClear": "Your queue is clear. New join requests will appear here.",
+  "withdrawSharesLower": "Withdraw shares",
+  "withdrawSharesQuestion": "Withdraw the selected share(s) before the association starts?",
+  "shareNumberHash": "Share #{number}",
+  "@shareNumberHash": {
+    "placeholders": {
+      "number": {
+        "type": "Object"
+      }
+    }
+  },
+  "noReceivingTurnAssigned": "No receiving turn assigned",
+  "receivingTurnHash": "Receiving turn #{number}",
+  "@receivingTurnHash": {
+    "placeholders": {
+      "number": {
+        "type": "Object"
+      }
+    }
+  },
+  "keepShares": "Keep Shares",
+  "withdraw": "Withdraw",
+  "sharesWithdrawnOwnerNotified": "Selected share(s) withdrawn. The owner has been notified.",
+  "cancelJam3eteQuestion": "Cancel Jam3ete?",
+  "cancelAssociationMessage": "Cancel this association? This is allowed only before it starts.",
+  "keepAssociation": "Keep Association",
+  "cancelAssociation": "Cancel Association",
+  "associationCancelled": "Association cancelled.",
+  "startReadiness": "Start Readiness",
+  "allSharesAssigned": "All shares assigned",
+  "membersApproved": "Members approved",
+  "invitationsResolved": "Invitations resolved",
+  "receivingTurnsAssigned": "Receiving turns assigned",
+  "mockPaymentCardsReady": "Mock payment cards ready",
+  "cannotStartUntilReady": "This association cannot start until all readiness items are complete.",
+  "withdrawShares": "Withdraw Shares",
+  "jam3eteIdLabel": "JAM3ETE ID: {id}",
+  "@jam3eteIdLabel": {
+    "placeholders": {
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
+  "filledSharesUpper": "FILLED SHARES",
+  "activeMembersUpper": "ACTIVE MEMBERS",
+  "sharesAvailableCount": "{count} shares available",
+  "@sharesAvailableCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "viewJam3eteDetails": "View Jam3ete Details",
+  "plannedStartUpper": "PLANNED START",
+  "receivingDayUpper": "RECEIVING DAY",
+  "dayMonthly": "Day {day} monthly",
+  "@dayMonthly": {
+    "placeholders": {
+      "day": {
+        "type": "Object"
+      }
+    }
+  },
+  "totalMembersUpper": "TOTAL MEMBERS",
+  "sharesFilledUpper": "SHARES FILLED",
+  "sortMembers": "Sort members",
+  "sortLabel": "Sort: {sort}",
+  "@sortLabel": {
+    "placeholders": {
+      "sort": {
+        "type": "Object"
+      }
+    }
+  },
+  "receivingTurn": "Receiving Turn",
+  "memberName": "Member Name",
+  "shareCount": "Share Count",
+  "memberActions": "Member actions",
+  "activeJam3ete": "Active Jam3ete",
+  "memberSharesLockedNote": "Member shares and receiving turns are locked after the Jam3ete starts.",
+  "jam3eteSuspended": "Jam3ete Suspended",
+  "memberManagementSuspendedNote": "Member management is unavailable while this Jam3ete is suspended.",
+  "jam3eteCancelled": "Jam3ete Cancelled",
+  "memberDirectoryReferenceOnly": "This member directory is available for reference only.",
+  "jam3eteCompleted": "Jam3ete Completed",
+  "completedRecordsCannotChange": "The completed member and share records cannot be changed.",
+  "close": "Close",
+  "allocatedShares": "Allocated Shares",
+  "currentContribution": "Current Contribution",
+  "memberStillNeedsTurns": "This member still needs receiving turns for all allocated shares.",
+  "noReceivingTurnAssignedYet": "No receiving turn has been assigned to this member yet.",
+  "noManagementActionsMember": "No management actions are currently available for this member.",
+  "adjustShares": "Adjust Shares",
+  "adjustSharesSubtitle": "Change this member’s allocated shares.",
+  "assignReceivingTurns": "Assign Receiving Turns",
+  "editReceivingTurns": "Edit Receiving Turns",
+  "openScheduleForMember": "Open the receiving schedule for this member.",
+  "removeMember": "Remove Member",
+  "removeMemberSubtitle": "Release this member’s shares and receiving turns.",
+  "enterAtLeastOneShare": "Enter at least 1 share.",
+  "maximumSharesAvailable": "A maximum of {max} shares is available.",
+  "@maximumSharesAvailable": {
+    "placeholders": {
+      "max": {
+        "type": "Object"
+      }
+    }
+  },
+  "updateSharesAllocatedTo": "Update the number of shares allocated to {name}.",
+  "@updateSharesAllocatedTo": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "numberOfShares": "Number of shares",
+  "availableRange": "Available range: 1–{max}",
+  "@availableRange": {
+    "placeholders": {
+      "max": {
+        "type": "Object"
+      }
+    }
+  },
+  "reducingSharesNote": "Reducing shares may remove receiving turns that are no longer needed.",
+  "removeMemberQuestion": "Remove Member?",
+  "removeMemberMessage": "{name} and their {shares} will be removed. Available capacity and receiving turns will be updated.",
+  "@removeMemberMessage": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      },
+      "shares": {
+        "type": "Object"
+      }
+    }
+  },
+  "membersTrainingNotice": "Training mode: members, shares, receiving turns, contributions, and payments are simulated.",
+  "scheduleComplete": "Schedule complete",
+  "receivingTurnsLower": "Receiving turns",
+  "memberHasAllTurns": "{name} already has all required receiving turns assigned.",
+  "@memberHasAllTurns": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "focusedMember": "Focused member",
+  "receivingTurnsTitle": "Receiving Turns",
+  "oneTurnPerShare": "One receiving turn is required for every share.",
+  "assignMember": "Assign Member",
+  "change": "Change",
+  "clear": "Clear",
+  "changeAssignment": "Change Assignment",
+  "turnWithDate": "Turn {turn} • {date}",
+  "@turnWithDate": {
+    "placeholders": {
+      "turn": {
+        "type": "Object"
+      },
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "noMembersNeedTurn": "No Members Need a Turn",
+  "everyMemberHasTurns": "Every approved member currently has the required number of receiving turns for their shares.",
+  "onlyMembersNeedingTurns": "Only members who still need receiving turns for their shares are available.",
+  "scheduleTrainingNotice": "Training mode: receiving schedules and related activity are simulated. No real payment or money transfer occurs.",
+  "unsavedScheduleChanges": "You have unsaved schedule changes.",
+  "scheduleUpToDate": "Schedule is up to date.",
+  "saving": "Saving...",
+  "saveSchedule": "Save Schedule",
+  "assignedMember": "Assigned member",
+  "reservedOwnerTurn": "Reserved owner receiving turn",
+  "assignedReceivingTurn": "Assigned receiving turn",
+  "noMemberAssigned": "No member assigned",
+  "assignEligibleMember": "Assign an eligible member when ready.",
+  "turnReservedDuringCreation": "This turn was reserved during Jam3ete creation and cannot be changed.",
+  "startsOn": "Starts {date}",
+  "@startsOn": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "receivingDayNumber": "Receiving day {day}",
+  "@receivingDayNumber": {
+    "placeholders": {
+      "day": {
+        "type": "Object"
+      }
+    }
+  },
+  "scheduleLocked": "Schedule Locked",
+  "scheduleLockedActive": "This Jam3ete has started. Receiving-turn assignments are now read-only.",
+  "scheduleLockedSuspended": "This Jam3ete is suspended. Receiving-turn assignments cannot be changed.",
+  "scheduleLockedCancelled": "This Jam3ete was cancelled. The receiving schedule is preserved as read-only.",
+  "scheduleCompleted": "Schedule Completed",
+  "scheduleCompletedHistory": "This Jam3ete is complete. The receiving schedule is preserved as history.",
+  "scheduleEditable": "Schedule Editable",
+  "scheduleEditableNote": "Receiving-turn assignments may still be updated before the Jam3ete starts.",
+  "monthlyContributionPerShareUpper": "MONTHLY CONTRIBUTION PER SHARE",
+  "enterAmountToCalculate": "Enter an amount to calculate",
+  "amountDividedByShares": "{amount} JOD ÷ {shares} shares",
+  "@amountDividedByShares": {
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      },
+      "shares": {
+        "type": "Object"
+      }
+    }
+  },
+  "contributionCalculatedAutomatically": "The contribution is calculated automatically from the receiving amount and total shares.",
+  "receivingAmountUpper": "RECEIVING AMOUNT",
+  "notEntered": "Not entered",
+  "sharesCyclesUpper": "SHARES / CYCLES",
+  "previewCalculationNote": "This is a preview calculation. The backend will validate all amounts before creation.",
+  "ownerWithName": "Owner: {name}",
+  "@ownerWithName": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "fillingProgressUpper": "FILLING PROGRESS",
+  "sharesFilledOf": "{filled} of {total} shares filled",
+  "@sharesFilledOf": {
+    "placeholders": {
+      "filled": {
+        "type": "Object"
+      },
+      "total": {
+        "type": "Object"
+      }
+    }
+  },
+  "monthlyContributionUpper": "MONTHLY CONTRIBUTION",
+  "perShare": "Per share",
+  "eachCycle": "Each cycle",
+  "monthsCount": "{months} Months",
+  "@monthsCount": {
+    "placeholders": {
+      "months": {
+        "type": "Object"
+      }
+    }
+  },
+  "approvedMembersCount": "{count} approved members",
+  "@approvedMembersCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "sharesFraction": "{filled}/{total} shares",
+  "@sharesFraction": {
+    "placeholders": {
+      "filled": {
+        "type": "Object"
+      },
+      "total": {
+        "type": "Object"
+      }
+    }
+  },
+  "review": "Review",
+  "invitationDeclinedTitle": "Invitation Declined",
+  "invitationDeclinedNote": "You declined this Jam3ete invitation. No membership was created.",
+  "youAreTheOwner": "You are the owner",
+  "activeMember": "Active Member",
+  "activeMemberNote": "You are an approved member of this Jam3ete. Management tools are available only to the owner.",
+  "noSharesAvailableTitle": "No Shares Available",
+  "jam3eteFullNote": "This Jam3ete group is currently full. No join request can be submitted.",
+  "notAcceptingJoinRequestsGroup": "This Jam3ete group is not accepting join requests.",
+  "sharesCurrentlyAvailableApproval": "{count} share(s) currently available. Owner approval is required.",
+  "@sharesCurrentlyAvailableApproval": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "joinRequestPending": "Join Request Pending",
+  "ownerReviewingRequest": "The Jam3ete owner is reviewing your request.",
+  "requestedSharesValue": "Requested shares: {count}",
+  "@requestedSharesValue": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "openManagement": "Open Management",
+  "privateInvitation": "Private Invitation",
+  "privateInvitationNote": "Review the Jam3ete details before accepting or rejecting this invitation.",
+  "jam3eteDetailsUpper": "JAM3ETE DETAILS",
+  "receivingAmount": "Receiving Amount",
+  "totalShares": "Total Shares",
+  "monthlyCycles": "Monthly Cycles",
+  "notSelected": "Not selected",
+  "reviewTrainingNotice": "Training mode — all financial activity is simulated. The backend will validate every value before final creation.",
+  "calculationUnavailable": "Calculation unavailable",
+  "returnToFormReviewFinancial": "Return to the creation form and review the financial information.",
+  "backendValidationRequired": "Backend validation required",
+  "notProvided": "Not provided",
+  "readyForReviewUpper": "READY FOR REVIEW",
+  "reviewBeforeCreation": "Review before creation",
+  "accessiblePrivateCode": "Accessible using a private code or invitation.",
+  "visibleInPublicDirectory": "Visible in the Public Jam3ete directory.",
+  "reviewAllCarefully": "Review all information carefully. Nothing has been created yet.",
+  "joinCode": "Join Code",
+  "shareCodeWithInvitees": "Share this code with the people you want to invite.",
+  "jam3eteJoinCodeSemantic": "Jam3ete join code {code}",
+  "@jam3eteJoinCodeSemantic": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "copied": "Copied",
+  "membersCanFindPublic": "Members can find this Jam3ete in the Public Jam3ete directory.",
+  "shareJam3ete": "Share Jam3ete",
+  "joinCodeUnavailable": "The join code is currently unavailable.",
+  "jam3eteCreatedSuccessfully": "Jam3ete created successfully",
+  "jam3eteCreated": "Jam3ete Created",
+  "nameCreatedSuccessfully": "{name} was created successfully.",
+  "@nameCreatedSuccessfully": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "jam3eteTypeUpper": "JAM3ETE TYPE",
+  "jam3eteTypeSemantic": "{type} Jam3ete type",
+  "@jam3eteTypeSemantic": {
+    "placeholders": {
+      "type": {
+        "type": "Object"
+      }
+    }
+  },
+  "privateJam3eteUpper": "PRIVATE JAM3ETE",
+  "codeVerifiedUpper": "CODE VERIFIED",
+  "reviewConditionsBeforeJoin": "Review all conditions before requesting to join",
+  "validatingDoesNotConsume": "Validating this code does not create membership or consume the code.",
+  "openNameDetails": "Open {name} details",
+  "@openNameDetails": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "viewDetailsTitle": "View Details",
+  "ownerApprovalRequired": "Owner approval required",
+  "filterPublicJam3ete": "Filter Public Jam3ete",
+  "closeFilters": "Close filters",
+  "any": "Any",
+  "clearDateRange": "Clear date range",
+  "minimumAvailableShares": "Minimum Available Shares",
+  "applyFilters": "Apply Filters",
+  "anyFutureDate": "Any future date",
+  "invitedBy": "Invited by",
+  "requestedSharesLower": "Requested shares",
+  "monthlyContributionLower": "Monthly contribution",
+  "amountPerShare": "{amount} JOD / share",
+  "@amountPerShare": {
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
+  "plannedStart": "Planned start",
+  "invitationSent": "Invitation sent",
+  "expires": "Expires",
+  "accept": "Accept",
+  "noPendingInvitations": "No Pending Invitations",
+  "noPendingInvitationsMessage": "You do not have any Jam3ete invitations waiting for your response.",
+  "noInvitationHistory": "No Invitation History",
+  "noInvitationHistoryMessage": "Accepted, declined, cancelled, and expired invitations will appear here.",
+  "unableToLoadInvitations": "Unable to Load Invitations",
+  "receivedInvitationsTrainingNotice": "Training mode — invitations, memberships, shares, and contributions shown here are simulated.",
+  "selectShares": "Select Shares",
+  "chooseSharesOwnerApprove": "Choose how many shares you want to request. The Jam3ete owner must approve your request.",
+  "requestedShares": "Requested Shares",
+  "decreaseShares": "Decrease shares",
+  "increaseShares": "Increase shares",
+  "contributionPerShare": "Contribution per share",
+  "totalMonthlyContribution": "Total monthly contribution",
+  "receivingTurnsAssignedByOwner": "Receiving turns are assigned by the Jam3ete owner before the group starts.",
+  "submitJoinRequest": "Submit Join Request",
+  "totalSharesUpper": "TOTAL SHARES",
+  "removeOneShare": "Remove one share",
+  "totalSharesCount": "{count} total shares",
+  "@totalSharesCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "addOneShare": "Add one share",
+  "monthlyCyclesUpper": "MONTHLY CYCLES",
+  "eachShareOneTurn": "Each share represents one receiving turn, so the number of monthly cycles always matches the total shares.",
+  "monthsDuration": "{count, plural, =1{1 Month} other{{count} Months}}",
+  "@monthsDuration": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daysDuration": "{count, plural, =1{1 Day} other{{count} Days}}",
+  "@daysDuration": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusApproved": "Approved",
+  "statusRejected": "Rejected",
+  "enterContractCode": "Enter a Contract Code.",
+  "contractCodeInvalid": "This Contract Code is invalid or unavailable.",
+  "contractCodeNoLongerUsable": "This Contract Code can no longer be used.",
+  "alreadyPendingContractRequest": "You already have a pending request for this contract.",
+  "contractCodeRequestNotRepeatable": "This request can no longer be safely repeated. Please submit the Contract Code again.",
+  "tooManyContractCodeAttempts": "Too many Contract Code attempts. Please try again later.",
+  "couldNotSendRequestConnection": "We could not send your request. Check your connection and try again.",
+  "couldNotSendRequest": "We could not send your request. Please try again.",
+  "somethingWentWrongTryAgain": "Something went wrong. Please try again.",
+  "requestSentToLandlord": "Your request was sent to the landlord for username verification.",
+  "historyContractCreated": "Contract Created",
+  "historyTenantLink": "Tenant Link",
+  "historyTenantReview": "Tenant Review",
+  "historyContractRevision": "Contract Revision",
+  "historyStatusChange": "Status Change",
+  "historyTermination": "Termination",
+  "historyPaymentStatus": "Payment Status",
+  "historyContractActivity": "Contract Activity",
+  "contractNoAccess": "You do not have access to this contract.",
+  "rentalContractNotFound": "This rental contract could not be found.",
+  "couldNotConnectDarra": "We could not connect to DARRA. Check your connection and try again.",
+  "couldNotLoadContractDetails": "We could not load the contract details.",
+  "contractDetailsInconsistent": "The contract details are inconsistent. Refresh the screen and try again.",
+  "contractDetailsServiceUnavailable": "The contract details service is temporarily unavailable. Try again.",
+  "contractNameRequired": "Contract name is required.",
+  "startDateRequired": "Start date is required.",
+  "endDateRequired": "End date is required.",
+  "endDateAfterStart": "End date must be after the start date.",
+  "monthlyRentPositive": "Monthly rent must be greater than zero.",
+  "paymentFrequencyRequired": "Payment frequency is required.",
+  "propertyNameRequired": "Property name is required.",
+  "propertyTypeRequired": "Property type is required.",
+  "governorateRequired": "Governorate is required.",
+  "cityAreaRequired": "City or area is required.",
+  "detailedAddressRequired": "Detailed address is required.",
+  "roomsPositive": "Rooms must be greater than zero.",
+  "bathroomsPositive": "Bathrooms must be greater than zero.",
+  "propertyAreaPositive": "Property area must be greater than zero.",
+  "enterUpfrontAmountReceived": "Enter the upfront amount received.",
+  "latestRevisionMustLoad": "The latest contract revision must be loaded before review.",
+  "contractNoLongerEditable": "This contract is no longer available for landlord editing.",
+  "editContractIdMissing": "Contract ID is missing.",
+  "editContractDisplayIdMissing": "Contract display ID is missing.",
+  "editNotReturnedWithNotes": "The contract is not in RETURNED_WITH_NOTES state.",
+  "editRevisionPositive": "Revision number must be greater than zero.",
+  "editPermissionNotGranted": "The backend did not grant landlord edit permission.",
+  "editTenantReturnRevisionPositive": "Tenant return revision number must be greater than zero.",
+  "editTenantReturnRevisionMismatch": "Tenant return revision does not match the editable revision.",
+  "editMustIncludeTenantNotes": "Returned contract must include the latest tenant notes.",
+  "editPaymentPreviewInvalid": "Backend payment preview is invalid.",
+  "editContractNameMissing": "Contract name is missing.",
+  "editEndDateAfterStart": "Contract end date must be after the start date.",
+  "editUpfrontPositive": "Upfront amount must be greater than zero when marked as received.",
+  "editPropertyNameMissing": "Property name is missing.",
+  "editGovernorateMissing": "Property governorate is missing.",
+  "editCityMissing": "Property city or area is missing.",
+  "editAddressMissing": "Detailed property address is missing.",
+  "editRoomsPositive": "Property rooms must be greater than zero.",
+  "editBathroomsPositive": "Property bathrooms must be greater than zero.",
+  "reviewChanges": "Review Changes",
+  "saveAndGenerateCodeUpper": "SAVE & GENERATE CODE",
+  "resubmitToTenantUpper": "RESUBMIT TO TENANT",
+  "reviewCompleteContract": "Review the complete contract before it is created.",
+  "reviewCorrectedRevision": "Review the corrected revision before sending it back to the tenant.",
+  "schedulePreviewLocal": "This schedule is a local preview. The backend will calculate the authoritative schedule when the contract is submitted.",
+  "schedulePreviewInvalidDraft": "The payment schedule cannot be previewed until the contract draft is valid.",
+  "upfrontRemainderNote": "The upfront amount contains a remainder. DARRA will not assume how that remainder changes the first deduction or later schedule.",
+  "upfrontCoversPeriodNote": "The upfront amount appears to cover the complete contract period. The backend will confirm the authoritative coverage when submitted.",
+  "scheduleCannotDetermineNote": "The complete local schedule cannot be determined without assuming an unsupported calendar-boundary or partial-period rule. The backend will validate the authoritative schedule.",
+  "notAvailable": "Not available",
+  "subUpfrontNegative": "Authoritative upfront amount cannot be negative.",
+  "subCoverageNegative": "Authoritative full-month coverage cannot be negative.",
+  "subRemainderNegative": "Authoritative upfront remainder cannot be negative.",
+  "subUpfrontWhileNotReceived": "Backend returned an upfront amount while received is false.",
+  "subInvalidUpfront": "Backend returned an invalid received upfront amount.",
+  "subScheduleSequencePositive": "Schedule sequence must be greater than zero.",
+  "subScheduleAmountPositive": "Schedule amount must be greater than zero.",
+  "subSchedulePeriodInvalid": "Schedule period end cannot be before period start.",
+  "subScheduleStatusRequired": "Schedule status is required.",
+  "subShareLinkMissing": "Backend share link is missing.",
+  "subCodeMissing": "Backend marked the Contract Code as available but returned no code.",
+  "subCreatedIdMissing": "Created contract ID is missing.",
+  "subCreatedDisplayIdMissing": "Created contract display ID is missing.",
+  "subCreatedNameMissing": "Created contract name is missing.",
+  "subCreatedMustBeDraft": "Created contract must return DRAFT status.",
+  "subCreatedRevisionPositive": "Created contract revision must be greater than zero.",
+  "subCreatedRentPositive": "Created contract monthly rent must be greater than zero.",
+  "subCreatedFrequencyUnsupported": "Created contract returned an unsupported payment frequency.",
+  "subCreatedScheduledAmountPositive": "Created contract scheduled payment amount must be greater than zero.",
+  "subCreatedEndAfterStart": "Created contract end date must be after the start date.",
+  "subScheduleSequenceInvalid": "Authoritative schedule sequence is invalid.",
+  "subResubmittedIdMissing": "Resubmitted contract ID is missing.",
+  "subResubmittedMustWait": "Resubmitted contract must return WAITING_FOR_TENANT_REVIEW status.",
+  "subResubmittedRevisionPositive": "Resubmitted contract revision must be greater than zero.",
+  "subResubmittedAmountPositive": "Resubmitted scheduled payment amount must be greater than zero.",
+  "reviewContractDetailsBeforeContinuing": "Review the contract details before continuing.",
+  "subCreateRequiresCreateDraft": "A Create submission requires a Create-mode contract draft.",
+  "subResubmitRequiresEditDraft": "A Resubmit submission requires an Edit-mode contract draft.",
+  "subValidContractIdRequired": "A valid contract ID is required for resubmission.",
+  "subOnlyReturnedCanResubmit": "Only a contract returned with notes can be resubmitted from this flow.",
+  "subValidRevisionRequired": "A valid backend revision is required for resubmission.",
+  "subSuccessExpected": "A successful API response was expected.",
+  "subUnexpectedCode": "Unexpected API response code: {code}.",
+  "@subUnexpectedCode": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "subUnsupportedStatus": "Unsupported rental contract status: {value}.",
+  "@subUnsupportedStatus": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "subExpectedObject": "Expected \"{key}\" to be an object.",
+  "@subExpectedObject": {
+    "placeholders": {
+      "key": {
+        "type": "Object"
+      }
+    }
+  },
+  "subExpectedList": "Expected \"{key}\" to be a list.",
+  "@subExpectedList": {
+    "placeholders": {
+      "key": {
+        "type": "Object"
+      }
+    }
+  },
+  "subExpectedObjectItems": "Expected \"{key}\" items to be objects.",
+  "@subExpectedObjectItems": {
+    "placeholders": {
+      "key": {
+        "type": "Object"
+      }
+    }
+  },
+  "subExpectedValue": "Expected \"{key}\" to contain a value.",
+  "@subExpectedValue": {
+    "placeholders": {
+      "key": {
+        "type": "Object"
+      }
+    }
+  },
+  "subExpectedBoolean": "Expected \"{key}\" to be a boolean.",
+  "@subExpectedBoolean": {
+    "placeholders": {
+      "key": {
+        "type": "Object"
+      }
+    }
+  },
+  "subExpectedInteger": "Expected \"{key}\" to be an integer.",
+  "@subExpectedInteger": {
+    "placeholders": {
+      "key": {
+        "type": "Object"
+      }
+    }
+  },
+  "subExpectedNumber": "Expected \"{key}\" to be a number.",
+  "@subExpectedNumber": {
+    "placeholders": {
+      "key": {
+        "type": "Object"
+      }
+    }
+  },
+  "subExpectedDate": "Expected \"{key}\" to be a valid date.",
+  "@subExpectedDate": {
+    "placeholders": {
+      "key": {
+        "type": "Object"
+      }
+    }
+  },
+  "subExpectedNullOrDate": "Expected \"{key}\" to be null or a valid date.",
+  "@subExpectedNullOrDate": {
+    "placeholders": {
+      "key": {
+        "type": "Object"
+      }
+    }
+  },
+  "subExpectedTimestamp": "Expected \"{key}\" to be a valid timestamp.",
+  "@subExpectedTimestamp": {
+    "placeholders": {
+      "key": {
+        "type": "Object"
+      }
+    }
+  },
+  "terminationReviewNotAllowed": "You are not allowed to review this termination request.",
+  "terminationRequestNotFound": "This termination request could not be found.",
+  "terminationAlreadyDecided": "This termination request has already been decided. The latest status will be loaded.",
+  "contractStatusChangedBeforeDecision": "The contract status changed before this decision was completed. The latest status will be loaded.",
+  "terminationInfoInconsistent": "The termination request information is inconsistent. Return to the contract and try again.",
+  "terminationRequestTemporarilyUnavailable": "The termination request is temporarily unavailable. Try again.",
+  "terminationServiceUnavailable": "The termination service is temporarily unavailable. Try again.",
+  "couldNotCompleteTerminationReview": "We could not complete the termination review. Try again.",
+  "propertyApartment": "Apartment",
+  "propertyStudio": "Studio",
+  "propertyHouse": "House",
+  "propertyVilla": "Villa",
+  "propertyOther": "Other",
+  "frequencyEveryMonth": "Every month",
+  "frequencyEvery3Months": "Every 3 months",
+  "frequencyEvery6Months": "Every 6 months",
+  "frequency1Month": "1 Month",
+  "frequency3Months": "3 Months",
+  "frequency6Months": "6 Months",
+  "roleLandlord": "Landlord",
+  "roleTenant": "Tenant",
+  "statusWaitingTenantVerification": "Waiting for Tenant Verification",
+  "statusTenantVerificationRejected": "Tenant Verification Rejected",
+  "statusWaitingTenantReview": "Waiting for Tenant Review",
+  "statusReturnedWithNotes": "Returned with Notes",
+  "statusExpired": "Expired",
+  "statusTerminationRequested": "Termination Requested",
+  "statusTerminationRejected": "Termination Rejected",
+  "statusTerminated": "Terminated",
+  "contractReview": "Contract Review",
+  "paymentIssue": "Payment Issue",
+  "terminationRequest": "Termination Request",
+  "reviewInfoTryAgain": "Review the information and try again.",
+  "contractReviewNoAccess": "You do not have access to this contract review.",
+  "couldNotLoadContractReview": "We could not load this contract review. Check your connection and try again.",
+  "contractReviewAlreadyProcessed": "This contract review has already been processed.",
+  "newerRevisionAvailable": "A newer contract revision is available. Review the latest version.",
+  "contractStateChangedLatestLoaded": "The contract state has changed. The latest review information will be loaded.",
+  "contractReviewDataInconsistent": "The contract review data is inconsistent. Refresh the screen and try again.",
+  "contractReviewServiceUnavailable": "The contract review service is temporarily unavailable. Try again.",
+  "somethingWentWrongTry": "Something went wrong. Try again.",
+  "errorSessionNoLongerAvailable": "Your session is no longer available. Please sign in again.",
+  "verificationNoAccess": "You do not have access to this verification request.",
+  "verificationNotFound": "This verification request could not be found.",
+  "verificationAlreadyProcessed": "This verification request has already been processed.",
+  "verificationNoLongerAvailable": "This verification request is no longer available for a decision.",
+  "verificationResponseMismatch": "The verification response does not match the current request.",
+  "validContractIdRequired": "A valid contract ID is required.",
+  "backendDifferentContract": "The backend returned data for a different contract.",
+  "editableDataInconsistent": "The editable contract data is inconsistent: {errors}",
+  "@editableDataInconsistent": {
+    "placeholders": {
+      "errors": {
+        "type": "Object"
+      }
+    }
+  },
+  "editableResponseInvalidDetail": "The editable contract response is invalid: {detail}",
+  "@editableResponseInvalidDetail": {
+    "placeholders": {
+      "detail": {
+        "type": "Object"
+      }
+    }
+  },
+  "editableResponseInvalid": "The editable contract response is invalid.",
+  "contractCouldNotLoadForEditing": "The contract could not be loaded for editing.",
+  "noPermissionEditContract": "You do not have permission to edit this contract.",
+  "rentalContractCouldNotBeFound": "The rental contract could not be found.",
+  "contractNoLongerAvailableEditing": "This contract is no longer available for editing.",
+  "latestRevisionTemporarilyUnavailable": "The latest contract revision is temporarily unavailable.",
+  "checkConnectionLoadContract": "Check your connection and try loading the contract again.",
+  "contractCouldNotLoadNow": "The contract could not be loaded right now. Please try again.",
+  "contractCodeUnavailable": "The Contract Code is unavailable.",
+  "contractCodeCouldNotCopy": "The Contract Code could not be copied.",
+  "applicationLinkUnavailable": "The application link is unavailable.",
+  "applicationLinkCouldNotCopy": "The application link could not be copied.",
+  "contractSharingInfoUnavailable": "The contract sharing information is unavailable.",
+  "contractCouldNotBeShared": "The contract could not be shared.",
+  "contractSavedSuccessfully": "Contract saved successfully.",
+  "contractUpdatedSentToTenant": "Contract updated and sent to the tenant for review.",
+  "invalidContractResponse": "DARRA received an invalid contract response from the server.",
+  "savedContractMismatch": "The saved contract response does not match the reviewed contract.",
+  "savedDatesMismatch": "The saved contract dates do not match the reviewed contract.",
+  "savedRentMismatch": "The saved monthly rent does not match the reviewed contract.",
+  "savedFrequencyMismatch": "The saved payment frequency does not match the reviewed contract.",
+  "unexpectedScheduledAmount": "The backend returned an unexpected scheduled payment amount.",
+  "savedUpfrontStateMismatch": "The saved upfront-payment state does not match the reviewed contract.",
+  "savedUpfrontAmountMismatch": "The saved upfront amount does not match the reviewed contract.",
+  "resubmissionDifferentContract": "The resubmission response belongs to a different contract.",
+  "noNewerRevision": "The backend did not return a newer contract revision.",
+  "submissionNotPreparedSafely": "The contract submission could not be prepared safely. Please submit the contract again.",
+  "contractCouldNotSaveNow": "The contract could not be saved right now. Please try again.",
+  "previousSubmissionProcessing": "The previous submission is still being processed. Please try again.",
+  "submissionNotRepeatable": "This submission can no longer be safely repeated.",
+  "enterTerminationReason": "Enter a reason for the termination request.",
+  "terminationNotAllowed": "You are not allowed to request termination for this contract.",
+  "terminationAlreadyPending": "A termination request is already pending for this contract.",
+  "terminationNotRepeatable": "This request can no longer be safely repeated. Please submit the termination request again.",
+  "contractChangedTermination": "The contract changed and can no longer use this termination request.",
+  "terminationInfoNotDisplayed": "Termination information could not be displayed safely.",
+  "terminationCouldNotSendConnection": "The termination request could not be sent. Check your connection.",
+  "terminationTemporarilyUnavailable": "Contract termination is temporarily unavailable. Please try again.",
+  "terminationCouldNotComplete": "The termination request could not be completed. Please try again.",
+  "terminationProcessingUnknown": "Something went wrong while processing the termination request.",
+  "rentalsNotAllowed": "You are not allowed to access Rentals.",
+  "rentalInfoNotDisplayed": "Rental information could not be displayed safely.",
+  "rentalsTemporarilyUnavailable": "Rentals are temporarily unavailable. Please try again.",
+  "rentalInfoCouldNotLoadConnection": "Rental information could not be loaded. Check your connection.",
+  "rentalsLoadUnknown": "Something went wrong while loading your rentals.",
+  "contractApprovedSuccessfully": "Contract approved successfully.",
+  "contractReturnedToLandlord": "Contract returned to the landlord with your notes.",
+  "contractReviewRefreshed": "This contract review was refreshed to its latest status.",
+  "contractStateChangedReviewLoaded": "The contract state changed. The latest review has been loaded.",
+  "contractReviewResponseMismatch": "The contract review response does not match the requested contract.",
+  "tenantUsernameApproved": "Tenant username approved. The contract is ready for tenant review.",
+  "tenantUsernameRejected": "Tenant username request rejected.",
+  "verificationRefreshed": "This verification request was refreshed to its latest status.",
+  "verificationResponseRecordMismatch": "The verification response does not match the requested record.",
+  "minutesAgoLong": "{count, plural, =1{1 minute ago} other{{count} minutes ago}}",
+  "@minutesAgoLong": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursAgoLong": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
+  "@hoursAgoLong": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daysAgoLong": "{count, plural, =1{1 day ago} other{{count} days ago}}",
+  "@daysAgoLong": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tenantVerificationUpper": "TENANT VERIFICATION",
+  "contractReviewUpper": "CONTRACT REVIEW",
+  "changesRequestedUpper": "CHANGES REQUESTED",
+  "paymentAttentionUpper": "PAYMENT ATTENTION",
+  "view": "View",
+  "terminationRequestUpper": "TERMINATION REQUEST",
+  "justNow": "Just now",
+  "otherParty": "Other party",
+  "notLinkedYet": "Not linked yet",
+  "monthlyRent": "Monthly rent",
+  "paymentCycle": "Payment cycle",
+  "viewContract": "View Contract",
+  "frequencyEveryNMonths": "Every {months} months",
+  "@frequencyEveryNMonths": {
+    "placeholders": {
+      "months": {
+        "type": "Object"
+      }
+    }
+  },
+  "haveContractCodeUpper": "HAVE A CONTRACT CODE?",
+  "requestAccessSharedRental": "Request access to a rental shared with you.",
+  "enterContractCodeHint": "Enter Contract Code",
+  "contractDetailsPrivateUntilVerified": "Contract details stay private until the landlord verifies your account.",
+  "contractCodeRequestsUnavailable": "Contract Code requests are currently unavailable for your account.",
+  "requestSentSuccessfully": "Your request was sent successfully.",
+  "couldNotSendYourRequest": "We could not send your request.",
+  "myRentals": "My Rentals",
+  "rentalManagementUpper": "RENTAL MANAGEMENT",
+  "manageYourRentals": "Manage Your Rentals",
+  "rentalsHomeIntro": "Create and manage your simulated rental agreements with clear roles, reviews, payments, and contract status tracking.",
+  "addNewContractUpper": "ADD NEW CONTRACT",
+  "noRentalContractsYet": "You do not have any rental contracts yet.",
+  "noRentalsAsLandlord": "You do not have any rentals as a landlord.",
+  "noRentalsAsTenant": "You do not have any rentals as a tenant.",
+  "couldNotLoadRentalInfo": "We could not load your rental information.",
+  "rentalsTrainingNotice": "Training mode - all rental activity is simulated.",
+  "viewContractUpper": "VIEW CONTRACT",
+  "goToRentalsHomeUpper": "GO TO RENTALS HOME",
+  "contractCodeCopied": "Contract Code copied.",
+  "applicationLinkCopied": "Application link copied.",
+  "shareItem": "Share {name}",
+  "@shareItem": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "darraRentalContractWithId": "DARRA Rental Contract {id}",
+  "@darraRentalContractWithId": {
+    "placeholders": {
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
+  "darraRentalContract": "DARRA Rental Contract",
+  "contractCodeLine": "Contract Code: {code}",
+  "@contractCodeLine": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "applicationLinkLabel": "Application Link:",
+  "shareUseCodeOrLink": "Use the Contract Code or application link in DARRA to begin the tenant verification process.",
+  "shareUseLink": "Use the application link in DARRA to begin the tenant verification process.",
+  "contractHiddenUntilApproved": "Contract details remain hidden until the landlord approves the tenant username.",
+  "shareCodeWithTenant": "Share the Contract Code or application link with the tenant to begin the verification process.",
+  "contractSummary": "Contract Summary",
+  "contract": "Contract",
+  "contractId": "Contract ID",
+  "singleUseContractCodeUpper": "SINGLE-USE CONTRACT CODE",
+  "codeUnavailableUpper": "CODE UNAVAILABLE",
+  "copyContractCode": "Copy Contract Code",
+  "contractCodeUnavailableReturn": "The Contract Code is unavailable. Return to the contract and try again later.",
+  "shareWithTenant": "Share with Tenant",
+  "copyLinkUpper": "COPY LINK",
+  "tenantVerificationNext": "Tenant verification comes next",
+  "tenantNoDetailsUntilApproved": "The tenant will not see contract details until you approve the username that uses this code.",
+  "tenantCannotVerifyWithoutCode": "The tenant cannot begin code-based verification until a valid Contract Code is available.",
+  "contractTrainingNotice": "Training mode: this contract, its payment schedule, and all financial activity are simulated.",
+  "contractResultNotAvailable": "Contract Result Not Available",
+  "contractResultNotAvailableMessage": "The saved contract result is no longer available on this device. Return to Rentals Home to open your contracts.",
+  "approveUsername": "Approve Username",
+  "confirmIntendedTenant": "Confirm that {username} is the intended tenant?",
+  "@confirmIntendedTenant": {
+    "placeholders": {
+      "username": {
+        "type": "Object"
+      }
+    }
+  },
+  "isIntendedTenantAccount": "Is this the intended tenant account?",
+  "userEnteredContractCode": "A user entered the Contract Code for this rental. Confirm the username before the contract can be reviewed.",
+  "usernameApprovedReady": "This username was approved and the contract is ready for tenant review.",
+  "usernameRejectedReadOnly": "This username request was rejected and is now read-only.",
+  "requestStatusUpper": "REQUEST STATUS",
+  "property": "Property",
+  "openContractUpper": "OPEN CONTRACT",
+  "usernameLinkedNote": "The username has been linked as the tenant account. The tenant may now open the full contract review. This does not approve the contract on the tenant's behalf.",
+  "usernameRejectedNote": "This username request was rejected. The account was not linked as the tenant and does not receive contract access from this request.",
+  "approvingUsernameNote": "Approving this username links the account as the tenant and allows them to open the full contract review. This does not approve the contract on the tenant's behalf.",
+  "approvingUpper": "APPROVING...",
+  "approveUsernameUpper": "APPROVE USERNAME",
+  "rejectingUpper": "REJECTING...",
+  "rejectUsernameUpper": "REJECT USERNAME",
+  "approvedReadyForReview": "APPROVED — ready for tenant review",
+  "rejectedNotLinked": "REJECTED — username not linked",
+  "backToRentalsUpper": "BACK TO RENTALS",
+  "rejectUsername": "Reject Username",
+  "rejectUsernameQuestion": "Reject this username request?",
+  "reasonOptional": "Reason (optional)",
+  "reasonHint": "Add a short reason for this decision.",
+  "verificationTrainingNotice": "Training mode: this verification request and rental activity use simulated data only.",
+  "accessNotAvailable": "Access Not Available",
+  "requestNotFound": "Request Not Found",
+  "requestUpdated": "Request Updated",
+  "unableToLoadRequest": "Unable to Load Request",
+  "governorateAmman": "Amman",
+  "governorateBalqa": "Balqa",
+  "governorateZarqa": "Zarqa",
+  "governorateMadaba": "Madaba",
+  "governorateIrbid": "Irbid",
+  "governorateMafraq": "Mafraq",
+  "governorateJerash": "Jerash",
+  "governorateAjloun": "Ajloun",
+  "governorateKarak": "Karak",
+  "governorateTafilah": "Tafilah",
+  "governorateMaan": "Ma'an",
+  "governorateAqaba": "Aqaba",
+  "upfrontCoverageRemainder": "{months, plural, =1{This amount covers 1 full month with {amount} JOD remaining. How that remainder is applied is intentionally not assumed in the mobile app.} other{This amount covers {months} full months with {amount} JOD remaining. How that remainder is applied is intentionally not assumed in the mobile app.}}",
+  "@upfrontCoverageRemainder": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
+  "upfrontCoverageExact": "{months, plural, =1{Covers 1 full month of rent.} other{Covers {months} full months of rent.}}",
+  "@upfrontCoverageExact": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "contractInformation": "Contract Information",
+  "contractNameLabel": "Contract Name",
+  "contractNameHint": "e.g. Al Yasmeen Apartment Lease",
+  "endDate": "End Date",
+  "monthlyRentTitle": "Monthly Rent",
+  "paymentFrequency": "Payment Frequency",
+  "contractDescription": "Contract Description",
+  "contractDescriptionHint": "Short description of this rental agreement.",
+  "terms": "Terms",
+  "termsHint": "Additional contract conditions.",
+  "landlordNotes": "Landlord Notes",
+  "landlordNotesHint": "Optional notes about the contract.",
+  "propertyInformation": "Property Information",
+  "propertyName": "Property Name",
+  "propertyNameHint": "e.g. Al Yasmeen Apartment",
+  "propertyType": "Property Type",
+  "governorate": "Governorate",
+  "cityArea": "City / Area",
+  "cityAreaHint": "e.g. Khalda",
+  "detailedAddress": "Detailed Address",
+  "detailedAddressHint": "Street, landmark, and location details.",
+  "building": "Building",
+  "numberHint": "No.",
+  "floor": "Floor",
+  "unit": "Unit",
+  "propertyDetails": "Property Details",
+  "rooms": "Rooms",
+  "totalRoomCount": "Total room count",
+  "bathrooms": "Bathrooms",
+  "totalBathroomCount": "Total bathroom count",
+  "furnished": "Furnished",
+  "propertyFurnished": "This property is furnished.",
+  "propertyUnfurnished": "This property is unfurnished.",
+  "approximateArea": "Approximate Area",
+  "squareMeterUnit": "m²",
+  "propertyDescription": "Property Description",
+  "propertyDescriptionHint": "Optional description of the property.",
+  "paymentConfiguration": "Payment Configuration",
+  "upfrontPayment": "Upfront Payment",
+  "upfrontReceivedQuestion": "Was any amount received when the agreement was prepared?",
+  "upfrontAmount": "Upfront Amount",
+  "discardChangesQuestion": "Discard Changes?",
+  "discardContractChangesMessage": "Discard unsaved contract changes?",
+  "updateRentalContract": "Update Rental Contract",
+  "createRentalContract": "Create Rental Contract",
+  "updateReturnedContractIntro": "Update the returned contract, review the tenant notes, then send the revised version for review again.",
+  "createContractIntro": "Enter the agreement and property information. You will review everything before creating the contract.",
+  "landlordFromAccountNote": "The landlord is taken from your signed-in account. A tenant is not selected on this screen.",
+  "tenantReturnNotes": "Tenant Return Notes",
+  "readOnlyRevision": "Read-only • Revision {revision}",
+  "@readOnlyRevision": {
+    "placeholders": {
+      "revision": {
+        "type": "Object"
+      }
+    }
+  },
+  "selectDate": "Select date",
+  "decreaseItem": "Decrease {title}",
+  "@decreaseItem": {
+    "placeholders": {
+      "title": {
+        "type": "Object"
+      }
+    }
+  },
+  "increaseItem": "Increase {title}",
+  "@increaseItem": {
+    "placeholders": {
+      "title": {
+        "type": "Object"
+      }
+    }
+  },
+  "enterRentToPreview": "Enter the monthly rent and upfront amount to preview coverage.",
+  "paymentPreview": "Payment Preview",
+  "scheduledPaymentLower": "Scheduled payment",
+  "upfrontReceivedLower": "Upfront received",
+  "fullMonthsCoveredLower": "Full months covered",
+  "unresolvedRemainder": "Unresolved remainder",
+  "previewRemainderPolicyNote": "Preview only. The remainder policy is still an open business rule and is not applied by Flutter.",
+  "mobilePreviewNote": "These values are a mobile preview. The backend will recalculate authoritative payment values.",
+  "rentalFormTrainingNotice": "Training mode: rental contracts and payment activity are simulated. No real payment or money transfer occurs.",
+  "unableToEditContract": "Unable to Edit Contract",
+  "backToRentals": "Back to Rentals",
+  "noDescriptionProvided": "No description provided.",
+  "noAdditionalTerms": "No additional terms provided.",
+  "noLandlordNotes": "No landlord notes.",
+  "finalChangeReviewUpper": "FINAL CHANGE REVIEW",
+  "finalReviewUpper": "FINAL REVIEW",
+  "changesRequestedByTenant": "Changes Requested by Tenant",
+  "returnedOnRevision": "Returned on {date} • Revision {revision}",
+  "@returnedOnRevision": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      },
+      "revision": {
+        "type": "Object"
+      }
+    }
+  },
+  "contractInfo": "Contract Info",
+  "contractNameUpper": "CONTRACT NAME",
+  "monthlyRentUpper": "MONTHLY RENT",
+  "validityPeriodUpper": "VALIDITY PERIOD",
+  "propertyNameUpper": "PROPERTY NAME",
+  "yes": "Yes",
+  "no": "No",
+  "cityAreaUpper": "CITY / AREA",
+  "detailedAddressUpper": "DETAILED ADDRESS",
+  "sqM": "Sq M",
+  "propertyDescriptionUpper": "PROPERTY DESCRIPTION",
+  "scheduledPayment": "Scheduled Payment",
+  "upfrontReceived": "Upfront Received",
+  "fullMonthsCovered": "Full Months Covered",
+  "remainder": "Remainder",
+  "firstDeductionPreview": "First Deduction Preview",
+  "backendConfirmationRequired": "Backend confirmation required",
+  "upfrontRemainderScheduleNote": "The upfront amount contains a remainder. DARRA does not assume how that remainder changes the payment schedule.",
+  "schedulePreview": "Schedule Preview",
+  "showFirst3PaymentsUpper": "SHOW FIRST 3 PAYMENTS",
+  "viewFullScheduleUpper": "VIEW FULL SCHEDULE ({count} PAYMENTS)",
+  "@viewFullScheduleUpper": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "noScheduledDeductionsPreview": "No scheduled deductions in the local preview.",
+  "schedulePreviewRequiresBackend": "Schedule preview requires backend confirmation.",
+  "schedulePreviewUnavailable": "Schedule preview is unavailable.",
+  "completeScheduleRequiresBackend": "Complete schedule requires backend confirmation.",
+  "noPaymentRowsPreview": "No payment rows to preview.",
+  "contractDataChanged": "Contract Data Changed",
+  "submissionFailed": "Submission Failed",
+  "reloadContractUpper": "RELOAD CONTRACT",
+  "resubmissionTrainingNote": "This is a simulated training contract. Resubmission creates a new revision and sends it back to the tenant for review.",
+  "submissionTrainingNote": "This is a simulated training contract. The Contract Code and authoritative payment schedule are generated by the backend after submission.",
+  "editDetailsUpper": "EDIT DETAILS",
+  "submittingUpper": "SUBMITTING...",
+  "contractReviewNotAvailable": "Contract review is not available.",
+  "reloadEditableContract": "Reload the editable contract before reviewing the revised version.",
+  "completeContractDetailsFirst": "Complete the contract details before opening the final review.",
+  "returnToContractUpper": "RETURN TO CONTRACT",
+  "createContractUpper": "CREATE CONTRACT",
+  "reviewContextChanged": "Review context changed.",
+  "draftMismatchRoute": "The current contract draft does not match this review route. Return to the contract editor before continuing.",
+  "returnToEditorUpper": "RETURN TO EDITOR",
+  "frequencyMonthly": "Monthly",
+  "frequencyEvery3MonthsTitle": "Every 3 Months",
+  "frequencyEvery6MonthsTitle": "Every 6 Months",
+  "governorateUpper": "GOVERNORATE",
+  "revisionNumberLabel": "Revision {revision}",
+  "@revisionNumberLabel": {
+    "placeholders": {
+      "revision": {
+        "type": "Object"
+      }
+    }
+  },
+  "parties": "Parties",
+  "noTenantLinked": "No tenant is linked to this contract yet.",
+  "yourRoleUpper": "YOUR ROLE",
+  "contractAndProperty": "Contract & Property",
+  "location": "Location",
+  "buildingNumber": "Building Number",
+  "floorNumber": "Floor Number",
+  "unitNumber": "Unit Number",
+  "contractDescriptionUpper": "CONTRACT DESCRIPTION",
+  "paymentConfigNotAvailable": "Persisted payment configuration is not available for the current contract lifecycle state.",
+  "noLocalScheduleNote": "DARRA does not create an authoritative payment schedule locally before the backend returns one.",
+  "received": "Received",
+  "notReceived": "Not received",
+  "remainderAmount": "Remainder Amount",
+  "firstDeductionDate": "First Deduction Date",
+  "backendControlsRemainder": "The backend controls how an upfront remainder affects future deductions. DARRA does not invent a remainder rule.",
+  "latest6Payments": "Latest 6 Payments",
+  "loadingPaymentRecords": "Loading latest payment records...",
+  "noPaymentRecords": "No payment records are available yet.",
+  "latestSixRecordsNote": "These are the latest six simulated payment records, not the latest six calendar months.",
+  "paymentNumberLabel": "Payment {number}",
+  "@paymentNumberLabel": {
+    "placeholders": {
+      "number": {
+        "type": "Object"
+      }
+    }
+  },
+  "coveredPeriodRange": "Covered {start} – {end}",
+  "@coveredPeriodRange": {
+    "placeholders": {
+      "start": {
+        "type": "Object"
+      },
+      "end": {
+        "type": "Object"
+      }
+    }
+  },
+  "dueOn": "Due {date}",
+  "@dueOn": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "paidOn": "Paid {date}",
+  "@paidOn": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "fullPaymentSchedule": "Full Payment Schedule",
+  "noPersistedSchedule": "No authoritative persisted payment schedule is available for this contract.",
+  "showLessUpper": "SHOW LESS",
+  "viewFullScheduleCountUpper": "VIEW FULL SCHEDULE ({count})",
+  "@viewFullScheduleCountUpper": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "backendAuthoritativeScheduleNote": "The schedule shown here is backend-authoritative simulated data. DARRA does not recalculate persisted schedule rows.",
+  "scheduledOn": "Scheduled {date}",
+  "@scheduledOn": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "termsAndNotes": "Terms & Notes",
+  "noContractTerms": "No contract terms were provided.",
+  "landlordNotesUpper": "LANDLORD NOTES",
+  "noLandlordNotesProvided": "No landlord notes were provided.",
+  "reviewAndContractHistory": "Review & Contract History",
+  "loadingContractHistory": "Loading contract history...",
+  "noContractHistory": "No contract history is available yet.",
+  "contractActions": "Contract Actions",
+  "historicalReadOnlyRecord": "This contract is preserved as a historical read-only record. No contract-changing action is available.",
+  "actionsControlledByBackend": "Available actions are controlled by the backend for your current role and the current contract lifecycle state.",
+  "editContractUpper": "EDIT CONTRACT",
+  "reviewTerminationRequestUpper": "REVIEW TERMINATION REQUEST",
+  "requestTerminationUpper": "REQUEST TERMINATION",
+  "noContractActionAvailable": "No contract action is currently available for your role and contract status.",
+  "yourTerminationPending": "Your termination request is pending the other party’s decision. The contract is not terminated yet.",
+  "otherPartyTerminationPending": "A termination request from the other party is pending your decision. The contract is not terminated yet.",
+  "requestStatus": "Request Status",
+  "requestedAt": "Requested At",
+  "contractDetailsTrainingNotice": "Training mode: this contract, property, payment schedule, payments, balances, and financial activity use simulated data only. No real money is processed, and in-app acceptance is not represented as a legal electronic signature.",
+  "contractNotFound": "Contract Not Found",
+  "unableToDisplayContract": "Unable to Display Contract",
+  "unableToLoadContract": "Unable to Load Contract",
+  "lifecycleDraft": "This contract is still a draft. Available actions remain backend-authoritative.",
+  "lifecycleWaitingVerification": "The contract is waiting for landlord verification of the intended tenant account.",
+  "lifecycleVerificationRejected": "The tenant-link verification request was rejected. The backend controls any next available action.",
+  "lifecycleWaitingReview": "The linked tenant can review the current authoritative revision.",
+  "lifecycleReturnedWithNotes": "The tenant returned this revision with notes. The landlord may edit only when the backend grants edit permission.",
+  "lifecycleApproved": "The tenant approved this revision. APPROVED remains distinct from ACTIVE until the backend returns a newer lifecycle state.",
+  "lifecycleReadyToStart": "The backend currently reports this contract as ready to start. Flutter does not activate it locally.",
+  "lifecycleActive": "The backend currently reports this contract as active. All payment and termination behavior remains backend-authoritative.",
+  "lifecycleExpired": "This expired contract is preserved as a historical read-only record.",
+  "lifecycleTerminationRequested": "A mutual termination request is pending. The contract is not terminated merely because a request exists.",
+  "lifecycleTerminationRejected": "The previous termination request was rejected. The backend controls the current contract lifecycle and available actions.",
+  "lifecycleTerminated": "This contract was terminated through the mutual termination workflow and is preserved as a historical read-only record.",
+  "lifecycleCancelled": "The backend reports this contract as cancelled. No cancellation behavior is inferred by Flutter.",
+  "unknown": "Unknown",
+  "approveContract": "Approve Contract",
+  "approveContractQuestion": "Approve this contract and its simulated payment schedule?",
+  "tenantApprovedRevisionNote": "You approved this revision. The contract review is now read-only.",
+  "tenantReturnedRevisionNote": "You returned this revision to the landlord. Wait for a newer revision before reviewing again.",
+  "reviewCompleteContractDecision": "Review the complete contract and simulated payment schedule before making your decision.",
+  "pendingTenantReview": "Pending Tenant Review",
+  "revision": "Revision",
+  "backendControlsRemainderScreen": "The backend controls how an upfront remainder affects the authoritative schedule. DARRA does not calculate a remainder rule on this screen.",
+  "paymentSchedule": "Payment Schedule",
+  "noScheduledRowsRevision": "No scheduled payment rows were returned for this revision.",
+  "backendScheduleForRevision": "This is the backend-authoritative simulated payment schedule for the revision you are reviewing.",
+  "revisionHistory": "Revision History",
+  "noPriorDecisions": "There are no prior tenant review decisions.",
+  "submittedOn": "Submitted {date}",
+  "@submittedOn": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "decidedOn": "Decided {date}",
+  "@decidedOn": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "approveContractUpper": "APPROVE CONTRACT",
+  "returningUpper": "RETURNING...",
+  "returnWithNotesUpper": "RETURN WITH NOTES",
+  "approvedReviewCompleted": "APPROVED — contract review completed",
+  "returnedWaitingLandlord": "RETURNED WITH NOTES — waiting for landlord revision",
+  "returnWithNotes": "Return with Notes",
+  "returnWithNotesIntro": "Tell the landlord what should be corrected before you review the next revision.",
+  "whatShouldLandlordChange": "What should the landlord change?",
+  "describeCorrectionNeeded": "Describe the correction needed for the next revision.",
+  "returnContractUpper": "RETURN CONTRACT",
+  "tenantReviewTrainingNotice": "Training mode: this contract, property, payment schedule, balances, and financial activity use simulated data only. In-app approval is not represented as a legal electronic signature.",
+  "newerRevisionAvailableTitle": "Newer Revision Available",
+  "contractReviewUpdated": "Contract Review Updated",
+  "requestContractTermination": "Request Contract Termination",
+  "whyEndRental": "Why do you want to end this rental?",
+  "enterClearReason": "Enter a clear reason. The other party will review this request before the contract can be terminated.",
+  "terminationReason": "Termination Reason",
+  "explainTerminationReason": "Explain why you are requesting to end this rental contract.",
+  "submittingSendsRequestOnly": "Submitting this form sends a termination request only. It does not end the contract immediately.",
+  "sendingRequest": "Sending Request...",
+  "sendTerminationRequest": "Send Termination Request",
+  "sendTerminationRequestQuestion": "Send termination request?",
+  "terminationRequestReviewMessage": "This request will be sent to {party} for review. The contract will not be terminated unless the other party approves the request.",
+  "@terminationRequestReviewMessage": {
+    "placeholders": {
+      "party": {
+        "type": "Object"
+      }
+    }
+  },
+  "sendRequest": "Send Request",
+  "terminationRequestSentNotTerminated": "Termination request sent. The contract is not terminated until the other party approves it.",
+  "terminationRequestSentAwaiting": "Termination request sent. The contract is awaiting the other party's decision.",
+  "discardRequestQuestion": "Discard this request?",
+  "terminationReasonNotSubmitted": "Your termination reason has not been submitted.",
+  "continueEditing": "Continue Editing",
+  "theOtherParty": "the other party",
+  "terminationRequestTrainingNotice": "Training environment: this is a simulated rental workflow. No legal termination or real-world transaction is performed.",
+  "yourRole": "Your Role",
+  "otherPartyTitle": "Other Party",
+  "retryRequest": "Retry Request",
+  "backToContract": "Back to Contract",
+  "terminationRequestPending": "Termination Request Pending",
+  "terminationRequestUnavailable": "Termination Request Unavailable",
+  "terminationAwaitingOtherParty": "A termination request is already awaiting the other party's decision.",
+  "cannotRequestTerminationState": "You cannot request termination for this contract in its current state.",
+  "contractUnavailable": "Contract Unavailable",
+  "couldNotLoadContract": "Could Not Load Contract",
+  "statusReturnedWithNotesAlt": "Returned With Notes",
+  "reviewContractTermination": "Review Contract Termination",
+  "backToContractDetails": "Back to Contract Details",
+  "approveTerminationQuestion": "Approve termination?",
+  "approveTerminationMessage": "Approving this request will end the simulated rental contract. Historical contract, payment, and activity records will remain available.",
+  "approveTermination": "Approve Termination",
+  "terminationApprovedMessage": "Termination approved. The simulated rental contract is now terminated.",
+  "rejectTerminationQuestion": "Reject termination request?",
+  "rejectTerminationMessage": "The simulated rental contract will remain in effect. You may optionally add a note for the request history.",
+  "rejectionNoteOptional": "Rejection Note (Optional)",
+  "rejectionNoteHint": "Add a short explanation if you want to.",
+  "rejectRequest": "Reject Request",
+  "terminationRejectedMessage": "Termination request rejected. The simulated rental contract remains in effect.",
+  "approvingEllipsis": "Approving...",
+  "terminationReviewTrainingNotice": "Training environment: this termination workflow is simulated. No legal termination or real-world financial transaction is performed.",
+  "terminationRequestTitle": "Termination Request",
+  "requestedBy": "Requested By",
+  "requesterRole": "Requester Role",
+  "reason": "Reason",
+  "decision": "Decision",
+  "result": "Result",
+  "decidedAt": "Decided At",
+  "effectiveAt": "Effective At",
+  "decisionNote": "Decision Note",
+  "terminationApprovedHistorical": "This termination request was approved. The simulated contract is preserved as a historical read-only record.",
+  "terminationRejectedNotTerminated": "This termination request was rejected. The simulated rental relationship was not terminated by this request.",
+  "youSubmittedRequestNote": "You submitted this request. Only the other contract party can approve or reject it.",
+  "approveOrRejectNote": "Approve to end the simulated rental contract, or reject to keep the contract continuing. Historical records are preserved in either case.",
+  "terminationCannotChange": "This termination request cannot be changed from the current account or contract state.",
+  "whatHappensNext": "What happens next?",
+  "terminationApprovedTitle": "Termination Approved",
+  "alreadyApprovedNoDecision": "This request has already been approved. No further decision is available.",
+  "terminationRejectedTitle": "Termination Rejected",
+  "alreadyRejectedNoDecision": "This request has already been rejected. No further decision is available.",
+  "awaitingOtherParty": "Awaiting Other Party",
+  "youRequestedTermination": "You requested this termination. The other contract party must review it before the request can be completed.",
+  "reviewUnavailable": "Review Unavailable",
+  "cannotApproveRejectState": "You cannot approve or reject this request in its current state.",
+  "refreshBeforeDecision": "Refresh the latest status before attempting another decision.",
+  "refreshStatus": "Refresh Status",
+  "couldNotLoadTerminationRequest": "Could Not Load Termination Request",
+  "directoryUpper": "DIRECTORY",
+  "ownerUpper": "OWNER",
+  "durationUpper": "DURATION",
+  "startsUpper": "STARTS",
+  "descriptionUpper": "DESCRIPTION",
+  "conditionsUpper": "CONDITIONS",
+  "monthlyUpper": "MONTHLY",
+  "capacityUpper": "CAPACITY",
+  "startingUpper": "STARTING",
+  "publicUpper": "PUBLIC",
+  "expiresUpper": "EXPIRES",
+  "landlordUpper": "LANDLORD",
+  "tenantUpper": "TENANT",
+  "roomsUpper": "ROOMS",
+  "bathroomsUpper": "BATHROOMS",
+  "areaUpper": "AREA",
+  "periodUpper": "PERIOD",
+  "amountUpper": "AMOUNT",
+  "termsUpper": "TERMS",
+  "retryUpper": "RETRY",
+  "frequencyUpper": "FREQUENCY",
+  "typeUpper": "TYPE",
+  "furnishedUpper": "FURNISHED",
+  "buildingUpper": "BUILDING",
+  "floorUpper": "FLOOR",
+  "unitUpper": "UNIT",
+  "dateUpper": "DATE",
+  "statusUpper": "STATUS",
+  "shareUpper": "SHARE",
+  "cancelUpper": "CANCEL",
+  "approveUpper": "APPROVE",
+  "requestedUpper": "REQUESTED",
+  "rejectUpper": "REJECT",
+  "startUpper": "START",
+  "endUpper": "END",
+  "continueUpper": "CONTINUE",
+  "paymentUpper": "PAYMENT",
+  "copyUpper": "COPY",
+  "applyUpper": "APPLY",
+  "invitationStatusPendingUpper": "PENDING",
+  "invitationStatusAcceptedUpper": "ACCEPTED",
+  "invitationStatusDeclinedUpper": "DECLINED",
+  "invitationStatusCancelledUpper": "CANCELLED",
+  "invitationStatusExpiredUpper": "EXPIRED",
+  "ok": "OK",
+  "titleWithMessage": "{title}: {message}",
+  "@titleWithMessage": {
+    "placeholders": {
+      "title": {
+        "type": "Object"
+      },
+      "message": {
+        "type": "Object"
+      }
+    }
+  }
+}

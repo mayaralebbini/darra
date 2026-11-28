@@ -1,3 +1,5 @@
+import 'package:darra_app/core/localization/l10n.dart';
+
 enum MockPaymentCardStatus { active }
 
 class MockPaymentCard {
@@ -67,82 +69,81 @@ class MockPaymentCardFailure implements Exception {
   final bool shouldHideProtectedData;
 
   factory MockPaymentCardFailure.authenticationRequired() {
-    return const MockPaymentCardFailure._(
+    return MockPaymentCardFailure._(
       type: MockPaymentCardFailureType.authenticationRequired,
-      message: 'Your session has expired. Please sign in again.',
+      message: L10n.current.errorSessionExpired,
       canRetry: false,
       shouldHideProtectedData: true,
     );
   }
 
   factory MockPaymentCardFailure.forbidden() {
-    return const MockPaymentCardFailure._(
+    return MockPaymentCardFailure._(
       type: MockPaymentCardFailureType.forbidden,
-      message: 'You are not allowed to manage a mock payment card.',
+      message: L10n.current.mockCardNotAllowed,
       canRetry: false,
       shouldHideProtectedData: true,
     );
   }
 
   factory MockPaymentCardFailure.alreadyExists() {
-    return const MockPaymentCardFailure._(
+    return MockPaymentCardFailure._(
       type: MockPaymentCardFailureType.alreadyExists,
-      message: 'A mock card already exists.',
+      message: L10n.current.mockCardAlreadyExists,
       canRetry: false,
       shouldHideProtectedData: false,
     );
   }
 
   factory MockPaymentCardFailure.alreadyRemoved() {
-    return const MockPaymentCardFailure._(
+    return MockPaymentCardFailure._(
       type: MockPaymentCardFailureType.alreadyRemoved,
-      message: 'Mock card was already removed.',
+      message: L10n.current.mockCardAlreadyRemoved,
       canRetry: false,
       shouldHideProtectedData: false,
     );
   }
 
   factory MockPaymentCardFailure.network() {
-    return const MockPaymentCardFailure._(
+    return MockPaymentCardFailure._(
       type: MockPaymentCardFailureType.network,
-      message:
-          'We could not load the mock card. Check your connection and try again.',
+      message: L10n.current.mockCardLoadConnection,
       canRetry: true,
       shouldHideProtectedData: false,
     );
   }
 
   factory MockPaymentCardFailure.unavailable() {
-    return const MockPaymentCardFailure._(
+    return MockPaymentCardFailure._(
       type: MockPaymentCardFailureType.unavailable,
-      message: 'Mock payment card information is temporarily unavailable.',
+      message: L10n.current.mockCardTemporarilyUnavailable,
       canRetry: true,
       shouldHideProtectedData: false,
     );
   }
 
   factory MockPaymentCardFailure.inconsistentResponse() {
-    return const MockPaymentCardFailure._(
+    return MockPaymentCardFailure._(
       type: MockPaymentCardFailureType.inconsistentResponse,
-      message: 'Mock payment card information could not be verified.',
+      message: L10n.current.mockCardCouldNotVerify,
       canRetry: false,
       shouldHideProtectedData: false,
     );
   }
 
   factory MockPaymentCardFailure.server() {
-    return const MockPaymentCardFailure._(
+    return MockPaymentCardFailure._(
       type: MockPaymentCardFailureType.server,
-      message: 'DARRA could not update the mock card right now.',
+      message: L10n.current.mockCardUpdateUnavailable,
       canRetry: true,
       shouldHideProtectedData: false,
     );
   }
 
   factory MockPaymentCardFailure.unknown() {
-    return const MockPaymentCardFailure._(
+    return MockPaymentCardFailure._(
       type: MockPaymentCardFailureType.unknown,
-      message: 'Something went wrong with the mock payment card.',
+      message: L10n.current.mockCardUnknown,
       canRetry: true,
       shouldHideProtectedData: false,
     );

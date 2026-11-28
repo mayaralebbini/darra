@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/wallet/domain/models/wallet_models.dart';
 import 'package:darra_app/features/wallet/presentation/providers/wallet_provider.dart';
@@ -184,17 +185,17 @@ class _BalanceCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          'TOTAL BALANCE',
+                          context.l10n.totalBalance,
                           style: textTheme.labelMedium?.copyWith(
                             color: colors.onPrimary.withValues(alpha: 0.72),
                             fontWeight: FontWeight.w700,
-                            letterSpacing: 0.8,
+                            letterSpacing: L10n.tracking(0.8),
                           ),
                         ),
                         const SizedBox(height: 8),
                         FittedBox(
                           fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
+                          alignment: AlignmentDirectional.centerStart,
                           child: Text(
                             '${_formatAmount(data.lifetime.totalBalance)} '
                             '${data.currencyCode}',
@@ -213,7 +214,7 @@ class _BalanceCard extends StatelessWidget {
                     const SizedBox(width: 12),
                     IconButton.filledTonal(
                       key: const Key('wallet-manage-card-action'),
-                      tooltip: 'Manage Mock Card',
+                      tooltip: context.l10n.manageMockCard,
                       onPressed: onManageMockCard,
                       style: IconButton.styleFrom(
                         backgroundColor: colors.onPrimary.withValues(
@@ -246,7 +247,7 @@ class _BalanceCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 7),
                     Text(
-                      'Simulated Wallet',
+                      context.l10n.simulatedWallet,
                       style: textTheme.labelMedium?.copyWith(
                         color: colors.onPrimary.withValues(alpha: 0.82),
                         fontWeight: FontWeight.w600,
@@ -279,7 +280,7 @@ class _LifetimeSummarySection extends StatelessWidget {
         Expanded(
           child: _LifetimeSummaryCard(
             key: const Key('wallet-total-added-card'),
-            label: 'Total Added',
+            label: context.l10n.totalAdded,
             amount: lifetime.totalCredited,
             currencyCode: currencyCode,
             icon: Icons.arrow_downward_rounded,
@@ -290,7 +291,7 @@ class _LifetimeSummarySection extends StatelessWidget {
         Expanded(
           child: _LifetimeSummaryCard(
             key: const Key('wallet-total-deducted-card'),
-            label: 'Total Deducted',
+            label: context.l10n.totalDeducted,
             amount: lifetime.totalDeducted,
             currencyCode: currencyCode,
             icon: Icons.arrow_upward_rounded,
@@ -360,7 +361,7 @@ class _LifetimeSummaryCard extends StatelessWidget {
           const SizedBox(height: 5),
           FittedBox(
             fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: Text(
               '${_formatAmount(amount)} $currencyCode',
               style: textTheme.titleMedium?.copyWith(
@@ -396,7 +397,7 @@ class _MonthlySummarySection extends StatelessWidget {
           children: <Widget>[
             Expanded(
               child: Text(
-                'This Month',
+                context.l10n.thisMonth,
                 style: textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w800,
                 ),
@@ -414,7 +415,7 @@ class _MonthlySummarySection extends StatelessWidget {
                 style: textTheme.labelMedium?.copyWith(
                   color: colors.primary,
                   fontWeight: FontWeight.w800,
-                  letterSpacing: 0.5,
+                  letterSpacing: L10n.tracking(0.5),
                 ),
               ),
             ),
@@ -425,7 +426,7 @@ class _MonthlySummarySection extends StatelessWidget {
           children: <Widget>[
             Expanded(
               child: _MonthlySummaryCard(
-                label: 'Rental Received',
+                label: context.l10n.walletTypeRentalReceived,
                 amount: summary.rentalReceived,
                 currencyCode: currencyCode,
                 icon: Icons.home_work_outlined,
@@ -435,7 +436,7 @@ class _MonthlySummarySection extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: _MonthlySummaryCard(
-                label: 'Rental Paid',
+                label: context.l10n.walletTypeRentalPaid,
                 amount: summary.rentalPaid,
                 currencyCode: currencyCode,
                 icon: Icons.home_outlined,
@@ -449,7 +450,7 @@ class _MonthlySummarySection extends StatelessWidget {
           children: <Widget>[
             Expanded(
               child: _MonthlySummaryCard(
-                label: 'Jam3ete Payouts',
+                label: context.l10n.jam3etePayouts,
                 amount: summary.jam3etePayouts,
                 currencyCode: currencyCode,
                 icon: Icons.groups_outlined,
@@ -459,7 +460,7 @@ class _MonthlySummarySection extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: _MonthlySummaryCard(
-                label: 'Jam3ete Contributions',
+                label: context.l10n.jam3eteContributions,
                 amount: summary.jam3eteContributions,
                 currencyCode: currencyCode,
                 icon: Icons.group_outlined,
@@ -522,7 +523,7 @@ class _MonthlySummaryCard extends StatelessWidget {
           const SizedBox(height: 14),
           FittedBox(
             fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: Text(
               '${isCredit ? '+' : '-'}${_formatAmount(amount)} '
               '$currencyCode',
@@ -563,7 +564,7 @@ class _RecentActivitySection extends StatelessWidget {
           children: <Widget>[
             Expanded(
               child: Text(
-                'Recent Activity',
+                context.l10n.recentActivity,
                 style: textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w800,
                 ),
@@ -572,7 +573,7 @@ class _RecentActivitySection extends StatelessWidget {
             TextButton(
               key: const Key('wallet-see-all-transactions'),
               onPressed: onSeeAll,
-              child: const Text('SEE ALL'),
+              child: Text(context.l10n.seeAll),
             ),
           ],
         ),
@@ -664,7 +665,7 @@ class _TransactionTile extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(18),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 15, 12, 15),
+        padding: const EdgeInsetsDirectional.fromSTEB(14, 15, 12, 15),
         child: Row(
           children: <Widget>[
             Container(
@@ -769,13 +770,13 @@ class _EmptyActivityState extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            'No wallet activity yet',
+            context.l10n.noWalletActivity,
             textAlign: TextAlign.center,
             style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 6),
           Text(
-            'Simulated Jam3ete and Rentals transactions will appear here.',
+            context.l10n.noWalletActivityMessage,
             textAlign: TextAlign.center,
             style: textTheme.bodyMedium?.copyWith(
               color: colors.onSurfaceVariant,
@@ -810,8 +811,7 @@ class _TrainingNotice extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Training mode: wallet balances, payments, and transactions '
-              'are simulated. No real money is stored or transferred.',
+              context.l10n.walletTrainingNotice,
               style: textTheme.bodySmall?.copyWith(
                 color: colors.onSurfaceVariant,
                 height: 1.45,
@@ -947,14 +947,14 @@ class _WalletErrorContent extends StatelessWidget {
                   context.go(AppRoutes.login);
                 },
                 icon: const Icon(Icons.login_rounded),
-                label: const Text('SIGN IN'),
+                label: Text(context.l10n.signInUpper),
               )
             else if (failure.canRetry)
               FilledButton.icon(
                 key: const Key('wallet-retry-action'),
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh_rounded),
-                label: const Text('TRY AGAIN'),
+                label: Text(context.l10n.tryAgainUpper),
               )
             else
               OutlinedButton.icon(
@@ -963,7 +963,7 @@ class _WalletErrorContent extends StatelessWidget {
                   context.go(AppRoutes.modules);
                 },
                 icon: const Icon(Icons.home_outlined),
-                label: const Text('BACK TO HOME'),
+                label: Text(context.l10n.backToHomeUpper),
               ),
           ],
         ),
@@ -981,32 +981,32 @@ class _WalletErrorPresentation {
 
 _WalletErrorPresentation _errorPresentation(WalletFailure failure) {
   return switch (failure.type) {
-    WalletFailureType.authenticationRequired => const _WalletErrorPresentation(
-      title: 'Session Required',
+    WalletFailureType.authenticationRequired => _WalletErrorPresentation(
+      title: L10n.current.sessionRequired,
       icon: Icons.lock_outline_rounded,
     ),
-    WalletFailureType.forbidden => const _WalletErrorPresentation(
-      title: 'Wallet Unavailable',
+    WalletFailureType.forbidden => _WalletErrorPresentation(
+      title: L10n.current.walletUnavailable,
       icon: Icons.block_outlined,
     ),
-    WalletFailureType.network => const _WalletErrorPresentation(
-      title: 'Connection Problem',
+    WalletFailureType.network => _WalletErrorPresentation(
+      title: L10n.current.connectionProblem,
       icon: Icons.wifi_off_rounded,
     ),
-    WalletFailureType.unavailable => const _WalletErrorPresentation(
-      title: 'Temporarily Unavailable',
+    WalletFailureType.unavailable => _WalletErrorPresentation(
+      title: L10n.current.temporarilyUnavailable,
       icon: Icons.cloud_off_outlined,
     ),
-    WalletFailureType.inconsistentResponse => const _WalletErrorPresentation(
-      title: 'Wallet Could Not Be Verified',
+    WalletFailureType.inconsistentResponse => _WalletErrorPresentation(
+      title: L10n.current.walletCouldNotBeVerified,
       icon: Icons.warning_amber_rounded,
     ),
-    WalletFailureType.server => const _WalletErrorPresentation(
-      title: 'Wallet Unavailable',
+    WalletFailureType.server => _WalletErrorPresentation(
+      title: L10n.current.walletUnavailable,
       icon: Icons.error_outline_rounded,
     ),
-    WalletFailureType.unknown => const _WalletErrorPresentation(
-      title: 'Something Went Wrong',
+    WalletFailureType.unknown => _WalletErrorPresentation(
+      title: L10n.current.somethingWentWrong,
       icon: Icons.error_outline_rounded,
     ),
   };
@@ -1022,43 +1022,20 @@ IconData _transactionIcon(WalletTransactionType type) {
 }
 
 String _monthLabel(int year, int month) {
-  const List<String> months = <String>[
-    'JAN',
-    'FEB',
-    'MAR',
-    'APR',
-    'MAY',
-    'JUN',
-    'JUL',
-    'AUG',
-    'SEP',
-    'OCT',
-    'NOV',
-    'DEC',
-  ];
+  // Upper-casing has no effect on Arabic month names.
+  final List<String> months = L10n.monthShortNames
+      .map((String month) => month.toUpperCase())
+      .toList();
 
   if (month < 1 || month > 12) {
     return year.toString();
   }
 
-  return '${months[month - 1]} $year';
+  return L10n.current.dateMonthYear(months[month - 1], year);
 }
 
 String _formatDateTime(DateTime value) {
-  const List<String> months = <String>[
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
+  final List<String> months = L10n.monthShortNames;
 
   final int hour = value.hour;
   final int hour12 = hour == 0
@@ -1068,10 +1045,16 @@ String _formatDateTime(DateTime value) {
       : hour;
 
   final String minute = value.minute.toString().padLeft(2, '0');
-  final String period = hour >= 12 ? 'PM' : 'AM';
+  final String period = hour >= 12 ? L10n.current.timePm : L10n.current.timeAm;
 
-  return '${months[value.month - 1]} ${value.day}, ${value.year} '
-      '• $hour12:$minute $period';
+  return L10n.current.dateWithTime(
+    L10n.current.dateMonthDayYear(
+      months[value.month - 1],
+      value.day,
+      value.year,
+    ),
+    '$hour12:$minute $period',
+  );
 }
 
 String _formatAmount(double value) {

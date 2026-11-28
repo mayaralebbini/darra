@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'rental_contract_details_models.dart';
 import 'rental_contract_termination_models.dart';
 import 'rental_home_models.dart';
@@ -338,86 +339,72 @@ class RentalTerminationReviewFailure implements Exception {
   });
 
   factory RentalTerminationReviewFailure.authenticationRequired() {
-    return const RentalTerminationReviewFailure(
+    return RentalTerminationReviewFailure(
       type: RentalTerminationReviewFailureType.authenticationRequired,
-      message: 'Your session has expired. Please sign in again.',
+      message: L10n.current.errorSessionExpired,
     );
   }
 
   factory RentalTerminationReviewFailure.forbidden() {
-    return const RentalTerminationReviewFailure(
+    return RentalTerminationReviewFailure(
       type: RentalTerminationReviewFailureType.forbidden,
-      message: 'You are not allowed to review this termination request.',
+      message: L10n.current.terminationReviewNotAllowed,
     );
   }
 
   factory RentalTerminationReviewFailure.notFound() {
-    return const RentalTerminationReviewFailure(
+    return RentalTerminationReviewFailure(
       type: RentalTerminationReviewFailureType.notFound,
-      message: 'This termination request could not be found.',
+      message: L10n.current.terminationRequestNotFound,
     );
   }
 
   factory RentalTerminationReviewFailure.alreadyDecided() {
-    return const RentalTerminationReviewFailure(
+    return RentalTerminationReviewFailure(
       type: RentalTerminationReviewFailureType.alreadyDecided,
-      message:
-          'This termination request has already been decided. '
-          'The latest status will be loaded.',
+      message: L10n.current.terminationAlreadyDecided,
     );
   }
 
   factory RentalTerminationReviewFailure.stateConflict() {
-    return const RentalTerminationReviewFailure(
+    return RentalTerminationReviewFailure(
       type: RentalTerminationReviewFailureType.stateConflict,
-      message:
-          'The contract status changed before this decision was completed. '
-          'The latest status will be loaded.',
+      message: L10n.current.contractStatusChangedBeforeDecision,
     );
   }
 
   factory RentalTerminationReviewFailure.inconsistentResponse() {
-    return const RentalTerminationReviewFailure(
+    return RentalTerminationReviewFailure(
       type: RentalTerminationReviewFailureType.inconsistentResponse,
-      message:
-          'The termination request information is inconsistent. '
-          'Return to the contract and try again.',
+      message: L10n.current.terminationInfoInconsistent,
     );
   }
 
   factory RentalTerminationReviewFailure.network() {
-    return const RentalTerminationReviewFailure(
+    return RentalTerminationReviewFailure(
       type: RentalTerminationReviewFailureType.network,
-      message:
-          'We could not connect to DARRA. '
-          'Check your connection and try again.',
+      message: L10n.current.couldNotConnectDarra,
     );
   }
 
   factory RentalTerminationReviewFailure.unavailable() {
-    return const RentalTerminationReviewFailure(
+    return RentalTerminationReviewFailure(
       type: RentalTerminationReviewFailureType.unavailable,
-      message:
-          'The termination request is temporarily unavailable. '
-          'Try again.',
+      message: L10n.current.terminationRequestTemporarilyUnavailable,
     );
   }
 
   factory RentalTerminationReviewFailure.server() {
-    return const RentalTerminationReviewFailure(
+    return RentalTerminationReviewFailure(
       type: RentalTerminationReviewFailureType.server,
-      message:
-          'The termination service is temporarily unavailable. '
-          'Try again.',
+      message: L10n.current.terminationServiceUnavailable,
     );
   }
 
   factory RentalTerminationReviewFailure.unknown() {
-    return const RentalTerminationReviewFailure(
+    return RentalTerminationReviewFailure(
       type: RentalTerminationReviewFailureType.unknown,
-      message:
-          'We could not complete the termination review. '
-          'Try again.',
+      message: L10n.current.couldNotCompleteTerminationReview,
     );
   }
 

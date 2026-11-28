@@ -1,3 +1,5 @@
+import 'package:darra_app/core/localization/l10n.dart';
+
 enum PasswordRecoveryIdentifierType { email, mobile }
 
 class ForgotPasswordRequest {
@@ -61,16 +63,14 @@ class PasswordRecoveryContext {
 }
 
 class ForgotPasswordResult {
-  const ForgotPasswordResult({
-    required this.recoveryContext,
-    this.message = genericAcceptedMessage,
-  });
+  const ForgotPasswordResult({required this.recoveryContext, this._message});
 
-  static const String genericAcceptedMessage =
-      'If the account exists, the recovery step is ready.';
+  static String get genericAcceptedMessage => L10n.current.recoveryStepReady;
 
   final PasswordRecoveryContext recoveryContext;
-  final String message;
+  final String? _message;
+
+  String get message => _message ?? genericAcceptedMessage;
 
   bool get isConsistent {
     return recoveryContext.isConsistent &&
@@ -155,12 +155,13 @@ class ResetPasswordRequest {
 }
 
 class ResetPasswordResult {
-  const ResetPasswordResult({this.message = successMessage});
+  const ResetPasswordResult({this._message});
 
-  static const String successMessage =
-      'Your password has been updated. Sign in with your new password.';
+  static String get successMessage => L10n.current.recoveryPasswordUpdated;
 
-  final String message;
+  final String? _message;
+
+  String get message => _message ?? successMessage;
 
   bool get isConsistent => message.trim() == successMessage;
 }
@@ -189,91 +190,89 @@ class PasswordRecoveryFailure implements Exception {
   final bool canRetry;
 
   factory PasswordRecoveryFailure.validation() {
-    return const PasswordRecoveryFailure._(
+    return PasswordRecoveryFailure._(
       type: PasswordRecoveryFailureType.validation,
-      message: 'Enter a valid email address or mobile number.',
+      message: L10n.current.recoveryInvalidIdentifier,
       canRetry: false,
     );
   }
 
   factory PasswordRecoveryFailure.weakPassword() {
-    return const PasswordRecoveryFailure._(
+    return PasswordRecoveryFailure._(
       type: PasswordRecoveryFailureType.weakPassword,
-      message: 'Enter a password that meets all password requirements.',
+      message: L10n.current.recoveryInvalidPassword,
       canRetry: false,
     );
   }
 
   factory PasswordRecoveryFailure.mismatch() {
-    return const PasswordRecoveryFailure._(
+    return PasswordRecoveryFailure._(
       type: PasswordRecoveryFailureType.mismatch,
-      message: 'The passwords do not match.',
+      message: L10n.current.recoveryPasswordsMismatch,
       canRetry: false,
     );
   }
 
   factory PasswordRecoveryFailure.expired() {
-    return const PasswordRecoveryFailure._(
+    return PasswordRecoveryFailure._(
       type: PasswordRecoveryFailureType.expired,
-      message: 'This recovery step is no longer valid. Start again.',
+      message: L10n.current.recoveryStepExpired,
       canRetry: false,
     );
   }
 
   factory PasswordRecoveryFailure.network() {
-    return const PasswordRecoveryFailure._(
+    return PasswordRecoveryFailure._(
       type: PasswordRecoveryFailureType.network,
-      message:
-          'We could not load this information. Check your connection and try again.',
+      message: L10n.current.errorLoadInfoConnection,
       canRetry: true,
     );
   }
 
   factory PasswordRecoveryFailure.forgotServer() {
-    return const PasswordRecoveryFailure._(
+    return PasswordRecoveryFailure._(
       type: PasswordRecoveryFailureType.server,
-      message: 'We could not start password recovery. Please try again.',
+      message: L10n.current.recoveryStartFailed,
       canRetry: true,
     );
   }
 
   factory PasswordRecoveryFailure.forgotUnknown() {
-    return const PasswordRecoveryFailure._(
+    return PasswordRecoveryFailure._(
       type: PasswordRecoveryFailureType.unknown,
-      message: 'We could not start password recovery. Please try again.',
+      message: L10n.current.recoveryStartFailed,
       canRetry: true,
     );
   }
 
   factory PasswordRecoveryFailure.unavailable() {
-    return const PasswordRecoveryFailure._(
+    return PasswordRecoveryFailure._(
       type: PasswordRecoveryFailureType.unavailable,
-      message:
-          'Password recovery is temporarily unavailable. Please try again.',
+      message: L10n.current.recoveryUnavailable,
       canRetry: true,
     );
   }
 
   factory PasswordRecoveryFailure.inconsistentResponse() {
-    return const PasswordRecoveryFailure._(
+    return PasswordRecoveryFailure._(
       type: PasswordRecoveryFailureType.inconsistentResponse,
-      message: 'The password recovery response could not be verified.',
+      message: L10n.current.recoveryResponseUnverified,
       canRetry: false,
     );
   }
 
   factory PasswordRecoveryFailure.server() {
-    return const PasswordRecoveryFailure._(
+    return PasswordRecoveryFailure._(
       type: PasswordRecoveryFailureType.server,
-      message: 'We could not update your password. Please try again.',
+      message: L10n.current.recoveryUpdateFailed,
       canRetry: true,
     );
   }
 
   factory PasswordRecoveryFailure.unknown() {
-    return const PasswordRecoveryFailure._(
+    return PasswordRecoveryFailure._(
       type: PasswordRecoveryFailureType.unknown,
-      message: 'We could not update your password. Please try again.',
+      message: L10n.current.recoveryUpdateFailed,
       canRetry: true,
     );
   }

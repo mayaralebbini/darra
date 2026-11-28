@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'rental_contract_draft.dart';
 import 'rental_home_models.dart';
 
@@ -291,88 +292,84 @@ class RentalContractEditData {
     final List<String> errors = <String>[];
 
     if (contractId.trim().isEmpty) {
-      errors.add('Contract ID is missing.');
+      errors.add(L10n.current.editContractIdMissing);
     }
 
     if (displayId.trim().isEmpty) {
-      errors.add('Contract display ID is missing.');
+      errors.add(L10n.current.editContractDisplayIdMissing);
     }
 
     if (status != RentalContractStatus.returnedWithNotes) {
-      errors.add('The contract is not in RETURNED_WITH_NOTES state.');
+      errors.add(L10n.current.editNotReturnedWithNotes);
     }
 
     if (revisionNumber <= 0) {
-      errors.add('Revision number must be greater than zero.');
+      errors.add(L10n.current.editRevisionPositive);
     }
 
     if (!permissions.canEdit) {
-      errors.add('The backend did not grant landlord edit permission.');
+      errors.add(L10n.current.editPermissionNotGranted);
     }
 
     if (latestTenantReturn.revisionNumber <= 0) {
-      errors.add('Tenant return revision number must be greater than zero.');
+      errors.add(L10n.current.editTenantReturnRevisionPositive);
     }
 
     if (latestTenantReturn.revisionNumber != revisionNumber) {
-      errors.add(
-        'Tenant return revision does not match the editable revision.',
-      );
+      errors.add(L10n.current.editTenantReturnRevisionMismatch);
     }
 
     if (!latestTenantReturn.hasNotes) {
-      errors.add('Returned contract must include the latest tenant notes.');
+      errors.add(L10n.current.editMustIncludeTenantNotes);
     }
 
     if (!serverPreview.isValid) {
-      errors.add('Backend payment preview is invalid.');
+      errors.add(L10n.current.editPaymentPreviewInvalid);
     }
 
     if (contract.contractName.trim().isEmpty) {
-      errors.add('Contract name is missing.');
+      errors.add(L10n.current.editContractNameMissing);
     }
 
     if (!contract.endDate.isAfter(contract.startDate)) {
-      errors.add('Contract end date must be after the start date.');
+      errors.add(L10n.current.editEndDateAfterStart);
     }
 
     if (contract.monthlyRent <= 0) {
-      errors.add('Monthly rent must be greater than zero.');
+      errors.add(L10n.current.monthlyRentPositive);
     }
 
     if (contract.upfrontReceived &&
         (contract.upfrontAmount == null || contract.upfrontAmount! <= 0)) {
-      errors.add(
-        'Upfront amount must be greater than zero when marked as received.',
-      );
+      errors.add(L10n.current.editUpfrontPositive);
     }
 
     if (property.name.trim().isEmpty) {
-      errors.add('Property name is missing.');
+      errors.add(L10n.current.editPropertyNameMissing);
     }
 
     if (property.governorate.trim().isEmpty) {
-      errors.add('Property governorate is missing.');
+      errors.add(L10n.current.editGovernorateMissing);
     }
 
     if (property.cityArea.trim().isEmpty) {
-      errors.add('Property city or area is missing.');
+      errors.add(L10n.current.editCityMissing);
     }
 
     if (property.detailedAddress.trim().isEmpty) {
-      errors.add('Detailed property address is missing.');
+      errors.add(L10n.current.editAddressMissing);
     }
 
     if (property.rooms <= 0) {
-      errors.add('Property rooms must be greater than zero.');
+      errors.add(L10n.current.editRoomsPositive);
     }
 
     if (property.bathrooms <= 0) {
-      errors.add('Property bathrooms must be greater than zero.');
+      errors.add(L10n.current.editBathroomsPositive);
     }
 
     if (property.approximateAreaSqM <= 0) {
-      errors.add('Property area must be greater than zero.');
+      errors.add(L10n.current.propertyAreaPositive);
     }
 
     return errors;

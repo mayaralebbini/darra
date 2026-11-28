@@ -1,4 +1,5 @@
-    import 'package:darra_app/features/associations/domain/models/association_home_models.dart';
+import 'package:darra_app/features/associations/domain/models/association_home_models.dart';
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:flutter/material.dart';
 
 class Jam3etePendingActionCard extends StatelessWidget {
@@ -24,9 +25,7 @@ class Jam3etePendingActionCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: colors.outlineVariant,
-        ),
+        border: Border.all(color: colors.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -62,7 +61,7 @@ class Jam3etePendingActionCard extends StatelessWidget {
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: colors.onSurfaceVariant,
                         fontWeight: FontWeight.w700,
-                        letterSpacing: 0.5,
+                        letterSpacing: L10n.tracking(0.5),
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -87,14 +86,11 @@ class Jam3etePendingActionCard extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Align(
-            alignment: Alignment.centerRight,
+            alignment: AlignmentDirectional.centerEnd,
             child: FilledButton.tonalIcon(
               onPressed: onReview,
-              icon: const Icon(
-                Icons.rate_review_outlined,
-                size: 19,
-              ),
-              label: const Text('Review'),
+              icon: const Icon(Icons.rate_review_outlined, size: 19),
+              label: Text(context.l10n.review),
             ),
           ),
         ],

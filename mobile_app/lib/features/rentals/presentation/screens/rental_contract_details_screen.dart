@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_details_models.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_types.dart';
@@ -203,7 +204,7 @@ class _RentalContractDetailsScreenState
                   key: const Key('rental-contract-details-home-button'),
                   onPressed: _goToRentalsHome,
                   icon: const Icon(Icons.home_outlined),
-                  label: const Text('BACK TO RENTALS'),
+                  label: Text(context.l10n.backToRentalsUpper),
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size.fromHeight(52),
                   ),
@@ -304,7 +305,7 @@ class _ContractDetailsHeader extends StatelessWidget {
         ),
         const SizedBox(height: 18),
         Text(
-          'Contract Details',
+          context.l10n.contractDetails,
           key: const Key('rental-contract-details-heading'),
           textAlign: TextAlign.center,
           style: theme.textTheme.headlineSmall?.copyWith(
@@ -352,7 +353,7 @@ class _ContractDetailsHeader extends StatelessWidget {
             _StatusPill(
               key: const Key('rental-contract-details-revision'),
               icon: Icons.history_rounded,
-              label: 'Revision ${details.revisionNumber}',
+              label: context.l10n.revisionNumberLabel(details.revisionNumber),
               emphasis: _PillEmphasis.neutral,
             ),
           ],
@@ -390,24 +391,22 @@ class _PartiesCard extends StatelessWidget {
     return _DetailsSectionCard(
       key: const Key('rental-contract-details-parties'),
       icon: Icons.people_outline_rounded,
-      title: 'Parties',
+      title: context.l10n.parties,
       children: <Widget>[
         _PartyRow(
-          label: 'LANDLORD',
+          label: context.l10n.landlordUpper,
           party: details.landlord,
           isCurrentRole: details.role == RentalContractRole.landlord,
         ),
         const _SectionDivider(),
         if (details.tenant != null)
           _PartyRow(
-            label: 'TENANT',
+            label: context.l10n.tenantUpper,
             party: details.tenant!,
             isCurrentRole: details.role == RentalContractRole.tenant,
           )
         else
-          const _EmptySectionMessage(
-            message: 'No tenant is linked to this contract yet.',
-          ),
+          _EmptySectionMessage(message: context.l10n.noTenantLinked),
       ],
     );
   }
@@ -456,7 +455,7 @@ class _PartyRow extends StatelessWidget {
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: colors.onSurfaceVariant,
                       fontWeight: FontWeight.w800,
-                      letterSpacing: 0.5,
+                      letterSpacing: L10n.tracking(0.5),
                     ),
                   ),
                   if (isCurrentRole) ...<Widget>[
@@ -471,7 +470,7 @@ class _PartyRow extends StatelessWidget {
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
-                        'YOUR ROLE',
+                        context.l10n.yourRoleUpper,
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: colors.onSecondaryContainer,
                           fontWeight: FontWeight.w900,
@@ -508,50 +507,65 @@ class _ContractAndPropertyCard extends StatelessWidget {
     return _ExpandableDetailsCard(
       key: const Key('rental-contract-details-contract-property'),
       icon: Icons.home_work_outlined,
-      title: 'Contract & Property',
+      title: context.l10n.contractAndProperty,
       initiallyExpanded: true,
       children: <Widget>[
-        _InfoRow(label: 'Start Date', value: _formatDate(details.startDate)),
+        _InfoRow(
+          label: context.l10n.startDate,
+          value: _formatDate(details.startDate),
+        ),
         const _SectionDivider(),
-        _InfoRow(label: 'End Date', value: _formatDate(details.endDate)),
+        _InfoRow(
+          label: context.l10n.endDate,
+          value: _formatDate(details.endDate),
+        ),
         const _SectionDivider(),
-        _InfoRow(label: 'Property Name', value: property.name),
+        _InfoRow(label: context.l10n.propertyName, value: property.name),
         const _SectionDivider(),
-        _InfoRow(label: 'Property Type', value: property.type.label),
+        _InfoRow(label: context.l10n.propertyType, value: property.type.label),
         const _SectionDivider(),
-        _InfoRow(label: 'Location', value: property.locationLabel),
+        _InfoRow(label: context.l10n.location, value: property.locationLabel),
         const _SectionDivider(),
         _LongTextValue(
-          label: 'DETAILED ADDRESS',
+          label: context.l10n.detailedAddressUpper,
           value: property.detailedAddress,
         ),
         if (property.hasBuildingNumber) ...<Widget>[
           const _SectionDivider(),
-          _InfoRow(label: 'Building Number', value: property.buildingNumber!),
+          _InfoRow(
+            label: context.l10n.buildingNumber,
+            value: property.buildingNumber!,
+          ),
         ],
         if (property.hasFloorNumber) ...<Widget>[
           const _SectionDivider(),
-          _InfoRow(label: 'Floor Number', value: property.floorNumber!),
+          _InfoRow(
+            label: context.l10n.floorNumber,
+            value: property.floorNumber!,
+          ),
         ],
         if (property.hasUnitNumber) ...<Widget>[
           const _SectionDivider(),
-          _InfoRow(label: 'Unit Number', value: property.unitNumber!),
+          _InfoRow(label: context.l10n.unitNumber, value: property.unitNumber!),
         ],
         const _SectionDivider(),
         _PropertyMetrics(property: property),
         const _SectionDivider(),
-        _InfoRow(label: 'Furnished', value: property.furnished ? 'Yes' : 'No'),
+        _InfoRow(
+          label: context.l10n.furnished,
+          value: property.furnished ? context.l10n.yes : context.l10n.no,
+        ),
         if (property.hasDescription) ...<Widget>[
           const _SectionDivider(),
           _LongTextValue(
-            label: 'PROPERTY DESCRIPTION',
+            label: context.l10n.propertyDescriptionUpper,
             value: property.description!,
           ),
         ],
         if (details.hasDescription) ...<Widget>[
           const _SectionDivider(),
           _LongTextValue(
-            label: 'CONTRACT DESCRIPTION',
+            label: context.l10n.contractDescriptionUpper,
             value: details.description!,
           ),
         ],
@@ -572,7 +586,7 @@ class _PropertyMetrics extends StatelessWidget {
         Expanded(
           child: _MetricBox(
             icon: Icons.bed_outlined,
-            label: 'ROOMS',
+            label: context.l10n.roomsUpper,
             value: property.rooms.toString(),
           ),
         ),
@@ -580,7 +594,7 @@ class _PropertyMetrics extends StatelessWidget {
         Expanded(
           child: _MetricBox(
             icon: Icons.bathtub_outlined,
-            label: 'BATHROOMS',
+            label: context.l10n.bathroomsUpper,
             value: property.bathrooms.toString(),
           ),
         ),
@@ -588,7 +602,7 @@ class _PropertyMetrics extends StatelessWidget {
         Expanded(
           child: _MetricBox(
             icon: Icons.square_foot_rounded,
-            label: 'AREA',
+            label: context.l10n.areaUpper,
             value: _formatArea(property.approximateAreaSqM),
           ),
         ),
@@ -657,72 +671,62 @@ class _PaymentConfigurationCard extends StatelessWidget {
     return _ExpandableDetailsCard(
       key: const Key('rental-contract-details-payment-configuration'),
       icon: Icons.account_balance_wallet_outlined,
-      title: 'Payment Configuration',
+      title: context.l10n.paymentConfiguration,
       initiallyExpanded: true,
       children: <Widget>[
         if (payment == null) ...<Widget>[
-          const _EmptySectionMessage(
-            message:
-                'Persisted payment configuration is not available for the '
-                'current contract lifecycle state.',
-          ),
+          _EmptySectionMessage(message: context.l10n.paymentConfigNotAvailable),
           const SizedBox(height: 12),
-          const _InformationNotice(
-            message:
-                'DARRA does not create an authoritative payment schedule '
-                'locally before the backend returns one.',
-          ),
+          _InformationNotice(message: context.l10n.noLocalScheduleNote),
         ] else ...<Widget>[
           _InfoRow(
-            label: 'Monthly Rent',
+            label: context.l10n.monthlyRentTitle,
             value: _formatJod(payment.monthlyRent),
             emphasize: true,
           ),
           const _SectionDivider(),
           _InfoRow(
-            label: 'Payment Frequency',
+            label: context.l10n.paymentFrequency,
             value: payment.paymentFrequency.label,
           ),
           const _SectionDivider(),
           _InfoRow(
-            label: 'Scheduled Payment',
+            label: context.l10n.scheduledPayment,
             value: _formatJod(payment.scheduledPaymentAmount),
             emphasize: true,
           ),
           const _SectionDivider(),
           _InfoRow(
-            label: 'Upfront Payment',
-            value: payment.upfront.received ? 'Received' : 'Not received',
+            label: context.l10n.upfrontPayment,
+            value: payment.upfront.received
+                ? context.l10n.received
+                : context.l10n.notReceived,
           ),
           const _SectionDivider(),
           _InfoRow(
-            label: 'Upfront Amount',
+            label: context.l10n.upfrontAmount,
             value: _formatJod(payment.upfront.amount),
           ),
           const _SectionDivider(),
           _InfoRow(
-            label: 'Full Months Covered',
+            label: context.l10n.fullMonthsCovered,
             value: payment.upfront.fullMonthsCovered.toString(),
           ),
           const _SectionDivider(),
           _InfoRow(
-            label: 'Remainder Amount',
+            label: context.l10n.remainderAmount,
             value: _formatJod(payment.upfront.remainderAmount),
           ),
           if (payment.upfront.hasFirstDeductionDate) ...<Widget>[
             const _SectionDivider(),
             _InfoRow(
-              label: 'First Deduction Date',
+              label: context.l10n.firstDeductionDate,
               value: _formatDate(payment.upfront.firstDeductionDate!),
             ),
           ],
           if (payment.upfront.hasRemainder) ...<Widget>[
             const SizedBox(height: 14),
-            const _InformationNotice(
-              message:
-                  'The backend controls how an upfront remainder affects '
-                  'future deductions. DARRA does not invent a remainder rule.',
-            ),
+            _InformationNotice(message: context.l10n.backendControlsRemainder),
           ],
         ],
       ],
@@ -741,14 +745,12 @@ class _LatestPaymentsCard extends StatelessWidget {
     return _ExpandableDetailsCard(
       key: const Key('rental-contract-details-latest-payments'),
       icon: Icons.history_rounded,
-      title: 'Latest 6 Payments',
+      title: context.l10n.latest6Payments,
       initiallyExpanded: true,
       children: <Widget>[
         state.when(
           loading: () {
-            return const _SectionLoading(
-              message: 'Loading latest payment records...',
-            );
+            return _SectionLoading(message: context.l10n.loadingPaymentRecords);
           },
           error: (Object error, StackTrace stackTrace) {
             final RentalContractDetailsFailure failure =
@@ -762,8 +764,8 @@ class _LatestPaymentsCard extends StatelessWidget {
           },
           data: (RentalContractDetailsPayments payments) {
             if (payments.isEmpty) {
-              return const _EmptySectionMessage(
-                message: 'No payment records are available yet.',
+              return _EmptySectionMessage(
+                message: context.l10n.noPaymentRecords,
               );
             }
 
@@ -780,11 +782,7 @@ class _LatestPaymentsCard extends StatelessWidget {
                     const Divider(height: 22),
                 ],
                 const SizedBox(height: 12),
-                const _InformationNotice(
-                  message:
-                      'These are the latest six simulated payment records, '
-                      'not the latest six calendar months.',
-                ),
+                _InformationNotice(message: context.l10n.latestSixRecordsNote),
               ],
             );
           },
@@ -833,7 +831,7 @@ class _PaymentRecordRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  'Payment ${record.paymentNumber}',
+                  context.l10n.paymentNumberLabel(record.paymentNumber),
                   key: Key(
                     'rental-contract-details-payment-number-${record.paymentId}',
                   ),
@@ -843,8 +841,10 @@ class _PaymentRecordRow extends StatelessWidget {
                 ),
                 const SizedBox(height: 5),
                 Text(
-                  'Covered ${_formatDate(record.periodStart)} – '
-                  '${_formatDate(record.periodEnd)}',
+                  context.l10n.coveredPeriodRange(
+                    _formatDate(record.periodStart),
+                    _formatDate(record.periodEnd),
+                  ),
                   key: Key(
                     'rental-contract-details-payment-period-${record.paymentId}',
                   ),
@@ -854,7 +854,7 @@ class _PaymentRecordRow extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Due ${_formatDate(record.scheduledDate)}',
+                  context.l10n.dueOn(_formatDate(record.scheduledDate)),
                   key: Key(
                     'rental-contract-details-payment-due-${record.paymentId}',
                   ),
@@ -865,7 +865,7 @@ class _PaymentRecordRow extends StatelessWidget {
                 if (record.paidAt != null) ...<Widget>[
                   const SizedBox(height: 4),
                   Text(
-                    'Paid ${_formatDateTime(record.paidAt!)}',
+                    context.l10n.paidOn(_formatDateTime(record.paidAt!)),
                     key: Key(
                       'rental-contract-details-payment-paid-at-${record.paymentId}',
                     ),
@@ -927,15 +927,11 @@ class _FullScheduleCard extends StatelessWidget {
     return _ExpandableDetailsCard(
       key: const Key('rental-contract-details-full-schedule'),
       icon: Icons.calendar_month_outlined,
-      title: 'Full Payment Schedule',
+      title: context.l10n.fullPaymentSchedule,
       initiallyExpanded: false,
       children: <Widget>[
         if (payment == null || !payment.hasSchedule) ...<Widget>[
-          const _EmptySectionMessage(
-            message:
-                'No authoritative persisted payment schedule is available '
-                'for this contract.',
-          ),
+          _EmptySectionMessage(message: context.l10n.noPersistedSchedule),
         ] else ...<Widget>[
           const _ScheduleTableHeader(),
           const SizedBox(height: 8),
@@ -957,17 +953,17 @@ class _FullScheduleCard extends StatelessWidget {
                 ),
                 label: Text(
                   showFullSchedule
-                      ? 'SHOW LESS'
-                      : 'VIEW FULL SCHEDULE (${payment.schedule.length})',
+                      ? context.l10n.showLessUpper
+                      : context.l10n.viewFullScheduleCountUpper(
+                          payment.schedule.length,
+                        ),
                 ),
               ),
             ),
           ],
           const SizedBox(height: 12),
-          const _InformationNotice(
-            message:
-                'The schedule shown here is backend-authoritative simulated '
-                'data. DARRA does not recalculate persisted schedule rows.',
+          _InformationNotice(
+            message: context.l10n.backendAuthoritativeScheduleNote,
           ),
         ],
       ],
@@ -986,16 +982,20 @@ class _ScheduleTableHeader extends StatelessWidget {
     final TextStyle? style = theme.textTheme.labelSmall?.copyWith(
       color: colors.onSurfaceVariant,
       fontWeight: FontWeight.w800,
-      letterSpacing: 0.4,
+      letterSpacing: L10n.tracking(0.4),
     );
 
     return Row(
       children: <Widget>[
         SizedBox(width: 38, child: Text('#', style: style)),
-        Expanded(flex: 3, child: Text('PERIOD', style: style)),
+        Expanded(flex: 3, child: Text(context.l10n.periodUpper, style: style)),
         Expanded(
           flex: 2,
-          child: Text('AMOUNT', textAlign: TextAlign.end, style: style),
+          child: Text(
+            context.l10n.amountUpper,
+            textAlign: TextAlign.end,
+            style: style,
+          ),
         ),
       ],
     );
@@ -1038,7 +1038,7 @@ class _ScheduleRow extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                'Scheduled ${_formatDate(item.scheduledDate)}',
+                context.l10n.scheduledOn(_formatDate(item.scheduledDate)),
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: colors.onSurfaceVariant,
                 ),
@@ -1080,20 +1080,20 @@ class _TermsAndNotesCard extends StatelessWidget {
     return _DetailsSectionCard(
       key: const Key('rental-contract-details-terms-notes'),
       icon: Icons.notes_outlined,
-      title: 'Terms & Notes',
+      title: context.l10n.termsAndNotes,
       children: <Widget>[
         _LongTextValue(
-          label: 'TERMS',
+          label: context.l10n.termsUpper,
           value: details.hasTerms
               ? details.terms!
-              : 'No contract terms were provided.',
+              : context.l10n.noContractTerms,
         ),
         const _SectionDivider(),
         _LongTextValue(
-          label: 'LANDLORD NOTES',
+          label: context.l10n.landlordNotesUpper,
           value: details.hasLandlordNotes
               ? details.notes!
-              : 'No landlord notes were provided.',
+              : context.l10n.noLandlordNotesProvided,
         ),
       ],
     );
@@ -1111,13 +1111,13 @@ class _ContractHistoryCard extends StatelessWidget {
     return _ExpandableDetailsCard(
       key: const Key('rental-contract-details-history'),
       icon: Icons.timeline_outlined,
-      title: 'Review & Contract History',
+      title: context.l10n.reviewAndContractHistory,
       initiallyExpanded: false,
       children: <Widget>[
         state.when(
           loading: () {
-            return const _SectionLoading(
-              message: 'Loading contract history...',
+            return _SectionLoading(
+              message: context.l10n.loadingContractHistory,
             );
           },
           error: (Object error, StackTrace stackTrace) {
@@ -1132,8 +1132,8 @@ class _ContractHistoryCard extends StatelessWidget {
           },
           data: (RentalContractDetailsHistory history) {
             if (history.isEmpty) {
-              return const _EmptySectionMessage(
-                message: 'No contract history is available yet.',
+              return _EmptySectionMessage(
+                message: context.l10n.noContractHistory,
               );
             }
 
@@ -1259,24 +1259,18 @@ class _TerminationCard extends StatelessWidget {
     return _DetailsSectionCard(
       key: const Key('rental-contract-details-actions'),
       icon: Icons.rule_outlined,
-      title: 'Contract Actions',
+      title: context.l10n.contractActions,
       children: <Widget>[
         if (details.isHistoricalReadOnly) ...<Widget>[
-          const _InformationBanner(
+          _InformationBanner(
             icon: Icons.lock_outline_rounded,
-            message:
-                'This contract is preserved as a historical read-only record. '
-                'No contract-changing action is available.',
+            message: context.l10n.historicalReadOnlyRecord,
             tone: _BannerTone.neutral,
           ),
         ] else if (details.hasPendingTermination) ...<Widget>[
           _PendingTerminationSummary(details: details),
         ] else ...<Widget>[
-          const _InformationNotice(
-            message:
-                'Available actions are controlled by the backend for your '
-                'current role and the current contract lifecycle state.',
-          ),
+          _InformationNotice(message: context.l10n.actionsControlledByBackend),
         ],
 
         if (onEditContract != null) ...<Widget>[
@@ -1287,7 +1281,7 @@ class _TerminationCard extends StatelessWidget {
               key: const Key('rental-contract-details-edit-button'),
               onPressed: onEditContract,
               icon: const Icon(Icons.edit_outlined),
-              label: const Text('EDIT CONTRACT'),
+              label: Text(context.l10n.editContractUpper),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size.fromHeight(52),
               ),
@@ -1305,7 +1299,7 @@ class _TerminationCard extends StatelessWidget {
               ),
               onPressed: onReviewTermination,
               icon: const Icon(Icons.rule_outlined),
-              label: const Text('REVIEW TERMINATION REQUEST'),
+              label: Text(context.l10n.reviewTerminationRequestUpper),
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(54),
               ),
@@ -1323,7 +1317,7 @@ class _TerminationCard extends StatelessWidget {
               ),
               onPressed: onRequestTermination,
               icon: const Icon(Icons.cancel_outlined),
-              label: const Text('REQUEST TERMINATION'),
+              label: Text(context.l10n.requestTerminationUpper),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size.fromHeight(54),
                 foregroundColor: colors.error,
@@ -1339,11 +1333,7 @@ class _TerminationCard extends StatelessWidget {
             !details.isHistoricalReadOnly &&
             !details.hasPendingTermination) ...<Widget>[
           const SizedBox(height: 12),
-          const _EmptySectionMessage(
-            message:
-                'No contract action is currently available for your role '
-                'and contract status.',
-          ),
+          _EmptySectionMessage(message: context.l10n.noContractActionAvailable),
         ],
       ],
     );
@@ -1371,20 +1361,18 @@ class _PendingTerminationSummary extends StatelessWidget {
               ? Icons.schedule_rounded
               : Icons.notification_important_outlined,
           message: requester
-              ? 'Your termination request is pending the other party’s '
-                    'decision. The contract is not terminated yet.'
-              : 'A termination request from the other party is pending your '
-                    'decision. The contract is not terminated yet.',
+              ? context.l10n.yourTerminationPending
+              : context.l10n.otherPartyTerminationPending,
           tone: _BannerTone.warning,
         ),
         const SizedBox(height: 12),
         _InfoRow(
-          label: 'Request Status',
+          label: context.l10n.requestStatus,
           value: _statusLabel(termination.status),
         ),
         const _SectionDivider(),
         _InfoRow(
-          label: 'Requested At',
+          label: context.l10n.requestedAt,
           value: _formatDateTime(termination.requestedAt),
         ),
       ],
@@ -1414,10 +1402,7 @@ class _TrainingNotice extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Training mode: this contract, property, payment schedule, '
-              'payments, balances, and financial activity use simulated data '
-              'only. No real money is processed, and in-app acceptance is not '
-              'represented as a legal electronic signature.',
+              context.l10n.contractDetailsTrainingNotice,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colors.onSurfaceVariant,
                 height: 1.45,
@@ -1509,7 +1494,7 @@ class _ExpandableDetailsCard extends StatelessWidget {
         child: ExpansionTile(
           initiallyExpanded: initiallyExpanded,
           maintainState: true,
-          tilePadding: const EdgeInsets.fromLTRB(18, 8, 12, 8),
+          tilePadding: const EdgeInsetsDirectional.fromSTEB(18, 8, 12, 8),
           childrenPadding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
           leading: _SectionIcon(icon: icon),
           title: Text(
@@ -1520,7 +1505,7 @@ class _ExpandableDetailsCard extends StatelessWidget {
           ),
           children: <Widget>[
             Align(
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: children,
@@ -1699,7 +1684,7 @@ class _LongTextValue extends StatelessWidget {
           style: theme.textTheme.labelSmall?.copyWith(
             color: colors.onSurfaceVariant,
             fontWeight: FontWeight.w800,
-            letterSpacing: 0.5,
+            letterSpacing: L10n.tracking(0.5),
           ),
         ),
         const SizedBox(height: 7),
@@ -1941,7 +1926,10 @@ class _SectionFailure extends StatelessWidget {
           ),
           if (onRetry != null) ...<Widget>[
             const SizedBox(width: 8),
-            TextButton(onPressed: onRetry, child: const Text('RETRY')),
+            TextButton(
+              onPressed: onRetry,
+              child: Text(context.l10n.retryUpper),
+            ),
           ],
         ],
       ),
@@ -2113,7 +2101,7 @@ class _ContractDetailsFailureView extends StatelessWidget {
                     key: const Key('rental-contract-details-retry-button'),
                     onPressed: onRetry,
                     icon: const Icon(Icons.refresh_rounded),
-                    label: const Text('RETRY'),
+                    label: Text(context.l10n.retryUpper),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -2124,7 +2112,7 @@ class _ContractDetailsFailureView extends StatelessWidget {
                   key: const Key('rental-contract-details-failure-home-button'),
                   onPressed: onReturnHome,
                   icon: const Icon(Icons.home_outlined),
-                  label: const Text('BACK TO RENTALS'),
+                  label: Text(context.l10n.backToRentalsUpper),
                 ),
               ),
             ],
@@ -2209,30 +2197,29 @@ _FailurePresentation _failurePresentation(
 ) {
   return switch (failure.type) {
     RentalContractDetailsFailureType.authenticationRequired =>
-      const _FailurePresentation(
-        title: 'Session Required',
+      _FailurePresentation(
+        title: L10n.current.sessionRequired,
         icon: Icons.lock_clock_outlined,
         isError: true,
       ),
-    RentalContractDetailsFailureType.permissionDenied =>
-      const _FailurePresentation(
-        title: 'Access Not Available',
-        icon: Icons.lock_outline_rounded,
-        isError: true,
-      ),
-    RentalContractDetailsFailureType.notFound => const _FailurePresentation(
-      title: 'Contract Not Found',
+    RentalContractDetailsFailureType.permissionDenied => _FailurePresentation(
+      title: L10n.current.accessNotAvailable,
+      icon: Icons.lock_outline_rounded,
+      isError: true,
+    ),
+    RentalContractDetailsFailureType.notFound => _FailurePresentation(
+      title: L10n.current.contractNotFound,
       icon: Icons.search_off_rounded,
       isError: false,
     ),
     RentalContractDetailsFailureType.inconsistentResponse =>
-      const _FailurePresentation(
-        title: 'Unable to Display Contract',
+      _FailurePresentation(
+        title: L10n.current.unableToDisplayContract,
         icon: Icons.warning_amber_rounded,
         isError: true,
       ),
-    _ => const _FailurePresentation(
-      title: 'Unable to Load Contract',
+    _ => _FailurePresentation(
+      title: L10n.current.unableToLoadContract,
       icon: Icons.error_outline_rounded,
       isError: true,
     ),
@@ -2241,96 +2228,69 @@ _FailurePresentation _failurePresentation(
 
 _LifecyclePresentation _lifecyclePresentation(RentalContractDetails details) {
   return switch (details.status) {
-    RentalContractStatus.draft => const _LifecyclePresentation(
+    RentalContractStatus.draft => _LifecyclePresentation(
       icon: Icons.edit_note_rounded,
-      message:
-          'This contract is still a draft. Available actions remain '
-          'backend-authoritative.',
+      message: L10n.current.lifecycleDraft,
       tone: _BannerTone.neutral,
     ),
-    RentalContractStatus.waitingForTenantVerification =>
-      const _LifecyclePresentation(
-        icon: Icons.person_search_outlined,
-        message:
-            'The contract is waiting for landlord verification of the '
-            'intended tenant account.',
-        tone: _BannerTone.warning,
-      ),
-    RentalContractStatus.tenantVerificationRejected =>
-      const _LifecyclePresentation(
-        icon: Icons.person_off_outlined,
-        message:
-            'The tenant-link verification request was rejected. The backend '
-            'controls any next available action.',
-        tone: _BannerTone.warning,
-      ),
-    RentalContractStatus.waitingForTenantReview => const _LifecyclePresentation(
+    RentalContractStatus.waitingForTenantVerification => _LifecyclePresentation(
+      icon: Icons.person_search_outlined,
+      message: L10n.current.lifecycleWaitingVerification,
+      tone: _BannerTone.warning,
+    ),
+    RentalContractStatus.tenantVerificationRejected => _LifecyclePresentation(
+      icon: Icons.person_off_outlined,
+      message: L10n.current.lifecycleVerificationRejected,
+      tone: _BannerTone.warning,
+    ),
+    RentalContractStatus.waitingForTenantReview => _LifecyclePresentation(
       icon: Icons.fact_check_outlined,
-      message:
-          'The linked tenant can review the current authoritative revision.',
+      message: L10n.current.lifecycleWaitingReview,
       tone: _BannerTone.warning,
     ),
-    RentalContractStatus.returnedWithNotes => const _LifecyclePresentation(
+    RentalContractStatus.returnedWithNotes => _LifecyclePresentation(
       icon: Icons.assignment_return_outlined,
-      message:
-          'The tenant returned this revision with notes. The landlord may '
-          'edit only when the backend grants edit permission.',
+      message: L10n.current.lifecycleReturnedWithNotes,
       tone: _BannerTone.warning,
     ),
-    RentalContractStatus.approved => const _LifecyclePresentation(
+    RentalContractStatus.approved => _LifecyclePresentation(
       icon: Icons.check_circle_outline_rounded,
-      message:
-          'The tenant approved this revision. APPROVED remains distinct from '
-          'ACTIVE until the backend returns a newer lifecycle state.',
+      message: L10n.current.lifecycleApproved,
       tone: _BannerTone.positive,
     ),
-    RentalContractStatus.readyToStart => const _LifecyclePresentation(
+    RentalContractStatus.readyToStart => _LifecyclePresentation(
       icon: Icons.event_available_outlined,
-      message:
-          'The backend currently reports this contract as ready to start. '
-          'Flutter does not activate it locally.',
+      message: L10n.current.lifecycleReadyToStart,
       tone: _BannerTone.positive,
     ),
-    RentalContractStatus.active => const _LifecyclePresentation(
+    RentalContractStatus.active => _LifecyclePresentation(
       icon: Icons.play_circle_outline_rounded,
-      message:
-          'The backend currently reports this contract as active. All payment '
-          'and termination behavior remains backend-authoritative.',
+      message: L10n.current.lifecycleActive,
       tone: _BannerTone.positive,
     ),
-    RentalContractStatus.expired => const _LifecyclePresentation(
+    RentalContractStatus.expired => _LifecyclePresentation(
       icon: Icons.history_toggle_off_rounded,
-      message:
-          'This expired contract is preserved as a historical read-only '
-          'record.',
+      message: L10n.current.lifecycleExpired,
       tone: _BannerTone.neutral,
     ),
-    RentalContractStatus.terminationRequested => const _LifecyclePresentation(
+    RentalContractStatus.terminationRequested => _LifecyclePresentation(
       icon: Icons.schedule_rounded,
-      message:
-          'A mutual termination request is pending. The contract is not '
-          'terminated merely because a request exists.',
+      message: L10n.current.lifecycleTerminationRequested,
       tone: _BannerTone.warning,
     ),
-    RentalContractStatus.terminationRejected => const _LifecyclePresentation(
+    RentalContractStatus.terminationRejected => _LifecyclePresentation(
       icon: Icons.undo_rounded,
-      message:
-          'The previous termination request was rejected. The backend '
-          'controls the current contract lifecycle and available actions.',
+      message: L10n.current.lifecycleTerminationRejected,
       tone: _BannerTone.neutral,
     ),
-    RentalContractStatus.terminated => const _LifecyclePresentation(
+    RentalContractStatus.terminated => _LifecyclePresentation(
       icon: Icons.lock_outline_rounded,
-      message:
-          'This contract was terminated through the mutual termination '
-          'workflow and is preserved as a historical read-only record.',
+      message: L10n.current.lifecycleTerminated,
       tone: _BannerTone.neutral,
     ),
-    RentalContractStatus.cancelled => const _LifecyclePresentation(
+    RentalContractStatus.cancelled => _LifecyclePresentation(
       icon: Icons.cancel_outlined,
-      message:
-          'The backend reports this contract as cancelled. No cancellation '
-          'behavior is inferred by Flutter.',
+      message: L10n.current.lifecycleCancelled,
       tone: _BannerTone.neutral,
     ),
   };
@@ -2424,7 +2384,7 @@ IconData _historyIcon(RentalContractDetailsHistoryKind kind) {
 }
 
 String _formatJod(double value) {
-  return 'JOD ${value.toStringAsFixed(2)}';
+  return L10n.current.jodAmount(value.toStringAsFixed(2));
 }
 
 String _formatArea(double value) {
@@ -2432,29 +2392,19 @@ String _formatArea(double value) {
       ? value.toStringAsFixed(0)
       : value.toStringAsFixed(1);
 
-  return '$formatted m²';
+  return L10n.current.areaSquareMeters(formatted);
 }
 
 String _formatDate(DateTime value) {
   final DateTime localValue = value.toLocal();
 
-  const List<String> months = <String>[
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
+  final List<String> months = L10n.monthShortNames;
 
-  return '${months[localValue.month - 1]} '
-      '${localValue.day}, ${localValue.year}';
+  return L10n.current.dateMonthDayYear(
+    months[localValue.month - 1],
+    localValue.day,
+    localValue.year,
+  );
 }
 
 String _formatDateTime(DateTime value) {
@@ -2463,17 +2413,21 @@ String _formatDateTime(DateTime value) {
   final int hour12 = localValue.hour % 12 == 0 ? 12 : localValue.hour % 12;
 
   final String minute = localValue.minute.toString().padLeft(2, '0');
-  final String period = localValue.hour >= 12 ? 'PM' : 'AM';
+  final String period = localValue.hour >= 12
+      ? L10n.current.timePm
+      : L10n.current.timeAm;
 
-  return '${_formatDate(localValue)} • '
-      '$hour12:$minute $period';
+  return L10n.current.dateWithTime(
+    _formatDate(localValue),
+    '$hour12:$minute $period',
+  );
 }
 
 String _statusLabel(String value) {
   final String normalized = value.trim();
 
   if (normalized.isEmpty) {
-    return 'Unknown';
+    return L10n.current.unknown;
   }
 
   return normalized

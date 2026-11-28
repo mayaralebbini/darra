@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'rental_contract_draft.dart';
 import 'rental_home_models.dart';
 
@@ -319,33 +320,23 @@ class RentalAuthoritativeUpfrontResult {
 
   void validate() {
     if (amount < 0) {
-      throw _invalidResponse(
-        'Authoritative upfront amount cannot be negative.',
-      );
+      throw _invalidResponse(L10n.current.subUpfrontNegative);
     }
 
     if (fullMonthsCovered < 0) {
-      throw _invalidResponse(
-        'Authoritative full-month coverage cannot be negative.',
-      );
+      throw _invalidResponse(L10n.current.subCoverageNegative);
     }
 
     if (remainderAmount < 0) {
-      throw _invalidResponse(
-        'Authoritative upfront remainder cannot be negative.',
-      );
+      throw _invalidResponse(L10n.current.subRemainderNegative);
     }
 
     if (!received && amount > 0.000001) {
-      throw _invalidResponse(
-        'Backend returned an upfront amount while received is false.',
-      );
+      throw _invalidResponse(L10n.current.subUpfrontWhileNotReceived);
     }
 
     if (received && amount <= 0) {
-      throw _invalidResponse(
-        'Backend returned an invalid received upfront amount.',
-      );
+      throw _invalidResponse(L10n.current.subInvalidUpfront);
     }
   }
 }
@@ -380,21 +371,19 @@ class RentalAuthoritativeScheduleItem {
 
   void validate() {
     if (sequence <= 0) {
-      throw _invalidResponse('Schedule sequence must be greater than zero.');
+      throw _invalidResponse(L10n.current.subScheduleSequencePositive);
     }
 
     if (amount <= 0) {
-      throw _invalidResponse('Schedule amount must be greater than zero.');
+      throw _invalidResponse(L10n.current.subScheduleAmountPositive);
     }
 
     if (periodEnd.isBefore(periodStart)) {
-      throw _invalidResponse(
-        'Schedule period end cannot be before period start.',
-      );
+      throw _invalidResponse(L10n.current.subSchedulePeriodInvalid);
     }
 
     if (status.trim().isEmpty) {
-      throw _invalidResponse('Schedule status is required.');
+      throw _invalidResponse(L10n.current.subScheduleStatusRequired);
     }
   }
 }
@@ -420,13 +409,11 @@ class RentalContractShareResult {
 
   void validate() {
     if (appLink.trim().isEmpty) {
-      throw _invalidResponse('Backend share link is missing.');
+      throw _invalidResponse(L10n.current.subShareLinkMissing);
     }
 
     if (codeAvailable && contractCode.trim().isEmpty) {
-      throw _invalidResponse(
-        'Backend marked the Contract Code as available but returned no code.',
-      );
+      throw _invalidResponse(L10n.current.subCodeMissing);
     }
   }
 }
@@ -510,49 +497,39 @@ class RentalContractCreateResult {
 
   void validate() {
     if (contractId.trim().isEmpty) {
-      throw _invalidResponse('Created contract ID is missing.');
+      throw _invalidResponse(L10n.current.subCreatedIdMissing);
     }
 
     if (displayId.trim().isEmpty) {
-      throw _invalidResponse('Created contract display ID is missing.');
+      throw _invalidResponse(L10n.current.subCreatedDisplayIdMissing);
     }
 
     if (contractName.trim().isEmpty) {
-      throw _invalidResponse('Created contract name is missing.');
+      throw _invalidResponse(L10n.current.subCreatedNameMissing);
     }
 
     if (status != RentalContractStatus.draft) {
-      throw _invalidResponse('Created contract must return DRAFT status.');
+      throw _invalidResponse(L10n.current.subCreatedMustBeDraft);
     }
 
     if (revisionNumber <= 0) {
-      throw _invalidResponse(
-        'Created contract revision must be greater than zero.',
-      );
+      throw _invalidResponse(L10n.current.subCreatedRevisionPositive);
     }
 
     if (monthlyRent <= 0) {
-      throw _invalidResponse(
-        'Created contract monthly rent must be greater than zero.',
-      );
+      throw _invalidResponse(L10n.current.subCreatedRentPositive);
     }
 
     if (!_supportedFrequency(paymentFrequencyMonths)) {
-      throw _invalidResponse(
-        'Created contract returned an unsupported payment frequency.',
-      );
+      throw _invalidResponse(L10n.current.subCreatedFrequencyUnsupported);
     }
 
     if (scheduledPaymentAmount <= 0) {
-      throw _invalidResponse(
-        'Created contract scheduled payment amount must be greater than zero.',
-      );
+      throw _invalidResponse(L10n.current.subCreatedScheduledAmountPositive);
     }
 
     if (!endDate.isAfter(startDate)) {
-      throw _invalidResponse(
-        'Created contract end date must be after the start date.',
-      );
+      throw _invalidResponse(L10n.current.subCreatedEndAfterStart);
     }
 
     upfront.validate();
@@ -564,7 +541,7 @@ class RentalContractCreateResult {
       item.validate();
 
       if (item.sequence <= previousSequence) {
-        throw _invalidResponse('Authoritative schedule sequence is invalid.');
+        throw _invalidResponse(L10n.current.subScheduleSequenceInvalid);
       }
 
       previousSequence = item.sequence;
@@ -612,25 +589,19 @@ class RentalContractResubmitResult {
 
   void validate() {
     if (contractId.trim().isEmpty) {
-      throw _invalidResponse('Resubmitted contract ID is missing.');
+      throw _invalidResponse(L10n.current.subResubmittedIdMissing);
     }
 
     if (status != RentalContractStatus.waitingForTenantReview) {
-      throw _invalidResponse(
-        'Resubmitted contract must return WAITING_FOR_TENANT_REVIEW status.',
-      );
+      throw _invalidResponse(L10n.current.subResubmittedMustWait);
     }
 
     if (revisionNumber <= 0) {
-      throw _invalidResponse(
-        'Resubmitted contract revision must be greater than zero.',
-      );
+      throw _invalidResponse(L10n.current.subResubmittedRevisionPositive);
     }
 
     if (scheduledPaymentAmount <= 0) {
-      throw _invalidResponse(
-        'Resubmitted scheduled payment amount must be greater than zero.',
-      );
+      throw _invalidResponse(L10n.current.subResubmittedAmountPositive);
     }
   }
 }
@@ -646,51 +617,49 @@ void _validateDraftForSubmission(
       type: RentalContractSubmissionFailureType.invalidDraft,
       message:
           validation.firstError ??
-          'Review the contract details before continuing.',
+          L10n.current.reviewContractDetailsBeforeContinuing,
     );
   }
 
   switch (expectedMode) {
     case RentalContractSubmissionMode.create:
       if (!draft.isCreateMode) {
-        throw const RentalContractSubmissionFailure(
+        throw RentalContractSubmissionFailure(
           type: RentalContractSubmissionFailureType.invalidDraft,
-          message: 'A Create submission requires a Create-mode contract draft.',
+          message: L10n.current.subCreateRequiresCreateDraft,
         );
       }
 
     case RentalContractSubmissionMode.resubmit:
       if (!draft.isEditMode) {
-        throw const RentalContractSubmissionFailure(
+        throw RentalContractSubmissionFailure(
           type: RentalContractSubmissionFailureType.invalidDraft,
-          message:
-              'A Resubmit submission requires an Edit-mode contract draft.',
+          message: L10n.current.subResubmitRequiresEditDraft,
         );
       }
 
       final String contractId = draft.contractId?.trim() ?? '';
 
       if (contractId.isEmpty) {
-        throw const RentalContractSubmissionFailure(
+        throw RentalContractSubmissionFailure(
           type: RentalContractSubmissionFailureType.invalidContractId,
-          message: 'A valid contract ID is required for resubmission.',
+          message: L10n.current.subValidContractIdRequired,
         );
       }
 
       if (draft.sourceStatus != RentalContractStatus.returnedWithNotes) {
-        throw const RentalContractSubmissionFailure(
+        throw RentalContractSubmissionFailure(
           type: RentalContractSubmissionFailureType.stateConflict,
-          message:
-              'Only a contract returned with notes can be resubmitted from this flow.',
+          message: L10n.current.subOnlyReturnedCanResubmit,
         );
       }
 
       final int? revisionNumber = draft.revisionNumber;
 
       if (revisionNumber == null || revisionNumber <= 0) {
-        throw const RentalContractSubmissionFailure(
+        throw RentalContractSubmissionFailure(
           type: RentalContractSubmissionFailureType.invalidDraft,
-          message: 'A valid backend revision is required for resubmission.',
+          message: L10n.current.subValidRevisionRequired,
         );
       }
   }
@@ -703,13 +672,13 @@ void _requireSuccessfulEnvelope(
   final bool success = _readBool(response, 'success');
 
   if (!success) {
-    throw _invalidResponse('A successful API response was expected.');
+    throw _invalidResponse(L10n.current.subSuccessExpected);
   }
 
   final String code = _readRequiredString(response, 'code');
 
   if (code != expectedCode) {
-    throw _invalidResponse('Unexpected API response code: $code.');
+    throw _invalidResponse(L10n.current.subUnexpectedCode(code));
   }
 
   _readRequiredString(response, 'message');
@@ -737,7 +706,7 @@ RentalContractStatus _readContractStatus(
     'TERMINATION_REJECTED' => RentalContractStatus.terminationRejected,
     'TERMINATED' => RentalContractStatus.terminated,
     'CANCELLED' => RentalContractStatus.cancelled,
-    _ => throw _invalidResponse('Unsupported rental contract status: $value.'),
+    _ => throw _invalidResponse(L10n.current.subUnsupportedStatus(value)),
   };
 }
 
@@ -782,14 +751,14 @@ Map<String, dynamic> _readMap(Map<String, dynamic> json, String key) {
     return Map<String, dynamic>.from(value);
   }
 
-  throw _invalidResponse('Expected "$key" to be an object.');
+  throw _invalidResponse(L10n.current.subExpectedObject(key));
 }
 
 List<Map<String, dynamic>> _readMapList(Map<String, dynamic> json, String key) {
   final dynamic value = json[key];
 
   if (value is! List) {
-    throw _invalidResponse('Expected "$key" to be a list.');
+    throw _invalidResponse(L10n.current.subExpectedList(key));
   }
 
   return value
@@ -802,7 +771,7 @@ List<Map<String, dynamic>> _readMapList(Map<String, dynamic> json, String key) {
           return Map<String, dynamic>.from(item);
         }
 
-        throw _invalidResponse('Expected "$key" items to be objects.');
+        throw _invalidResponse(L10n.current.subExpectedObjectItems(key));
       })
       .toList(growable: false);
 }
@@ -814,7 +783,7 @@ String _readRequiredString(Map<String, dynamic> json, String key) {
     return value.trim();
   }
 
-  throw _invalidResponse('Expected "$key" to contain a value.');
+  throw _invalidResponse(L10n.current.subExpectedValue(key));
 }
 
 bool _readBool(Map<String, dynamic> json, String key) {
@@ -824,7 +793,7 @@ bool _readBool(Map<String, dynamic> json, String key) {
     return value;
   }
 
-  throw _invalidResponse('Expected "$key" to be a boolean.');
+  throw _invalidResponse(L10n.current.subExpectedBoolean(key));
 }
 
 int _readInt(Map<String, dynamic> json, String key) {
@@ -838,7 +807,7 @@ int _readInt(Map<String, dynamic> json, String key) {
     return value.toInt();
   }
 
-  throw _invalidResponse('Expected "$key" to be an integer.');
+  throw _invalidResponse(L10n.current.subExpectedInteger(key));
 }
 
 double _readDouble(Map<String, dynamic> json, String key) {
@@ -848,7 +817,7 @@ double _readDouble(Map<String, dynamic> json, String key) {
     return value.toDouble();
   }
 
-  throw _invalidResponse('Expected "$key" to be a number.');
+  throw _invalidResponse(L10n.current.subExpectedNumber(key));
 }
 
 DateTime _readDate(Map<String, dynamic> json, String key) {
@@ -857,7 +826,7 @@ DateTime _readDate(Map<String, dynamic> json, String key) {
   final DateTime? parsed = DateTime.tryParse(value);
 
   if (parsed == null) {
-    throw _invalidResponse('Expected "$key" to be a valid date.');
+    throw _invalidResponse(L10n.current.subExpectedDate(key));
   }
 
   return DateTime(parsed.year, parsed.month, parsed.day);
@@ -871,13 +840,13 @@ DateTime? _readNullableDate(Map<String, dynamic> json, String key) {
   }
 
   if (value is! String || value.trim().isEmpty) {
-    throw _invalidResponse('Expected "$key" to be null or a valid date.');
+    throw _invalidResponse(L10n.current.subExpectedNullOrDate(key));
   }
 
   final DateTime? parsed = DateTime.tryParse(value.trim());
 
   if (parsed == null) {
-    throw _invalidResponse('Expected "$key" to be a valid date.');
+    throw _invalidResponse(L10n.current.subExpectedDate(key));
   }
 
   return DateTime(parsed.year, parsed.month, parsed.day);
@@ -889,7 +858,7 @@ DateTime _readDateTime(Map<String, dynamic> json, String key) {
   final DateTime? parsed = DateTime.tryParse(value);
 
   if (parsed == null) {
-    throw _invalidResponse('Expected "$key" to be a valid timestamp.');
+    throw _invalidResponse(L10n.current.subExpectedTimestamp(key));
   }
 
   return parsed;

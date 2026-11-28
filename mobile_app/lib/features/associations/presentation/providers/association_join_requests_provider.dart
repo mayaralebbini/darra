@@ -75,7 +75,7 @@ final associationJoinRequestsProvider = FutureProvider.autoDispose
         );
 
         if (data.hasInconsistentData) {
-          throw const AssociationJoinRequestsFailure.inconsistentData();
+          throw AssociationJoinRequestsFailure.inconsistentData();
         }
 
         return data;
@@ -84,9 +84,9 @@ final associationJoinRequestsProvider = FutureProvider.autoDispose
       } on ApiFailure catch (error) {
         throw _mapLoadFailure(error);
       } on FormatException {
-        throw const AssociationJoinRequestsFailure.inconsistentData();
+        throw AssociationJoinRequestsFailure.inconsistentData();
       } catch (_) {
-        throw const AssociationJoinRequestsFailure.unknown();
+        throw AssociationJoinRequestsFailure.unknown();
       }
     }, retry: (int retryCount, Object error) => null);
 
@@ -132,7 +132,7 @@ class AssociationJoinRequestActionNotifier
 
       if (approval.associationId != associationId ||
           approval.requestId != requestId) {
-        throw const AssociationJoinRequestActionFailure.conflict();
+        throw AssociationJoinRequestActionFailure.conflict();
       }
 
       _invalidateReads(associationId, includeMembers: true);
@@ -181,7 +181,7 @@ class AssociationJoinRequestActionNotifier
       _setFailure(
         requestId: requestId,
         actionType: AssociationJoinRequestActionType.approve,
-        failure: const AssociationJoinRequestActionFailure.unknown(),
+        failure: AssociationJoinRequestActionFailure.unknown(),
       );
       return null;
     }
@@ -257,7 +257,7 @@ class AssociationJoinRequestActionNotifier
       _setFailure(
         requestId: requestId,
         actionType: AssociationJoinRequestActionType.reject,
-        failure: const AssociationJoinRequestActionFailure.unknown(),
+        failure: AssociationJoinRequestActionFailure.unknown(),
       );
       return null;
     }
@@ -282,11 +282,11 @@ class AssociationJoinRequestActionNotifier
     final AssociationJoinRequestSummary? request = data.requestById(requestId);
 
     if (request == null) {
-      throw const AssociationJoinRequestActionFailure.notFound();
+      throw AssociationJoinRequestActionFailure.notFound();
     }
 
     if (!request.isPending) {
-      throw const AssociationJoinRequestActionFailure.conflict();
+      throw AssociationJoinRequestActionFailure.conflict();
     }
 
     return request;
@@ -319,32 +319,30 @@ class AssociationJoinRequestActionNotifier
 
 AssociationJoinRequestsFailure _mapLoadFailure(ApiFailure error) {
   return switch (error.code) {
-    'ASSOCIATION_NOT_FOUND' => const AssociationJoinRequestsFailure.notFound(),
+    'ASSOCIATION_NOT_FOUND' => AssociationJoinRequestsFailure.notFound(),
     'JOIN_REQUESTS_MANAGEMENT_FORBIDDEN' =>
-      const AssociationJoinRequestsFailure.permissionDenied(),
+      AssociationJoinRequestsFailure.permissionDenied(),
     'JOIN_REQUESTS_MANAGEMENT_DISABLED' =>
-      const AssociationJoinRequestsFailure.managementDisabled(),
-    _ when error.isRetryable =>
-      const AssociationJoinRequestsFailure.unavailable(),
-    _ => const AssociationJoinRequestsFailure.unknown(),
+      AssociationJoinRequestsFailure.managementDisabled(),
+    _ when error.isRetryable => AssociationJoinRequestsFailure.unavailable(),
+    _ => AssociationJoinRequestsFailure.unknown(),
   };
 }
 
 AssociationJoinRequestActionFailure _mapActionFailure(ApiFailure error) {
   return switch (error.code) {
-    'JOIN_REQUEST_NOT_FOUND' =>
-      const AssociationJoinRequestActionFailure.notFound(),
+    'JOIN_REQUEST_NOT_FOUND' => AssociationJoinRequestActionFailure.notFound(),
     'JOIN_REQUEST_APPROVAL_FORBIDDEN' || 'JOIN_REQUEST_REJECTION_FORBIDDEN' =>
-      const AssociationJoinRequestActionFailure.forbidden(),
+      AssociationJoinRequestActionFailure.forbidden(),
     'INSUFFICIENT_SHARE_CAPACITY' =>
-      const AssociationJoinRequestActionFailure.insufficientCapacity(),
+      AssociationJoinRequestActionFailure.insufficientCapacity(),
     'ASSOCIATION_LIFECYCLE_CONFLICT' =>
-      const AssociationJoinRequestActionFailure.lifecycleReadOnly(),
+      AssociationJoinRequestActionFailure.lifecycleReadOnly(),
     'JOIN_REQUEST_ALREADY_PROCESSED' =>
-      const AssociationJoinRequestActionFailure.conflict(),
+      AssociationJoinRequestActionFailure.conflict(),
     _ when error.isRetryable =>
-      const AssociationJoinRequestActionFailure.unavailable(),
-    _ => const AssociationJoinRequestActionFailure.unknown(),
+      AssociationJoinRequestActionFailure.unavailable(),
+    _ => AssociationJoinRequestActionFailure.unknown(),
   };
 }
 
@@ -353,15 +351,15 @@ AssociationJoinRequestActionFailure _mapLoadFailureToActionFailure(
 ) {
   return switch (error.type) {
     AssociationJoinRequestsFailureType.notFound =>
-      const AssociationJoinRequestActionFailure.notFound(),
+      AssociationJoinRequestActionFailure.notFound(),
     AssociationJoinRequestsFailureType.permissionDenied =>
-      const AssociationJoinRequestActionFailure.forbidden(),
+      AssociationJoinRequestActionFailure.forbidden(),
     AssociationJoinRequestsFailureType.managementDisabled =>
-      const AssociationJoinRequestActionFailure.lifecycleReadOnly(),
+      AssociationJoinRequestActionFailure.lifecycleReadOnly(),
     AssociationJoinRequestsFailureType.unavailable =>
-      const AssociationJoinRequestActionFailure.unavailable(),
+      AssociationJoinRequestActionFailure.unavailable(),
     AssociationJoinRequestsFailureType.inconsistentData ||
     AssociationJoinRequestsFailureType.unknown =>
-      const AssociationJoinRequestActionFailure.unknown(),
+      AssociationJoinRequestActionFailure.unknown(),
   };
 }

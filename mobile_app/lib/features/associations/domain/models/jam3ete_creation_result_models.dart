@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/features/associations/domain/models/jam3ete_creation_models.dart';
 
 enum Jam3eteCreatedLifecycleStatus { openForJoining }
@@ -12,7 +13,8 @@ extension Jam3eteCreatedLifecycleStatusDetails
 
   String get label {
     return switch (this) {
-      Jam3eteCreatedLifecycleStatus.openForJoining => 'Open for Joining',
+      Jam3eteCreatedLifecycleStatus.openForJoining =>
+        L10n.current.statusOpenForJoining,
     };
   }
 }
@@ -108,56 +110,46 @@ class Jam3eteCreationFailure implements Exception {
   });
 
   factory Jam3eteCreationFailure.invalidDraft() {
-    return const Jam3eteCreationFailure(
+    return Jam3eteCreationFailure(
       type: Jam3eteCreationFailureType.invalidDraft,
-      title: 'Draft Needs Attention',
-      message:
-          'Some creation information is missing or no longer valid. '
-          'Return to the form and review the highlighted fields.',
+      title: L10n.current.draftNeedsAttentionTitle,
+      message: L10n.current.draftNeedsAttentionMessage,
       canRetry: false,
     );
   }
 
   factory Jam3eteCreationFailure.conflict() {
-    return const Jam3eteCreationFailure(
+    return Jam3eteCreationFailure(
       type: Jam3eteCreationFailureType.conflict,
-      title: 'Creation Could Not Be Completed',
-      message:
-          'The creation information conflicts with the latest '
-          'Jam3ete rules. Review the draft and try again.',
+      title: L10n.current.creationNotCompletedTitle,
+      message: L10n.current.creationConflictMessage,
       canRetry: false,
     );
   }
 
   factory Jam3eteCreationFailure.network() {
-    return const Jam3eteCreationFailure(
+    return Jam3eteCreationFailure(
       type: Jam3eteCreationFailureType.network,
-      title: 'Connection Problem',
-      message:
-          'The Jam3ete could not be created because the service '
-          'could not be reached. Your draft is still saved.',
+      title: L10n.current.connectionProblem,
+      message: L10n.current.creationConnectionMessage,
       canRetry: true,
     );
   }
 
   factory Jam3eteCreationFailure.server() {
-    return const Jam3eteCreationFailure(
+    return Jam3eteCreationFailure(
       type: Jam3eteCreationFailureType.server,
-      title: 'Unable to Create Jam3ete',
-      message:
-          'The creation service could not complete the request. '
-          'Your draft is still saved. Please try again.',
+      title: L10n.current.unableToCreateJam3eteTitle,
+      message: L10n.current.creationServiceMessage,
       canRetry: true,
     );
   }
 
   factory Jam3eteCreationFailure.unexpected() {
-    return const Jam3eteCreationFailure(
+    return Jam3eteCreationFailure(
       type: Jam3eteCreationFailureType.unexpected,
-      title: 'Unable to Create Jam3ete',
-      message:
-          'An unexpected error occurred. Your draft is still saved. '
-          'Please try again.',
+      title: L10n.current.unableToCreateJam3eteTitle,
+      message: L10n.current.creationUnexpectedMessage,
       canRetry: true,
     );
   }

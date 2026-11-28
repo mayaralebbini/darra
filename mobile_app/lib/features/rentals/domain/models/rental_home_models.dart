@@ -1,13 +1,12 @@
-enum RentalContractRole {
-  landlord,
-  tenant,
-}
+import 'package:darra_app/core/localization/l10n.dart';
+
+enum RentalContractRole { landlord, tenant }
 
 extension RentalContractRoleLabel on RentalContractRole {
   String get label {
     return switch (this) {
-      RentalContractRole.landlord => 'Landlord',
-      RentalContractRole.tenant => 'Tenant',
+      RentalContractRole.landlord => L10n.current.roleLandlord,
+      RentalContractRole.tenant => L10n.current.roleTenant,
     };
   }
 }
@@ -31,22 +30,25 @@ enum RentalContractStatus {
 extension RentalContractStatusLabel on RentalContractStatus {
   String get label {
     return switch (this) {
-      RentalContractStatus.draft => 'Draft',
+      RentalContractStatus.draft => L10n.current.statusDraft,
       RentalContractStatus.waitingForTenantVerification =>
-        'Waiting for Tenant Verification',
+        L10n.current.statusWaitingTenantVerification,
       RentalContractStatus.tenantVerificationRejected =>
-        'Tenant Verification Rejected',
+        L10n.current.statusTenantVerificationRejected,
       RentalContractStatus.waitingForTenantReview =>
-        'Waiting for Tenant Review',
-      RentalContractStatus.returnedWithNotes => 'Returned with Notes',
-      RentalContractStatus.approved => 'Approved',
-      RentalContractStatus.readyToStart => 'Ready to Start',
-      RentalContractStatus.active => 'Active',
-      RentalContractStatus.expired => 'Expired',
-      RentalContractStatus.terminationRequested => 'Termination Requested',
-      RentalContractStatus.terminationRejected => 'Termination Rejected',
-      RentalContractStatus.terminated => 'Terminated',
-      RentalContractStatus.cancelled => 'Cancelled',
+        L10n.current.statusWaitingTenantReview,
+      RentalContractStatus.returnedWithNotes =>
+        L10n.current.statusReturnedWithNotes,
+      RentalContractStatus.approved => L10n.current.statusApproved,
+      RentalContractStatus.readyToStart => L10n.current.statusReadyToStart,
+      RentalContractStatus.active => L10n.current.statusActive,
+      RentalContractStatus.expired => L10n.current.statusExpired,
+      RentalContractStatus.terminationRequested =>
+        L10n.current.statusTerminationRequested,
+      RentalContractStatus.terminationRejected =>
+        L10n.current.statusTerminationRejected,
+      RentalContractStatus.terminated => L10n.current.statusTerminated,
+      RentalContractStatus.cancelled => L10n.current.statusCancelled,
     };
   }
 }
@@ -62,27 +64,27 @@ enum RentalNeedsAttentionType {
 extension RentalNeedsAttentionTypeLabel on RentalNeedsAttentionType {
   String get label {
     return switch (this) {
-      RentalNeedsAttentionType.tenantVerification => 'Tenant Verification',
-      RentalNeedsAttentionType.tenantContractReview => 'Contract Review',
-      RentalNeedsAttentionType.returnedWithNotes => 'Returned with Notes',
-      RentalNeedsAttentionType.paymentIssue => 'Payment Issue',
-      RentalNeedsAttentionType.terminationRequest => 'Termination Request',
+      RentalNeedsAttentionType.tenantVerification =>
+        L10n.current.tenantVerification,
+      RentalNeedsAttentionType.tenantContractReview =>
+        L10n.current.contractReview,
+      RentalNeedsAttentionType.returnedWithNotes =>
+        L10n.current.statusReturnedWithNotes,
+      RentalNeedsAttentionType.paymentIssue => L10n.current.paymentIssue,
+      RentalNeedsAttentionType.terminationRequest =>
+        L10n.current.terminationRequest,
     };
   }
 }
 
-enum RentalHomeFilter {
-  all,
-  landlord,
-  tenant,
-}
+enum RentalHomeFilter { all, landlord, tenant }
 
 extension RentalHomeFilterLabel on RentalHomeFilter {
   String get label {
     return switch (this) {
-      RentalHomeFilter.all => 'All',
-      RentalHomeFilter.landlord => 'Landlord',
-      RentalHomeFilter.tenant => 'Tenant',
+      RentalHomeFilter.all => L10n.current.filterAll,
+      RentalHomeFilter.landlord => L10n.current.roleLandlord,
+      RentalHomeFilter.tenant => L10n.current.roleTenant,
     };
   }
 }
@@ -93,9 +95,7 @@ class RentalHomeSummary {
     required this.needsAttentionCount,
   });
 
-  const RentalHomeSummary.empty()
-    : totalContracts = 0,
-      needsAttentionCount = 0;
+  const RentalHomeSummary.empty() : totalContracts = 0, needsAttentionCount = 0;
 
   final int totalContracts;
   final int needsAttentionCount;

@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/router/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -46,7 +47,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     );
 
     if (!request.isValid) {
-      return 'Enter a valid email address or mobile number.';
+      return context.l10n.recoveryInvalidIdentifier;
     }
 
     return null;
@@ -102,17 +103,17 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
           children: <Widget>[
             Align(
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               child: IconButton(
                 key: const Key('forgot-password-back-button'),
-                tooltip: 'Back to Login',
+                tooltip: context.l10n.backToLogin,
                 onPressed: isSubmitting ? null : _goToLogin,
                 icon: const Icon(Icons.arrow_back_rounded),
               ),
             ),
             const SizedBox(height: 18),
             Text(
-              'Forgot Password',
+              context.l10n.forgotPasswordTitle,
               style: theme.textTheme.headlineMedium?.copyWith(
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.4,
@@ -120,8 +121,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             ),
             const SizedBox(height: 10),
             Text(
-              'Enter the email address or mobile number linked to your account '
-              'to continue with password recovery.',
+              context.l10n.forgotPasswordIntro,
               style: theme.textTheme.bodyLarge?.copyWith(
                 color: colors.onSurfaceVariant,
                 height: 1.45,
@@ -136,6 +136,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   TextFormField(
+                    textDirection: TextDirection.ltr,
                     key: const Key('forgot-password-identifier-field'),
                     controller: _identifierController,
                     enabled: !isSubmitting,
@@ -153,11 +154,10 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                         _submit();
                       }
                     },
-                    decoration: const InputDecoration(
-                      labelText: 'Email or Mobile Number',
-                      hintText: 'Email or mobile number',
-                      helperText:
-                          'Enter the email or mobile linked to your account.',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.emailOrMobileLabel,
+                      hintText: context.l10n.emailOrMobileHint,
+                      helperText: context.l10n.forgotPasswordIdentifierHelper,
                       prefixIcon: Icon(Icons.alternate_email_rounded),
                     ),
                   ),
@@ -181,7 +181,11 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                               ),
                             )
                           : const Icon(Icons.arrow_forward_rounded),
-                      label: Text(isSubmitting ? 'Continuing...' : 'Continue'),
+                      label: Text(
+                        isSubmitting
+                            ? context.l10n.continuing
+                            : context.l10n.continueAction,
+                      ),
                     ),
                   ),
                 ],
@@ -209,8 +213,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'For privacy, DARRA does not confirm whether an '
-                        'email address or mobile number is registered.',
+                        context.l10n.forgotPasswordPrivacyNote,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colors.onSurfaceVariant,
                           height: 1.4,
@@ -226,7 +229,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
                 Text(
-                  'Remembered it?',
+                  context.l10n.rememberedIt,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: colors.onSurfaceVariant,
                   ),
@@ -234,13 +237,13 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 TextButton(
                   key: const Key('forgot-password-login-button'),
                   onPressed: isSubmitting ? null : _goToLogin,
-                  child: const Text('Back to Login'),
+                  child: Text(context.l10n.backToLogin),
                 ),
               ],
             ),
             const SizedBox(height: 10),
             Text(
-              'Training mode — no real email or SMS is sent.',
+              context.l10n.forgotPasswordTrainingNotice,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colors.onSurfaceVariant,

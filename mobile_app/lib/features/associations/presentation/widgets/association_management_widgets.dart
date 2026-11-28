@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/features/associations/domain/models/association_details_models.dart';
 import 'package:darra_app/features/associations/domain/models/association_management_models.dart';
 import 'package:flutter/material.dart';
@@ -38,11 +39,11 @@ class AssociationManagementSummaryCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      'JAM3ETE ID: ${data.displayId}',
+                      context.l10n.jam3eteIdLabel(data.displayId),
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: colors.primary,
                         fontWeight: FontWeight.w800,
-                        letterSpacing: 0.6,
+                        letterSpacing: L10n.tracking(0.6),
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -65,7 +66,7 @@ class AssociationManagementSummaryCard extends StatelessWidget {
             children: <Widget>[
               Expanded(
                 child: _ManagementStatCard(
-                  label: 'FILLED SHARES',
+                  label: context.l10n.filledSharesUpper,
                   value: '${data.filledShares} / ${data.totalShares}',
                   progress: data.filledSharesProgress,
                 ),
@@ -73,9 +74,11 @@ class AssociationManagementSummaryCard extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: _ManagementStatCard(
-                  label: 'ACTIVE MEMBERS',
+                  label: context.l10n.activeMembersUpper,
                   value: data.activeMembersCount.toString(),
-                  supportingText: '${data.availableShares} shares available',
+                  supportingText: context.l10n.sharesAvailableCount(
+                    data.availableShares,
+                  ),
                 ),
               ),
             ],
@@ -188,9 +191,9 @@ class AssociationManagementTile extends StatelessWidget {
                 ),
               ),
               if (badgeText != null && badgeText!.trim().isNotEmpty)
-                Positioned(
+                PositionedDirectional(
                   top: 11,
-                  right: 11,
+                  end: 11,
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 8,
@@ -324,7 +327,7 @@ class AssociationManagementDetailsAction extends StatelessWidget {
               const SizedBox(width: 13),
               Expanded(
                 child: Text(
-                  'View Jam3ete Details',
+                  context.l10n.viewJam3eteDetails,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w800,
                   ),
@@ -389,7 +392,7 @@ class AssociationManagementStateView extends StatelessWidget {
               key: const Key('management-retry-button'),
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Retry'),
+              label: Text(context.l10n.retry),
             ),
           ),
         ],
@@ -538,7 +541,7 @@ class _ManagementStatCard extends StatelessWidget {
             style: theme.textTheme.labelSmall?.copyWith(
               color: colors.onSurfaceVariant,
               fontWeight: FontWeight.w800,
-              letterSpacing: 0.5,
+              letterSpacing: L10n.tracking(0.5),
             ),
           ),
           const SizedBox(height: 8),
@@ -600,7 +603,7 @@ class _ManagementDateCard extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: _DateValue(
-              label: 'PLANNED START',
+              label: context.l10n.plannedStartUpper,
               value: _formatDate(startDate),
             ),
           ),
@@ -608,8 +611,8 @@ class _ManagementDateCard extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: _DateValue(
-              label: 'RECEIVING DAY',
-              value: 'Day $receivingDay monthly',
+              label: context.l10n.receivingDayUpper,
+              value: context.l10n.dayMonthly(receivingDay),
             ),
           ),
         ],
@@ -618,22 +621,13 @@ class _ManagementDateCard extends StatelessWidget {
   }
 
   String _formatDate(DateTime date) {
-    const List<String> months = <String>[
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
+    final List<String> months = L10n.monthShortNames;
 
-    return '${months[date.month - 1]} ${date.day}, ${date.year}';
+    return L10n.current.dateMonthDayYear(
+      months[date.month - 1],
+      date.day,
+      date.year,
+    );
   }
 }
 

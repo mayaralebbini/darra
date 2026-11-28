@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/features/associations/domain/models/jam3ete_creation_models.dart';
 import 'package:darra_app/features/associations/domain/models/jam3ete_creation_result_models.dart';
 import 'package:darra_app/features/associations/presentation/providers/jam3ete_creation_draft_provider.dart';
@@ -181,7 +182,7 @@ class _ReviewBottomActions extends StatelessWidget {
                   key: const Key('edit_jam3ete_draft_button'),
                   onPressed: isCreating ? null : onEdit,
                   icon: const Icon(Icons.edit_outlined),
-                  label: const Text('Edit'),
+                  label: Text(context.l10n.edit),
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size.fromHeight(52),
                   ),
@@ -199,7 +200,7 @@ class _ReviewBottomActions extends StatelessWidget {
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 180),
                     child: isCreating
-                        ? const Row(
+                        ? Row(
                             key: Key('creating_jam3ete_indicator'),
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: <Widget>[
@@ -211,16 +212,16 @@ class _ReviewBottomActions extends StatelessWidget {
                                 ),
                               ),
                               SizedBox(width: 10),
-                              Text('Creating Jam3ete...'),
+                              Text(context.l10n.creatingJam3ete),
                             ],
                           )
-                        : const Row(
+                        : Row(
                             key: Key('confirm_create_jam3ete_label'),
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: <Widget>[
                               Icon(Icons.check_circle_outline_rounded),
                               SizedBox(width: 8),
-                              Text('Confirm & Create'),
+                              Text(context.l10n.confirmAndCreate),
                             ],
                           ),
                   ),
@@ -249,18 +250,16 @@ class _DraftUnavailableState extends StatelessWidget {
     final ColorScheme colors = theme.colorScheme;
 
     final String title = hasDraftContent
-        ? 'Draft Needs Attention'
-        : 'Creation Draft Not Found';
+        ? context.l10n.draftNeedsAttentionTitle
+        : context.l10n.creationDraftNotFound;
 
     final String message = hasDraftContent
-        ? 'Some creation information is missing or no longer valid. '
-              'Return to the form and review the required fields.'
-        : 'Return to Create Jam3ete and complete the creation form '
-              'before opening the review screen.';
+        ? context.l10n.draftNeedsAttentionRequiredFields
+        : context.l10n.returnToCreateMessage;
 
     final String buttonLabel = hasDraftContent
-        ? 'Edit Draft'
-        : 'Start Creation';
+        ? context.l10n.editDraft
+        : context.l10n.startCreation;
 
     return Center(
       child: SingleChildScrollView(

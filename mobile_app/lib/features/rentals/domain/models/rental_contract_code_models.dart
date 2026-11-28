@@ -1,11 +1,13 @@
+import 'package:darra_app/core/localization/l10n.dart';
+
 enum RentalLinkRequestStatus { pending, approved, rejected }
 
 extension RentalLinkRequestStatusLabel on RentalLinkRequestStatus {
   String get label {
     return switch (this) {
-      RentalLinkRequestStatus.pending => 'Pending',
-      RentalLinkRequestStatus.approved => 'Approved',
-      RentalLinkRequestStatus.rejected => 'Rejected',
+      RentalLinkRequestStatus.pending => L10n.current.statusPending,
+      RentalLinkRequestStatus.approved => L10n.current.statusApproved,
+      RentalLinkRequestStatus.rejected => L10n.current.statusRejected,
     };
   }
 }
@@ -105,25 +107,24 @@ class RentalContractCodeFailure implements Exception {
 
   String get message {
     return switch (type) {
-      RentalContractCodeFailureType.emptyCode => 'Enter a Contract Code.',
+      RentalContractCodeFailureType.emptyCode => L10n.current.enterContractCode,
       RentalContractCodeFailureType.invalidCode =>
-        'This Contract Code is invalid or unavailable.',
+        L10n.current.contractCodeInvalid,
       RentalContractCodeFailureType.codeUnavailable =>
-        'This Contract Code can no longer be used.',
+        L10n.current.contractCodeNoLongerUsable,
       RentalContractCodeFailureType.duplicateRequest =>
-        'You already have a pending request for this contract.',
+        L10n.current.alreadyPendingContractRequest,
       RentalContractCodeFailureType.requestConflict =>
-        'This request can no longer be safely repeated. Please submit the Contract Code again.',
+        L10n.current.contractCodeRequestNotRepeatable,
       RentalContractCodeFailureType.rateLimited =>
-        'Too many Contract Code attempts. Please try again later.',
+        L10n.current.tooManyContractCodeAttempts,
       RentalContractCodeFailureType.authenticationRequired =>
-        'Your session has expired. Please sign in again.',
+        L10n.current.errorSessionExpired,
       RentalContractCodeFailureType.network =>
-        'We could not send your request. Check your connection and try again.',
-      RentalContractCodeFailureType.server =>
-        'We could not send your request. Please try again.',
+        L10n.current.couldNotSendRequestConnection,
+      RentalContractCodeFailureType.server => L10n.current.couldNotSendRequest,
       RentalContractCodeFailureType.unexpected =>
-        'Something went wrong. Please try again.',
+        L10n.current.somethingWentWrongTryAgain,
     };
   }
 
@@ -216,7 +217,7 @@ class RentalContractCodeSubmissionState {
 
   String? get feedbackMessage {
     if (hasSucceeded) {
-      return 'Your request was sent to the landlord for username verification.';
+      return L10n.current.requestSentToLandlord;
     }
 
     return failure?.message;

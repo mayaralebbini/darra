@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'dart:convert';
 
 import 'package:darra_app/core/network/api_failure.dart';
@@ -141,11 +142,11 @@ class RentalContractSubmissionState {
 
   String? get feedbackMessage {
     if (hasCreateSucceeded) {
-      return 'Contract saved successfully.';
+      return L10n.current.contractSavedSuccessfully;
     }
 
     if (hasResubmitSucceeded) {
-      return 'Contract updated and sent to the tenant for review.';
+      return L10n.current.contractUpdatedSentToTenant;
     }
 
     return failure?.message;
@@ -242,10 +243,9 @@ class RentalContractSubmissionNotifier
     } on FormatException {
       _handleFailure(
         pending: pending,
-        failure: const RentalContractSubmissionFailure(
+        failure: RentalContractSubmissionFailure(
           type: RentalContractSubmissionFailureType.inconsistentResponse,
-          message:
-              'DARRA received an invalid contract response from the server.',
+          message: L10n.current.invalidContractResponse,
         ),
       );
 
@@ -338,10 +338,9 @@ class RentalContractSubmissionNotifier
     } on FormatException {
       _handleFailure(
         pending: pending,
-        failure: const RentalContractSubmissionFailure(
+        failure: RentalContractSubmissionFailure(
           type: RentalContractSubmissionFailureType.inconsistentResponse,
-          message:
-              'DARRA received an invalid contract response from the server.',
+          message: L10n.current.invalidContractResponse,
         ),
       );
 
@@ -478,33 +477,31 @@ void _validateCreateResultAgainstRequest({
   required RentalContractCreateResult result,
 }) {
   if (result.contractName.trim() != request.contractName.trim()) {
-    throw const RentalContractSubmissionFailure(
+    throw RentalContractSubmissionFailure(
       type: RentalContractSubmissionFailureType.inconsistentResponse,
-      message:
-          'The saved contract response does not match the reviewed contract.',
+      message: L10n.current.savedContractMismatch,
     );
   }
 
   if (!_sameDate(result.startDate, request.startDate) ||
       !_sameDate(result.endDate, request.endDate)) {
-    throw const RentalContractSubmissionFailure(
+    throw RentalContractSubmissionFailure(
       type: RentalContractSubmissionFailureType.inconsistentResponse,
-      message: 'The saved contract dates do not match the reviewed contract.',
+      message: L10n.current.savedDatesMismatch,
     );
   }
 
   if (!_approximatelyEqual(result.monthlyRent, request.monthlyRent)) {
-    throw const RentalContractSubmissionFailure(
+    throw RentalContractSubmissionFailure(
       type: RentalContractSubmissionFailureType.inconsistentResponse,
-      message: 'The saved monthly rent does not match the reviewed contract.',
+      message: L10n.current.savedRentMismatch,
     );
   }
 
   if (result.paymentFrequencyMonths != request.paymentFrequencyMonths) {
-    throw const RentalContractSubmissionFailure(
+    throw RentalContractSubmissionFailure(
       type: RentalContractSubmissionFailureType.inconsistentResponse,
-      message:
-          'The saved payment frequency does not match the reviewed contract.',
+      message: L10n.current.savedFrequencyMismatch,
     );
   }
 
@@ -515,24 +512,23 @@ void _validateCreateResultAgainstRequest({
     result.scheduledPaymentAmount,
     expectedScheduledAmount,
   )) {
-    throw const RentalContractSubmissionFailure(
+    throw RentalContractSubmissionFailure(
       type: RentalContractSubmissionFailureType.inconsistentResponse,
-      message: 'The backend returned an unexpected scheduled payment amount.',
+      message: L10n.current.unexpectedScheduledAmount,
     );
   }
 
   if (result.upfront.received != request.upfront.received) {
-    throw const RentalContractSubmissionFailure(
+    throw RentalContractSubmissionFailure(
       type: RentalContractSubmissionFailureType.inconsistentResponse,
-      message:
-          'The saved upfront-payment state does not match the reviewed contract.',
+      message: L10n.current.savedUpfrontStateMismatch,
     );
   }
 
   if (!_approximatelyEqual(result.upfront.amount, request.upfront.amount)) {
-    throw const RentalContractSubmissionFailure(
+    throw RentalContractSubmissionFailure(
       type: RentalContractSubmissionFailureType.inconsistentResponse,
-      message: 'The saved upfront amount does not match the reviewed contract.',
+      message: L10n.current.savedUpfrontAmountMismatch,
     );
   }
 }
@@ -542,16 +538,16 @@ void _validateResubmitResultAgainstRequest({
   required RentalContractResubmitResult result,
 }) {
   if (result.contractId.trim() != request.contractId.trim()) {
-    throw const RentalContractSubmissionFailure(
+    throw RentalContractSubmissionFailure(
       type: RentalContractSubmissionFailureType.inconsistentResponse,
-      message: 'The resubmission response belongs to a different contract.',
+      message: L10n.current.resubmissionDifferentContract,
     );
   }
 
   if (result.revisionNumber <= request.expectedRevisionNumber) {
-    throw const RentalContractSubmissionFailure(
+    throw RentalContractSubmissionFailure(
       type: RentalContractSubmissionFailureType.inconsistentResponse,
-      message: 'The backend did not return a newer contract revision.',
+      message: L10n.current.noNewerRevision,
     );
   }
 
@@ -562,9 +558,9 @@ void _validateResubmitResultAgainstRequest({
     result.scheduledPaymentAmount,
     expectedScheduledAmount,
   )) {
-    throw const RentalContractSubmissionFailure(
+    throw RentalContractSubmissionFailure(
       type: RentalContractSubmissionFailureType.inconsistentResponse,
-      message: 'The backend returned an unexpected scheduled payment amount.',
+      message: L10n.current.unexpectedScheduledAmount,
     );
   }
 }
@@ -623,8 +619,7 @@ RentalContractSubmissionFailure _mapSubmissionApiFailure(
     case 'IDEMPOTENCY_KEY_REQUIRED':
       return RentalContractSubmissionFailure(
         type: RentalContractSubmissionFailureType.validationFailed,
-        message:
-            'The contract submission could not be prepared safely. Please submit the contract again.',
+        message: L10n.current.submissionNotPreparedSafely,
         stableCode: error.code,
       );
 
@@ -632,22 +627,21 @@ RentalContractSubmissionFailure _mapSubmissionApiFailure(
     case 'RENTAL_CONTRACT_RESUBMIT_FAILED':
       return RentalContractSubmissionFailure(
         type: RentalContractSubmissionFailureType.server,
-        message: 'The contract could not be saved right now. Please try again.',
+        message: L10n.current.contractCouldNotSaveNow,
         stableCode: error.code,
       );
 
     case 'IDEMPOTENCY_IN_PROGRESS':
       return RentalContractSubmissionFailure(
         type: RentalContractSubmissionFailureType.unavailable,
-        message:
-            'The previous submission is still being processed. Please try again.',
+        message: L10n.current.previousSubmissionProcessing,
         stableCode: error.code,
       );
 
     case 'IDEMPOTENCY_CONFLICT':
       return RentalContractSubmissionFailure(
         type: RentalContractSubmissionFailureType.stateConflict,
-        message: 'This submission can no longer be safely repeated.',
+        message: L10n.current.submissionNotRepeatable,
         stableCode: error.code,
       );
   }
@@ -688,7 +682,7 @@ RentalContractSubmissionFailure _mapSubmissionApiFailure(
     ApiFailureType.network ||
     ApiFailureType.timeout => RentalContractSubmissionFailure(
       type: RentalContractSubmissionFailureType.network,
-      message: 'Check your connection and try again.',
+      message: L10n.current.checkConnectionTryAgain,
       stableCode: error.code,
     ),
 
@@ -708,7 +702,7 @@ RentalContractSubmissionFailure _mapSubmissionApiFailure(
     ApiFailureType.invalidResponse ||
     ApiFailureType.badResponse => RentalContractSubmissionFailure(
       type: RentalContractSubmissionFailureType.inconsistentResponse,
-      message: 'DARRA received an invalid contract response from the server.',
+      message: L10n.current.invalidContractResponse,
       stableCode: error.code,
     ),
 
@@ -721,9 +715,9 @@ RentalContractSubmissionFailure _mapSubmissionApiFailure(
 }
 
 RentalContractSubmissionFailure _unexpectedFailure() {
-  return const RentalContractSubmissionFailure(
+  return RentalContractSubmissionFailure(
     type: RentalContractSubmissionFailureType.unknown,
-    message: 'Something went wrong. Please try again.',
+    message: L10n.current.somethingWentWrongTryAgain,
   );
 }
 

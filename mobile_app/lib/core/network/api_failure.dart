@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:dio/dio.dart';
 
 enum ApiFailureType {
@@ -57,10 +58,10 @@ class ApiFailure implements Exception {
   }
 
   factory ApiFailure.invalidResponse() {
-    return const ApiFailure(
+    return ApiFailure(
       type: ApiFailureType.invalidResponse,
       code: 'INVALID_API_RESPONSE',
-      message: 'DARRA received an invalid response from the server.',
+      message: L10n.current.errorInvalidServerResponse,
     );
   }
 
@@ -72,30 +73,29 @@ class ApiFailure implements Exception {
     }
 
     if (exception.type == DioExceptionType.cancel) {
-      return const ApiFailure(
+      return ApiFailure(
         type: ApiFailureType.cancelled,
         code: 'REQUEST_CANCELLED',
-        message: 'The request was cancelled.',
+        message: L10n.current.errorRequestCancelled,
       );
     }
 
     if (exception.type == DioExceptionType.connectionTimeout ||
         exception.type == DioExceptionType.sendTimeout ||
         exception.type == DioExceptionType.receiveTimeout) {
-      return const ApiFailure(
+      return ApiFailure(
         type: ApiFailureType.timeout,
         code: 'REQUEST_TIMEOUT',
-        message: 'The request timed out. Please try again.',
+        message: L10n.current.errorRequestTimedOut,
       );
     }
 
     if (exception.type == DioExceptionType.connectionError ||
         exception.type == DioExceptionType.badCertificate) {
-      return const ApiFailure(
+      return ApiFailure(
         type: ApiFailureType.network,
         code: 'NETWORK_UNAVAILABLE',
-        message:
-            'We could not reach DARRA. Check your connection and try again.',
+        message: L10n.current.errorNetworkUnavailable,
       );
     }
 
@@ -111,15 +111,15 @@ class ApiFailure implements Exception {
         type: type,
         statusCode: statusCode,
         code: payload?.code ?? _fallbackCode(type, statusCode),
-        message: payload?.message ?? _fallbackMessage(type),
+        message: _displayMessage(payload?.message, type),
         errors: payload?.errors ?? const <ApiFieldError>[],
       );
     }
 
-    return const ApiFailure(
+    return ApiFailure(
       type: ApiFailureType.unknown,
       code: 'REQUEST_FAILED',
-      message: 'The request could not be completed. Please try again.',
+      message: L10n.current.errorRequestNotCompletedRetry,
     );
   }
 
@@ -162,23 +162,29 @@ String _fallbackCode(ApiFailureType type, int statusCode) {
   };
 }
 
+/// The backend returns English-only messages. They are shown unchanged in
+/// English; in other app languages the localized generic message for the same
+/// failure type is shown instead. The failure type, status and code (which
+/// drive all error handling) are never altered.
+String _displayMessage(String? serverMessage, ApiFailureType type) {
+  if (serverMessage == null || !L10n.isArabic) {
+    return serverMessage ?? _fallbackMessage(type);
+  }
+
+  return _fallbackMessage(type);
+}
+
 String _fallbackMessage(ApiFailureType type) {
   return switch (type) {
-    ApiFailureType.authenticationRequired =>
-      'Your session is no longer valid. Please sign in again.',
-    ApiFailureType.forbidden =>
-      'You are not authorized to perform this action.',
-    ApiFailureType.notFound => 'The requested information could not be found.',
-    ApiFailureType.conflict =>
-      'The information changed before this request was completed.',
-    ApiFailureType.validation => 'One or more submitted values are invalid.',
-    ApiFailureType.rateLimited =>
-      'Too many requests were sent. Please try again shortly.',
-    ApiFailureType.server =>
-      'DARRA could not complete the request. Please try again.',
-    ApiFailureType.unavailable =>
-      'This service is temporarily unavailable. Please try again.',
-    _ => 'The request could not be completed.',
+    ApiFailureType.authenticationRequired => L10n.current.errorSessionInvalid,
+    ApiFailureType.forbidden => L10n.current.errorNotAuthorized,
+    ApiFailureType.notFound => L10n.current.errorNotFound,
+    ApiFailureType.conflict => L10n.current.errorConflict,
+    ApiFailureType.validation => L10n.current.errorValidation,
+    ApiFailureType.rateLimited => L10n.current.errorRateLimited,
+    ApiFailureType.server => L10n.current.errorServer,
+    ApiFailureType.unavailable => L10n.current.errorServiceUnavailable,
+    _ => L10n.current.errorRequestNotCompleted,
   };
 }
 

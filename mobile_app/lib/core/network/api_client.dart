@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:dio/dio.dart';
 
 import 'api_envelope.dart';
@@ -118,10 +119,10 @@ class ApiClient {
     } on ApiFailure {
       rethrow;
     } catch (_) {
-      throw const ApiFailure(
+      throw ApiFailure(
         type: ApiFailureType.unknown,
         code: 'REQUEST_FAILED',
-        message: 'The request could not be completed. Please try again.',
+        message: L10n.current.errorRequestNotCompletedRetry,
       );
     }
   }

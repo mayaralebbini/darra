@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'rental_contract_types.dart';
 import 'rental_home_models.dart';
 
@@ -17,9 +18,10 @@ extension RentalTenantContractRevisionDecisionX
 
   String get label {
     return switch (this) {
-      RentalTenantContractRevisionDecision.approved => 'Approved',
+      RentalTenantContractRevisionDecision.approved =>
+        L10n.current.statusApproved,
       RentalTenantContractRevisionDecision.returnedWithNotes =>
-        'Returned with Notes',
+        L10n.current.statusReturnedWithNotes,
     };
   }
 }
@@ -380,96 +382,86 @@ class RentalTenantContractReviewFailure implements Exception {
   });
 
   factory RentalTenantContractReviewFailure.invalidDecision() {
-    return const RentalTenantContractReviewFailure(
+    return RentalTenantContractReviewFailure(
       type: RentalTenantContractReviewFailureType.invalidDecision,
-      message: 'Review the information and try again.',
+      message: L10n.current.reviewInfoTryAgain,
     );
   }
 
   factory RentalTenantContractReviewFailure.authenticationRequired() {
-    return const RentalTenantContractReviewFailure(
+    return RentalTenantContractReviewFailure(
       type: RentalTenantContractReviewFailureType.authenticationRequired,
-      message: 'Your session has expired. Please sign in again.',
+      message: L10n.current.errorSessionExpired,
     );
   }
 
   factory RentalTenantContractReviewFailure.permissionDenied() {
-    return const RentalTenantContractReviewFailure(
+    return RentalTenantContractReviewFailure(
       type: RentalTenantContractReviewFailureType.permissionDenied,
-      message: 'You do not have access to this contract review.',
+      message: L10n.current.contractReviewNoAccess,
     );
   }
 
   factory RentalTenantContractReviewFailure.notFound() {
-    return const RentalTenantContractReviewFailure(
+    return RentalTenantContractReviewFailure(
       type: RentalTenantContractReviewFailureType.notFound,
-      message: 'This rental contract could not be found.',
+      message: L10n.current.rentalContractNotFound,
     );
   }
 
   factory RentalTenantContractReviewFailure.network() {
-    return const RentalTenantContractReviewFailure(
+    return RentalTenantContractReviewFailure(
       type: RentalTenantContractReviewFailureType.network,
-      message:
-          'We could not connect to DARRA. Check your connection and try again.',
+      message: L10n.current.couldNotConnectDarra,
     );
   }
 
   factory RentalTenantContractReviewFailure.unavailable() {
-    return const RentalTenantContractReviewFailure(
+    return RentalTenantContractReviewFailure(
       type: RentalTenantContractReviewFailureType.unavailable,
-      message:
-          'We could not load this contract review. '
-          'Check your connection and try again.',
+      message: L10n.current.couldNotLoadContractReview,
     );
   }
 
   factory RentalTenantContractReviewFailure.alreadyProcessed() {
-    return const RentalTenantContractReviewFailure(
+    return RentalTenantContractReviewFailure(
       type: RentalTenantContractReviewFailureType.alreadyProcessed,
-      message: 'This contract review has already been processed.',
+      message: L10n.current.contractReviewAlreadyProcessed,
     );
   }
 
   factory RentalTenantContractReviewFailure.revisionConflict() {
-    return const RentalTenantContractReviewFailure(
+    return RentalTenantContractReviewFailure(
       type: RentalTenantContractReviewFailureType.revisionConflict,
-      message:
-          'A newer contract revision is available. Review the latest version.',
+      message: L10n.current.newerRevisionAvailable,
     );
   }
 
   factory RentalTenantContractReviewFailure.stateConflict() {
-    return const RentalTenantContractReviewFailure(
+    return RentalTenantContractReviewFailure(
       type: RentalTenantContractReviewFailureType.stateConflict,
-      message:
-          'The contract state has changed. '
-          'The latest review information will be loaded.',
+      message: L10n.current.contractStateChangedLatestLoaded,
     );
   }
 
   factory RentalTenantContractReviewFailure.inconsistentResponse() {
-    return const RentalTenantContractReviewFailure(
+    return RentalTenantContractReviewFailure(
       type: RentalTenantContractReviewFailureType.inconsistentResponse,
-      message:
-          'The contract review data is inconsistent. '
-          'Refresh the screen and try again.',
+      message: L10n.current.contractReviewDataInconsistent,
     );
   }
 
   factory RentalTenantContractReviewFailure.server() {
-    return const RentalTenantContractReviewFailure(
+    return RentalTenantContractReviewFailure(
       type: RentalTenantContractReviewFailureType.server,
-      message:
-          'The contract review service is temporarily unavailable. '
-          'Try again.',
+      message: L10n.current.contractReviewServiceUnavailable,
     );
   }
 
   factory RentalTenantContractReviewFailure.unexpected() {
-    return const RentalTenantContractReviewFailure(
+    return RentalTenantContractReviewFailure(
       type: RentalTenantContractReviewFailureType.unexpected,
-      message: 'Something went wrong. Try again.',
+      message: L10n.current.somethingWentWrongTry,
     );
   }
 

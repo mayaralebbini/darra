@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'rental_contract_types.dart';
 import 'rental_home_models.dart';
 
@@ -425,13 +426,17 @@ enum RentalContractDetailsPaymentStatus {
 
   String get label {
     return switch (this) {
-      RentalContractDetailsPaymentStatus.scheduled => 'Scheduled',
-      RentalContractDetailsPaymentStatus.due => 'Due',
-      RentalContractDetailsPaymentStatus.processing => 'Processing',
-      RentalContractDetailsPaymentStatus.paid => 'Paid',
-      RentalContractDetailsPaymentStatus.failed => 'Failed',
-      RentalContractDetailsPaymentStatus.retrying => 'Retrying',
-      RentalContractDetailsPaymentStatus.overdue => 'Overdue',
+      RentalContractDetailsPaymentStatus.scheduled =>
+        L10n.current.paymentStatusScheduled,
+      RentalContractDetailsPaymentStatus.due => L10n.current.paymentStatusDue,
+      RentalContractDetailsPaymentStatus.processing =>
+        L10n.current.paymentStatusProcessing,
+      RentalContractDetailsPaymentStatus.paid => L10n.current.paymentStatusPaid,
+      RentalContractDetailsPaymentStatus.failed => L10n.current.statusFailed,
+      RentalContractDetailsPaymentStatus.retrying =>
+        L10n.current.paymentStatusRetrying,
+      RentalContractDetailsPaymentStatus.overdue =>
+        L10n.current.paymentStatusOverdue,
     };
   }
 
@@ -542,14 +547,22 @@ enum RentalContractDetailsHistoryKind {
 
   String get label {
     return switch (this) {
-      RentalContractDetailsHistoryKind.contractCreated => 'Contract Created',
-      RentalContractDetailsHistoryKind.tenantLink => 'Tenant Link',
-      RentalContractDetailsHistoryKind.tenantReview => 'Tenant Review',
-      RentalContractDetailsHistoryKind.revision => 'Contract Revision',
-      RentalContractDetailsHistoryKind.statusChange => 'Status Change',
-      RentalContractDetailsHistoryKind.termination => 'Termination',
-      RentalContractDetailsHistoryKind.paymentStatus => 'Payment Status',
-      RentalContractDetailsHistoryKind.other => 'Contract Activity',
+      RentalContractDetailsHistoryKind.contractCreated =>
+        L10n.current.historyContractCreated,
+      RentalContractDetailsHistoryKind.tenantLink =>
+        L10n.current.historyTenantLink,
+      RentalContractDetailsHistoryKind.tenantReview =>
+        L10n.current.historyTenantReview,
+      RentalContractDetailsHistoryKind.revision =>
+        L10n.current.historyContractRevision,
+      RentalContractDetailsHistoryKind.statusChange =>
+        L10n.current.historyStatusChange,
+      RentalContractDetailsHistoryKind.termination =>
+        L10n.current.historyTermination,
+      RentalContractDetailsHistoryKind.paymentStatus =>
+        L10n.current.historyPaymentStatus,
+      RentalContractDetailsHistoryKind.other =>
+        L10n.current.historyContractActivity,
     };
   }
 }
@@ -623,63 +636,58 @@ class RentalContractDetailsFailure implements Exception {
   });
 
   factory RentalContractDetailsFailure.authenticationRequired() {
-    return const RentalContractDetailsFailure(
+    return RentalContractDetailsFailure(
       type: RentalContractDetailsFailureType.authenticationRequired,
-      message: 'Your session has expired. Please sign in again.',
+      message: L10n.current.errorSessionExpired,
     );
   }
 
   factory RentalContractDetailsFailure.permissionDenied() {
-    return const RentalContractDetailsFailure(
+    return RentalContractDetailsFailure(
       type: RentalContractDetailsFailureType.permissionDenied,
-      message: 'You do not have access to this contract.',
+      message: L10n.current.contractNoAccess,
     );
   }
 
   factory RentalContractDetailsFailure.notFound() {
-    return const RentalContractDetailsFailure(
+    return RentalContractDetailsFailure(
       type: RentalContractDetailsFailureType.notFound,
-      message: 'This rental contract could not be found.',
+      message: L10n.current.rentalContractNotFound,
     );
   }
 
   factory RentalContractDetailsFailure.network() {
-    return const RentalContractDetailsFailure(
+    return RentalContractDetailsFailure(
       type: RentalContractDetailsFailureType.network,
-      message:
-          'We could not connect to DARRA. Check your connection and try again.',
+      message: L10n.current.couldNotConnectDarra,
     );
   }
 
   factory RentalContractDetailsFailure.unavailable() {
-    return const RentalContractDetailsFailure(
+    return RentalContractDetailsFailure(
       type: RentalContractDetailsFailureType.unavailable,
-      message: 'We could not load the contract details.',
+      message: L10n.current.couldNotLoadContractDetails,
     );
   }
 
   factory RentalContractDetailsFailure.inconsistentResponse() {
-    return const RentalContractDetailsFailure(
+    return RentalContractDetailsFailure(
       type: RentalContractDetailsFailureType.inconsistentResponse,
-      message:
-          'The contract details are inconsistent. '
-          'Refresh the screen and try again.',
+      message: L10n.current.contractDetailsInconsistent,
     );
   }
 
   factory RentalContractDetailsFailure.server() {
-    return const RentalContractDetailsFailure(
+    return RentalContractDetailsFailure(
       type: RentalContractDetailsFailureType.server,
-      message:
-          'The contract details service is temporarily unavailable. '
-          'Try again.',
+      message: L10n.current.contractDetailsServiceUnavailable,
     );
   }
 
   factory RentalContractDetailsFailure.unexpected() {
-    return const RentalContractDetailsFailure(
+    return RentalContractDetailsFailure(
       type: RentalContractDetailsFailureType.unexpected,
-      message: 'We could not load the contract details.',
+      message: L10n.current.couldNotLoadContractDetails,
     );
   }
 

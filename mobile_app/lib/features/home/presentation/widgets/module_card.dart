@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:flutter/material.dart';
 
 class ModuleCard extends StatelessWidget {
@@ -27,7 +28,7 @@ class ModuleCard extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: 'Open $title',
+      label: context.l10n.openItem(title),
       child: Material(
         color: colors.surfaceContainerLowest,
         elevation: 2,
@@ -106,7 +107,7 @@ class ModuleCard extends StatelessWidget {
                             style: theme.textTheme.labelMedium?.copyWith(
                               color: colors.onSurfaceVariant,
                               fontWeight: FontWeight.w700,
-                              letterSpacing: 0.5,
+                              letterSpacing: L10n.tracking(0.5),
                             ),
                           ),
                         ),

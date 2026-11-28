@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/features/associations/domain/models/join_by_code_models.dart';
 import 'package:flutter/material.dart';
 
@@ -44,11 +45,11 @@ class JoinCodePreviewCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        'PRIVATE JAM3ETE',
+                        context.l10n.privateJam3eteUpper,
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: colors.onSurfaceVariant,
                           fontWeight: FontWeight.w700,
-                          letterSpacing: 0.5,
+                          letterSpacing: L10n.tracking(0.5),
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -73,13 +74,13 @@ class JoinCodePreviewCard extends StatelessWidget {
                     color: const Color(0xFFE2F5E5),
                     borderRadius: BorderRadius.circular(30),
                   ),
-                  child: const Text(
-                    'CODE VERIFIED',
+                  child: Text(
+                    context.l10n.codeVerifiedUpper,
                     style: TextStyle(
                       color: Color(0xFF17652A),
                       fontSize: 10,
                       fontWeight: FontWeight.w800,
-                      letterSpacing: 0.35,
+                      letterSpacing: L10n.tracking(0.35),
                     ),
                   ),
                 ),
@@ -87,7 +88,7 @@ class JoinCodePreviewCard extends StatelessWidget {
             ),
             const SizedBox(height: 14),
             Text(
-              'Owner: ${preview.ownerName}',
+              context.l10n.ownerWithName(preview.ownerName),
               key: const Key('join_code_preview_owner'),
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colors.onSurfaceVariant,
@@ -99,16 +100,18 @@ class JoinCodePreviewCard extends StatelessWidget {
                 Expanded(
                   child: _PreviewValue(
                     icon: Icons.payments_outlined,
-                    label: 'MONTHLY',
-                    value: '${_formatAmount(preview.monthlyContribution)} JOD',
-                    supportingText: 'Per share',
+                    label: context.l10n.monthlyUpper,
+                    value: L10n.current.amountJod(
+                      _formatAmount(preview.monthlyContribution),
+                    ),
+                    supportingText: context.l10n.perShare,
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: _PreviewValue(
                     icon: Icons.pie_chart_outline_rounded,
-                    label: 'CAPACITY',
+                    label: context.l10n.capacityUpper,
                     value: '${preview.filledShares} / ${preview.totalShares}',
                     supportingText: '${preview.availableShares} available',
                   ),
@@ -118,9 +121,9 @@ class JoinCodePreviewCard extends StatelessWidget {
             const SizedBox(height: 12),
             _PreviewValue(
               icon: Icons.calendar_month_outlined,
-              label: 'STARTS',
+              label: context.l10n.startsUpper,
               value: _formatMonthYear(preview.startDate),
-              supportingText: 'Review all conditions before requesting to join',
+              supportingText: context.l10n.reviewConditionsBeforeJoin,
             ),
             const SizedBox(height: 18),
             Container(
@@ -140,8 +143,7 @@ class JoinCodePreviewCard extends StatelessWidget {
                   const SizedBox(width: 9),
                   Expanded(
                     child: Text(
-                      'Validating this code does not create '
-                      'membership or consume the code.',
+                      context.l10n.validatingDoesNotConsume,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),
@@ -157,7 +159,7 @@ class JoinCodePreviewCard extends StatelessWidget {
                 key: const Key('view_join_code_jam3ete_details_button'),
                 onPressed: onViewDetails,
                 icon: const Icon(Icons.arrow_forward_rounded),
-                label: const Text('View Jam3ete Details'),
+                label: Text(context.l10n.viewJam3eteDetails),
               ),
             ),
           ],
@@ -173,22 +175,9 @@ class JoinCodePreviewCard extends StatelessWidget {
   }
 
   static String _formatMonthYear(DateTime date) {
-    const List<String> months = <String>[
-      'January',
-      'February',
-      'March',
-      'April',
-      'May',
-      'June',
-      'July',
-      'August',
-      'September',
-      'October',
-      'November',
-      'December',
-    ];
+    final List<String> months = L10n.monthNames;
 
-    return '${months[date.month - 1]} ${date.year}';
+    return L10n.current.dateMonthYear(months[date.month - 1], date.year);
   }
 }
 
@@ -224,7 +213,7 @@ class _PreviewValue extends StatelessWidget {
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: colors.onSurfaceVariant,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: 0.4,
+                  letterSpacing: L10n.tracking(0.4),
                 ),
               ),
               const SizedBox(height: 4),

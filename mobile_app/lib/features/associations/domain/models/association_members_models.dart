@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'association_details_models.dart';
 
 enum AssociationMemberRole { owner, member }
@@ -5,8 +6,8 @@ enum AssociationMemberRole { owner, member }
 extension AssociationMemberRoleDetails on AssociationMemberRole {
   String get label {
     return switch (this) {
-      AssociationMemberRole.owner => 'Owner',
-      AssociationMemberRole.member => 'Member',
+      AssociationMemberRole.owner => L10n.current.roleOwner,
+      AssociationMemberRole.member => L10n.current.roleMember,
     };
   }
 }
@@ -23,11 +24,15 @@ extension AssociationMemberContributionStatusDetails
     on AssociationMemberContributionStatus {
   String get label {
     return switch (this) {
-      AssociationMemberContributionStatus.notStarted => 'Not Started',
-      AssociationMemberContributionStatus.due => 'Due',
-      AssociationMemberContributionStatus.paid => 'Paid',
-      AssociationMemberContributionStatus.overdue => 'Overdue',
-      AssociationMemberContributionStatus.completed => 'Completed',
+      AssociationMemberContributionStatus.notStarted =>
+        L10n.current.contributionNotStarted,
+      AssociationMemberContributionStatus.due => L10n.current.paymentStatusDue,
+      AssociationMemberContributionStatus.paid =>
+        L10n.current.paymentStatusPaid,
+      AssociationMemberContributionStatus.overdue =>
+        L10n.current.paymentStatusOverdue,
+      AssociationMemberContributionStatus.completed =>
+        L10n.current.statusCompleted,
     };
   }
 }
@@ -37,9 +42,9 @@ enum AssociationMembersSort { receivingTurn, memberName, shareCount }
 extension AssociationMembersSortDetails on AssociationMembersSort {
   String get label {
     return switch (this) {
-      AssociationMembersSort.receivingTurn => 'Turn',
-      AssociationMembersSort.memberName => 'Name',
-      AssociationMembersSort.shareCount => 'Shares',
+      AssociationMembersSort.receivingTurn => L10n.current.sortTurn,
+      AssociationMembersSort.memberName => L10n.current.sortName,
+      AssociationMembersSort.shareCount => L10n.current.sortShares,
     };
   }
 }
@@ -172,25 +177,25 @@ class AssociationMemberSummary {
   }
 
   String get sharesLabel {
-    return sharesCount == 1 ? '1 Share' : '$sharesCount Shares';
+    return L10n.current.sharesCount(sharesCount);
   }
 
   String get receivingTurnsLabel {
     if (receivingTurns.isEmpty) {
-      return 'Unassigned';
+      return L10n.current.unassigned;
     }
 
     if (hasPartialTurnAssignment) {
-      return '$assignedTurnsCount of $sharesCount turns assigned';
+      return L10n.current.turnsAssignedOf(assignedTurnsCount, sharesCount);
     }
 
     final List<int> turns = sortedReceivingTurns;
 
     if (turns.length == 1) {
-      return 'Turn ${turns.first}';
+      return L10n.current.turnNumber(turns.first);
     }
 
-    return 'Turns ${turns.join(', ')}';
+    return L10n.current.turnsList(turns.join(', '));
   }
 }
 
@@ -390,35 +395,34 @@ class AssociationMembersFailure implements Exception {
     required this.canRetry,
   });
 
-  const AssociationMembersFailure.notFound()
+  AssociationMembersFailure.notFound()
     : type = AssociationMembersFailureType.notFound,
-      message = 'This Jam3ete could not be found.',
+      message = L10n.current.jam3eteNotFound,
       canRetry = false;
 
-  const AssociationMembersFailure.permissionDenied()
+  AssociationMembersFailure.permissionDenied()
     : type = AssociationMembersFailureType.permissionDenied,
-      message = 'Only the Jam3ete owner can manage members and shares.',
+      message = L10n.current.membersOwnerOnly,
       canRetry = false;
 
-  const AssociationMembersFailure.managementDisabled()
+  AssociationMembersFailure.managementDisabled()
     : type = AssociationMembersFailureType.managementDisabled,
-      message = 'Members and shares management is currently unavailable.',
+      message = L10n.current.membersManagementUnavailable,
       canRetry = false;
 
-  const AssociationMembersFailure.inconsistentData()
+  AssociationMembersFailure.inconsistentData()
     : type = AssociationMembersFailureType.inconsistentData,
-      message =
-          'The returned member information is incomplete or inconsistent.',
+      message = L10n.current.memberDataIncomplete,
       canRetry = true;
 
-  const AssociationMembersFailure.unavailable()
+  AssociationMembersFailure.unavailable()
     : type = AssociationMembersFailureType.unavailable,
-      message = 'Member information is temporarily unavailable.',
+      message = L10n.current.memberTemporarilyUnavailable,
       canRetry = true;
 
-  const AssociationMembersFailure.unknown()
+  AssociationMembersFailure.unknown()
     : type = AssociationMembersFailureType.unknown,
-      message = 'Something went wrong while loading members and shares.',
+      message = L10n.current.membersLoadUnknown,
       canRetry = true;
 
   final AssociationMembersFailureType type;
@@ -439,47 +443,46 @@ class AssociationMemberActionFailure implements Exception {
     required this.canRetry,
   });
 
-  const AssociationMemberActionFailure.invalidShareCount()
+  AssociationMemberActionFailure.invalidShareCount()
     : type = AssociationMemberActionFailureType.invalidShareCount,
-      title = 'Invalid Share Count',
-      message = 'Enter a valid number of shares for this member.',
+      title = L10n.current.invalidShareCountTitle,
+      message = L10n.current.invalidMemberShareCount,
       canRetry = false;
 
-  const AssociationMemberActionFailure.ownerMinimumShare()
+  AssociationMemberActionFailure.ownerMinimumShare()
     : type = AssociationMemberActionFailureType.ownerMinimumShare,
-      title = 'Owner Share Required',
-      message = 'The Jam3ete owner must keep at least one share.',
+      title = L10n.current.ownerShareRequiredTitle,
+      message = L10n.current.ownerShareRequiredMessage,
       canRetry = false;
 
-  const AssociationMemberActionFailure.insufficientCapacity()
+  AssociationMemberActionFailure.insufficientCapacity()
     : type = AssociationMemberActionFailureType.insufficientCapacity,
-      title = 'Not Enough Available Shares',
-      message = 'The requested share count exceeds the available capacity.',
+      title = L10n.current.notEnoughSharesTitle,
+      message = L10n.current.memberSharesExceedCapacity,
       canRetry = false;
 
-  const AssociationMemberActionFailure.forbidden()
+  AssociationMemberActionFailure.forbidden()
     : type = AssociationMemberActionFailureType.forbidden,
-      title = 'Action Not Allowed',
-      message = 'You do not have permission to perform this action.',
+      title = L10n.current.actionNotAllowedTitle,
+      message = L10n.current.noPermissionAction,
       canRetry = false;
 
-  const AssociationMemberActionFailure.conflict()
+  AssociationMemberActionFailure.conflict()
     : type = AssociationMemberActionFailureType.conflict,
-      title = 'Member Data Changed',
-      message =
-          'The member information changed. Refresh the screen and try again.',
+      title = L10n.current.memberDataChangedTitle,
+      message = L10n.current.memberInfoChanged,
       canRetry = false;
 
-  const AssociationMemberActionFailure.unavailable()
+  AssociationMemberActionFailure.unavailable()
     : type = AssociationMemberActionFailureType.unavailable,
-      title = 'Action Temporarily Unavailable',
-      message = 'The action could not be completed. Please try again.',
+      title = L10n.current.actionTemporarilyUnavailableTitle,
+      message = L10n.current.actionCouldNotComplete,
       canRetry = true;
 
-  const AssociationMemberActionFailure.unknown()
+  AssociationMemberActionFailure.unknown()
     : type = AssociationMemberActionFailureType.unknown,
-      title = 'Unable to Update Member',
-      message = 'An unexpected error occurred while updating this member.',
+      title = L10n.current.unableToUpdateMemberTitle,
+      message = L10n.current.memberUpdateUnexpectedError,
       canRetry = true;
 
   final AssociationMemberActionFailureType type;
