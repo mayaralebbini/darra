@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '../database/prisma.service';
+import { RentalContractAttachmentsRepository } from './rental-contract-attachments.repository';
 
 export type RentalPropertyTypeValue =
   'APARTMENT' | 'STUDIO' | 'HOUSE' | 'VILLA' | 'OTHER';
@@ -150,6 +151,9 @@ export interface ResubmitRentalContractTransactionInput {
   idempotencyExpiresAt: Date;
 
   revision: RentalRevisionPersistenceInput;
+
+  /** Ordered image set for the new revision; undefined carries over. */
+  attachmentIds?: string[];
 }
 
 export type CreateRentalContractTransactionResult =
@@ -175,6 +179,11 @@ export type ResubmitRentalContractTransactionResult =
   | {
       kind: 'RESUBMITTED';
       data: RentalContractResubmittedData;
+      /** Storage keys of discarded staged images (post-commit cleanup). */
+      discardedStorageKeys: string[];
+    }
+  | {
+      kind: 'ATTACHMENT_SET_CONFLICT';
     }
   | {
       kind: 'REPLAY';
@@ -215,7 +224,10 @@ class RentalContractCodeGenerationError extends Error {
 
 @Injectable()
 export class RentalContractCommandRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly attachments: RentalContractAttachmentsRepository,
+  ) {}
 
   async createContractIdempotently(
     input: CreateRentalContractTransactionInput,
@@ -695,6 +707,21 @@ export class RentalContractCommandRepository {
         };
       }
 
+      const attachmentPlan = await this.attachments.planRevisionAttachments(
+        transaction,
+        contract.id,
+        latestRevision.id,
+        input.attachmentIds,
+      );
+
+      if (attachmentPlan === null) {
+        await releaseIdempotencyClaim();
+
+        return {
+          kind: 'ATTACHMENT_SET_CONFLICT',
+        };
+      }
+
       const nextRevisionNumber = latestRevision.revisionNumber + 1;
 
       const revision = await transaction.rentalContractRevision.create({
@@ -787,6 +814,12 @@ export class RentalContractCommandRepository {
         });
       }
 
+      await this.attachments.applyRevisionAttachmentPlan(
+        transaction,
+        revision.id,
+        attachmentPlan,
+      );
+
       await transaction.rentalTenantReview.create({
         data: {
           revisionId: revision.id,
@@ -850,6 +883,9 @@ export class RentalContractCommandRepository {
             previousRevisionNumber: latestRevision.revisionNumber,
 
             revisionNumber: nextRevisionNumber,
+
+            attachmentCount:
+              attachmentPlan.carryOver.length + attachmentPlan.promote.length,
           },
         },
       });
@@ -894,6 +930,9 @@ export class RentalContractCommandRepository {
       return {
         kind: 'RESUBMITTED',
         data: responseData,
+        discardedStorageKeys: attachmentPlan.discard.map(
+          (item) => item.storageKey,
+        ),
       };
     });
   }

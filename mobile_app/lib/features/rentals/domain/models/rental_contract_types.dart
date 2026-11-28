@@ -1,3 +1,5 @@
+import 'package:darra_app/core/localization/l10n.dart';
+
 enum RentalPropertyType { apartment, studio, house, villa, other }
 
 extension RentalPropertyTypeX on RentalPropertyType {
@@ -13,11 +15,11 @@ extension RentalPropertyTypeX on RentalPropertyType {
 
   String get label {
     return switch (this) {
-      RentalPropertyType.apartment => 'Apartment',
-      RentalPropertyType.studio => 'Studio',
-      RentalPropertyType.house => 'House',
-      RentalPropertyType.villa => 'Villa',
-      RentalPropertyType.other => 'Other',
+      RentalPropertyType.apartment => L10n.current.propertyApartment,
+      RentalPropertyType.studio => L10n.current.propertyStudio,
+      RentalPropertyType.house => L10n.current.propertyHouse,
+      RentalPropertyType.villa => L10n.current.propertyVilla,
+      RentalPropertyType.other => L10n.current.propertyOther,
     };
   }
 
@@ -48,17 +50,19 @@ enum RentalPaymentFrequency {
 
   String get label {
     return switch (this) {
-      RentalPaymentFrequency.monthly => 'Every month',
-      RentalPaymentFrequency.everyThreeMonths => 'Every 3 months',
-      RentalPaymentFrequency.everySixMonths => 'Every 6 months',
+      RentalPaymentFrequency.monthly => L10n.current.frequencyEveryMonth,
+      RentalPaymentFrequency.everyThreeMonths =>
+        L10n.current.frequencyEvery3Months,
+      RentalPaymentFrequency.everySixMonths =>
+        L10n.current.frequencyEvery6Months,
     };
   }
 
   String get shortLabel {
     return switch (this) {
-      RentalPaymentFrequency.monthly => '1 Month',
-      RentalPaymentFrequency.everyThreeMonths => '3 Months',
-      RentalPaymentFrequency.everySixMonths => '6 Months',
+      RentalPaymentFrequency.monthly => L10n.current.frequency1Month,
+      RentalPaymentFrequency.everyThreeMonths => L10n.current.frequency3Months,
+      RentalPaymentFrequency.everySixMonths => L10n.current.frequency6Months,
     };
   }
 
@@ -76,4 +80,27 @@ enum RentalPaymentFrequency {
 
     return null;
   }
+}
+
+/// Localized display name for a governorate value. The underlying value sent
+/// to and received from the backend is never changed; unknown values are
+/// shown as-is.
+String localizedGovernorate(String value) {
+  final AppLocalizations l10n = L10n.current;
+
+  return switch (value.trim()) {
+    'Amman' => l10n.governorateAmman,
+    'Balqa' => l10n.governorateBalqa,
+    'Zarqa' => l10n.governorateZarqa,
+    'Madaba' => l10n.governorateMadaba,
+    'Irbid' => l10n.governorateIrbid,
+    'Mafraq' => l10n.governorateMafraq,
+    'Jerash' => l10n.governorateJerash,
+    'Ajloun' => l10n.governorateAjloun,
+    'Karak' => l10n.governorateKarak,
+    'Tafilah' => l10n.governorateTafilah,
+    "Ma'an" => l10n.governorateMaan,
+    'Aqaba' => l10n.governorateAqaba,
+    _ => value,
+  };
 }

@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Allow } from 'class-validator';
 
 export class CreateRentalContractDto {
@@ -99,4 +99,14 @@ export class ResubmitRentalContractDto extends CreateRentalContractDto {
   })
   @Allow()
   expectedRevisionNumber!: unknown;
+
+  @ApiPropertyOptional({
+    type: [String],
+    format: 'uuid',
+    maxItems: 5,
+    description:
+      'Optional exact ordered contract image set of the new revision. Each ID is either a page of the returned revision or a staged upload. When omitted, the returned revision pages are carried over unchanged and staged uploads are discarded.',
+  })
+  @Allow()
+  attachmentIds?: unknown;
 }

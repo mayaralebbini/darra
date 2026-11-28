@@ -294,6 +294,8 @@ model User {
   rentalRevisionsCreated RentalContractRevision[] @relation("RentalRevisionCreator")
   rentalTenantReviews    RentalTenantReview[]     @relation("RentalTenantReviewTenant")
 
+  rentalAttachmentsUploaded RentalContractAttachment[] @relation("RentalAttachmentUploader")
+
   rentalTerminationRequests  RentalTerminationRequest[] @relation("RentalTerminationRequester")
   rentalTerminationDecisions RentalTerminationRequest[] @relation("RentalTerminationDecisionMaker")
   auditEvents                AuditEvent[]               @relation("AuditEventActor")
@@ -752,6 +754,7 @@ model RentalContract {
   linkRequests        RentalLinkRequest[]
   terminationRequests RentalTerminationRequest[]
   historyEvents       RentalContractHistoryEvent[]
+  attachments         RentalContractAttachment[]
 
   @@index([landlordId, status])
   @@index([tenantId, status])
@@ -843,11 +846,58 @@ model RentalContractRevision {
   property     RentalPropertySnapshot?
   schedule     RentalScheduleItem[]
   tenantReview RentalTenantReview?
+  attachments  RentalContractAttachment[]
 
   @@unique([contractId, revisionNumber])
   @@index([contractId, createdAt])
   @@index([createdByUserId])
   @@map("rental_contract_revisions")
+}
+
+// ============================================================
+// RENTAL CONTRACT IMAGE ATTACHMENTS
+// ============================================================
+//
+// Photographs of a paper rental agreement, stored as private objects
+// (never as binaries in PostgreSQL). Each row is one ordered page that
+// belongs to exactly one revision. A row whose revisionId is NULL is a
+// landlord-only staged upload for the next revision of a contract that
+// was returned with notes; it becomes part of a revision only when the
+// landlord resubmits. Pages carried over to a new revision are copied
+// as new rows that reuse the same immutable storage object, so the
+// attachment set of every submitted revision is preserved unchanged.
+
+model RentalContractAttachment {
+  id                 String   @id @default(uuid()) @db.Uuid
+  contractId         String   @map("contract_id") @db.Uuid
+  revisionId         String?  @map("revision_id") @db.Uuid
+  uploadedByUserId   String   @map("uploaded_by_user_id") @db.Uuid
+  sourceAttachmentId String?  @map("source_attachment_id") @db.Uuid
+  storageKey         String   @map("storage_key") @db.VarChar(255)
+  originalFilename   String   @map("original_filename") @db.VarChar(255)
+  mimeType           String   @map("mime_type") @db.VarChar(50)
+  sizeBytes          Int      @map("size_bytes")
+  sha256             String   @db.Char(64)
+  width              Int
+  height             Int
+  displayOrder       Int      @map("display_order") @db.SmallInt
+  uploadKeyHash      String?  @map("upload_key_hash") @db.Char(64)
+  uploadedAt         DateTime @map("uploaded_at") @db.Timestamptz(3)
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  contract         RentalContract             @relation(fields: [contractId], references: [id], onDelete: Restrict)
+  revision         RentalContractRevision?    @relation(fields: [revisionId], references: [id], onDelete: Restrict)
+  uploadedBy       User                       @relation("RentalAttachmentUploader", fields: [uploadedByUserId], references: [id], onDelete: Restrict)
+  sourceAttachment RentalContractAttachment?  @relation("RentalAttachmentLineage", fields: [sourceAttachmentId], references: [id], onDelete: SetNull)
+  derivedCopies    RentalContractAttachment[] @relation("RentalAttachmentLineage")
+
+  @@unique([revisionId, displayOrder])
+  @@unique([contractId, uploadKeyHash])
+  @@index([contractId, revisionId])
+  @@index([storageKey])
+  @@index([uploadedByUserId])
+  @@map("rental_contract_attachments")
 }
 
 // ============================================================

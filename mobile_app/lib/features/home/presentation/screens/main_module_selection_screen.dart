@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/home/domain/models/home_summary.dart';
 import 'package:darra_app/features/home/presentation/providers/home_summary_provider.dart';
@@ -20,15 +21,15 @@ class MainModuleSelectionScreen extends ConsumerWidget {
     );
 
     final String jam3eteStatus = summaryAsync.isLoading
-        ? 'Loading summary'
+        ? context.l10n.homeLoadingSummary
         : summaryAsync.hasError
-        ? 'Summary unavailable'
+        ? context.l10n.homeSummaryUnavailable
         : _activeCyclesLabel(summary!.activeJam3eteCycles);
 
     final String rentalsStatus = summaryAsync.isLoading
-        ? 'Loading summary'
+        ? context.l10n.homeLoadingSummary
         : summaryAsync.hasError
-        ? 'Summary unavailable'
+        ? context.l10n.homeSummaryUnavailable
         : _paymentsDueLabel(summary!.rentalPaymentsDueSoon);
 
     return RefreshIndicator(
@@ -83,10 +84,8 @@ class MainModuleSelectionScreen extends ConsumerWidget {
   }) {
     final Widget jam3eteCard = ModuleCard(
       key: const Key('home_jam3ete_card'),
-      title: 'Jam3ete',
-      description:
-          'Manage savings groups, contributions, '
-          'members, and receiving cycles.',
+      title: context.l10n.moduleJam3ete,
+      description: context.l10n.moduleJam3eteDescription,
       statusText: jam3eteStatus,
       icon: Icons.group_work_outlined,
       statusIcon: Icons.groups_2_outlined,
@@ -98,10 +97,8 @@ class MainModuleSelectionScreen extends ConsumerWidget {
 
     final Widget rentalsCard = ModuleCard(
       key: const Key('home_rentals_card'),
-      title: 'Rentals',
-      description:
-          'Manage contracts, rental schedules, '
-          'payments, and property commitments.',
+      title: context.l10n.moduleRentals,
+      description: context.l10n.moduleRentalsDescription,
       statusText: rentalsStatus,
       icon: Icons.real_estate_agent_outlined,
       statusIcon: Icons.schedule_outlined,
@@ -128,23 +125,11 @@ class MainModuleSelectionScreen extends ConsumerWidget {
   }
 
   String _activeCyclesLabel(int count) {
-    if (count == 1) {
-      return '1 Active Cycle';
-    }
-
-    return '$count Active Cycles';
+    return L10n.current.homeActiveCycles(count);
   }
 
   String _paymentsDueLabel(int count) {
-    if (count == 0) {
-      return 'No Payments Due';
-    }
-
-    if (count == 1) {
-      return '1 Payment Due';
-    }
-
-    return '$count Payments Due';
+    return L10n.current.homePaymentsDue(count);
   }
 }
 
@@ -171,7 +156,7 @@ class _GreetingSection extends StatelessWidget {
         Row(
           children: <Widget>[
             Text(
-              'Welcome',
+              context.l10n.homeWelcome,
               style: theme.textTheme.titleMedium?.copyWith(
                 color: const Color(0xFF7E5700),
                 fontWeight: FontWeight.w700,
@@ -198,7 +183,7 @@ class _GreetingSection extends StatelessWidget {
         ),
         const SizedBox(height: 7),
         Text(
-          'What would you like to manage today?',
+          context.l10n.homeWhatToManage,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
@@ -211,14 +196,14 @@ class _GreetingSection extends StatelessWidget {
     final int hour = DateTime.now().hour;
 
     if (hour < 12) {
-      return 'Good morning';
+      return L10n.current.homeGoodMorning;
     }
 
     if (hour < 18) {
-      return 'Good afternoon';
+      return L10n.current.homeGoodAfternoon;
     }
 
-    return 'Good evening';
+    return L10n.current.homeGoodEvening;
   }
 }
 
@@ -230,7 +215,7 @@ class _SummaryErrorBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+      padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 8, 12),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.errorContainer,
         borderRadius: BorderRadius.circular(14),
@@ -244,14 +229,13 @@ class _SummaryErrorBanner extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Summary information is unavailable. '
-              'You can still open either module.',
+              context.l10n.homeSummaryUnavailableMessage,
               style: TextStyle(
                 color: Theme.of(context).colorScheme.onErrorContainer,
               ),
             ),
           ),
-          TextButton(onPressed: onRetry, child: const Text('Retry')),
+          TextButton(onPressed: onRetry, child: Text(context.l10n.retry)),
         ],
       ),
     );
@@ -278,7 +262,7 @@ class _TrainingNotice extends StatelessWidget {
             const SizedBox(width: 8),
             Flexible(
               child: Text(
-                'Training mode — all activity is simulated.',
+                context.l10n.trainingModeNotice,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,

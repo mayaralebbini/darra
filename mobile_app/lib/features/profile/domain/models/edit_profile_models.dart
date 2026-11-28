@@ -1,3 +1,5 @@
+import 'package:darra_app/core/localization/l10n.dart';
+
 class EditProfileRequest {
   const EditProfileRequest({required this.fullName, required this.username});
 
@@ -54,64 +56,63 @@ class EditProfileFailure implements Exception {
   final bool shouldHideProtectedData;
 
   factory EditProfileFailure.authenticationRequired() {
-    return const EditProfileFailure._(
+    return EditProfileFailure._(
       type: EditProfileFailureType.authenticationRequired,
-      message: 'Your session has expired. Please sign in again.',
+      message: L10n.current.errorSessionExpired,
       canRetry: false,
       shouldHideProtectedData: true,
     );
   }
 
   factory EditProfileFailure.forbidden() {
-    return const EditProfileFailure._(
+    return EditProfileFailure._(
       type: EditProfileFailureType.forbidden,
-      message: 'You are not allowed to edit this profile.',
+      message: L10n.current.editProfileNotAllowed,
       canRetry: false,
       shouldHideProtectedData: true,
     );
   }
 
   factory EditProfileFailure.usernameTaken() {
-    return const EditProfileFailure._(
+    return EditProfileFailure._(
       type: EditProfileFailureType.usernameTaken,
-      message: 'That username is already in use.',
+      message: L10n.current.usernameInUse,
       canRetry: false,
       shouldHideProtectedData: false,
     );
   }
 
   factory EditProfileFailure.validation() {
-    return const EditProfileFailure._(
+    return EditProfileFailure._(
       type: EditProfileFailureType.validation,
-      message: 'Check the profile information and try again.',
+      message: L10n.current.editProfileCheckInfo,
       canRetry: false,
       shouldHideProtectedData: false,
     );
   }
 
   factory EditProfileFailure.network() {
-    return const EditProfileFailure._(
+    return EditProfileFailure._(
       type: EditProfileFailureType.network,
-      message:
-          'We could not save your profile. Check your connection and try again.',
+      message: L10n.current.editProfileSaveConnection,
       canRetry: true,
       shouldHideProtectedData: false,
     );
   }
 
   factory EditProfileFailure.server() {
-    return const EditProfileFailure._(
+    return EditProfileFailure._(
       type: EditProfileFailureType.server,
-      message: 'DARRA could not save your profile right now.',
+      message: L10n.current.editProfileSaveUnavailable,
       canRetry: true,
       shouldHideProtectedData: false,
     );
   }
 
   factory EditProfileFailure.unknown() {
-    return const EditProfileFailure._(
+    return EditProfileFailure._(
       type: EditProfileFailureType.unknown,
-      message: 'Something went wrong while saving your profile.',
+      message: L10n.current.editProfileSaveUnknown,
       canRetry: true,
       shouldHideProtectedData: false,
     );

@@ -1,3 +1,4 @@
+import 'package:darra_app/core/network/api_failure.dart';
 import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/auth/data/auth_repository.dart';
 import 'package:darra_app/features/auth/data/auth_session_storage.dart';
@@ -110,6 +111,49 @@ void main() {
 
     expect(find.text('TEST HOME'), findsNothing);
   });
+
+  testWidgets(
+    'Splash opens Login once when the startup refresh cannot reach the API',
+    (WidgetTester tester) async {
+      final PersistedAuthSession persisted = _buildPersistedSession();
+
+      final _FakeAuthSessionStorage storage = _FakeAuthSessionStorage(
+        persistedSession: persisted,
+      );
+
+      final _FakeAuthRepository repository = _FakeAuthRepository(
+        refreshError: const ApiFailure(
+          type: ApiFailureType.timeout,
+          code: 'REQUEST_TIMEOUT',
+          message: 'The request timed out. Please try again.',
+        ),
+      );
+
+      final GoRouter router = _buildRouter();
+
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(
+        _buildApp(router: router, storage: storage, repository: repository),
+      );
+
+      await _pumpSplashResolution(tester);
+
+      expect(find.text('TEST LOGIN'), findsOneWidget);
+      expect(find.text('TEST HOME'), findsNothing);
+
+      // The failed startup restore must not be retried in the background.
+      await tester.pump(const Duration(seconds: 10));
+
+      expect(repository.refreshCalls, 1);
+      expect(storage.readCalls, 1);
+
+      // A transport failure is not a logout: the remembered session stays
+      // stored so the next launch can restore it.
+      expect(storage.clearCalls, 0);
+      expect(storage.persistedSession, isNotNull);
+    },
+  );
 }
 
 Widget _buildApp({
@@ -211,10 +255,11 @@ AuthTokenSet _buildRefreshedTokens() {
 }
 
 class _FakeAuthRepository implements AuthRepository {
-  _FakeAuthRepository({AuthTokenSet? refreshedTokens})
+  _FakeAuthRepository({AuthTokenSet? refreshedTokens, this.refreshError})
     : refreshedTokens = refreshedTokens ?? _buildRefreshedTokens();
 
   final AuthTokenSet refreshedTokens;
+  final Object? refreshError;
 
   int refreshCalls = 0;
   String? lastRefreshToken;
@@ -223,6 +268,12 @@ class _FakeAuthRepository implements AuthRepository {
   Future<AuthTokenSet> refresh(String refreshToken) async {
     refreshCalls += 1;
     lastRefreshToken = refreshToken;
+
+    final Object? error = refreshError;
+
+    if (error != null) {
+      throw error;
+    }
 
     return refreshedTokens;
   }

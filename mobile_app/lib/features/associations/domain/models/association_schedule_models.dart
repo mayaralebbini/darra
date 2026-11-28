@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'association_details_models.dart';
 import 'association_members_models.dart';
 
@@ -7,9 +8,10 @@ extension AssociationScheduleAssignmentStateDetails
     on AssociationScheduleAssignmentState {
   String get label {
     return switch (this) {
-      AssociationScheduleAssignmentState.ownerReserved => 'Owner Reserved',
-      AssociationScheduleAssignmentState.assigned => 'Assigned',
-      AssociationScheduleAssignmentState.unassigned => 'Unassigned',
+      AssociationScheduleAssignmentState.ownerReserved =>
+        L10n.current.ownerReserved,
+      AssociationScheduleAssignmentState.assigned => L10n.current.assigned,
+      AssociationScheduleAssignmentState.unassigned => L10n.current.unassigned,
     };
   }
 }
@@ -20,9 +22,10 @@ extension AssociationScheduleTimelineStateDetails
     on AssociationScheduleTimelineState {
   String get label {
     return switch (this) {
-      AssociationScheduleTimelineState.upcoming => 'Upcoming',
-      AssociationScheduleTimelineState.current => 'Current',
-      AssociationScheduleTimelineState.completed => 'Completed',
+      AssociationScheduleTimelineState.upcoming => L10n.current.upcoming,
+      AssociationScheduleTimelineState.current => L10n.current.current,
+      AssociationScheduleTimelineState.completed =>
+        L10n.current.statusCompleted,
     };
   }
 }
@@ -101,7 +104,7 @@ class AssociationScheduleMemberOption {
   }
 
   String get assignmentSummary {
-    return '$assignedTurnsCount of $sharesCount assigned';
+    return L10n.current.assignedOf(assignedTurnsCount, sharesCount);
   }
 
   AssociationScheduleMemberOption copyWith({
@@ -263,31 +266,31 @@ extension AssociationScheduleDataIssueDetails on AssociationScheduleDataIssue {
   String get message {
     return switch (this) {
       AssociationScheduleDataIssue.invalidTotalShares =>
-        'The schedule has an invalid total share count.',
+        L10n.current.scheduleInvalidTotalShares,
       AssociationScheduleDataIssue.turnCountMismatch =>
-        'The number of receiving turns does not match the total shares.',
+        L10n.current.scheduleTurnCountMismatch,
       AssociationScheduleDataIssue.duplicateTurnNumber =>
-        'The schedule contains a duplicated receiving turn.',
+        L10n.current.scheduleDuplicateTurn,
       AssociationScheduleDataIssue.turnNumberOutOfRange =>
-        'The schedule contains an invalid receiving turn number.',
+        L10n.current.scheduleInvalidTurnNumber,
       AssociationScheduleDataIssue.invalidTurnAssignment =>
-        'One or more receiving-turn assignments are invalid.',
+        L10n.current.scheduleInvalidAssignments,
       AssociationScheduleDataIssue.unknownAssignedMember =>
-        'A receiving turn is assigned to an unknown member.',
+        L10n.current.scheduleUnknownMember,
       AssociationScheduleDataIssue.memberAssignedBeyondShares =>
-        'A member has more receiving turns than owned shares.',
+        L10n.current.scheduleMemberBeyondShares,
       AssociationScheduleDataIssue.memberSharesExceedCapacity =>
-        'Member shares exceed the Jam3ete share capacity.',
+        L10n.current.scheduleSharesExceedCapacity,
       AssociationScheduleDataIssue.ownerMissing =>
-        'The Jam3ete owner is missing from the schedule members.',
+        L10n.current.scheduleOwnerMissing,
       AssociationScheduleDataIssue.multipleOwners =>
-        'The schedule contains more than one Jam3ete owner.',
+        L10n.current.scheduleMultipleOwners,
       AssociationScheduleDataIssue.ownerReservedTurnMissing =>
-        'The owner reserved receiving turn is missing.',
+        L10n.current.scheduleOwnerTurnMissing,
       AssociationScheduleDataIssue.multipleOwnerReservedTurns =>
-        'The schedule contains more than one owner reserved turn.',
+        L10n.current.scheduleMultipleOwnerTurns,
       AssociationScheduleDataIssue.ownerReservedTurnAssignedToNonOwner =>
-        'The owner reserved turn is assigned to a non-owner member.',
+        L10n.current.scheduleOwnerTurnNonOwner,
     };
   }
 }

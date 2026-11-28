@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_code_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -96,16 +97,16 @@ class _RentalContractCodeCardState extends State<RentalContractCodeCard> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      'HAVE A CONTRACT CODE?',
+                      context.l10n.haveContractCodeUpper,
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: colors.onSurfaceVariant,
                         fontWeight: FontWeight.w800,
-                        letterSpacing: 0.7,
+                        letterSpacing: L10n.tracking(0.7),
                       ),
                     ),
                     const SizedBox(height: 5),
                     Text(
-                      'Request access to a rental shared with you.',
+                      context.l10n.requestAccessSharedRental,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: colors.onSurface,
                         fontWeight: FontWeight.w600,
@@ -118,6 +119,7 @@ class _RentalContractCodeCardState extends State<RentalContractCodeCard> {
           ),
           const SizedBox(height: 16),
           TextField(
+            textDirection: TextDirection.ltr,
             controller: _codeController,
             enabled:
                 widget.canSubmitContractCode &&
@@ -135,12 +137,12 @@ class _RentalContractCodeCardState extends State<RentalContractCodeCard> {
               _handleSubmit();
             },
             decoration: InputDecoration(
-              hintText: 'Enter Contract Code',
+              hintText: context.l10n.enterContractCodeHint,
               prefixIcon: const Icon(Icons.confirmation_number_outlined),
               suffixIcon: _codeController.text.isEmpty
                   ? null
                   : IconButton(
-                      tooltip: 'Clear code',
+                      tooltip: context.l10n.clearCode,
                       onPressed: widget.submissionState.isSubmitting
                           ? null
                           : () {
@@ -167,7 +169,7 @@ class _RentalContractCodeCardState extends State<RentalContractCodeCard> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Contract details stay private until the landlord verifies your account.',
+            context.l10n.contractDetailsPrivateUntilVerified,
             style: theme.textTheme.bodySmall?.copyWith(
               color: colors.onSurfaceVariant,
               height: 1.4,
@@ -177,8 +179,7 @@ class _RentalContractCodeCardState extends State<RentalContractCodeCard> {
             const SizedBox(height: 12),
             _InlineMessage(
               icon: Icons.info_outline_rounded,
-              message:
-                  'Contract Code requests are currently unavailable for your account.',
+              message: context.l10n.contractCodeRequestsUnavailable,
               backgroundColor: colors.surfaceContainerHighest,
               foregroundColor: colors.onSurfaceVariant,
             ),
@@ -189,7 +190,7 @@ class _RentalContractCodeCardState extends State<RentalContractCodeCard> {
               icon: Icons.check_circle_outline_rounded,
               message:
                   widget.submissionState.feedbackMessage ??
-                  'Your request was sent successfully.',
+                  context.l10n.requestSentSuccessfully,
               backgroundColor: colors.primaryContainer.withValues(alpha: 0.16),
               foregroundColor: colors.primary,
             ),
@@ -200,7 +201,7 @@ class _RentalContractCodeCardState extends State<RentalContractCodeCard> {
               icon: Icons.error_outline_rounded,
               message:
                   widget.submissionState.feedbackMessage ??
-                  'We could not send your request.',
+                  context.l10n.couldNotSendYourRequest,
               backgroundColor: colors.errorContainer,
               foregroundColor: colors.onErrorContainer,
             ),
@@ -221,14 +222,14 @@ class _RentalContractCodeCardState extends State<RentalContractCodeCard> {
                       height: 21,
                       child: CircularProgressIndicator(strokeWidth: 2.3),
                     )
-                  : const Row(
+                  : Row(
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
                         Text(
-                          'CONTINUE',
+                          context.l10n.continueUpper,
                           style: TextStyle(
                             fontWeight: FontWeight.w800,
-                            letterSpacing: 0.4,
+                            letterSpacing: L10n.tracking(0.4),
                           ),
                         ),
                         SizedBox(width: 7),

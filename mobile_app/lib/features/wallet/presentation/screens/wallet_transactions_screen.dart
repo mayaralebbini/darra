@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -182,7 +183,7 @@ class _FilterSection extends StatelessWidget {
               children: <Widget>[
                 Expanded(
                   child: Text(
-                    'Filter Transactions',
+                    context.l10n.filterTransactions,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -194,8 +195,10 @@ class _FilterSection extends StatelessWidget {
                     onPressed: state.isRefreshing ? null : onClearAll,
                     child: Text(
                       filters.activeFilterCount > 0
-                          ? 'CLEAR ALL (${filters.activeFilterCount})'
-                          : 'CLEAR ALL',
+                          ? context.l10n.clearAllWithCount(
+                              filters.activeFilterCount,
+                            )
+                          : context.l10n.clearAllUpper,
                     ),
                   ),
               ],
@@ -367,9 +370,9 @@ class _SourceFilterButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String allLabel = switch (module) {
-      WalletTransactionsModuleFilter.jam3ete => 'All Jam3ete',
-      WalletTransactionsModuleFilter.rentals => 'All Contracts',
-      WalletTransactionsModuleFilter.all => 'All Sources',
+      WalletTransactionsModuleFilter.jam3ete => context.l10n.allJam3ete,
+      WalletTransactionsModuleFilter.rentals => context.l10n.allContracts,
+      WalletTransactionsModuleFilter.all => context.l10n.allSources,
     };
 
     return SizedBox(
@@ -391,8 +394,8 @@ class _SourceFilterButton extends StatelessWidget {
                                 title:
                                     module ==
                                         WalletTransactionsModuleFilter.jam3ete
-                                    ? 'Filter by Jam3ete'
-                                    : 'Filter by Rental Contract',
+                                    ? context.l10n.filterByJam3ete
+                                    : context.l10n.filterByRentalContract,
                               ),
                               ListTile(
                                 title: Text(allLabel),
@@ -440,7 +443,7 @@ class _SourceFilterButton extends StatelessWidget {
               : Icons.home_work_outlined,
         ),
         label: Align(
-          alignment: Alignment.centerLeft,
+          alignment: AlignmentDirectional.centerStart,
           child: Text(selectedSource?.displayName ?? allLabel),
         ),
       ),
@@ -481,7 +484,7 @@ class _DateHeader extends StatelessWidget {
         style: Theme.of(context).textTheme.labelMedium?.copyWith(
           color: Theme.of(context).colorScheme.outline,
           fontWeight: FontWeight.w700,
-          letterSpacing: 0.7,
+          letterSpacing: L10n.tracking(0.7),
         ),
       ),
     );
@@ -574,7 +577,9 @@ class _TransactionCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: <Widget>[
                   Text(
-                    '${credit ? '+' : '-'}${_formatAmount(transaction.amount)} JOD',
+                    context.l10n.amountJod(
+                      '${credit ? '+' : '-'}${_formatAmount(transaction.amount)}',
+                    ),
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
                       color: credit
                           ? const Color(0xFF2E7D32)
@@ -733,7 +738,7 @@ class _PaginationSection extends StatelessWidget {
               key: const Key('wallet-transactions-retry-load-more'),
               onPressed: failure.canRetry ? onRetry : null,
               icon: const Icon(Icons.refresh),
-              label: const Text('TRY AGAIN'),
+              label: Text(context.l10n.tryAgainUpper),
             ),
           ],
         ),
@@ -744,7 +749,7 @@ class _PaginationSection extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 18),
         child: Text(
-          'You have reached the end of your transactions.',
+          context.l10n.endOfTransactions,
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
             color: Theme.of(context).colorScheme.outline,
@@ -766,7 +771,7 @@ class _PaginationSection extends StatelessWidget {
                   height: 18,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : const Text('LOAD MORE'),
+              : Text(context.l10n.loadMoreUpper),
         ),
       ),
     );
@@ -799,8 +804,8 @@ class _EmptyTransactionsView extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               hasActiveFilters
-                  ? 'No transactions match these filters'
-                  : 'No transactions found',
+                  ? context.l10n.noTransactionsMatchFilters
+                  : context.l10n.noTransactionsFound,
               textAlign: TextAlign.center,
               style: Theme.of(
                 context,
@@ -809,8 +814,8 @@ class _EmptyTransactionsView extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               hasActiveFilters
-                  ? 'Adjust or clear your filters to view other simulated wallet activity.'
-                  : 'Your simulated Jam3ete and Rentals activity will appear here.',
+                  ? context.l10n.adjustFiltersMessage
+                  : context.l10n.transactionsEmptyMessage,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -821,7 +826,7 @@ class _EmptyTransactionsView extends StatelessWidget {
               FilledButton(
                 key: const Key('wallet-transactions-empty-clear-filters'),
                 onPressed: onClearFilters,
-                child: const Text('CLEAR FILTERS'),
+                child: Text(context.l10n.clearFiltersUpper),
               ),
             ],
           ],
@@ -846,7 +851,7 @@ class _InitialLoadingView extends StatelessWidget {
             3,
             (int index) => Expanded(
               child: Padding(
-                padding: EdgeInsets.only(right: index == 2 ? 0 : 8),
+                padding: EdgeInsetsDirectional.only(end: index == 2 ? 0 : 8),
                 child: const _SkeletonBlock(height: 38),
               ),
             ),
@@ -898,7 +903,7 @@ class _SkeletonBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Align(
-      alignment: Alignment.centerLeft,
+      alignment: AlignmentDirectional.centerStart,
       child: Container(
         width: width ?? double.infinity,
         height: height,
@@ -935,7 +940,7 @@ class _InitialErrorView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         Text(
-          'Transactions unavailable',
+          context.l10n.transactionsUnavailable,
           textAlign: TextAlign.center,
           style: Theme.of(
             context,
@@ -953,7 +958,7 @@ class _InitialErrorView extends StatelessWidget {
             key: const Key('wallet-transactions-retry'),
             onPressed: onRetry,
             icon: const Icon(Icons.refresh),
-            label: const Text('TRY AGAIN'),
+            label: Text(context.l10n.tryAgainUpper),
           ),
         ],
       ],
@@ -983,7 +988,9 @@ class _ProtectedErrorView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         Text(
-          authenticationRequired ? 'Session Required' : 'Access Restricted',
+          authenticationRequired
+              ? context.l10n.sessionRequired
+              : context.l10n.accessRestricted,
           textAlign: TextAlign.center,
           style: Theme.of(
             context,
@@ -1005,7 +1012,11 @@ class _ProtectedErrorView extends StatelessWidget {
               context.go(AppRoutes.wallet);
             }
           },
-          child: Text(authenticationRequired ? 'SIGN IN' : 'BACK TO WALLET'),
+          child: Text(
+            authenticationRequired
+                ? context.l10n.signInUpper
+                : context.l10n.backToWalletUpper,
+          ),
         ),
       ],
     );
@@ -1043,7 +1054,10 @@ class _InlineFailureBanner extends StatelessWidget {
                 ),
               ),
               if (onRetry != null)
-                TextButton(onPressed: onRetry, child: const Text('RETRY')),
+                TextButton(
+                  onPressed: onRetry,
+                  child: Text(context.l10n.retryUpper),
+                ),
             ],
           ),
         ),
@@ -1077,7 +1091,7 @@ class _TrainingNotice extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                'Training mode: wallet transactions and amounts are simulated. No real money is stored or transferred.',
+                context.l10n.transactionsTrainingNotice,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ),
@@ -1111,7 +1125,7 @@ Future<void> _showModuleFilter(
             child: ListView(
               shrinkWrap: true,
               children: <Widget>[
-                const _BottomSheetTitle(title: 'Module'),
+                _BottomSheetTitle(title: context.l10n.filterModule),
                 ...WalletTransactionsModuleFilter.values.map((
                   WalletTransactionsModuleFilter value,
                 ) {
@@ -1151,7 +1165,7 @@ Future<void> _showDirectionFilter(
             child: ListView(
               shrinkWrap: true,
               children: <Widget>[
-                const _BottomSheetTitle(title: 'Direction'),
+                _BottomSheetTitle(title: context.l10n.filterDirection),
                 ...WalletTransactionsDirectionFilter.values.map((
                   WalletTransactionsDirectionFilter value,
                 ) {
@@ -1191,7 +1205,7 @@ Future<void> _showStatusFilter(
             child: ListView(
               shrinkWrap: true,
               children: <Widget>[
-                const _BottomSheetTitle(title: 'Status'),
+                _BottomSheetTitle(title: context.l10n.filterStatus),
                 ...WalletTransactionsStatusFilter.values.map((
                   WalletTransactionsStatusFilter value,
                 ) {
@@ -1239,8 +1253,8 @@ Future<void> _showDateRangeFilter(
     firstDate: firstAllowed,
     lastDate: lastAllowed,
     initialDateRange: initialRange,
-    helpText: 'FILTER BY DATE',
-    saveText: 'APPLY',
+    helpText: context.l10n.filterByDateUpper,
+    saveText: context.l10n.applyUpper,
   );
 
   if (selected == null) {
@@ -1254,11 +1268,9 @@ Future<void> _showDateRangeFilter(
 
   if (!range.isValid) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('The From date cannot be after the To date.'),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.fromDateAfterToDate)));
     }
     return;
   }
@@ -1268,7 +1280,7 @@ Future<void> _showDateRangeFilter(
 
 String _dateFilterLabel(WalletTransactionDateRange range) {
   if (range.isEmpty) {
-    return 'Date Range';
+    return L10n.current.dateRange;
   }
 
   if (range.from != null && range.to != null) {
@@ -1276,10 +1288,10 @@ String _dateFilterLabel(WalletTransactionDateRange range) {
   }
 
   if (range.from != null) {
-    return 'From ${_shortDate(range.from!)}';
+    return L10n.current.fromDate(_shortDate(range.from!));
   }
 
-  return 'Until ${_shortDate(range.to!)}';
+  return L10n.current.untilDate(_shortDate(range.to!));
 }
 
 String _groupDateLabel(BuildContext context, DateTime value) {
@@ -1289,14 +1301,14 @@ String _groupDateLabel(BuildContext context, DateTime value) {
   final DateTime yesterday = today.subtract(const Duration(days: 1));
 
   if (day == today) {
-    return 'Today, ${_monthDay(value)}';
+    return context.l10n.todayWithDate(_monthDay(value));
   }
 
   if (day == yesterday) {
-    return 'Yesterday, ${_monthDay(value)}';
+    return context.l10n.yesterdayWithDate(_monthDay(value));
   }
 
-  return '${_weekday(value)}, ${_monthDay(value)}';
+  return L10n.current.weekdayWithDate(_weekday(value), _monthDay(value));
 }
 
 String _timeLabel(BuildContext context, DateTime value) {
@@ -1309,7 +1321,7 @@ String _shortDate(DateTime value) {
 }
 
 String _monthDay(DateTime value) {
-  return '${_months[value.month - 1]} ${value.day}';
+  return L10n.current.dateMonthDay(_months[value.month - 1], value.day);
 }
 
 String _weekday(DateTime value) {
@@ -1336,27 +1348,14 @@ DateTime _dateOnly(DateTime value) {
   return DateTime(value.year, value.month, value.day);
 }
 
-const List<String> _months = <String>[
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-];
+List<String> get _months => L10n.monthShortNames;
 
-const List<String> _weekdays = <String>[
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-  'Sunday',
+List<String> get _weekdays => <String>[
+  L10n.current.weekdayMonday,
+  L10n.current.weekdayTuesday,
+  L10n.current.weekdayWednesday,
+  L10n.current.weekdayThursday,
+  L10n.current.weekdayFriday,
+  L10n.current.weekdaySaturday,
+  L10n.current.weekdaySunday,
 ];

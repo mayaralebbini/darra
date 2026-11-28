@@ -1,11 +1,13 @@
+import 'package:darra_app/core/localization/l10n.dart';
+
 enum AssociationRole { owner, member, requester }
 
 extension AssociationRoleLabel on AssociationRole {
   String get label {
     return switch (this) {
-      AssociationRole.owner => 'Owner',
-      AssociationRole.member => 'Member',
-      AssociationRole.requester => 'Requester',
+      AssociationRole.owner => L10n.current.roleOwner,
+      AssociationRole.member => L10n.current.roleMember,
+      AssociationRole.requester => L10n.current.roleRequester,
     };
   }
 }
@@ -15,12 +17,12 @@ enum AssociationStatus { active, open, full, ready, pending, suspended }
 extension AssociationStatusLabel on AssociationStatus {
   String get label {
     return switch (this) {
-      AssociationStatus.active => 'Active',
-      AssociationStatus.open => 'Open',
-      AssociationStatus.full => 'Full',
-      AssociationStatus.ready => 'Ready',
-      AssociationStatus.pending => 'Pending',
-      AssociationStatus.suspended => 'Suspended',
+      AssociationStatus.active => L10n.current.statusActive,
+      AssociationStatus.open => L10n.current.statusOpen,
+      AssociationStatus.full => L10n.current.statusFull,
+      AssociationStatus.ready => L10n.current.statusReady,
+      AssociationStatus.pending => L10n.current.statusPending,
+      AssociationStatus.suspended => L10n.current.statusSuspended,
     };
   }
 }
@@ -30,9 +32,9 @@ enum AssociationHomeTab { created, joined, pending }
 extension AssociationHomeTabLabel on AssociationHomeTab {
   String get label {
     return switch (this) {
-      AssociationHomeTab.created => 'Created',
-      AssociationHomeTab.joined => 'Joined',
-      AssociationHomeTab.pending => 'Pending',
+      AssociationHomeTab.created => L10n.current.tabCreated,
+      AssociationHomeTab.joined => L10n.current.tabJoined,
+      AssociationHomeTab.pending => L10n.current.statusPending,
     };
   }
 }
@@ -42,8 +44,10 @@ enum AssociationPendingActionType { invitation, joinRequest }
 extension AssociationPendingActionTypeLabel on AssociationPendingActionType {
   String get label {
     return switch (this) {
-      AssociationPendingActionType.invitation => 'Invitation',
-      AssociationPendingActionType.joinRequest => 'Join Request',
+      AssociationPendingActionType.invitation =>
+        L10n.current.pendingActionInvitation,
+      AssociationPendingActionType.joinRequest =>
+        L10n.current.pendingActionJoinRequest,
     };
   }
 }

@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/associations/domain/models/association_members_models.dart';
 import 'package:darra_app/features/associations/presentation/providers/association_members_provider.dart';
@@ -53,12 +54,10 @@ class _MembersAndSharesScreenState
             },
             data: (AssociationMembersData data) {
               if (!data.permissions.canOpenMembers) {
-                return const AssociationMembersStateView(
+                return AssociationMembersStateView(
                   icon: Icons.lock_person_outlined,
-                  title: 'Members Management Access Required',
-                  message:
-                      'Only the Jam3ete owner can manage '
-                      'members and shares.',
+                  title: context.l10n.membersManagementAccessRequired,
+                  message: context.l10n.membersOwnerOnly,
                 );
               }
 
@@ -136,7 +135,7 @@ class _MembersAndSharesScreenState
   Widget _buildFailureView(Object error) {
     final AssociationMembersFailure failure = error is AssociationMembersFailure
         ? error
-        : const AssociationMembersFailure.unknown();
+        : AssociationMembersFailure.unknown();
 
     final IconData icon;
     final String title;
@@ -144,27 +143,27 @@ class _MembersAndSharesScreenState
     switch (failure.type) {
       case AssociationMembersFailureType.notFound:
         icon = Icons.search_off_rounded;
-        title = 'Jam3ete Not Found';
+        title = context.l10n.jam3eteNotFoundTitle;
 
       case AssociationMembersFailureType.permissionDenied:
         icon = Icons.lock_person_outlined;
-        title = 'Members Management Access Required';
+        title = context.l10n.membersManagementAccessRequired;
 
       case AssociationMembersFailureType.managementDisabled:
         icon = Icons.block_outlined;
-        title = 'Members Management Unavailable';
+        title = context.l10n.membersManagementUnavailableTitle;
 
       case AssociationMembersFailureType.inconsistentData:
         icon = Icons.rule_folder_outlined;
-        title = 'Member Data Unavailable';
+        title = context.l10n.memberDataUnavailableTitle;
 
       case AssociationMembersFailureType.unavailable:
         icon = Icons.cloud_off_outlined;
-        title = 'Could Not Load Members';
+        title = context.l10n.couldNotLoadMembers;
 
       case AssociationMembersFailureType.unknown:
         icon = Icons.error_outline_rounded;
-        title = 'Something Went Wrong';
+        title = context.l10n.somethingWentWrong;
     }
 
     return AssociationMembersStateView(
@@ -192,7 +191,7 @@ class _MembersAndSharesScreenState
           }
 
           final String message =
-              next.successMessage ?? 'Member information updated.';
+              next.successMessage ?? context.l10n.memberInformationUpdated;
 
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
@@ -217,16 +216,21 @@ class _MembersAndSharesScreenState
           }
 
           final AssociationMemberActionFailure failure =
-              next.failure ?? const AssociationMemberActionFailure.unknown();
+              next.failure ?? AssociationMemberActionFailure.unknown();
 
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
             ..showSnackBar(
               SnackBar(
-                content: Text('${failure.title}: ${failure.message}'),
+                content: Text(
+                  context.l10n.titleWithMessage(failure.title, failure.message),
+                ),
                 behavior: SnackBarBehavior.floating,
                 action: failure.canRetry
-                    ? SnackBarAction(label: 'Dismiss', onPressed: () {})
+                    ? SnackBarAction(
+                        label: context.l10n.dismiss,
+                        onPressed: () {},
+                      )
                     : null,
               ),
             );
@@ -385,7 +389,7 @@ class _MembersPageHeader extends StatelessWidget {
         children: <Widget>[
           IconButton.filledTonal(
             key: const Key('members-back-button'),
-            tooltip: 'Back to management',
+            tooltip: context.l10n.backToManagement,
             onPressed: onBack,
             icon: const Icon(Icons.arrow_back_rounded),
           ),
@@ -395,7 +399,7 @@ class _MembersPageHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: <Widget>[
                 Text(
-                  'Members & Shares',
+                  context.l10n.membersAndShares,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.titleLarge?.copyWith(
@@ -405,7 +409,7 @@ class _MembersPageHeader extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Owner management',
+                  context.l10n.ownerManagement,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.labelSmall?.copyWith(
@@ -420,8 +424,8 @@ class _MembersPageHeader extends StatelessWidget {
           IconButton.filledTonal(
             key: const Key('invite-members-button'),
             tooltip: canInvite
-                ? 'Invite members'
-                : 'Invitations are currently unavailable',
+                ? context.l10n.inviteMembersLower
+                : context.l10n.invitationsCurrentlyUnavailable,
             onPressed: onInvite,
             icon: Icon(
               Icons.person_add_alt_1_rounded,

@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_termination_models.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_home_models.dart';
 import 'package:darra_app/features/rentals/presentation/providers/rental_contract_termination_provider.dart';
@@ -42,11 +43,11 @@ class _RentalContractTerminationRequestScreenState
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          tooltip: 'Back',
+          tooltip: context.l10n.back,
           onPressed: submissionState.isSubmitting ? null : _leaveScreen,
           icon: const Icon(Icons.arrow_back),
         ),
-        title: const Text('Request Contract Termination'),
+        title: Text(context.l10n.requestContractTermination),
       ),
       body: SafeArea(
         child: contextState.when(
@@ -102,15 +103,14 @@ class _RentalContractTerminationRequestScreenState
         _ContractSummaryCard(context: contractContext),
         const SizedBox(height: 24),
         Text(
-          'Why do you want to end this rental?',
+          context.l10n.whyEndRental,
           style: Theme.of(
             context,
           ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
         Text(
-          'Enter a clear reason. The other party will review this request '
-          'before the contract can be terminated.',
+          context.l10n.enterClearReason,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
@@ -134,9 +134,8 @@ class _RentalContractTerminationRequestScreenState
             setState(() {});
           },
           decoration: InputDecoration(
-            labelText: 'Termination Reason',
-            hintText:
-                'Explain why you are requesting to end this rental contract.',
+            labelText: context.l10n.terminationReason,
+            hintText: context.l10n.explainTerminationReason,
             alignLabelWithHint: true,
             border: const OutlineInputBorder(),
             errorText:
@@ -158,8 +157,7 @@ class _RentalContractTerminationRequestScreenState
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                'Submitting this form sends a termination request only. '
-                'It does not end the contract immediately.',
+                context.l10n.submittingSendsRequestOnly,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
@@ -201,14 +199,14 @@ class _RentalContractTerminationRequestScreenState
               : const Icon(Icons.send_outlined),
           label: Text(
             submissionState.isSubmitting
-                ? 'Sending Request...'
-                : 'Send Termination Request',
+                ? context.l10n.sendingRequest
+                : context.l10n.sendTerminationRequest,
           ),
         ),
         const SizedBox(height: 10),
         OutlinedButton(
           onPressed: submissionState.isSubmitting ? null : _leaveScreen,
-          child: const Text('Cancel'),
+          child: Text(context.l10n.cancel),
         ),
       ],
     );
@@ -232,25 +230,24 @@ class _RentalContractTerminationRequestScreenState
           context: context,
           builder: (BuildContext dialogContext) {
             return AlertDialog(
-              title: const Text('Send termination request?'),
+              title: Text(context.l10n.sendTerminationRequestQuestion),
               content: Text(
-                'This request will be sent to '
-                '${_otherPartyLabel(contractContext)} for review. '
-                'The contract will not be terminated unless the other '
-                'party approves the request.',
+                context.l10n.terminationRequestReviewMessage(
+                  _otherPartyLabel(contractContext),
+                ),
               ),
               actions: <Widget>[
                 TextButton(
                   onPressed: () {
                     Navigator.of(dialogContext).pop(false);
                   },
-                  child: const Text('Keep Editing'),
+                  child: Text(context.l10n.keepEditing),
                 ),
                 FilledButton(
                   onPressed: () {
                     Navigator.of(dialogContext).pop(true);
                   },
-                  child: const Text('Send Request'),
+                  child: Text(context.l10n.sendRequest),
                 ),
               ],
             );
@@ -274,11 +271,8 @@ class _RentalContractTerminationRequestScreenState
       ScaffoldMessenger.of(context)
         ..clearSnackBars()
         ..showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Termination request sent. The contract is not terminated '
-              'until the other party approves it.',
-            ),
+          SnackBar(
+            content: Text(context.l10n.terminationRequestSentNotTerminated),
           ),
         );
 
@@ -312,12 +306,7 @@ class _RentalContractTerminationRequestScreenState
       ScaffoldMessenger.of(context)
         ..clearSnackBars()
         ..showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Termination request sent. The contract is awaiting the '
-              'other party\'s decision.',
-            ),
-          ),
+          SnackBar(content: Text(context.l10n.terminationRequestSentAwaiting)),
         );
 
       _goToContractDetails();
@@ -335,22 +324,20 @@ class _RentalContractTerminationRequestScreenState
           context: context,
           builder: (BuildContext dialogContext) {
             return AlertDialog(
-              title: const Text('Discard this request?'),
-              content: const Text(
-                'Your termination reason has not been submitted.',
-              ),
+              title: Text(context.l10n.discardRequestQuestion),
+              content: Text(context.l10n.terminationReasonNotSubmitted),
               actions: <Widget>[
                 TextButton(
                   onPressed: () {
                     Navigator.of(dialogContext).pop(false);
                   },
-                  child: const Text('Continue Editing'),
+                  child: Text(context.l10n.continueEditing),
                 ),
                 FilledButton(
                   onPressed: () {
                     Navigator.of(dialogContext).pop(true);
                   },
-                  child: const Text('Discard'),
+                  child: Text(context.l10n.discard),
                 ),
               ],
             );
@@ -385,7 +372,7 @@ class _RentalContractTerminationRequestScreenState
       return contractContext.otherPartyName!.trim();
     }
 
-    return 'the other party';
+    return context.l10n.theOtherParty;
   }
 }
 
@@ -410,8 +397,7 @@ class _TrainingNotice extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              'Training environment: this is a simulated rental workflow. '
-              'No legal termination or real-world transaction is performed.',
+              context.l10n.terminationRequestTrainingNotice,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSecondaryContainer,
               ),
@@ -442,7 +428,7 @@ class _ContractSummaryCard extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Contract Summary',
+                    L10n.current.contractSummary,
                     style: Theme.of(buildContext).textTheme.titleMedium
                         ?.copyWith(fontWeight: FontWeight.w700),
                   ),
@@ -450,20 +436,29 @@ class _ContractSummaryCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 18),
-            _SummaryRow(label: 'Contract', value: context.contractName),
-            const Divider(height: 24),
-            _SummaryRow(label: 'Contract ID', value: context.displayId),
-            const Divider(height: 24),
-            _SummaryRow(label: 'Your Role', value: _roleLabel(context.role)),
+            _SummaryRow(
+              label: L10n.current.contract,
+              value: context.contractName,
+            ),
             const Divider(height: 24),
             _SummaryRow(
-              label: 'Status',
+              label: L10n.current.contractId,
+              value: context.displayId,
+            ),
+            const Divider(height: 24),
+            _SummaryRow(
+              label: L10n.current.yourRole,
+              value: _roleLabel(context.role),
+            ),
+            const Divider(height: 24),
+            _SummaryRow(
+              label: L10n.current.status,
               value: _statusLabel(context.contractStatus),
             ),
             if (context.hasOtherParty) ...<Widget>[
               const Divider(height: 24),
               _SummaryRow(
-                label: 'Other Party',
+                label: L10n.current.otherPartyTitle,
                 value: context.otherPartyName!.trim(),
               ),
             ],
@@ -553,12 +548,12 @@ class _SubmissionFailureCard extends StatelessWidget {
                   if (onRetry != null)
                     FilledButton.tonal(
                       onPressed: onRetry,
-                      child: const Text('Retry Request'),
+                      child: Text(context.l10n.retryRequest),
                     ),
                   if (onReturnToContract != null)
                     OutlinedButton(
                       onPressed: onReturnToContract,
-                      child: const Text('Back to Contract'),
+                      child: Text(context.l10n.backToContract),
                     ),
                 ],
               ),
@@ -599,8 +594,8 @@ class _TerminationUnavailableView extends StatelessWidget {
               const SizedBox(height: 18),
               Text(
                 hasPendingTermination
-                    ? 'Termination Request Pending'
-                    : 'Termination Request Unavailable',
+                    ? context.l10n.terminationRequestPending
+                    : context.l10n.terminationRequestUnavailable,
                 textAlign: TextAlign.center,
                 style: Theme.of(
                   context,
@@ -609,10 +604,8 @@ class _TerminationUnavailableView extends StatelessWidget {
               const SizedBox(height: 10),
               Text(
                 hasPendingTermination
-                    ? 'A termination request is already awaiting the '
-                          'other party\'s decision.'
-                    : 'You cannot request termination for this contract '
-                          'in its current state.',
+                    ? context.l10n.terminationAwaitingOtherParty
+                    : context.l10n.cannotRequestTerminationState,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -621,7 +614,7 @@ class _TerminationUnavailableView extends StatelessWidget {
               const SizedBox(height: 24),
               FilledButton(
                 onPressed: onBack,
-                child: const Text('Back to Contract'),
+                child: Text(context.l10n.backToContract),
               ),
             ],
           ),
@@ -660,8 +653,8 @@ class _TerminationLoadFailureView extends StatelessWidget {
               const SizedBox(height: 18),
               Text(
                 failure.isProtected
-                    ? 'Contract Unavailable'
-                    : 'Could Not Load Contract',
+                    ? context.l10n.contractUnavailable
+                    : context.l10n.couldNotLoadContract,
                 textAlign: TextAlign.center,
                 style: Theme.of(
                   context,
@@ -680,13 +673,13 @@ class _TerminationLoadFailureView extends StatelessWidget {
                 FilledButton.icon(
                   onPressed: onRetry,
                   icon: const Icon(Icons.refresh),
-                  label: const Text('Try Again'),
+                  label: Text(context.l10n.tryAgain),
                 ),
                 const SizedBox(height: 10),
               ],
               OutlinedButton(
                 onPressed: onBack,
-                child: const Text('Back to Contract'),
+                child: Text(context.l10n.backToContract),
               ),
             ],
           ),
@@ -698,27 +691,31 @@ class _TerminationLoadFailureView extends StatelessWidget {
 
 String _roleLabel(RentalContractRole role) {
   return switch (role) {
-    RentalContractRole.landlord => 'Landlord',
-    RentalContractRole.tenant => 'Tenant',
+    RentalContractRole.landlord => L10n.current.roleLandlord,
+    RentalContractRole.tenant => L10n.current.roleTenant,
   };
 }
 
 String _statusLabel(RentalContractStatus status) {
   return switch (status) {
-    RentalContractStatus.draft => 'Draft',
+    RentalContractStatus.draft => L10n.current.statusDraft,
     RentalContractStatus.waitingForTenantVerification =>
-      'Waiting for Tenant Verification',
+      L10n.current.statusWaitingTenantVerification,
     RentalContractStatus.tenantVerificationRejected =>
-      'Tenant Verification Rejected',
-    RentalContractStatus.waitingForTenantReview => 'Waiting for Tenant Review',
-    RentalContractStatus.returnedWithNotes => 'Returned With Notes',
-    RentalContractStatus.approved => 'Approved',
-    RentalContractStatus.readyToStart => 'Ready to Start',
-    RentalContractStatus.active => 'Active',
-    RentalContractStatus.expired => 'Expired',
-    RentalContractStatus.terminationRequested => 'Termination Requested',
-    RentalContractStatus.terminationRejected => 'Termination Rejected',
-    RentalContractStatus.terminated => 'Terminated',
-    RentalContractStatus.cancelled => 'Cancelled',
+      L10n.current.statusTenantVerificationRejected,
+    RentalContractStatus.waitingForTenantReview =>
+      L10n.current.statusWaitingTenantReview,
+    RentalContractStatus.returnedWithNotes =>
+      L10n.current.statusReturnedWithNotesAlt,
+    RentalContractStatus.approved => L10n.current.statusApproved,
+    RentalContractStatus.readyToStart => L10n.current.statusReadyToStart,
+    RentalContractStatus.active => L10n.current.statusActive,
+    RentalContractStatus.expired => L10n.current.statusExpired,
+    RentalContractStatus.terminationRequested =>
+      L10n.current.statusTerminationRequested,
+    RentalContractStatus.terminationRejected =>
+      L10n.current.statusTerminationRejected,
+    RentalContractStatus.terminated => L10n.current.statusTerminated,
+    RentalContractStatus.cancelled => L10n.current.statusCancelled,
   };
 }

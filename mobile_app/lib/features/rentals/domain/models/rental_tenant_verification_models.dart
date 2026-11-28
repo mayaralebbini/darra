@@ -1,3 +1,5 @@
+import 'package:darra_app/core/localization/l10n.dart';
+
 enum RentalTenantVerificationStatus { pending, approved, rejected }
 
 extension RentalTenantVerificationStatusDetails
@@ -231,60 +233,58 @@ class RentalTenantVerificationFailure implements Exception {
   }
 
   factory RentalTenantVerificationFailure.authenticationRequired() {
-    return const RentalTenantVerificationFailure(
+    return RentalTenantVerificationFailure(
       type: RentalTenantVerificationFailureType.authenticationRequired,
-      message: 'Your session is no longer available. Please sign in again.',
+      message: L10n.current.errorSessionNoLongerAvailable,
     );
   }
 
   factory RentalTenantVerificationFailure.permissionDenied() {
-    return const RentalTenantVerificationFailure(
+    return RentalTenantVerificationFailure(
       type: RentalTenantVerificationFailureType.permissionDenied,
-      message: 'You do not have access to this verification request.',
+      message: L10n.current.verificationNoAccess,
     );
   }
 
   factory RentalTenantVerificationFailure.notFound() {
-    return const RentalTenantVerificationFailure(
+    return RentalTenantVerificationFailure(
       type: RentalTenantVerificationFailureType.notFound,
-      message: 'This verification request could not be found.',
+      message: L10n.current.verificationNotFound,
     );
   }
 
   factory RentalTenantVerificationFailure.alreadyProcessed() {
-    return const RentalTenantVerificationFailure(
+    return RentalTenantVerificationFailure(
       type: RentalTenantVerificationFailureType.alreadyProcessed,
-      message: 'This verification request has already been processed.',
+      message: L10n.current.verificationAlreadyProcessed,
     );
   }
 
   factory RentalTenantVerificationFailure.stateConflict() {
-    return const RentalTenantVerificationFailure(
+    return RentalTenantVerificationFailure(
       type: RentalTenantVerificationFailureType.stateConflict,
-      message:
-          'This verification request is no longer available for a decision.',
+      message: L10n.current.verificationNoLongerAvailable,
     );
   }
 
   factory RentalTenantVerificationFailure.inconsistentResponse() {
-    return const RentalTenantVerificationFailure(
+    return RentalTenantVerificationFailure(
       type: RentalTenantVerificationFailureType.inconsistentResponse,
-      message: 'The verification response does not match the current request.',
+      message: L10n.current.verificationResponseMismatch,
     );
   }
 
   factory RentalTenantVerificationFailure.unavailable() {
-    return const RentalTenantVerificationFailure(
+    return RentalTenantVerificationFailure(
       type: RentalTenantVerificationFailureType.unavailable,
-      message:
-          'We could not load this information. Check your connection and try again.',
+      message: L10n.current.errorLoadInfoConnection,
     );
   }
 
   factory RentalTenantVerificationFailure.unexpected() {
-    return const RentalTenantVerificationFailure(
+    return RentalTenantVerificationFailure(
       type: RentalTenantVerificationFailureType.unknown,
-      message: 'Something went wrong. Please try again.',
+      message: L10n.current.somethingWentWrongTryAgain,
     );
   }
 

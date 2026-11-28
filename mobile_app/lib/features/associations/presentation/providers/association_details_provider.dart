@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/network/api_failure.dart';
 import 'package:darra_app/features/associations/data/associations_repository.dart';
 import 'package:darra_app/features/associations/domain/models/association_details_models.dart';
@@ -37,8 +38,8 @@ class AssociationMembershipRequestFailure implements Exception {
     required this.canRetry,
   });
 
-  const AssociationMembershipRequestFailure.unknown()
-    : message = 'The join request could not be processed right now.',
+  AssociationMembershipRequestFailure.unknown()
+    : message = L10n.current.joinRequestCouldNotProcessNow,
       canRetry = true;
 
   final String message;
@@ -125,8 +126,8 @@ class AssociationMembershipRequestActionNotifier
     } on FormatException {
       _setFailure(
         AssociationMembershipRequestActionType.submit,
-        const AssociationMembershipRequestFailure(
-          message: 'The join request is invalid.',
+        AssociationMembershipRequestFailure(
+          message: L10n.current.joinRequestIsInvalid,
           canRetry: false,
         ),
       );
@@ -134,7 +135,7 @@ class AssociationMembershipRequestActionNotifier
     } catch (_) {
       _setFailure(
         AssociationMembershipRequestActionType.submit,
-        const AssociationMembershipRequestFailure.unknown(),
+        AssociationMembershipRequestFailure.unknown(),
       );
       return false;
     }
@@ -180,8 +181,8 @@ class AssociationMembershipRequestActionNotifier
     } on FormatException {
       _setFailure(
         AssociationMembershipRequestActionType.cancel,
-        const AssociationMembershipRequestFailure(
-          message: 'The pending join request is invalid.',
+        AssociationMembershipRequestFailure(
+          message: L10n.current.pendingJoinRequestInvalid,
           canRetry: false,
         ),
       );
@@ -189,7 +190,7 @@ class AssociationMembershipRequestActionNotifier
     } catch (_) {
       _setFailure(
         AssociationMembershipRequestActionType.cancel,
-        const AssociationMembershipRequestFailure.unknown(),
+        AssociationMembershipRequestFailure.unknown(),
       );
       return false;
     }

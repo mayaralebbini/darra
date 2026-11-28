@@ -1,3 +1,4 @@
+import 'package:darra_app/features/rentals/presentation/providers/rental_contract_attachments_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/models/rental_contract_draft.dart';
@@ -100,6 +101,9 @@ class RentalContractDraftNotifier extends Notifier<RentalContractDraftState> {
 
   void _initializeCreate() {
     final draft = RentalContractDraft.create();
+
+    // A fresh contract starts without contract images.
+    ref.read(rentalContractAttachmentsDraftProvider.notifier).clear();
 
     state = RentalContractDraftState(
       draft: draft,
@@ -297,6 +301,7 @@ class RentalContractDraftNotifier extends Notifier<RentalContractDraftState> {
   /// cancellation, or when starting an unrelated contract flow.
   void clear() {
     state = const RentalContractDraftState.empty();
+    ref.read(rentalContractAttachmentsDraftProvider.notifier).clear();
   }
 
   void _update(RentalContractDraft Function(RentalContractDraft draft) update) {

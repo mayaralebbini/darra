@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'wallet_models.dart';
 
 class WalletTransactionDetails {
@@ -72,67 +73,66 @@ class WalletTransactionDetailsFailure implements Exception {
   }
 
   factory WalletTransactionDetailsFailure.authenticationRequired() {
-    return const WalletTransactionDetailsFailure(
+    return WalletTransactionDetailsFailure(
       type: WalletTransactionDetailsFailureType.authenticationRequired,
       code: 'AUTHENTICATION_REQUIRED',
-      message: 'Your session has expired. Please sign in again.',
+      message: L10n.current.errorSessionExpired,
     );
   }
 
   factory WalletTransactionDetailsFailure.forbidden() {
-    return const WalletTransactionDetailsFailure(
+    return WalletTransactionDetailsFailure(
       type: WalletTransactionDetailsFailureType.forbidden,
       code: 'TRANSACTION_FORBIDDEN',
-      message: 'You do not have access to this transaction.',
+      message: L10n.current.transactionNoAccess,
     );
   }
 
   factory WalletTransactionDetailsFailure.notFound() {
-    return const WalletTransactionDetailsFailure(
+    return WalletTransactionDetailsFailure(
       type: WalletTransactionDetailsFailureType.notFound,
       code: 'TRANSACTION_NOT_FOUND',
-      message: 'This transaction could not be found.',
+      message: L10n.current.transactionNotFound,
     );
   }
 
   factory WalletTransactionDetailsFailure.unavailable() {
-    return const WalletTransactionDetailsFailure(
+    return WalletTransactionDetailsFailure(
       type: WalletTransactionDetailsFailureType.unavailable,
       code: 'TRANSACTION_UNAVAILABLE',
-      message: 'This transaction is temporarily unavailable.',
+      message: L10n.current.transactionTemporarilyUnavailable,
     );
   }
 
   factory WalletTransactionDetailsFailure.network() {
-    return const WalletTransactionDetailsFailure(
+    return WalletTransactionDetailsFailure(
       type: WalletTransactionDetailsFailureType.network,
       code: 'NETWORK_ERROR',
-      message:
-          'We could not load this information. Check your connection and try again.',
+      message: L10n.current.errorLoadInfoConnection,
     );
   }
 
   factory WalletTransactionDetailsFailure.inconsistentResponse() {
-    return const WalletTransactionDetailsFailure(
+    return WalletTransactionDetailsFailure(
       type: WalletTransactionDetailsFailureType.inconsistentResponse,
       code: 'TRANSACTION_INCONSISTENT_RESPONSE',
-      message: 'Transaction information could not be verified.',
+      message: L10n.current.transactionCouldNotVerify,
     );
   }
 
   factory WalletTransactionDetailsFailure.server() {
-    return const WalletTransactionDetailsFailure(
+    return WalletTransactionDetailsFailure(
       type: WalletTransactionDetailsFailureType.server,
       code: 'TRANSACTION_SERVER_ERROR',
-      message: 'Transaction information could not be loaded right now.',
+      message: L10n.current.transactionCouldNotLoadNow,
     );
   }
 
   factory WalletTransactionDetailsFailure.unknown() {
-    return const WalletTransactionDetailsFailure(
+    return WalletTransactionDetailsFailure(
       type: WalletTransactionDetailsFailureType.unknown,
       code: 'TRANSACTION_UNKNOWN_ERROR',
-      message: 'Something went wrong while loading this transaction.',
+      message: L10n.current.transactionLoadUnknown,
     );
   }
 

@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_home_models.dart';
 import 'package:flutter/material.dart';
 
@@ -67,7 +68,7 @@ class RentalAttentionCard extends StatelessWidget {
                                   style: theme.textTheme.labelMedium?.copyWith(
                                     color: presentation.foregroundColor(colors),
                                     fontWeight: FontWeight.w800,
-                                    letterSpacing: 0.35,
+                                    letterSpacing: L10n.tracking(0.35),
                                   ),
                                 ),
                               ),
@@ -174,44 +175,40 @@ class RentalAttentionCard extends StatelessWidget {
 
   _AttentionPresentation _presentationFor(RentalNeedsAttentionType type) {
     return switch (type) {
-      RentalNeedsAttentionType.tenantVerification =>
-        const _AttentionPresentation(
-          label: 'TENANT VERIFICATION',
-          actionLabel: 'Review',
-          icon: Icons.person_search_outlined,
-          tone: _AttentionTone.warning,
-        ),
+      RentalNeedsAttentionType.tenantVerification => _AttentionPresentation(
+        label: L10n.current.tenantVerificationUpper,
+        actionLabel: L10n.current.review,
+        icon: Icons.person_search_outlined,
+        tone: _AttentionTone.warning,
+      ),
 
-      RentalNeedsAttentionType.tenantContractReview =>
-        const _AttentionPresentation(
-          label: 'CONTRACT REVIEW',
-          actionLabel: 'Review',
-          icon: Icons.fact_check_outlined,
-          tone: _AttentionTone.primary,
-        ),
+      RentalNeedsAttentionType.tenantContractReview => _AttentionPresentation(
+        label: L10n.current.contractReviewUpper,
+        actionLabel: L10n.current.review,
+        icon: Icons.fact_check_outlined,
+        tone: _AttentionTone.primary,
+      ),
 
-      RentalNeedsAttentionType.returnedWithNotes =>
-        const _AttentionPresentation(
-          label: 'CHANGES REQUESTED',
-          actionLabel: 'Edit',
-          icon: Icons.edit_note_outlined,
-          tone: _AttentionTone.warning,
-        ),
+      RentalNeedsAttentionType.returnedWithNotes => _AttentionPresentation(
+        label: L10n.current.changesRequestedUpper,
+        actionLabel: L10n.current.edit,
+        icon: Icons.edit_note_outlined,
+        tone: _AttentionTone.warning,
+      ),
 
-      RentalNeedsAttentionType.paymentIssue => const _AttentionPresentation(
-        label: 'PAYMENT ATTENTION',
-        actionLabel: 'View',
+      RentalNeedsAttentionType.paymentIssue => _AttentionPresentation(
+        label: L10n.current.paymentAttentionUpper,
+        actionLabel: L10n.current.view,
         icon: Icons.account_balance_wallet_outlined,
         tone: _AttentionTone.error,
       ),
 
-      RentalNeedsAttentionType.terminationRequest =>
-        const _AttentionPresentation(
-          label: 'TERMINATION REQUEST',
-          actionLabel: 'Review',
-          icon: Icons.cancel_outlined,
-          tone: _AttentionTone.error,
-        ),
+      RentalNeedsAttentionType.terminationRequest => _AttentionPresentation(
+        label: L10n.current.terminationRequestUpper,
+        actionLabel: L10n.current.review,
+        icon: Icons.cancel_outlined,
+        tone: _AttentionTone.error,
+      ),
     };
   }
 
@@ -219,29 +216,29 @@ class RentalAttentionCard extends StatelessWidget {
     final Duration difference = DateTime.now().difference(createdAt);
 
     if (difference.isNegative) {
-      return 'Just now';
+      return L10n.current.justNow;
     }
 
     if (difference.inMinutes < 1) {
-      return 'Just now';
+      return L10n.current.justNow;
     }
 
     if (difference.inMinutes < 60) {
       final int minutes = difference.inMinutes;
 
-      return '$minutes ${minutes == 1 ? 'minute' : 'minutes'} ago';
+      return L10n.current.minutesAgoLong(minutes);
     }
 
     if (difference.inHours < 24) {
       final int hours = difference.inHours;
 
-      return '$hours ${hours == 1 ? 'hour' : 'hours'} ago';
+      return L10n.current.hoursAgoLong(hours);
     }
 
     if (difference.inDays < 7) {
       final int days = difference.inDays;
 
-      return '$days ${days == 1 ? 'day' : 'days'} ago';
+      return L10n.current.daysAgoLong(days);
     }
 
     final String day = createdAt.day.toString().padLeft(2, '0');
@@ -271,7 +268,7 @@ class _RoleBadge extends StatelessWidget {
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
           color: colors.primary,
           fontWeight: FontWeight.w800,
-          letterSpacing: 0.35,
+          letterSpacing: L10n.tracking(0.35),
         ),
       ),
     );

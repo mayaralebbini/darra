@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_home_models.dart';
 import 'package:flutter/material.dart';
 
@@ -127,22 +128,24 @@ class RentalContractCard extends StatelessWidget {
                     children: <Widget>[
                       _DetailRow(
                         icon: Icons.person_outline_rounded,
-                        label: 'Other party',
+                        label: context.l10n.otherParty,
                         value:
                             contract.otherPartyName?.trim().isNotEmpty == true
                             ? contract.otherPartyName!.trim()
-                            : 'Not linked yet',
+                            : context.l10n.notLinkedYet,
                       ),
                       const SizedBox(height: 13),
                       _DetailRow(
                         icon: Icons.payments_outlined,
-                        label: 'Monthly rent',
-                        value: '${_formatAmount(contract.monthlyRent)} JOD',
+                        label: context.l10n.monthlyRent,
+                        value: L10n.current.amountJod(
+                          _formatAmount(contract.monthlyRent),
+                        ),
                       ),
                       const SizedBox(height: 13),
                       _DetailRow(
                         icon: Icons.repeat_rounded,
-                        label: 'Payment cycle',
+                        label: context.l10n.paymentCycle,
                         value: _paymentFrequencyLabel(
                           contract.paymentFrequencyMonths,
                         ),
@@ -155,7 +158,7 @@ class RentalContractCard extends StatelessWidget {
                   children: <Widget>[
                     Expanded(
                       child: _DateBlock(
-                        label: 'START',
+                        label: context.l10n.startUpper,
                         value: _formatDate(contract.startDate),
                       ),
                     ),
@@ -167,7 +170,7 @@ class RentalContractCard extends StatelessWidget {
                     ),
                     Expanded(
                       child: _DateBlock(
-                        label: 'END',
+                        label: context.l10n.endUpper,
                         value: _formatDate(contract.endDate),
                       ),
                     ),
@@ -181,7 +184,7 @@ class RentalContractCard extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: <Widget>[
                       Text(
-                        'View Contract',
+                        context.l10n.viewContract,
                         style: theme.textTheme.labelLarge?.copyWith(
                           color: colors.primary,
                           fontWeight: FontWeight.w800,
@@ -214,30 +217,21 @@ class RentalContractCard extends StatelessWidget {
 
   String _paymentFrequencyLabel(int months) {
     return switch (months) {
-      1 => 'Every month',
-      3 => 'Every 3 months',
-      6 => 'Every 6 months',
-      _ => 'Every $months months',
+      1 => L10n.current.frequencyEveryMonth,
+      3 => L10n.current.frequencyEvery3Months,
+      6 => L10n.current.frequencyEvery6Months,
+      _ => L10n.current.frequencyEveryNMonths(months),
     };
   }
 
   String _formatDate(DateTime value) {
-    const List<String> months = <String>[
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
+    final List<String> months = L10n.monthShortNames;
 
-    return '${months[value.month - 1]} ${value.day}, ${value.year}';
+    return L10n.current.dateMonthDayYear(
+      months[value.month - 1],
+      value.day,
+      value.year,
+    );
   }
 
   _RentalStatusPresentation _presentationForStatus(
@@ -338,7 +332,7 @@ class _RoleBadge extends StatelessWidget {
         style: theme.textTheme.labelSmall?.copyWith(
           color: colors.primary,
           fontWeight: FontWeight.w800,
-          letterSpacing: 0.4,
+          letterSpacing: L10n.tracking(0.4),
         ),
       ),
     );
@@ -357,7 +351,7 @@ class _StatusBadge extends StatelessWidget {
     final ColorScheme colors = theme.colorScheme;
 
     return Align(
-      alignment: Alignment.centerLeft,
+      alignment: AlignmentDirectional.centerStart,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
@@ -442,7 +436,7 @@ class _DateBlock extends StatelessWidget {
           style: theme.textTheme.labelSmall?.copyWith(
             color: colors.onSurfaceVariant,
             fontWeight: FontWeight.w800,
-            letterSpacing: 0.7,
+            letterSpacing: L10n.tracking(0.7),
           ),
         ),
         const SizedBox(height: 4),

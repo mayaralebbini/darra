@@ -9,7 +9,7 @@ final joinByCodeValidationProvider = FutureProvider.autoDispose
       final String code = JoinCodeRules.normalize(rawCode);
 
       if (!JoinCodeRules.isValidFormat(code)) {
-        return const JoinCodeValidationResult.invalid();
+        return JoinCodeValidationResult.invalid();
       }
 
       final AssociationsRepository repository = ref.watch(
@@ -20,12 +20,10 @@ final joinByCodeValidationProvider = FutureProvider.autoDispose
         return await repository.validateJoinCode(code);
       } on ApiFailure catch (error) {
         return switch (error.code) {
-          'JOIN_CODE_NOT_FOUND' => const JoinCodeValidationResult.invalid(),
-          'JOIN_CODE_EXPIRED' => const JoinCodeValidationResult.expired(),
-          'JOIN_CODE_ALREADY_USED' =>
-            const JoinCodeValidationResult.alreadyUsed(),
-          'JOIN_CODE_UNAVAILABLE' =>
-            const JoinCodeValidationResult.unavailable(),
+          'JOIN_CODE_NOT_FOUND' => JoinCodeValidationResult.invalid(),
+          'JOIN_CODE_EXPIRED' => JoinCodeValidationResult.expired(),
+          'JOIN_CODE_ALREADY_USED' => JoinCodeValidationResult.alreadyUsed(),
+          'JOIN_CODE_UNAVAILABLE' => JoinCodeValidationResult.unavailable(),
           _ => throw JoinCodeValidationException(message: error.message),
         };
       } on FormatException {

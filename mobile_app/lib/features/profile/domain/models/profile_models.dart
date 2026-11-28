@@ -1,3 +1,5 @@
+import 'package:darra_app/core/localization/l10n.dart';
+
 enum DarraProfileFailureType {
   authenticationRequired,
   forbidden,
@@ -129,64 +131,63 @@ class DarraProfileFailure implements Exception {
   final bool shouldHideProtectedData;
 
   factory DarraProfileFailure.authenticationRequired() {
-    return const DarraProfileFailure._(
+    return DarraProfileFailure._(
       type: DarraProfileFailureType.authenticationRequired,
-      message: 'Your session has expired. Please sign in again.',
+      message: L10n.current.errorSessionExpired,
       canRetry: false,
       shouldHideProtectedData: true,
     );
   }
 
   factory DarraProfileFailure.forbidden() {
-    return const DarraProfileFailure._(
+    return DarraProfileFailure._(
       type: DarraProfileFailureType.forbidden,
-      message: 'You do not have access to this profile.',
+      message: L10n.current.profileNoAccess,
       canRetry: false,
       shouldHideProtectedData: true,
     );
   }
 
   factory DarraProfileFailure.network() {
-    return const DarraProfileFailure._(
+    return DarraProfileFailure._(
       type: DarraProfileFailureType.network,
-      message:
-          'We could not load this information. Check your connection and try again.',
+      message: L10n.current.errorLoadInfoConnection,
       canRetry: true,
       shouldHideProtectedData: false,
     );
   }
 
   factory DarraProfileFailure.unavailable() {
-    return const DarraProfileFailure._(
+    return DarraProfileFailure._(
       type: DarraProfileFailureType.unavailable,
-      message: 'Profile information is temporarily unavailable.',
+      message: L10n.current.profileTemporarilyUnavailable,
       canRetry: true,
       shouldHideProtectedData: false,
     );
   }
 
   factory DarraProfileFailure.inconsistentResponse() {
-    return const DarraProfileFailure._(
+    return DarraProfileFailure._(
       type: DarraProfileFailureType.inconsistentResponse,
-      message: 'Profile information could not be verified.',
+      message: L10n.current.profileCouldNotVerify,
       canRetry: false,
       shouldHideProtectedData: false,
     );
   }
 
   factory DarraProfileFailure.server() {
-    return const DarraProfileFailure._(
+    return DarraProfileFailure._(
       type: DarraProfileFailureType.server,
-      message: 'DARRA could not load your profile right now.',
+      message: L10n.current.profileLoadUnavailable,
       canRetry: true,
       shouldHideProtectedData: false,
     );
   }
 
   factory DarraProfileFailure.unknown() {
-    return const DarraProfileFailure._(
+    return DarraProfileFailure._(
       type: DarraProfileFailureType.unknown,
-      message: 'Something went wrong while loading your profile.',
+      message: L10n.current.profileLoadUnknown,
       canRetry: true,
       shouldHideProtectedData: false,
     );

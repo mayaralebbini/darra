@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:flutter/material.dart';
 
 class Jam3eteShareCard extends StatelessWidget {
@@ -69,7 +70,7 @@ class Jam3eteShareCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    'Join Code',
+                    context.l10n.joinCode,
                     style: theme.textTheme.titleMedium?.copyWith(
                       color: colors.onSurface,
                       fontWeight: FontWeight.w800,
@@ -77,7 +78,7 @@ class Jam3eteShareCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    'Share this code with the people you want to invite.',
+                    context.l10n.shareCodeWithInvitees,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: colors.onSurfaceVariant,
                       height: 1.4,
@@ -91,7 +92,7 @@ class Jam3eteShareCard extends StatelessWidget {
         const SizedBox(height: 20),
         if (_hasJoinCode)
           Semantics(
-            label: 'Jam3ete join code ${joinCode!.trim()}',
+            label: context.l10n.jam3eteJoinCodeSemantic(joinCode!.trim()),
             child: Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
@@ -108,7 +109,7 @@ class Jam3eteShareCard extends StatelessWidget {
                 style: theme.textTheme.headlineSmall?.copyWith(
                   color: colors.primary,
                   fontWeight: FontWeight.w900,
-                  letterSpacing: 5,
+                  letterSpacing: L10n.tracking(5),
                 ),
               ),
             ),
@@ -140,7 +141,7 @@ class Jam3eteShareCard extends StatelessWidget {
                 label: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 180),
                   child: Text(
-                    isCopied ? 'Copied' : 'Copy Code',
+                    isCopied ? context.l10n.copied : context.l10n.copyCode,
                     key: ValueKey<bool>(isCopied),
                   ),
                 ),
@@ -163,7 +164,7 @@ class Jam3eteShareCard extends StatelessWidget {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.ios_share_rounded, size: 19),
-                label: const Text('Share'),
+                label: Text(context.l10n.share),
                 style: FilledButton.styleFrom(
                   minimumSize: const Size.fromHeight(50),
                   shape: RoundedRectangleBorder(
@@ -208,7 +209,7 @@ class Jam3eteShareCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    'Public Jam3ete',
+                    context.l10n.publicJam3ete,
                     style: theme.textTheme.titleMedium?.copyWith(
                       color: colors.onSurface,
                       fontWeight: FontWeight.w800,
@@ -216,8 +217,7 @@ class Jam3eteShareCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 5),
                   Text(
-                    'Members can find this Jam3ete in the '
-                    'Public Jam3ete directory.',
+                    context.l10n.membersCanFindPublic,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: colors.onSurfaceVariant,
                       height: 1.45,
@@ -238,7 +238,7 @@ class Jam3eteShareCard extends StatelessWidget {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.ios_share_rounded, size: 19),
-          label: const Text('Share Jam3ete'),
+          label: Text(context.l10n.shareJam3ete),
           style: FilledButton.styleFrom(
             minimumSize: const Size.fromHeight(52),
             shape: RoundedRectangleBorder(
@@ -271,7 +271,7 @@ class _JoinCodeUnavailable extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'The join code is currently unavailable.',
+              context.l10n.joinCodeUnavailable,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colors.onErrorContainer,
                 fontWeight: FontWeight.w600,

@@ -1,3 +1,5 @@
+import 'package:darra_app/core/localization/l10n.dart';
+
 class LegalSectionContent {
   const LegalSectionContent({
     required this.id,
@@ -14,123 +16,89 @@ class LegalSectionContent {
 
 abstract final class LegalContent {
   static const String termsVersion = '1.0';
-  static const String effectiveDateLabel = 'August 4, 2026';
+  static String get effectiveDateLabel => L10n.current.legalEffectiveDate;
 
-  static const List<LegalSectionContent> sections = <LegalSectionContent>[
+  static List<LegalSectionContent> get sections => <LegalSectionContent>[
     LegalSectionContent(
       id: 'about',
-      title: '1. About DARRA',
+      title: L10n.current.legalAboutTitle,
       paragraphs: <String>[
-        'These Terms and Conditions govern the use of DARRA, '
-            'a training application for simulated Jam3ete activities '
-            'and rental payment tracking.',
-        'DARRA is a training ledger and workflow platform. It is not '
-            'a bank, payment processor, licensed financial institution, '
-            'or legal electronic-signature service.',
+        L10n.current.legalAboutP1,
+        L10n.current.legalAboutP2,
       ],
     ),
     LegalSectionContent(
       id: 'training',
-      title: '2. Training Scope and Simulated Activity',
+      title: L10n.current.legalTrainingTitle,
       paragraphs: <String>[
-        'All users, balances, cards, payments, deductions, credits, '
-            'transfers, associations, properties, and contracts in this '
-            'version are synthetic or simulated.',
-        'No real money is processed and no real financial transaction '
-            'is completed through DARRA.',
+        L10n.current.legalTrainingP1,
+        L10n.current.legalTrainingP2,
       ],
       bullets: <String>[
-        'Do not enter real payment-card or banking information.',
-        'Do not enter a real PIN, CVV, CVC, or security code.',
-        'Do not treat simulated balances as real funds.',
+        L10n.current.legalTrainingB1,
+        L10n.current.legalTrainingB2,
+        L10n.current.legalTrainingB3,
       ],
     ),
     LegalSectionContent(
       id: 'responsibilities',
-      title: '3. User Responsibilities',
-      paragraphs: <String>[
-        'You are responsible for keeping your account credentials '
-            'private and for using the training application only for '
-            'its intended learning and demonstration purposes.',
-      ],
+      title: L10n.current.legalResponsibilitiesTitle,
+      paragraphs: <String>[L10n.current.legalResponsibilitiesP1],
       bullets: <String>[
-        'Provide appropriate training information.',
-        'Use only accounts and records you are authorized to access.',
-        'Communicate respectfully with other training users.',
-        'Report unexpected behavior to the training administrator.',
+        L10n.current.legalResponsibilitiesB1,
+        L10n.current.legalResponsibilitiesB2,
+        L10n.current.legalResponsibilitiesB3,
+        L10n.current.legalResponsibilitiesB4,
       ],
     ),
     LegalSectionContent(
       id: 'jam3ete',
-      title: '4. Jam3ete',
+      title: L10n.current.legalJam3eteTitle,
       paragraphs: <String>[
-        'Jam3ete features simulate rotating savings associations. '
-            'Memberships, shares, receiving turns, contributions, '
-            'deductions, and transfers are training records only.',
-        'Joining, approval, withdrawal, and payment statuses follow '
-            'the approved DARRA training workflows and do not create '
-            'real financial obligations.',
+        L10n.current.legalJam3eteP1,
+        L10n.current.legalJam3eteP2,
       ],
     ),
     LegalSectionContent(
       id: 'rentals',
-      title: '5. Rentals',
+      title: L10n.current.legalRentalsTitle,
       paragraphs: <String>[
-        'The Rentals module simulates contract creation, approval, '
-            'payment schedules, and payment tracking.',
-        'A contract or approval recorded in this training application '
-            'does not replace a legally signed lease and does not '
-            'process real rent payments.',
+        L10n.current.legalRentalsP1,
+        L10n.current.legalRentalsP2,
       ],
     ),
     LegalSectionContent(
       id: 'wallet',
-      title: '6. Mock Wallet and Payment Card',
+      title: L10n.current.legalWalletTitle,
       paragraphs: <String>[
-        'The DARRA wallet and payment card are simulated features. '
-            'Displayed balances, card numbers, deductions, credits, '
-            'and transfers have no real financial value.',
-        'DARRA must never request or store a real card security code, '
-            'PIN, CVV, or CVC.',
+        L10n.current.legalWalletP1,
+        L10n.current.legalWalletP2,
       ],
     ),
     LegalSectionContent(
       id: 'privacy',
-      title: '7. Privacy and Data Use',
+      title: L10n.current.legalPrivacyTitle,
       paragraphs: <String>[
-        'Training profile information may include your displayed name, '
-            'username, mobile number, email address, and activity '
-            'metadata required to demonstrate DARRA workflows.',
-        'This information is used to operate and test the training '
-            'experience. The training build must not be used to store '
-            'sensitive real-world banking or identity-security data.',
-        'Production privacy, retention, security, and compliance '
-            'commitments require separate approval before any '
-            'production deployment.',
+        L10n.current.legalPrivacyP1,
+        L10n.current.legalPrivacyP2,
+        L10n.current.legalPrivacyP3,
       ],
     ),
     LegalSectionContent(
       id: 'account',
-      title: '8. Account Access',
+      title: L10n.current.legalAccessTitle,
       paragraphs: <String>[
-        'Access may be restricted when an account is inactive, a '
-            'session expires, or the user does not have permission '
-            'to open a specific record.',
-        'You must not attempt to access another user’s protected '
-            'training information without authorization.',
+        L10n.current.legalAccessP1,
+        L10n.current.legalAccessP2,
       ],
     ),
     LegalSectionContent(
       id: 'acceptance',
-      title: '9. Acceptance and Future Changes',
+      title: L10n.current.legalAcceptanceTitle,
       paragraphs: <String>[
-        'By selecting I Accept and Continue, you confirm that you have '
-            'read and accepted the current version of these training '
-            'Terms and Conditions.',
-        'The accepted terms version and acceptance time are recorded '
-            'by DARRA for authenticated account workflows.',
-        'A later material update may require you to review and accept a '
-            'new version before continuing to use DARRA.',
+        L10n.current.legalAcceptanceP1,
+        L10n.current.legalAcceptanceP2,
+        L10n.current.legalAcceptanceP3,
       ],
     ),
   ];

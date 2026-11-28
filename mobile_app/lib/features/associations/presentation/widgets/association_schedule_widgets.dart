@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/features/associations/domain/models/association_details_models.dart';
 import 'package:darra_app/features/associations/domain/models/association_schedule_models.dart';
 import 'package:flutter/material.dart';
@@ -17,11 +18,11 @@ class AssociationScheduleStatsSection extends StatelessWidget {
           children: <Widget>[
             Expanded(
               child: _ScheduleStatCard(
-                label: 'ASSIGNED',
+                label: context.l10n.assignedUpper,
                 value: '${data.assignedTurnsCount} / ${data.totalShares}',
                 supportingText: data.isScheduleComplete
-                    ? 'Schedule complete'
-                    : 'Receiving turns',
+                    ? context.l10n.scheduleComplete
+                    : context.l10n.receivingTurnsLower,
                 icon: Icons.event_available_rounded,
                 progress: data.assignmentProgress,
                 emphasized: true,
@@ -30,11 +31,11 @@ class AssociationScheduleStatsSection extends StatelessWidget {
             const SizedBox(width: 14),
             Expanded(
               child: _ScheduleStatCard(
-                label: 'REMAINING',
+                label: context.l10n.remainingUpper,
                 value: '${data.remainingTurnsCount}',
-                supportingText: data.remainingTurnsCount == 1
-                    ? 'Turn remaining'
-                    : 'Turns remaining',
+                supportingText: context.l10n.turnsRemainingLabel(
+                  data.remainingTurnsCount,
+                ),
                 icon: Icons.pending_actions_rounded,
               ),
             ),
@@ -66,12 +67,9 @@ class AssociationScheduleFocusBanner extends StatelessWidget {
     final String message;
 
     if (remaining <= 0) {
-      message =
-          '${member.fullName} already has all required receiving turns assigned.';
-    } else if (remaining == 1) {
-      message = '${member.fullName} needs 1 more receiving turn.';
+      message = context.l10n.memberHasAllTurns(member.fullName);
     } else {
-      message = '${member.fullName} needs $remaining more receiving turns.';
+      message = context.l10n.memberNeedsMoreTurns(member.fullName, remaining);
     }
 
     return Container(
@@ -97,11 +95,11 @@ class AssociationScheduleFocusBanner extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  'Focused member',
+                  context.l10n.focusedMember,
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: colors.primary,
                     fontWeight: FontWeight.w900,
-                    letterSpacing: 0.5,
+                    letterSpacing: L10n.tracking(0.5),
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -208,7 +206,7 @@ class AssociationScheduleSectionHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
-                'Receiving Turns',
+                context.l10n.receivingTurnsTitle,
                 style: theme.textTheme.titleLarge?.copyWith(
                   color: colors.onSurface,
                   fontWeight: FontWeight.w900,
@@ -216,7 +214,7 @@ class AssociationScheduleSectionHeader extends StatelessWidget {
               ),
               const SizedBox(height: 3),
               Text(
-                'One receiving turn is required for every share.',
+                context.l10n.oneTurnPerShare,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colors.onSurfaceVariant,
                 ),
@@ -336,7 +334,7 @@ class AssociationScheduleTurnCard extends StatelessWidget {
                     children: <Widget>[
                       Expanded(
                         child: Text(
-                          'Turn ${turn.turnNumber}',
+                          context.l10n.turnNumber(turn.turnNumber),
                           style: theme.textTheme.titleMedium?.copyWith(
                             color: colors.onSurface,
                             fontWeight: FontWeight.w900,
@@ -402,7 +400,7 @@ class AssociationScheduleTurnCard extends StatelessWidget {
                         key: Key('schedule-turn-assign-${turn.turnNumber}'),
                         onPressed: onAssign,
                         icon: const Icon(Icons.person_add_alt_1_rounded),
-                        label: const Text('Assign Member'),
+                        label: Text(context.l10n.assignMember),
                       ),
                     ),
                   ],
@@ -421,7 +419,7 @@ class AssociationScheduleTurnCard extends StatelessWidget {
                                 Icons.swap_horiz_rounded,
                                 size: 19,
                               ),
-                              label: const Text('Change'),
+                              label: Text(context.l10n.change),
                             ),
                           ),
                         if (onChange != null && onClear != null)
@@ -437,7 +435,7 @@ class AssociationScheduleTurnCard extends StatelessWidget {
                                 Icons.remove_circle_outline_rounded,
                                 size: 19,
                               ),
-                              label: const Text('Clear'),
+                              label: Text(context.l10n.clear),
                             ),
                           ),
                       ],
@@ -493,14 +491,19 @@ class AssociationScheduleAssignmentSheet extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             Text(
-              turn.isAssigned ? 'Change Assignment' : 'Assign Member',
+              turn.isAssigned
+                  ? context.l10n.changeAssignment
+                  : context.l10n.assignMember,
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w900,
               ),
             ),
             const SizedBox(height: 5),
             Text(
-              'Turn ${turn.turnNumber} • ${_formatDate(turn.scheduledDate)}',
+              context.l10n.turnWithDate(
+                turn.turnNumber,
+                _formatDate(turn.scheduledDate),
+              ),
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colors.onSurfaceVariant,
               ),
@@ -524,7 +527,7 @@ class AssociationScheduleAssignmentSheet extends StatelessWidget {
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      'No Members Need a Turn',
+                      context.l10n.noMembersNeedTurn,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w900,
@@ -532,8 +535,7 @@ class AssociationScheduleAssignmentSheet extends StatelessWidget {
                     ),
                     const SizedBox(height: 5),
                     Text(
-                      'Every approved member currently has the required '
-                      'number of receiving turns for their shares.',
+                      context.l10n.everyMemberHasTurns,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colors.onSurfaceVariant,
@@ -566,8 +568,7 @@ class AssociationScheduleAssignmentSheet extends StatelessWidget {
               ),
             const SizedBox(height: 16),
             Text(
-              'Only members who still need receiving turns for their '
-              'shares are available.',
+              context.l10n.onlyMembersNeedingTurns,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colors.onSurfaceVariant,
                 height: 1.4,
@@ -603,8 +604,7 @@ class AssociationScheduleTrainingNotice extends StatelessWidget {
           const SizedBox(width: 11),
           Expanded(
             child: Text(
-              'Training mode: receiving schedules and related activity '
-              'are simulated. No real payment or money transfer occurs.',
+              context.l10n.scheduleTrainingNotice,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colors.onSurfaceVariant,
                 height: 1.45,
@@ -667,7 +667,7 @@ class AssociationScheduleStateView extends StatelessWidget {
               key: const Key('schedule-retry-button'),
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Retry'),
+              label: Text(context.l10n.retry),
             ),
           ),
         ],
@@ -778,8 +778,8 @@ class AssociationScheduleSaveBar extends StatelessWidget {
           Expanded(
             child: Text(
               isDirty
-                  ? 'You have unsaved schedule changes.'
-                  : 'Schedule is up to date.',
+                  ? context.l10n.unsavedScheduleChanges
+                  : context.l10n.scheduleUpToDate,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: isDirty ? colors.onSurface : colors.onSurfaceVariant,
                 fontWeight: isDirty ? FontWeight.w700 : FontWeight.w500,
@@ -800,7 +800,9 @@ class AssociationScheduleSaveBar extends StatelessWidget {
                     ),
                   )
                 : const Icon(Icons.save_outlined),
-            label: Text(isSaving ? 'Saving...' : 'Save Schedule'),
+            label: Text(
+              isSaving ? context.l10n.saving : context.l10n.saveSchedule,
+            ),
           ),
         ],
       ),
@@ -835,7 +837,7 @@ class _AssignedTurnMember extends StatelessWidget {
                 children: <Widget>[
                   Flexible(
                     child: Text(
-                      turn.memberName ?? 'Assigned member',
+                      turn.memberName ?? context.l10n.assignedMember,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleSmall?.copyWith(
@@ -847,7 +849,7 @@ class _AssignedTurnMember extends StatelessWidget {
                   if (turn.isOwnerReserved) ...<Widget>[
                     const SizedBox(width: 7),
                     _ScheduleChip(
-                      label: 'OWNER',
+                      label: context.l10n.ownerUpper,
                       backgroundColor: colors.primaryContainer,
                       foregroundColor: colors.onPrimaryContainer,
                     ),
@@ -857,8 +859,8 @@ class _AssignedTurnMember extends StatelessWidget {
               const SizedBox(height: 3),
               Text(
                 turn.isOwnerReserved
-                    ? 'Reserved owner receiving turn'
-                    : 'Assigned receiving turn',
+                    ? context.l10n.reservedOwnerTurn
+                    : context.l10n.assignedReceivingTurn,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colors.onSurfaceVariant,
                 ),
@@ -900,7 +902,7 @@ class _UnassignedTurnMember extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
-                'No member assigned',
+                context.l10n.noMemberAssigned,
                 style: theme.textTheme.titleSmall?.copyWith(
                   color: colors.onSurface,
                   fontWeight: FontWeight.w800,
@@ -908,7 +910,7 @@ class _UnassignedTurnMember extends StatelessWidget {
               ),
               const SizedBox(height: 3),
               Text(
-                'Assign an eligible member when ready.',
+                context.l10n.assignEligibleMember,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colors.onSurfaceVariant,
                 ),
@@ -940,8 +942,7 @@ class _OwnerReservedNotice extends StatelessWidget {
           const SizedBox(width: 7),
           Expanded(
             child: Text(
-              'This turn was reserved during Jam3ete creation '
-              'and cannot be changed.',
+              context.l10n.turnReservedDuringCreation,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colors.onSurfaceVariant,
                 height: 1.35,
@@ -1002,7 +1003,7 @@ class _ScheduleMemberOptionTile extends StatelessWidget {
                         if (member.isOwner) ...<Widget>[
                           const SizedBox(width: 7),
                           _ScheduleChip(
-                            label: 'OWNER',
+                            label: context.l10n.ownerUpper,
                             backgroundColor: colors.primaryContainer,
                             foregroundColor: colors.onPrimaryContainer,
                           ),
@@ -1018,9 +1019,9 @@ class _ScheduleMemberOptionTile extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      member.remainingTurnsCount == 1
-                          ? '1 receiving turn still needed'
-                          : '${member.remainingTurnsCount} receiving turns still needed',
+                      context.l10n.receivingTurnsStillNeeded(
+                        member.remainingTurnsCount,
+                      ),
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: colors.primary,
                         fontWeight: FontWeight.w800,
@@ -1068,11 +1069,11 @@ class _ScheduleInfoStrip extends StatelessWidget {
         children: <Widget>[
           _ScheduleInlineInfo(
             icon: Icons.play_circle_outline_rounded,
-            label: 'Starts ${_formatDate(startDate)}',
+            label: context.l10n.startsOn(_formatDate(startDate)),
           ),
           _ScheduleInlineInfo(
             icon: Icons.today_outlined,
-            label: 'Receiving day $receivingDay',
+            label: context.l10n.receivingDayNumber(receivingDay),
           ),
           _ScheduleInlineInfo(
             icon: Icons.flag_outlined,
@@ -1153,9 +1154,9 @@ class _ScheduleStatCard extends StatelessWidget {
       ),
       child: Stack(
         children: <Widget>[
-          Positioned(
+          PositionedDirectional(
             top: -3,
-            right: -2,
+            end: -2,
             child: Icon(
               icon,
               size: 42,
@@ -1170,7 +1171,7 @@ class _ScheduleStatCard extends StatelessWidget {
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: secondaryForeground,
                   fontWeight: FontWeight.w900,
-                  letterSpacing: 0.6,
+                  letterSpacing: L10n.tracking(0.6),
                 ),
               ),
               const SizedBox(height: 18),
@@ -1319,7 +1320,7 @@ class _ScheduleChip extends StatelessWidget {
           color: foregroundColor,
           fontWeight: FontWeight.w900,
           fontSize: 9,
-          letterSpacing: 0.2,
+          letterSpacing: L10n.tracking(0.2),
         ),
       ),
     );
@@ -1368,72 +1369,59 @@ _ScheduleStateColors _timelineColors(
 
 _ScheduleReadOnlyMessage _readOnlyMessage(AssociationLifecycleStatus status) {
   return switch (status) {
-    AssociationLifecycleStatus.active => const _ScheduleReadOnlyMessage(
+    AssociationLifecycleStatus.active => _ScheduleReadOnlyMessage(
       icon: Icons.play_circle_outline_rounded,
-      title: 'Schedule Locked',
-      message:
-          'This Jam3ete has started. Receiving-turn assignments are now read-only.',
+      title: L10n.current.scheduleLocked,
+      message: L10n.current.scheduleLockedActive,
     ),
-    AssociationLifecycleStatus.suspended => const _ScheduleReadOnlyMessage(
+    AssociationLifecycleStatus.suspended => _ScheduleReadOnlyMessage(
       icon: Icons.pause_circle_outline_rounded,
-      title: 'Schedule Locked',
-      message:
-          'This Jam3ete is suspended. Receiving-turn assignments cannot be changed.',
+      title: L10n.current.scheduleLocked,
+      message: L10n.current.scheduleLockedSuspended,
     ),
-    AssociationLifecycleStatus.cancelled => const _ScheduleReadOnlyMessage(
+    AssociationLifecycleStatus.cancelled => _ScheduleReadOnlyMessage(
       icon: Icons.cancel_outlined,
-      title: 'Schedule Locked',
-      message:
-          'This Jam3ete was cancelled. The receiving schedule is preserved as read-only.',
+      title: L10n.current.scheduleLocked,
+      message: L10n.current.scheduleLockedCancelled,
     ),
-    AssociationLifecycleStatus.completed => const _ScheduleReadOnlyMessage(
+    AssociationLifecycleStatus.completed => _ScheduleReadOnlyMessage(
       icon: Icons.task_alt_rounded,
-      title: 'Schedule Completed',
-      message:
-          'This Jam3ete is complete. The receiving schedule is preserved as history.',
+      title: L10n.current.scheduleCompleted,
+      message: L10n.current.scheduleCompletedHistory,
     ),
     AssociationLifecycleStatus.draft ||
     AssociationLifecycleStatus.openForJoining ||
     AssociationLifecycleStatus.full ||
-    AssociationLifecycleStatus.readyToStart => const _ScheduleReadOnlyMessage(
+    AssociationLifecycleStatus.readyToStart => _ScheduleReadOnlyMessage(
       icon: Icons.lock_open_rounded,
-      title: 'Schedule Editable',
-      message:
-          'Receiving-turn assignments may still be updated before the Jam3ete starts.',
+      title: L10n.current.scheduleEditable,
+      message: L10n.current.scheduleEditableNote,
     ),
   };
 }
 
 String _statusLabel(AssociationLifecycleStatus status) {
   return switch (status) {
-    AssociationLifecycleStatus.draft => 'Draft',
-    AssociationLifecycleStatus.openForJoining => 'Open for Joining',
-    AssociationLifecycleStatus.full => 'Full',
-    AssociationLifecycleStatus.readyToStart => 'Ready to Start',
-    AssociationLifecycleStatus.active => 'Active',
-    AssociationLifecycleStatus.suspended => 'Suspended',
-    AssociationLifecycleStatus.cancelled => 'Cancelled',
-    AssociationLifecycleStatus.completed => 'Completed',
+    AssociationLifecycleStatus.draft => L10n.current.statusDraft,
+    AssociationLifecycleStatus.openForJoining =>
+      L10n.current.statusOpenForJoining,
+    AssociationLifecycleStatus.full => L10n.current.statusFull,
+    AssociationLifecycleStatus.readyToStart => L10n.current.statusReadyToStart,
+    AssociationLifecycleStatus.active => L10n.current.statusActive,
+    AssociationLifecycleStatus.suspended => L10n.current.statusSuspended,
+    AssociationLifecycleStatus.cancelled => L10n.current.statusCancelled,
+    AssociationLifecycleStatus.completed => L10n.current.statusCompleted,
   };
 }
 
 String _formatDate(DateTime date) {
-  const List<String> months = <String>[
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
+  final List<String> months = L10n.monthShortNames;
 
-  return '${months[date.month - 1]} ${date.day}, ${date.year}';
+  return L10n.current.dateMonthDayYear(
+    months[date.month - 1],
+    date.day,
+    date.year,
+  );
 }
 
 class _ScheduleStateColors {

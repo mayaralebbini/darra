@@ -97,11 +97,11 @@ class FakeAssociationsRepository implements AssociationsRepository {
         ),
       ),
 
-      'ABC999' => const JoinCodeValidationResult.invalid(),
+      'ABC999' => JoinCodeValidationResult.invalid(),
 
-      'EXP123' => const JoinCodeValidationResult.expired(),
+      'EXP123' => JoinCodeValidationResult.expired(),
 
-      'USED01' => const JoinCodeValidationResult.alreadyUsed(),
+      'USED01' => JoinCodeValidationResult.alreadyUsed(),
 
       'ERR500' => throw const ApiFailure(
         type: ApiFailureType.server,
@@ -112,7 +112,7 @@ class FakeAssociationsRepository implements AssociationsRepository {
             'Please try again.',
       ),
 
-      _ => const JoinCodeValidationResult.invalid(),
+      _ => JoinCodeValidationResult.invalid(),
     };
   }
 

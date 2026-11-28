@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_tenant_verification_models.dart';
 import 'package:darra_app/features/rentals/presentation/providers/rental_tenant_verification_provider.dart';
@@ -6,10 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 class RentalTenantVerificationScreen extends ConsumerStatefulWidget {
-  const RentalTenantVerificationScreen({
-    required this.requestId,
-    super.key,
-  });
+  const RentalTenantVerificationScreen({required this.requestId, super.key});
 
   final String requestId;
 
@@ -74,11 +72,7 @@ class _RentalTenantVerificationScreenState
         backgroundColor: Theme.of(context).colorScheme.surface,
         body: SafeArea(
           top: false,
-          child: _buildBody(
-            context,
-            state: state,
-            request: request,
-          ),
+          child: _buildBody(context, state: state, request: request),
         ),
       ),
     );
@@ -95,13 +89,10 @@ class _RentalTenantVerificationScreenState
 
     if (state.hasFailure && request == null) {
       return _VerificationFailureView(
-        failure:
-            state.failure ?? RentalTenantVerificationFailure.unexpected(),
+        failure: state.failure ?? RentalTenantVerificationFailure.unexpected(),
         onRetry: state.canRetry
             ? () {
-                ref
-                    .read(rentalTenantVerificationProvider.notifier)
-                    .retry();
+                ref.read(rentalTenantVerificationProvider.notifier).retry();
               }
             : null,
         onReturnHome: _goToRentalsHome,
@@ -147,9 +138,7 @@ class _RentalTenantVerificationScreenState
                   onRetry: state.canRetry
                       ? () {
                           ref
-                              .read(
-                                rentalTenantVerificationProvider.notifier,
-                              )
+                              .read(rentalTenantVerificationProvider.notifier)
                               .retry();
                         }
                       : null,
@@ -211,9 +200,7 @@ class _RentalTenantVerificationScreenState
     );
   }
 
-  Future<void> _confirmApprove(
-    RentalTenantVerificationRequest request,
-  ) async {
+  Future<void> _confirmApprove(RentalTenantVerificationRequest request) async {
     if (!request.canApprove) {
       return;
     }
@@ -224,10 +211,11 @@ class _RentalTenantVerificationScreenState
           builder: (BuildContext dialogContext) {
             return AlertDialog(
               key: const Key('tenant-verification-approve-dialog'),
-              title: const Text('Approve Username'),
+              title: Text(context.l10n.approveUsername),
               content: Text(
-                'Confirm that ${request.requester.usernameLabel} '
-                'is the intended tenant?',
+                context.l10n.confirmIntendedTenant(
+                  request.requester.usernameLabel,
+                ),
               ),
               actions: <Widget>[
                 TextButton(
@@ -235,14 +223,14 @@ class _RentalTenantVerificationScreenState
                   onPressed: () {
                     Navigator.of(dialogContext).pop(false);
                   },
-                  child: const Text('CANCEL'),
+                  child: Text(context.l10n.cancelUpper),
                 ),
                 FilledButton(
                   key: const Key('tenant-verification-approve-confirm'),
                   onPressed: () {
                     Navigator.of(dialogContext).pop(true);
                   },
-                  child: const Text('APPROVE'),
+                  child: Text(context.l10n.approveUpper),
                 ),
               ],
             );
@@ -254,25 +242,20 @@ class _RentalTenantVerificationScreenState
       return;
     }
 
-    await ref
-        .read(rentalTenantVerificationProvider.notifier)
-        .approve();
+    await ref.read(rentalTenantVerificationProvider.notifier).approve();
   }
 
-  Future<void> _confirmReject(
-    RentalTenantVerificationRequest request,
-  ) async {
+  Future<void> _confirmReject(RentalTenantVerificationRequest request) async {
     if (!request.canReject) {
       return;
     }
 
-    final _RejectDialogResult? result =
-        await showDialog<_RejectDialogResult>(
-          context: context,
-          builder: (BuildContext dialogContext) {
-            return const _RejectUsernameDialog();
-          },
-        );
+    final _RejectDialogResult? result = await showDialog<_RejectDialogResult>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return const _RejectUsernameDialog();
+      },
+    );
 
     if (result == null || !mounted) {
       return;
@@ -301,9 +284,7 @@ class _RentalTenantVerificationScreenState
 }
 
 class _VerificationHeader extends StatelessWidget {
-  const _VerificationHeader({
-    required this.request,
-  });
+  const _VerificationHeader({required this.request});
 
   final RentalTenantVerificationRequest request;
 
@@ -331,8 +312,8 @@ class _VerificationHeader extends StatelessWidget {
         const SizedBox(height: 18),
         Text(
           request.isPending
-              ? 'Is this the intended tenant account?'
-              : 'Tenant Verification',
+              ? context.l10n.isIntendedTenantAccount
+              : context.l10n.tenantVerification,
           key: const Key('tenant-verification-heading'),
           textAlign: TextAlign.center,
           style: theme.textTheme.headlineSmall?.copyWith(
@@ -342,8 +323,7 @@ class _VerificationHeader extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           request.isPending
-              ? 'A user entered the Contract Code for this rental. '
-                    'Confirm the username before the contract can be reviewed.'
+              ? context.l10n.userEnteredContractCode
               : _processedHeaderMessage(request),
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyMedium?.copyWith(
@@ -355,22 +335,17 @@ class _VerificationHeader extends StatelessWidget {
     );
   }
 
-  String _processedHeaderMessage(
-    RentalTenantVerificationRequest request,
-  ) {
+  String _processedHeaderMessage(RentalTenantVerificationRequest request) {
     if (request.isApproved) {
-      return 'This username was approved and the contract is ready '
-          'for tenant review.';
+      return L10n.current.usernameApprovedReady;
     }
 
-    return 'This username request was rejected and is now read-only.';
+    return L10n.current.usernameRejectedReadOnly;
   }
 }
 
 class _RequesterCard extends StatelessWidget {
-  const _RequesterCard({
-    required this.request,
-  });
+  const _RequesterCard({required this.request});
 
   final RentalTenantVerificationRequest request;
 
@@ -399,9 +374,7 @@ class _RequesterCard extends StatelessWidget {
       ),
       child: Column(
         children: <Widget>[
-          _InitialsAvatar(
-            initials: request.requester.initials,
-          ),
+          _InitialsAvatar(initials: request.requester.initials),
           const SizedBox(height: 14),
           Text(
             request.requester.fullName,
@@ -413,16 +386,13 @@ class _RequesterCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 6,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
               color: colors.primaryContainer,
               borderRadius: BorderRadius.circular(999),
             ),
             child: Text(
-              request.requester.usernameLabel,
+              L10n.isolateLtr(request.requester.usernameLabel),
               key: const Key('tenant-verification-requester-username'),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colors.onPrimaryContainer,
@@ -437,7 +407,7 @@ class _RequesterCard extends StatelessWidget {
             children: <Widget>[
               Expanded(
                 child: _RequesterMetadata(
-                  label: 'REQUEST STATUS',
+                  label: context.l10n.requestStatusUpper,
                   value: request.status.label,
                   emphasize: true,
                 ),
@@ -445,7 +415,7 @@ class _RequesterCard extends StatelessWidget {
               const SizedBox(width: 16),
               Expanded(
                 child: _RequesterMetadata(
-                  label: 'REQUESTED',
+                  label: context.l10n.requestedUpper,
                   value: _formatDateTime(request.requestedAt),
                 ),
               ),
@@ -458,9 +428,7 @@ class _RequesterCard extends StatelessWidget {
 }
 
 class _InitialsAvatar extends StatelessWidget {
-  const _InitialsAvatar({
-    required this.initials,
-  });
+  const _InitialsAvatar({required this.initials});
 
   final String initials;
 
@@ -477,10 +445,7 @@ class _InitialsAvatar extends StatelessWidget {
       key: const Key('tenant-verification-avatar'),
       width: 82,
       height: 82,
-      decoration: BoxDecoration(
-        color: colors.primary,
-        shape: BoxShape.circle,
-      ),
+      decoration: BoxDecoration(color: colors.primary, shape: BoxShape.circle),
       alignment: Alignment.center,
       child: Text(
         safeInitials,
@@ -517,7 +482,7 @@ class _RequesterMetadata extends StatelessWidget {
           style: theme.textTheme.labelSmall?.copyWith(
             color: colors.onSurfaceVariant,
             fontWeight: FontWeight.w800,
-            letterSpacing: 0.6,
+            letterSpacing: L10n.tracking(0.6),
           ),
         ),
         const SizedBox(height: 5),
@@ -577,7 +542,7 @@ class _ContractSummaryCard extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  'Contract Summary',
+                  context.l10n.contractSummary,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w900,
                   ),
@@ -587,17 +552,17 @@ class _ContractSummaryCard extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           _SummaryRow(
-            label: 'Contract',
+            label: context.l10n.contract,
             value: request.contractName,
           ),
           const Divider(height: 24),
           _SummaryRow(
-            label: 'Contract ID',
+            label: context.l10n.contractId,
             value: request.contractDisplayId,
           ),
           const Divider(height: 24),
           _SummaryRow(
-            label: 'Property',
+            label: context.l10n.property,
             value: request.propertyName,
           ),
           const SizedBox(height: 18),
@@ -607,7 +572,7 @@ class _ContractSummaryCard extends StatelessWidget {
               key: const Key('tenant-verification-open-contract-button'),
               onPressed: onOpenContract,
               icon: const Icon(Icons.open_in_new_rounded),
-              label: const Text('OPEN CONTRACT'),
+              label: Text(context.l10n.openContractUpper),
             ),
           ),
         ],
@@ -617,10 +582,7 @@ class _ContractSummaryCard extends StatelessWidget {
 }
 
 class _SummaryRow extends StatelessWidget {
-  const _SummaryRow({
-    required this.label,
-    required this.value,
-  });
+  const _SummaryRow({required this.label, required this.value});
 
   final String label;
   final String value;
@@ -657,9 +619,7 @@ class _SummaryRow extends StatelessWidget {
 }
 
 class _VerificationExplanation extends StatelessWidget {
-  const _VerificationExplanation({
-    required this.request,
-  });
+  const _VerificationExplanation({required this.request});
 
   final RentalTenantVerificationRequest request;
 
@@ -704,20 +664,14 @@ class _VerificationExplanation extends StatelessWidget {
 
   String _message(RentalTenantVerificationRequest request) {
     if (request.isApproved) {
-      return 'The username has been linked as the tenant account. '
-          'The tenant may now open the full contract review. '
-          'This does not approve the contract on the tenant\'s behalf.';
+      return L10n.current.usernameLinkedNote;
     }
 
     if (request.isRejected) {
-      return 'This username request was rejected. The account was not '
-          'linked as the tenant and does not receive contract access '
-          'from this request.';
+      return L10n.current.usernameRejectedNote;
     }
 
-    return 'Approving this username links the account as the tenant '
-        'and allows them to open the full contract review. '
-        'This does not approve the contract on the tenant\'s behalf.';
+    return L10n.current.approvingUsernameNote;
   }
 }
 
@@ -744,9 +698,7 @@ class _PendingDecisionActions extends StatelessWidget {
       children: <Widget>[
         FilledButton.icon(
           key: const Key('tenant-verification-approve-button'),
-          onPressed: state.isBusy || !request.canApprove
-              ? null
-              : onApprove,
+          onPressed: state.isBusy || !request.canApprove ? null : onApprove,
           icon: state.isApproving
               ? SizedBox(
                   width: 18,
@@ -758,7 +710,9 @@ class _PendingDecisionActions extends StatelessWidget {
                 )
               : const Icon(Icons.how_to_reg_outlined),
           label: Text(
-            state.isApproving ? 'APPROVING...' : 'APPROVE USERNAME',
+            state.isApproving
+                ? context.l10n.approvingUpper
+                : context.l10n.approveUsernameUpper,
           ),
           style: FilledButton.styleFrom(
             minimumSize: const Size.fromHeight(56),
@@ -773,27 +727,23 @@ class _PendingDecisionActions extends StatelessWidget {
         const SizedBox(height: 10),
         OutlinedButton.icon(
           key: const Key('tenant-verification-reject-button'),
-          onPressed: state.isBusy || !request.canReject
-              ? null
-              : onReject,
+          onPressed: state.isBusy || !request.canReject ? null : onReject,
           icon: state.isRejecting
               ? const SizedBox(
                   width: 18,
                   height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.2,
-                  ),
+                  child: CircularProgressIndicator(strokeWidth: 2.2),
                 )
               : const Icon(Icons.person_remove_outlined),
           label: Text(
-            state.isRejecting ? 'REJECTING...' : 'REJECT USERNAME',
+            state.isRejecting
+                ? context.l10n.rejectingUpper
+                : context.l10n.rejectUsernameUpper,
           ),
           style: OutlinedButton.styleFrom(
             minimumSize: const Size.fromHeight(56),
             foregroundColor: colors.error,
-            side: BorderSide(
-              color: colors.error.withValues(alpha: 0.45),
-            ),
+            side: BorderSide(color: colors.error.withValues(alpha: 0.45)),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
             ),
@@ -849,8 +799,8 @@ class _ProcessedDecisionActions extends StatelessWidget {
               Expanded(
                 child: Text(
                   request.isApproved
-                      ? 'APPROVED — ready for tenant review'
-                      : 'REJECTED — username not linked',
+                      ? context.l10n.approvedReadyForReview
+                      : context.l10n.rejectedNotLinked,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: request.isApproved
                         ? colors.onPrimaryContainer
@@ -864,12 +814,10 @@ class _ProcessedDecisionActions extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         OutlinedButton.icon(
-          key: const Key(
-            'tenant-verification-read-only-open-contract-button',
-          ),
+          key: const Key('tenant-verification-read-only-open-contract-button'),
           onPressed: onOpenContract,
           icon: const Icon(Icons.description_outlined),
-          label: const Text('OPEN CONTRACT'),
+          label: Text(context.l10n.openContractUpper),
           style: OutlinedButton.styleFrom(
             minimumSize: const Size.fromHeight(52),
           ),
@@ -880,10 +828,8 @@ class _ProcessedDecisionActions extends StatelessWidget {
           onPressed: onReturnHome,
           iconAlignment: IconAlignment.end,
           icon: const Icon(Icons.arrow_forward_rounded),
-          label: const Text('BACK TO RENTALS'),
-          style: FilledButton.styleFrom(
-            minimumSize: const Size.fromHeight(54),
-          ),
+          label: Text(context.l10n.backToRentalsUpper),
+          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
         ),
       ],
     );
@@ -920,21 +866,21 @@ class _RejectUsernameDialogState extends State<_RejectUsernameDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       key: const Key('tenant-verification-reject-dialog'),
-      title: const Text('Reject Username'),
+      title: Text(context.l10n.rejectUsername),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          const Text('Reject this username request?'),
+          Text(context.l10n.rejectUsernameQuestion),
           const SizedBox(height: 16),
           TextField(
             key: const Key('tenant-verification-reject-reason'),
             controller: _reasonController,
             maxLines: 3,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(
-              labelText: 'Reason (optional)',
-              hintText: 'Add a short reason for this decision.',
+            decoration: InputDecoration(
+              labelText: context.l10n.reasonOptional,
+              hintText: context.l10n.reasonHint,
               border: OutlineInputBorder(),
             ),
           ),
@@ -946,18 +892,16 @@ class _RejectUsernameDialogState extends State<_RejectUsernameDialog> {
           onPressed: () {
             Navigator.of(context).pop();
           },
-          child: const Text('CANCEL'),
+          child: Text(context.l10n.cancelUpper),
         ),
         FilledButton(
           key: const Key('tenant-verification-reject-confirm'),
           onPressed: () {
-            Navigator.of(context).pop(
-              _RejectDialogResult(
-                reason: _reasonController.text,
-              ),
-            );
+            Navigator.of(
+              context,
+            ).pop(_RejectDialogResult(reason: _reasonController.text));
           },
-          child: const Text('REJECT'),
+          child: Text(context.l10n.rejectUpper),
         ),
       ],
     );
@@ -965,18 +909,13 @@ class _RejectUsernameDialogState extends State<_RejectUsernameDialog> {
 }
 
 class _RejectDialogResult {
-  const _RejectDialogResult({
-    required this.reason,
-  });
+  const _RejectDialogResult({required this.reason});
 
   final String reason;
 }
 
 class _FeedbackBanner extends StatelessWidget {
-  const _FeedbackBanner({
-    required this.message,
-    required this.status,
-  });
+  const _FeedbackBanner({required this.message, required this.status});
 
   final String message;
   final RentalTenantVerificationStatus status;
@@ -1026,10 +965,7 @@ class _FeedbackBanner extends StatelessWidget {
 }
 
 class _InlineFailureBanner extends StatelessWidget {
-  const _InlineFailureBanner({
-    required this.failure,
-    required this.onRetry,
-  });
+  const _InlineFailureBanner({required this.failure, required this.onRetry});
 
   final RentalTenantVerificationFailure failure;
   final VoidCallback? onRetry;
@@ -1049,10 +985,7 @@ class _InlineFailureBanner extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Icon(
-            Icons.error_outline_rounded,
-            color: colors.onErrorContainer,
-          ),
+          Icon(Icons.error_outline_rounded, color: colors.onErrorContainer),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -1068,7 +1001,7 @@ class _InlineFailureBanner extends StatelessWidget {
             TextButton(
               key: const Key('tenant-verification-inline-retry'),
               onPressed: onRetry,
-              child: const Text('RETRY'),
+              child: Text(context.l10n.retryUpper),
             ),
           ],
         ],
@@ -1096,16 +1029,11 @@ class _TrainingNotice extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Icon(
-            Icons.science_outlined,
-            size: 21,
-            color: colors.primary,
-          ),
+          Icon(Icons.science_outlined, size: 21, color: colors.primary),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Training mode: this verification request and rental '
-              'activity use simulated data only.',
+              context.l10n.verificationTrainingNotice,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colors.onSurfaceVariant,
                 height: 1.45,
@@ -1154,20 +1082,11 @@ class _VerificationLoadingView extends StatelessWidget {
                 color: colors.surfaceContainerHigh,
               ),
               const SizedBox(height: 30),
-              _SkeletonCard(
-                height: 220,
-                color: colors.surfaceContainerLow,
-              ),
+              _SkeletonCard(height: 220, color: colors.surfaceContainerLow),
               const SizedBox(height: 18),
-              _SkeletonCard(
-                height: 190,
-                color: colors.surfaceContainerLow,
-              ),
+              _SkeletonCard(height: 190, color: colors.surfaceContainerLow),
               const SizedBox(height: 18),
-              _SkeletonCard(
-                height: 90,
-                color: colors.surfaceContainerLow,
-              ),
+              _SkeletonCard(height: 90, color: colors.surfaceContainerLow),
             ],
           ),
         ),
@@ -1201,10 +1120,7 @@ class _SkeletonBlock extends StatelessWidget {
 }
 
 class _SkeletonCard extends StatelessWidget {
-  const _SkeletonCard({
-    required this.height,
-    required this.color,
-  });
+  const _SkeletonCard({required this.height, required this.color});
 
   final double height;
   final Color color;
@@ -1238,9 +1154,7 @@ class _VerificationFailureView extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final ColorScheme colors = theme.colorScheme;
 
-    final _FailurePresentation presentation = _failurePresentation(
-      failure,
-    );
+    final _FailurePresentation presentation = _failurePresentation(failure);
 
     return Center(
       child: SingleChildScrollView(
@@ -1294,7 +1208,7 @@ class _VerificationFailureView extends StatelessWidget {
                     key: const Key('tenant-verification-retry-button'),
                     onPressed: onRetry,
                     icon: const Icon(Icons.refresh_rounded),
-                    label: const Text('RETRY'),
+                    label: Text(context.l10n.retryUpper),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -1302,12 +1216,10 @@ class _VerificationFailureView extends StatelessWidget {
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton.icon(
-                  key: const Key(
-                    'tenant-verification-failure-home-button',
-                  ),
+                  key: const Key('tenant-verification-failure-home-button'),
                   onPressed: onReturnHome,
                   icon: const Icon(Icons.home_outlined),
-                  label: const Text('BACK TO RENTALS'),
+                  label: Text(context.l10n.backToRentalsUpper),
                 ),
               ),
             ],
@@ -1322,32 +1234,31 @@ class _VerificationFailureView extends StatelessWidget {
   ) {
     return switch (failure.type) {
       RentalTenantVerificationFailureType.permissionDenied =>
-        const _FailurePresentation(
-          title: 'Access Not Available',
+        _FailurePresentation(
+          title: L10n.current.accessNotAvailable,
           icon: Icons.lock_outline_rounded,
           isError: true,
         ),
       RentalTenantVerificationFailureType.authenticationRequired =>
-        const _FailurePresentation(
-          title: 'Session Required',
+        _FailurePresentation(
+          title: L10n.current.sessionRequired,
           icon: Icons.lock_clock_outlined,
           isError: true,
         ),
-      RentalTenantVerificationFailureType.notFound =>
-        const _FailurePresentation(
-          title: 'Request Not Found',
-          icon: Icons.search_off_rounded,
-          isError: false,
-        ),
+      RentalTenantVerificationFailureType.notFound => _FailurePresentation(
+        title: L10n.current.requestNotFound,
+        icon: Icons.search_off_rounded,
+        isError: false,
+      ),
       RentalTenantVerificationFailureType.stateConflict ||
       RentalTenantVerificationFailureType.alreadyProcessed =>
-        const _FailurePresentation(
-          title: 'Request Updated',
+        _FailurePresentation(
+          title: L10n.current.requestUpdated,
           icon: Icons.sync_problem_outlined,
           isError: false,
         ),
-      _ => const _FailurePresentation(
-        title: 'Unable to Load Request',
+      _ => _FailurePresentation(
+        title: L10n.current.unableToLoadRequest,
         icon: Icons.error_outline_rounded,
         isError: true,
       ),
@@ -1370,30 +1281,22 @@ class _FailurePresentation {
 String _formatDateTime(DateTime value) {
   final DateTime localValue = value.toLocal();
 
-  const List<String> months = <String>[
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
+  final List<String> months = L10n.monthShortNames;
 
-  final int hour12 = localValue.hour % 12 == 0
-      ? 12
-      : localValue.hour % 12;
+  final int hour12 = localValue.hour % 12 == 0 ? 12 : localValue.hour % 12;
 
   final String minute = localValue.minute.toString().padLeft(2, '0');
 
-  final String period = localValue.hour >= 12 ? 'PM' : 'AM';
+  final String period = localValue.hour >= 12
+      ? L10n.current.timePm
+      : L10n.current.timeAm;
 
-  return '${months[localValue.month - 1]} '
-      '${localValue.day}, ${localValue.year} • '
-      '$hour12:$minute $period';
+  return L10n.current.dateWithTime(
+    L10n.current.dateMonthDayYear(
+      months[localValue.month - 1],
+      localValue.day,
+      localValue.year,
+    ),
+    '$hour12:$minute $period',
+  );
 }

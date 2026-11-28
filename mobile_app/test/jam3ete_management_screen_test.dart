@@ -207,7 +207,7 @@ void main() {
               required String associationId,
               required Jam3eteCreationResult? createdResult,
             }) async {
-              throw const AssociationManagementLoadFailure.permissionDenied();
+              throw AssociationManagementLoadFailure.permissionDenied();
             },
       ),
     );
@@ -231,7 +231,7 @@ void main() {
       loadCount++;
 
       if (loadCount == 1) {
-        throw const AssociationManagementLoadFailure.unavailable();
+        throw AssociationManagementLoadFailure.unavailable();
       }
 
       return _managementData();

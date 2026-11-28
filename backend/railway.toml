@@ -2,6 +2,10 @@
 buildCommand = "npm run railway:build"
 
 [deploy]
+# Apply pending Prisma migrations before the new version starts.
+# Runs in a separate container with the service variables (Railway's
+# DATABASE_URL); a failure stops the deploy and keeps the old version.
+preDeployCommand = ["npm run railway:predeploy"]
 startCommand = "npm run railway:start"
 restartPolicyType = "ON_FAILURE"
 restartPolicyMaxRetries = 10

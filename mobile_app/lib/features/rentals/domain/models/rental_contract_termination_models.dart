@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_home_models.dart';
 
 enum RentalTerminationRequestStatus { pending, approved, rejected }
@@ -13,9 +14,9 @@ extension RentalTerminationRequestStatusX on RentalTerminationRequestStatus {
 
   String get label {
     return switch (this) {
-      RentalTerminationRequestStatus.pending => 'Pending',
-      RentalTerminationRequestStatus.approved => 'Approved',
-      RentalTerminationRequestStatus.rejected => 'Rejected',
+      RentalTerminationRequestStatus.pending => L10n.current.statusPending,
+      RentalTerminationRequestStatus.approved => L10n.current.statusApproved,
+      RentalTerminationRequestStatus.rejected => L10n.current.statusRejected,
     };
   }
 

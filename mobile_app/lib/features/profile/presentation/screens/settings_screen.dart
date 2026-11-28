@@ -1,3 +1,5 @@
+import 'package:darra_app/core/localization/app_locale_provider.dart';
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/profile/presentation/widgets/darra_logout_button.dart';
 import 'package:flutter/material.dart';
@@ -51,7 +53,7 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 18),
               ],
-              _SectionLabel(label: 'Preferences'),
+              _SectionLabel(label: context.l10n.settingsPreferences),
               const SizedBox(height: 8),
               _SettingsGroup(
                 children: <Widget>[
@@ -67,23 +69,19 @@ class SettingsScreen extends ConsumerWidget {
                     },
                   ),
                   const _SettingsDivider(),
-                  _ReadOnlySettingTile(
-                    icon: Icons.language_rounded,
-                    title: 'Language',
-                    value: viewState.settings.languageDisplayName,
-                  ),
+                  const _LanguageSettingTile(),
                 ],
               ),
               const SizedBox(height: 24),
-              _SectionLabel(label: 'Legal'),
+              _SectionLabel(label: context.l10n.settingsLegal),
               const SizedBox(height: 8),
               _SettingsGroup(
                 children: <Widget>[
                   _NavigationSettingTile(
                     key: const Key('settings-terms-button'),
                     icon: Icons.description_outlined,
-                    title: 'Terms and Conditions',
-                    subtitle: 'Review DARRA training terms',
+                    title: context.l10n.termsAndConditions,
+                    subtitle: context.l10n.settingsReviewTerms,
                     onTap: () {
                       final Uri termsUri = Uri(
                         path: AppRoutes.terms,
@@ -99,7 +97,7 @@ class SettingsScreen extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 24),
-              _SectionLabel(label: 'Account'),
+              _SectionLabel(label: context.l10n.settingsAccount),
               const SizedBox(height: 8),
               const DarraLogoutButton(key: Key('settings-logout-button')),
               const SizedBox(height: 24),
@@ -125,7 +123,7 @@ class SettingsScreen extends ConsumerWidget {
     }
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Notification preference updated.')),
+      SnackBar(content: Text(context.l10n.notificationPreferenceUpdated)),
     );
   }
 }
@@ -138,13 +136,13 @@ class _SectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(left: 4),
+      padding: const EdgeInsetsDirectional.only(start: 4),
       child: Text(
         label.toUpperCase(),
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
           color: Theme.of(context).colorScheme.onSurfaceVariant,
           fontWeight: FontWeight.w700,
-          letterSpacing: 1.1,
+          letterSpacing: L10n.tracking(1.1),
         ),
       ),
     );
@@ -199,11 +197,11 @@ class _NotificationPreferenceTile extends StatelessWidget {
         backgroundColor: colors.secondaryContainer.withValues(alpha: 0.20),
         foregroundColor: colors.secondary,
       ),
-      title: const Text('In-app Notifications'),
+      title: Text(context.l10n.inAppNotifications),
       subtitle: Text(
         canUpdate
-            ? 'Control future in-app notifications from DARRA.'
-            : 'This preference is managed by your account permissions.',
+            ? context.l10n.inAppNotificationsControl
+            : context.l10n.inAppNotificationsManaged,
       ),
       trailing: isSaving
           ? const SizedBox(
@@ -220,36 +218,98 @@ class _NotificationPreferenceTile extends StatelessWidget {
   }
 }
 
-class _ReadOnlySettingTile extends StatelessWidget {
-  const _ReadOnlySettingTile({
-    required this.icon,
-    required this.title,
-    required this.value,
-  });
-
-  final IconData icon;
-  final String title;
-  final String value;
+class _LanguageSettingTile extends ConsumerWidget {
+  const _LanguageSettingTile();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final ColorScheme colors = Theme.of(context).colorScheme;
+    final AppLocalizations l10n = context.l10n;
+    final Locale activeLocale = Localizations.localeOf(context);
 
     return ListTile(
+      key: const Key('settings-language-tile'),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       leading: _SettingIcon(
-        icon: icon,
+        icon: Icons.language_rounded,
         backgroundColor: colors.primaryContainer.withValues(alpha: 0.12),
         foregroundColor: colors.primary,
       ),
-      title: Text(title),
-      subtitle: Text(value),
-      trailing: Icon(
-        Icons.lock_outline_rounded,
-        size: 19,
-        color: colors.onSurfaceVariant,
-      ),
+      title: Text(l10n.settingsLanguage),
+      subtitle: Text(_languageName(l10n, activeLocale)),
+      trailing: const Icon(Icons.chevron_right_rounded),
+      onTap: () {
+        _showLanguagePicker(context, ref, activeLocale);
+      },
     );
+  }
+
+  Future<void> _showLanguagePicker(
+    BuildContext context,
+    WidgetRef ref,
+    Locale activeLocale,
+  ) async {
+    final Locale? selected = await showModalBottomSheet<Locale>(
+      context: context,
+      showDragHandle: true,
+      builder: (BuildContext sheetContext) {
+        final AppLocalizations l10n = sheetContext.l10n;
+
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
+            child: Column(
+              key: const Key('settings-language-sheet'),
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8),
+                  child: Text(
+                    l10n.settingsLanguageSheetTitle,
+                    style: Theme.of(sheetContext).textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                for (final Locale locale in L10n.supportedLocales.reversed)
+                  ListTile(
+                    key: Key('settings-language-option-${locale.languageCode}'),
+                    title: Text(
+                      _languageName(l10n, locale),
+                      textDirection: locale.languageCode == 'ar'
+                          ? TextDirection.rtl
+                          : TextDirection.ltr,
+                    ),
+                    trailing: locale.languageCode == activeLocale.languageCode
+                        ? Icon(
+                            Icons.check_rounded,
+                            color: Theme.of(sheetContext).colorScheme.primary,
+                          )
+                        : null,
+                    selected: locale.languageCode == activeLocale.languageCode,
+                    onTap: () {
+                      Navigator.of(sheetContext).pop(locale);
+                    },
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    if (selected == null ||
+        selected.languageCode == activeLocale.languageCode) {
+      return;
+    }
+
+    await ref.read(appLocaleProvider.notifier).setLocale(selected);
+  }
+
+  static String _languageName(AppLocalizations l10n, Locale locale) {
+    return locale.languageCode == 'ar'
+        ? l10n.settingsLanguageArabic
+        : l10n.settingsLanguageEnglish;
   }
 }
 
@@ -355,8 +415,7 @@ class _TrainingNotice extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                'DARRA Training Version — simulated data only. '
-                'Notification settings affect the training experience only.',
+                context.l10n.settingsTrainingNotice,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colors.onSurfaceVariant,
                 ),
@@ -383,7 +442,7 @@ class _ActionFailureBanner extends StatelessWidget {
       color: colors.errorContainer.withValues(alpha: 0.55),
       borderRadius: BorderRadius.circular(14),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
+        padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 6, 10),
         child: Row(
           children: <Widget>[
             Icon(Icons.error_outline_rounded, color: colors.error),
@@ -395,7 +454,7 @@ class _ActionFailureBanner extends StatelessWidget {
               ),
             ),
             IconButton(
-              tooltip: 'Dismiss',
+              tooltip: context.l10n.dismiss,
               onPressed: onDismiss,
               icon: const Icon(Icons.close_rounded),
             ),
@@ -461,8 +520,8 @@ class _SettingsFailureView extends StatelessWidget {
             const SizedBox(height: 18),
             Text(
               authenticationRequired
-                  ? 'Session Required'
-                  : 'Settings Unavailable',
+                  ? context.l10n.sessionRequired
+                  : context.l10n.settingsUnavailable,
               textAlign: TextAlign.center,
               style: theme.textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.w700,
@@ -482,20 +541,20 @@ class _SettingsFailureView extends StatelessWidget {
                 onPressed: () {
                   context.go(AppRoutes.login);
                 },
-                child: const Text('Sign In'),
+                child: Text(context.l10n.signIn),
               )
             else if (onRetry != null)
               FilledButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Try Again'),
+                label: Text(context.l10n.tryAgain),
               )
             else
               OutlinedButton(
                 onPressed: () {
                   _leaveSettings(context);
                 },
-                child: const Text('Back'),
+                child: Text(context.l10n.back),
               ),
           ],
         ),

@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/constants/app_assets.dart';
 import 'package:darra_app/core/constants/app_validation.dart';
 import 'package:darra_app/core/network/api_failure.dart';
@@ -17,15 +18,12 @@ class LoginScreen extends ConsumerStatefulWidget {
 }
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
-  static const String _generalLoginError =
-      'We could not load this information. '
-      'Check your connection and try again.';
+  static String get _generalLoginError => L10n.current.errorLoadInfoConnection;
 
-  static const String _invalidCredentialsError =
-      'The email/mobile or password is incorrect.';
+  static String get _invalidCredentialsError =>
+      L10n.current.loginInvalidCredentials;
 
-  static const String _inactiveAccountError =
-      'This account is inactive. Contact the training administrator.';
+  static String get _inactiveAccountError => L10n.current.loginInactiveAccount;
 
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
@@ -63,14 +61,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final String identifier = value?.trim() ?? '';
 
     if (identifier.isEmpty) {
-      return 'Enter your email or mobile number.';
+      return context.l10n.validationEnterEmailOrMobile;
     }
 
     if (identifier.contains('@')) {
       final RegExp emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
       if (!emailPattern.hasMatch(identifier)) {
-        return 'Enter a valid email address or mobile number.';
+        return context.l10n.recoveryInvalidIdentifier;
       }
 
       return null;
@@ -88,7 +86,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final bool isValidMobile = RegExp(r'^\d{8,15}$').hasMatch(mobileDigits);
 
     if (!isValidMobile) {
-      return 'Enter a valid email address or mobile number.';
+      return context.l10n.recoveryInvalidIdentifier;
     }
 
     return null;
@@ -98,12 +96,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final String password = value ?? '';
 
     if (password.isEmpty) {
-      return 'Enter your password.';
+      return context.l10n.validationEnterPassword;
     }
 
     if (password.length < AppValidation.minimumPasswordLength) {
-      return 'Password must be at least '
-          '${AppValidation.minimumPasswordLength} characters.';
+      return context.l10n.validationPasswordMinLength(
+        AppValidation.minimumPasswordLength,
+      );
     }
 
     return null;
@@ -282,7 +281,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               const SizedBox(height: 8),
                               Center(
                                 child: Semantics(
-                                  label: 'DARRA logo',
+                                  label: context.l10n.darraLogo,
                                   image: true,
                                   child: Image.asset(
                                     AppAssets.iconLogo,
@@ -294,7 +293,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               ),
                               const SizedBox(height: 28),
                               Text(
-                                'Welcome back',
+                                context.l10n.loginWelcomeBack,
                                 textAlign: TextAlign.center,
                                 style: textTheme.headlineMedium?.copyWith(
                                   color: const Color(0xFF191C1E),
@@ -303,11 +302,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               ),
                               const SizedBox(height: 42),
                               _FieldLabel(
-                                label: 'Email or Mobile Number',
+                                label: context.l10n.emailOrMobileLabel,
                                 isFocused: _identifierFocusNode.hasFocus,
                               ),
                               const SizedBox(height: 8),
                               TextFormField(
+                                textDirection: TextDirection.ltr,
                                 controller: _identifierController,
                                 focusNode: _identifierFocusNode,
                                 autofillHints: const <String>[
@@ -331,17 +331,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                     });
                                   }
                                 },
-                                decoration: const InputDecoration(
-                                  hintText: 'Enter your email or mobile number',
+                                decoration: InputDecoration(
+                                  hintText: context.l10n.loginIdentifierHint,
                                 ),
                               ),
                               const SizedBox(height: 24),
                               _FieldLabel(
-                                label: 'Password',
+                                label: context.l10n.passwordLabel,
                                 isFocused: _passwordFocusNode.hasFocus,
                               ),
                               const SizedBox(height: 8),
                               TextFormField(
+                                textDirection: TextDirection.ltr,
                                 controller: _passwordController,
                                 focusNode: _passwordFocusNode,
                                 autofillHints: const <String>[
@@ -368,11 +369,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                   }
                                 },
                                 decoration: InputDecoration(
-                                  hintText: 'Enter your password',
+                                  hintText: context.l10n.passwordHint,
                                   suffixIcon: IconButton(
                                     tooltip: _obscurePassword
-                                        ? 'Show password'
-                                        : 'Hide password',
+                                        ? context.l10n.showPassword
+                                        : context.l10n.hidePassword,
                                     onPressed: () {
                                       setState(() {
                                         _obscurePassword = !_obscurePassword;
@@ -410,11 +411,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                                 _rememberMe = !_rememberMe;
                                               });
                                             },
-                                      child: const Padding(
+                                      child: Padding(
                                         padding: EdgeInsets.symmetric(
                                           vertical: 10,
                                         ),
-                                        child: Text('Remember me'),
+                                        child: Text(context.l10n.rememberMe),
                                       ),
                                     ),
                                   ),
@@ -426,7 +427,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                               AppRoutes.forgotPassword,
                                             );
                                           },
-                                    child: const Text('Forgot Password?'),
+                                    child: Text(
+                                      context.l10n.forgotPasswordQuestion,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -457,7 +460,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                             color: Colors.white,
                                           ),
                                         )
-                                      : const Text('Log In'),
+                                      : Text(context.l10n.login),
                                 ),
                               ),
                               const SizedBox(height: 32),
@@ -469,7 +472,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 crossAxisAlignment: WrapCrossAlignment.center,
                                 children: <Widget>[
                                   Text(
-                                    "Don't have an account?",
+                                    context.l10n.noAccountQuestion,
                                     style: textTheme.bodyLarge?.copyWith(
                                       color: const Color(0xFF454652),
                                     ),
@@ -480,14 +483,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                         : () {
                                             context.push(AppRoutes.register);
                                           },
-                                    child: const Text('Create Account'),
+                                    child: Text(context.l10n.createAccount),
                                   ),
                                 ],
                               ),
                               const SizedBox(height: 12),
                               Text(
-                                'Training mode: all data and activity '
-                                'are simulated.',
+                                context.l10n.loginTrainingNotice,
                                 textAlign: TextAlign.center,
                                 style: textTheme.bodySmall?.copyWith(
                                   color: const Color(0xFF767683),
@@ -524,7 +526,7 @@ class _FieldLabel extends StatelessWidget {
             ? Theme.of(context).colorScheme.primary
             : const Color(0xFF454652),
         fontWeight: FontWeight.w600,
-        letterSpacing: 0.4,
+        letterSpacing: L10n.tracking(0.4),
       ),
       child: Text(label.toUpperCase()),
     );

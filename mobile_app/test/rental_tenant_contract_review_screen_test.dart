@@ -1,3 +1,7 @@
+import 'package:darra_app/features/rentals/presentation/providers/rental_contract_attachments_provider.dart';
+import 'package:darra_app/features/rentals/domain/models/rental_contract_attachment_models.dart';
+import 'package:darra_app/features/rentals/data/rental_attachments_repository.dart';
+import 'dart:typed_data';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_types.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_home_models.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_tenant_contract_review_models.dart';
@@ -13,6 +17,7 @@ void main() {
     RentalTenantContractReviewLoader? loader,
     RentalTenantContractReviewApproveExecutor? approveExecutor,
     RentalTenantContractReviewReturnExecutor? returnExecutor,
+    RentalAttachmentsRepository? attachmentsRepository,
   }) {
     final GoRouter router = _buildRouter();
 
@@ -31,10 +36,78 @@ void main() {
           rentalTenantContractReviewReturnExecutorProvider.overrideWithValue(
             returnExecutor,
           ),
+        if (attachmentsRepository != null)
+          rentalAttachmentsRepositoryProvider.overrideWithValue(
+            attachmentsRepository,
+          ),
       ],
       child: MaterialApp.router(routerConfig: router),
     );
   }
+
+  testWidgets(
+    'RNT-06 shows attached contract images and keeps review state after viewing',
+    (WidgetTester tester) async {
+      final _FakeAttachmentsRepository repository =
+          _FakeAttachmentsRepository();
+
+      await tester.pumpWidget(
+        buildScreen(
+          attachmentsRepository: repository,
+          loader: (String contractId) async => _buildReview(
+            attachments: <RentalContractAttachment>[
+              _page('page-a', 1),
+              _page('page-b', 2),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Expand the schedule first: this review state must survive viewing.
+      final Finder toggle = find.byKey(
+        const Key('tenant-contract-review-toggle-schedule'),
+      );
+      await tester.ensureVisible(toggle);
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(find.text('SHOW LESS'), findsOneWidget);
+
+      final Finder gallery = find.byKey(
+        const Key('rental_contract_attachments_gallery'),
+      );
+      await tester.ensureVisible(gallery);
+      expect(find.text('Attached Contract Images'), findsOneWidget);
+      expect(find.text('2 of 5 pages attached'), findsOneWidget);
+      expect(
+        find.textContaining(
+          'Viewing the images does not approve the contract.',
+        ),
+        findsOneWidget,
+      );
+      expect(repository.requested, <String>[
+        'rental-contract-002/page-a',
+        'rental-contract-002/page-b',
+      ]);
+
+      await tester.tap(
+        find.byKey(const Key('rental_contract_attachment_page-b')).first,
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Page 2 of 2'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('rental_attachment_viewer_close')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('rental_attachment_viewer')), findsNothing);
+      expect(find.text('SHOW LESS'), findsOneWidget);
+      expect(
+        find.byKey(const Key('tenant-contract-review-approve-button')),
+        findsOneWidget,
+      );
+    },
+  );
 
   testWidgets('RNT-06 displays authoritative pending contract review safely', (
     WidgetTester tester,
@@ -562,6 +635,8 @@ class _TestDestination extends StatelessWidget {
 RentalTenantContractReview _buildReview({
   RentalContractStatus status = RentalContractStatus.waitingForTenantReview,
   int revisionNumber = 2,
+  List<RentalContractAttachment> attachments =
+      const <RentalContractAttachment>[],
 }) {
   final RentalTenantContractReviewPermissions permissions =
       status == RentalContractStatus.waitingForTenantReview
@@ -661,5 +736,58 @@ RentalTenantContractReview _buildReview({
       ),
     ],
     permissions: permissions,
+    attachments: attachments,
+  );
+}
+
+class _FakeAttachmentsRepository implements RentalAttachmentsRepository {
+  final List<String> requested = <String>[];
+
+  @override
+  Future<Uint8List> getAttachmentContent(
+    String contractId,
+    String attachmentId,
+  ) async {
+    requested.add('$contractId/$attachmentId');
+    return Uint8List.fromList(<int>[0x89, 0x50, 0x4e, 0x47]);
+  }
+
+  @override
+  Future<void> deleteAttachment(String contractId, String attachmentId) =>
+      throw UnimplementedError();
+
+  @override
+  Future<RentalContractAttachmentList> listAttachments(
+    String contractId, {
+    int? revisionNumber,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<void> reorderAttachments(
+    String contractId,
+    List<String> attachmentIds,
+  ) => throw UnimplementedError();
+
+  @override
+  Future<RentalContractAttachment> uploadAttachment(
+    String contractId, {
+    required PickedContractImage image,
+    required String idempotencyKey,
+    String? replaceAttachmentId,
+    void Function(double progress)? onProgress,
+  }) => throw UnimplementedError();
+}
+
+RentalContractAttachment _page(String id, int page) {
+  return RentalContractAttachment(
+    attachmentId: id,
+    revisionNumber: 2,
+    pageNumber: page,
+    originalFilename: 'page-$page.jpg',
+    mimeType: 'image/jpeg',
+    sizeBytes: 1000,
+    width: 1200,
+    height: 1600,
+    uploadedAt: DateTime.utc(2026, 8, 10),
   );
 }

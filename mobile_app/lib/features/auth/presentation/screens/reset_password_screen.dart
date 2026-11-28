@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/router/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -63,7 +64,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     );
 
     if (!policy.isValid(password)) {
-      return 'Enter a password that meets all password requirements.';
+      return context.l10n.recoveryInvalidPassword;
     }
 
     return null;
@@ -71,11 +72,11 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
 
   String? _validateConfirmPassword(String? value) {
     if ((value ?? '').isEmpty) {
-      return 'Confirm your new password.';
+      return context.l10n.validationConfirmNewPassword;
     }
 
     if (value != _newPasswordController.text) {
-      return 'The passwords do not match.';
+      return context.l10n.recoveryPasswordsMismatch;
     }
 
     return null;
@@ -121,7 +122,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     messenger
       ..clearSnackBars()
       ..showSnackBar(
-        const SnackBar(content: Text(ResetPasswordResult.successMessage)),
+        SnackBar(content: Text(ResetPasswordResult.successMessage)),
       );
 
     context.go(AppRoutes.login);
@@ -175,10 +176,10 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
           children: <Widget>[
             Align(
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               child: IconButton(
                 key: const Key('reset-password-back-button'),
-                tooltip: 'Back to Login',
+                tooltip: context.l10n.backToLogin,
                 onPressed: isSubmitting ? null : _returnToLogin,
                 icon: const Icon(Icons.arrow_back_rounded),
               ),
@@ -187,7 +188,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
             _ResetPasswordIllustration(colors: colors),
             const SizedBox(height: 24),
             Text(
-              'Set a New Password',
+              context.l10n.resetPasswordTitle,
               textAlign: TextAlign.center,
               style: theme.textTheme.headlineMedium?.copyWith(
                 fontWeight: FontWeight.w800,
@@ -196,7 +197,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
             ),
             const SizedBox(height: 10),
             Text(
-              'Create a new password for your DARRA training account.',
+              context.l10n.resetPasswordIntro,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colors.onSurfaceVariant,
@@ -210,6 +211,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   TextFormField(
+                    textDirection: TextDirection.ltr,
                     key: const Key('reset-password-new-field'),
                     controller: _newPasswordController,
                     enabled: !isSubmitting,
@@ -220,13 +222,13 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                     autofillHints: const <String>[AutofillHints.newPassword],
                     validator: _validateNewPassword,
                     decoration: InputDecoration(
-                      labelText: 'New Password',
-                      hintText: 'Enter a new password',
+                      labelText: context.l10n.newPasswordLabel,
+                      hintText: context.l10n.newPasswordHint,
                       suffixIcon: IconButton(
                         key: const Key('reset-password-new-visibility'),
                         tooltip: _obscureNewPassword
-                            ? 'Show password'
-                            : 'Hide password',
+                            ? context.l10n.showPassword
+                            : context.l10n.hidePassword,
                         onPressed:
                             isSubmitting || _newPasswordController.text.isEmpty
                             ? null
@@ -247,6 +249,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                   _PasswordChecklist(policy: policy, status: passwordStatus),
                   const SizedBox(height: 22),
                   TextFormField(
+                    textDirection: TextDirection.ltr,
                     key: const Key('reset-password-confirm-field'),
                     controller: _confirmPasswordController,
                     enabled: !isSubmitting,
@@ -262,13 +265,13 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                       }
                     },
                     decoration: InputDecoration(
-                      labelText: 'Confirm New Password',
-                      hintText: 'Re-enter your new password',
+                      labelText: context.l10n.confirmNewPasswordLabel,
+                      hintText: context.l10n.confirmNewPasswordHint,
                       suffixIcon: IconButton(
                         key: const Key('reset-password-confirm-visibility'),
                         tooltip: _obscureConfirmPassword
-                            ? 'Show password'
-                            : 'Hide password',
+                            ? context.l10n.showPassword
+                            : context.l10n.hidePassword,
                         onPressed:
                             isSubmitting ||
                                 _confirmPasswordController.text.isEmpty
@@ -314,7 +317,9 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                             )
                           : const Icon(Icons.lock_reset_rounded),
                       label: Text(
-                        isSubmitting ? 'Updating...' : 'Update Password',
+                        isSubmitting
+                            ? context.l10n.updating
+                            : context.l10n.updatePassword,
                       ),
                     ),
                   ),
@@ -322,7 +327,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                   TextButton(
                     key: const Key('reset-password-login-button'),
                     onPressed: isSubmitting ? null : _returnToLogin,
-                    child: const Text('Back to Login'),
+                    child: Text(context.l10n.backToLogin),
                   ),
                 ],
               ),
@@ -339,7 +344,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                 const SizedBox(width: 7),
                 Flexible(
                   child: Text(
-                    'Training recovery flow — password recovery applies to DARRA training accounts only.',
+                    context.l10n.resetPasswordTrainingNotice,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: colors.onSurfaceVariant,
@@ -389,11 +394,11 @@ class _PasswordChecklist extends StatelessWidget {
 
     final List<({String label, bool met})> rules = <({String label, bool met})>[
       (
-        label: 'At least ${policy.minimumLength} characters',
+        label: context.l10n.passwordRuleMinLength(policy.minimumLength),
         met: status.minimumLengthMet,
       ),
-      (label: 'Contains at least one letter', met: status.letterMet),
-      (label: 'Contains at least one number', met: status.numberMet),
+      (label: context.l10n.passwordRuleLetter, met: status.letterMet),
+      (label: context.l10n.passwordRuleNumber, met: status.numberMet),
     ];
 
     return Container(
@@ -410,7 +415,7 @@ class _PasswordChecklist extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(
-            'Password requirements',
+            context.l10n.passwordRequirements,
             style: theme.textTheme.labelLarge?.copyWith(
               fontWeight: FontWeight.w700,
             ),
@@ -501,7 +506,7 @@ class _ResetFailureBanner extends StatelessWidget {
             TextButton(
               key: const Key('reset-password-retry-button'),
               onPressed: onRetry,
-              child: const Text('Try Again'),
+              child: Text(context.l10n.tryAgain),
             ),
           ],
         ],
@@ -548,7 +553,7 @@ class _InvalidRecoveryContextView extends StatelessWidget {
                 ),
                 const SizedBox(height: 22),
                 Text(
-                  'Reset Password',
+                  context.l10n.resetPassword,
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w800,
                   ),
@@ -570,7 +575,7 @@ class _InvalidRecoveryContextView extends StatelessWidget {
                   child: FilledButton(
                     key: const Key('reset-password-return-login-button'),
                     onPressed: onReturnToLogin,
-                    child: const Text('Return to Login'),
+                    child: Text(context.l10n.returnToLogin),
                   ),
                 ),
               ],

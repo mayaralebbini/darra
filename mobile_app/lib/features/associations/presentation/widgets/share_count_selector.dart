@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/features/associations/domain/models/jam3ete_creation_models.dart';
 import 'package:flutter/material.dart';
 
@@ -14,13 +15,11 @@ class ShareCountSelector extends StatelessWidget {
   final VoidCallback onDecrement;
 
   bool get _canDecrement {
-    return totalShares >
-        Jam3eteCreationDraft.minimumShares;
+    return totalShares > Jam3eteCreationDraft.minimumShares;
   }
 
   bool get _canIncrement {
-    return totalShares <
-        Jam3eteCreationDraft.maximumShares;
+    return totalShares < Jam3eteCreationDraft.maximumShares;
   }
 
   @override
@@ -36,60 +35,44 @@ class ShareCountSelector extends StatelessWidget {
           children: <Widget>[
             Expanded(
               child: _ValueSection(
-                title: 'TOTAL SHARES',
+                title: context.l10n.totalSharesUpper,
                 child: Container(
                   height: 54,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 7,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 7),
                   decoration: BoxDecoration(
                     color: colors.surfaceContainerLowest,
                     borderRadius: BorderRadius.circular(13),
                     border: Border.all(
-                      color: colors.outlineVariant.withValues(
-                        alpha: 0.65,
-                      ),
+                      color: colors.outlineVariant.withValues(alpha: 0.65),
                     ),
                   ),
                   child: Row(
                     children: <Widget>[
                       _CounterButton(
-                        key: const Key(
-                          'decrement_total_shares_button',
-                        ),
+                        key: const Key('decrement_total_shares_button'),
                         icon: Icons.remove_rounded,
-                        tooltip: 'Remove one share',
-                        onPressed:
-                            _canDecrement ? onDecrement : null,
+                        tooltip: context.l10n.removeOneShare,
+                        onPressed: _canDecrement ? onDecrement : null,
                       ),
                       Expanded(
                         child: Semantics(
-                          label:
-                              '$totalShares total shares',
+                          label: context.l10n.totalSharesCount(totalShares),
                           child: Text(
                             '$totalShares',
-                            key: const Key(
-                              'total_shares_value',
-                            ),
+                            key: const Key('total_shares_value'),
                             textAlign: TextAlign.center,
-                            style:
-                                theme.textTheme.titleMedium
-                                    ?.copyWith(
-                                      color: colors.onSurface,
-                                      fontWeight:
-                                          FontWeight.w800,
-                                    ),
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              color: colors.onSurface,
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
                         ),
                       ),
                       _CounterButton(
-                        key: const Key(
-                          'increment_total_shares_button',
-                        ),
+                        key: const Key('increment_total_shares_button'),
                         icon: Icons.add_rounded,
-                        tooltip: 'Add one share',
-                        onPressed:
-                            _canIncrement ? onIncrement : null,
+                        tooltip: context.l10n.addOneShare,
+                        onPressed: _canIncrement ? onIncrement : null,
                       ),
                     ],
                   ),
@@ -99,22 +82,17 @@ class ShareCountSelector extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: _ValueSection(
-                title: 'MONTHLY CYCLES',
+                title: context.l10n.monthlyCyclesUpper,
                 child: Container(
-                  key: const Key(
-                    'monthly_cycles_read_only',
-                  ),
+                  key: const Key('monthly_cycles_read_only'),
                   height: 54,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 13,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 13),
                   decoration: BoxDecoration(
                     color: colors.surfaceContainer,
                     borderRadius: BorderRadius.circular(13),
                   ),
                   child: Row(
-                    mainAxisAlignment:
-                        MainAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: <Widget>[
                       Icon(
                         Icons.autorenew_rounded,
@@ -124,14 +102,11 @@ class ShareCountSelector extends StatelessWidget {
                       const SizedBox(width: 7),
                       Text(
                         '$totalShares',
-                        key: const Key(
-                          'monthly_cycles_value',
+                        key: const Key('monthly_cycles_value'),
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: colors.onSurface,
+                          fontWeight: FontWeight.w800,
                         ),
-                        style:
-                            theme.textTheme.titleMedium?.copyWith(
-                              color: colors.onSurface,
-                              fontWeight: FontWeight.w800,
-                            ),
                       ),
                       const SizedBox(width: 4),
                       Flexible(
@@ -139,11 +114,9 @@ class ShareCountSelector extends StatelessWidget {
                           'months',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style:
-                              theme.textTheme.bodySmall?.copyWith(
-                                color:
-                                    colors.onSurfaceVariant,
-                              ),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
                         ),
                       ),
                     ],
@@ -165,9 +138,7 @@ class ShareCountSelector extends StatelessWidget {
             const SizedBox(width: 7),
             Expanded(
               child: Text(
-                'Each share represents one receiving turn, '
-                'so the number of monthly cycles always '
-                'matches the total shares.',
+                context.l10n.eachShareOneTurn,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colors.onSurfaceVariant,
                   height: 1.4,
@@ -182,10 +153,7 @@ class ShareCountSelector extends StatelessWidget {
 }
 
 class _ValueSection extends StatelessWidget {
-  const _ValueSection({
-    required this.title,
-    required this.child,
-  });
+  const _ValueSection({required this.title, required this.child});
 
   final String title;
   final Widget child;
@@ -203,7 +171,7 @@ class _ValueSection extends StatelessWidget {
           style: theme.textTheme.labelSmall?.copyWith(
             color: colors.onSurfaceVariant,
             fontWeight: FontWeight.w700,
-            letterSpacing: 0.65,
+            letterSpacing: L10n.tracking(0.65),
           ),
         ),
         const SizedBox(height: 9),
@@ -227,31 +195,20 @@ class _CounterButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme colors =
-        Theme.of(context).colorScheme;
+    final ColorScheme colors = Theme.of(context).colorScheme;
 
     return IconButton(
       tooltip: tooltip,
       onPressed: onPressed,
-      constraints: const BoxConstraints.tightFor(
-        width: 40,
-        height: 40,
-      ),
+      constraints: const BoxConstraints.tightFor(width: 40, height: 40),
       style: IconButton.styleFrom(
         backgroundColor: onPressed == null
             ? colors.surfaceContainer
-            : colors.primaryContainer.withValues(
-                alpha: 0.14,
-              ),
-        foregroundColor: onPressed == null
-            ? colors.outline
-            : colors.primary,
+            : colors.primaryContainer.withValues(alpha: 0.14),
+        foregroundColor: onPressed == null ? colors.outline : colors.primary,
         disabledForegroundColor: colors.outline,
       ),
-      icon: Icon(
-        icon,
-        size: 21,
-      ),
+      icon: Icon(icon, size: 21),
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/features/associations/domain/models/jam3ete_creation_result_models.dart';
 import 'package:flutter/material.dart';
 
@@ -81,7 +82,7 @@ class Jam3eteCreationErrorCard extends StatelessWidget {
                   key: const Key('edit_creation_draft_after_error_button'),
                   onPressed: onEditDraft,
                   icon: const Icon(Icons.edit_outlined),
-                  label: const Text('Edit Draft'),
+                  label: Text(context.l10n.editDraft),
                 ),
               ),
               if (failure.canRetry && onRetry != null) ...<Widget>[
@@ -91,7 +92,7 @@ class Jam3eteCreationErrorCard extends StatelessWidget {
                     key: const Key('retry_jam3ete_creation_button'),
                     onPressed: onRetry,
                     icon: const Icon(Icons.refresh_rounded),
-                    label: const Text('Try Again'),
+                    label: Text(context.l10n.tryAgain),
                   ),
                 ),
               ],

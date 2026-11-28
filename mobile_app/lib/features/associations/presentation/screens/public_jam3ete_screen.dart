@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/associations/domain/models/public_association_models.dart';
 import 'package:darra_app/features/associations/presentation/providers/public_associations_provider.dart';
@@ -280,11 +281,11 @@ class _SearchAndFilterHeader extends StatelessWidget {
                   onChanged: onSearchChanged,
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
-                    hintText: 'Search public Jam3ete groups',
+                    hintText: context.l10n.searchPublicJam3ete,
                     prefixIcon: const Icon(Icons.search_rounded),
                     suffixIcon: searchController.text.isNotEmpty
                         ? IconButton(
-                            tooltip: 'Clear search',
+                            tooltip: context.l10n.clearSearch,
                             onPressed: onClearSearch,
                             icon: const Icon(Icons.close_rounded),
                           )
@@ -325,8 +326,8 @@ class _SearchAndFilterHeader extends StatelessWidget {
                     ),
                   ),
                   if (hasDetailedFilters)
-                    Positioned(
-                      right: 5,
+                    PositionedDirectional(
+                      end: 5,
                       top: 5,
                       child: Container(
                         width: 10,
@@ -352,7 +353,7 @@ class _SearchAndFilterHeader extends StatelessWidget {
                 final bool selected = selectedQuickFilter == filter;
 
                 return Padding(
-                  padding: const EdgeInsets.only(right: 8),
+                  padding: const EdgeInsetsDirectional.only(end: 8),
                   child: ChoiceChip(
                     key: ValueKey<String>('quick_filter_${filter.name}'),
                     label: Text(filter.label),
@@ -411,7 +412,7 @@ class _ErrorList extends StatelessWidget {
         Icon(Icons.cloud_off_outlined, size: 54, color: colors.error),
         const SizedBox(height: 18),
         Text(
-          'We could not load public Jam3ete groups.',
+          context.l10n.couldNotLoadPublicJam3ete,
           textAlign: TextAlign.center,
           style: Theme.of(
             context,
@@ -419,7 +420,7 @@ class _ErrorList extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          'Check your connection and try again.',
+          context.l10n.checkConnectionTryAgain,
           textAlign: TextAlign.center,
           style: TextStyle(color: colors.onSurfaceVariant),
         ),
@@ -428,7 +429,7 @@ class _ErrorList extends StatelessWidget {
           child: FilledButton.icon(
             onPressed: onRetry,
             icon: const Icon(Icons.refresh_rounded),
-            label: const Text('Retry'),
+            label: Text(context.l10n.retry),
           ),
         ),
       ],
@@ -466,10 +467,8 @@ class _EmptyList extends StatelessWidget {
           const SizedBox(height: 18),
           Text(
             isFiltered
-                ? 'No public Jam3ete groups match '
-                      'your search or filters.'
-                : 'No public Jam3ete groups are '
-                      'available right now.',
+                ? context.l10n.noPublicJam3eteMatch
+                : context.l10n.noPublicJam3eteAvailable,
             textAlign: TextAlign.center,
             style: Theme.of(
               context,
@@ -478,9 +477,8 @@ class _EmptyList extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             isFiltered
-                ? 'Clear the filters and try again.'
-                : 'You can create a new training '
-                      'Jam3ete group instead.',
+                ? context.l10n.clearFiltersTryAgain
+                : context.l10n.createNewTrainingJam3ete,
             textAlign: TextAlign.center,
             style: TextStyle(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -492,7 +490,7 @@ class _EmptyList extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: onClearFilters,
                 icon: const Icon(Icons.filter_alt_off_outlined),
-                label: const Text('Clear Filters'),
+                label: Text(context.l10n.clearFilters),
               ),
             )
           else
@@ -500,7 +498,7 @@ class _EmptyList extends StatelessWidget {
               child: FilledButton.icon(
                 onPressed: onCreateJam3ete,
                 icon: const Icon(Icons.add_circle_outline),
-                label: const Text('Create Jam3ete'),
+                label: Text(context.l10n.createJam3ete),
               ),
             ),
         ],

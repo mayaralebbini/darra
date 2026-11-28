@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/features/associations/domain/models/public_association_models.dart';
 import 'package:flutter/material.dart';
 
@@ -58,14 +59,14 @@ class _PublicJam3eteFiltersSheetState extends State<PublicJam3eteFiltersSheet> {
               children: <Widget>[
                 Expanded(
                   child: Text(
-                    'Filter Public Jam3ete',
+                    context.l10n.filterPublicJam3ete,
                     style: theme.textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Close filters',
+                  tooltip: context.l10n.closeFilters,
                   onPressed: () {
                     Navigator.of(context).pop();
                   },
@@ -75,7 +76,7 @@ class _PublicJam3eteFiltersSheetState extends State<PublicJam3eteFiltersSheet> {
             ),
             const SizedBox(height: 22),
             Text(
-              'Status',
+              context.l10n.status,
               style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
@@ -86,7 +87,7 @@ class _PublicJam3eteFiltersSheetState extends State<PublicJam3eteFiltersSheet> {
               runSpacing: 8,
               children: <Widget>[
                 ChoiceChip(
-                  label: const Text('Any'),
+                  label: Text(context.l10n.any),
                   selected: _status == null,
                   onSelected: (_) {
                     setState(() {
@@ -111,7 +112,7 @@ class _PublicJam3eteFiltersSheetState extends State<PublicJam3eteFiltersSheet> {
             ),
             const SizedBox(height: 26),
             Text(
-              'Start Date',
+              context.l10n.startDate,
               style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
@@ -121,14 +122,14 @@ class _PublicJam3eteFiltersSheetState extends State<PublicJam3eteFiltersSheet> {
               onPressed: _selectDateRange,
               icon: const Icon(Icons.date_range_outlined),
               label: Align(
-                alignment: Alignment.centerLeft,
+                alignment: AlignmentDirectional.centerStart,
                 child: Text(_dateRangeLabel()),
               ),
             ),
             if (_startDateFrom != null || _startDateTo != null) ...<Widget>[
               const SizedBox(height: 6),
               Align(
-                alignment: Alignment.centerLeft,
+                alignment: AlignmentDirectional.centerStart,
                 child: TextButton.icon(
                   onPressed: () {
                     setState(() {
@@ -137,13 +138,13 @@ class _PublicJam3eteFiltersSheetState extends State<PublicJam3eteFiltersSheet> {
                     });
                   },
                   icon: const Icon(Icons.close_rounded, size: 18),
-                  label: const Text('Clear date range'),
+                  label: Text(context.l10n.clearDateRange),
                 ),
               ),
             ],
             const SizedBox(height: 20),
             Text(
-              'Minimum Available Shares',
+              context.l10n.minimumAvailableShares,
               style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
@@ -154,7 +155,7 @@ class _PublicJam3eteFiltersSheetState extends State<PublicJam3eteFiltersSheet> {
               runSpacing: 8,
               children: <Widget>[
                 ChoiceChip(
-                  label: const Text('Any'),
+                  label: Text(context.l10n.any),
                   selected: _minimumAvailableShares == null,
                   onSelected: (_) {
                     setState(() {
@@ -185,7 +186,7 @@ class _PublicJam3eteFiltersSheetState extends State<PublicJam3eteFiltersSheet> {
                         context,
                       ).pop(const PublicAssociationFilters());
                     },
-                    child: const Text('Clear Filters'),
+                    child: Text(context.l10n.clearFilters),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -201,7 +202,7 @@ class _PublicJam3eteFiltersSheetState extends State<PublicJam3eteFiltersSheet> {
                         ),
                       );
                     },
-                    child: const Text('Apply Filters'),
+                    child: Text(context.l10n.applyFilters),
                   ),
                 ),
               ],
@@ -236,7 +237,7 @@ class _PublicJam3eteFiltersSheetState extends State<PublicJam3eteFiltersSheet> {
 
   String _dateRangeLabel() {
     if (_startDateFrom == null || _startDateTo == null) {
-      return 'Any future date';
+      return context.l10n.anyFutureDate;
     }
 
     return '${_formatDate(_startDateFrom!)}'

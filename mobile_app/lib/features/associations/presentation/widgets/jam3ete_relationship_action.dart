@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/features/associations/domain/models/association_details_models.dart';
 import 'package:flutter/material.dart';
 
@@ -35,26 +36,22 @@ class Jam3eteRelationshipAction extends StatelessWidget {
     }
 
     if (invitationDeclined) {
-      return const _InformationAction(
+      return _InformationAction(
         icon: Icons.mark_email_read_outlined,
-        title: 'Invitation Declined',
-        message:
-            'You declined this Jam3ete invitation. '
-            'No membership was created.',
+        title: context.l10n.invitationDeclinedTitle,
+        message: context.l10n.invitationDeclinedNote,
       );
     }
 
     return switch (relationship) {
       AssociationUserRelationship.owner => _ManagementAction(
-        roleLabel: 'You are the owner',
+        roleLabel: context.l10n.youAreTheOwner,
         onPressed: onOpenManagement,
       ),
-      AssociationUserRelationship.member => const _InformationAction(
+      AssociationUserRelationship.member => _InformationAction(
         icon: Icons.verified_user_outlined,
-        title: 'Active Member',
-        message:
-            'You are an approved member of this Jam3ete. '
-            'Management tools are available only to the owner.',
+        title: context.l10n.activeMember,
+        message: context.l10n.activeMemberNote,
       ),
       AssociationUserRelationship.pendingRequester => _PendingRequestAction(
         requestedShares:
@@ -77,12 +74,10 @@ class Jam3eteRelationshipAction extends StatelessWidget {
             details.availableShares == 0);
 
     if (hasNoAvailableShares) {
-      return const _InformationAction(
+      return _InformationAction(
         icon: Icons.group_off_outlined,
-        title: 'No Shares Available',
-        message:
-            'This Jam3ete group is currently full. '
-            'No join request can be submitted.',
+        title: L10n.current.noSharesAvailableTitle,
+        message: L10n.current.jam3eteFullNote,
       );
     }
 
@@ -98,7 +93,7 @@ class Jam3eteRelationshipAction extends StatelessWidget {
           ? Icons.lock_outline_rounded
           : Icons.info_outline_rounded,
       title: details.status.label,
-      message: 'This Jam3ete group is not accepting join requests.',
+      message: L10n.current.notAcceptingJoinRequestsGroup,
     );
   }
 }
@@ -121,12 +116,11 @@ class _JoinAction extends StatelessWidget {
           key: const Key('select_shares_request_button'),
           onPressed: onPressed,
           icon: const Icon(Icons.group_add_outlined),
-          label: const Text('Select Shares & Request to Join'),
+          label: Text(context.l10n.selectSharesAndRequest),
         ),
         const SizedBox(height: 8),
         Text(
-          '$availableShares share(s) currently available. '
-          'Owner approval is required.',
+          context.l10n.sharesCurrentlyAvailableApproval(availableShares),
           textAlign: TextAlign.center,
           style: theme.textTheme.bodySmall?.copyWith(
             color: colors.onSurfaceVariant,
@@ -166,7 +160,7 @@ class _PendingRequestAction extends StatelessWidget {
           Icon(Icons.hourglass_top_rounded, color: colors.primary, size: 30),
           const SizedBox(height: 10),
           Text(
-            'Join Request Pending',
+            context.l10n.joinRequestPending,
             style: theme.textTheme.titleMedium?.copyWith(
               color: colors.primary,
               fontWeight: FontWeight.w800,
@@ -175,8 +169,8 @@ class _PendingRequestAction extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             requestedShares == null
-                ? 'The Jam3ete owner is reviewing your request.'
-                : 'Requested shares: $requestedShares',
+                ? context.l10n.ownerReviewingRequest
+                : context.l10n.requestedSharesValue('$requestedShares'),
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: colors.onSurfaceVariant,
@@ -188,7 +182,7 @@ class _PendingRequestAction extends StatelessWidget {
               key: const Key('cancel_join_request_button'),
               onPressed: onCancelRequest,
               icon: const Icon(Icons.close_rounded),
-              label: const Text('Cancel Request'),
+              label: Text(context.l10n.cancelRequest),
             ),
           ],
         ],
@@ -215,7 +209,7 @@ class _ManagementAction extends StatelessWidget {
           key: const Key('open_jam3ete_management_button'),
           onPressed: onPressed,
           icon: const Icon(Icons.dashboard_outlined),
-          label: const Text('Open Management'),
+          label: Text(context.l10n.openManagement),
         ),
         const SizedBox(height: 8),
         Text(
@@ -254,15 +248,14 @@ class _InvitationAction extends StatelessWidget {
           Icon(Icons.mail_outline_rounded, color: colors.primary, size: 30),
           const SizedBox(height: 10),
           Text(
-            'Private Invitation',
+            context.l10n.privateInvitation,
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w800,
             ),
           ),
           const SizedBox(height: 6),
           Text(
-            'Review the Jam3ete details before accepting '
-            'or rejecting this invitation.',
+            context.l10n.privateInvitationNote,
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: colors.onSurfaceVariant,
@@ -275,7 +268,7 @@ class _InvitationAction extends StatelessWidget {
                 child: OutlinedButton(
                   key: const Key('reject_invitation_button'),
                   onPressed: onReject,
-                  child: const Text('Reject'),
+                  child: Text(context.l10n.reject),
                 ),
               ),
               const SizedBox(width: 12),
@@ -283,7 +276,7 @@ class _InvitationAction extends StatelessWidget {
                 child: FilledButton(
                   key: const Key('accept_invitation_button'),
                   onPressed: onAccept,
-                  child: const Text('Accept Invitation'),
+                  child: Text(context.l10n.acceptInvitation),
                 ),
               ),
             ],

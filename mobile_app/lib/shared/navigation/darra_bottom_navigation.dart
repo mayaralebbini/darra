@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:flutter/material.dart';
 
 class DarraBottomNavigation extends StatelessWidget {
@@ -20,15 +21,15 @@ class DarraBottomNavigation extends StatelessWidget {
       labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
       onDestinationSelected: onDestinationSelected,
       destinations: <NavigationDestination>[
-        const NavigationDestination(
+        NavigationDestination(
           icon: Icon(Icons.home_outlined),
           selectedIcon: Icon(Icons.home_rounded),
-          label: 'Home',
+          label: context.l10n.home,
         ),
-        const NavigationDestination(
+        NavigationDestination(
           icon: Icon(Icons.account_balance_wallet_outlined),
           selectedIcon: Icon(Icons.account_balance_wallet_rounded),
-          label: 'Wallet',
+          label: context.l10n.wallet,
         ),
         NavigationDestination(
           icon: Badge.count(
@@ -41,12 +42,12 @@ class DarraBottomNavigation extends StatelessWidget {
             isLabelVisible: unreadNotifications > 0,
             child: const Icon(Icons.notifications_rounded),
           ),
-          label: 'Notifications',
+          label: context.l10n.notifications,
         ),
-        const NavigationDestination(
+        NavigationDestination(
           icon: Icon(Icons.person_outline_rounded),
           selectedIcon: Icon(Icons.person_rounded),
-          label: 'Profile',
+          label: context.l10n.profile,
         ),
       ],
     );

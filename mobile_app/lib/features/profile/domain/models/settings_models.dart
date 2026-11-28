@@ -1,3 +1,5 @@
+import 'package:darra_app/core/localization/l10n.dart';
+
 class DarraSettingsPermissions {
   const DarraSettingsPermissions({
     required this.canUpdateNotificationPreference,
@@ -69,64 +71,63 @@ class DarraSettingsFailure implements Exception {
   final bool shouldHideProtectedData;
 
   factory DarraSettingsFailure.authenticationRequired() {
-    return const DarraSettingsFailure._(
+    return DarraSettingsFailure._(
       type: DarraSettingsFailureType.authenticationRequired,
-      message: 'Your session has expired. Please sign in again.',
+      message: L10n.current.errorSessionExpired,
       canRetry: false,
       shouldHideProtectedData: true,
     );
   }
 
   factory DarraSettingsFailure.forbidden() {
-    return const DarraSettingsFailure._(
+    return DarraSettingsFailure._(
       type: DarraSettingsFailureType.forbidden,
-      message: 'You are not allowed to open account settings.',
+      message: L10n.current.settingsNotAllowed,
       canRetry: false,
       shouldHideProtectedData: true,
     );
   }
 
   factory DarraSettingsFailure.network() {
-    return const DarraSettingsFailure._(
+    return DarraSettingsFailure._(
       type: DarraSettingsFailureType.network,
-      message:
-          'We could not load your settings. Check your connection and try again.',
+      message: L10n.current.settingsLoadConnection,
       canRetry: true,
       shouldHideProtectedData: false,
     );
   }
 
   factory DarraSettingsFailure.unavailable() {
-    return const DarraSettingsFailure._(
+    return DarraSettingsFailure._(
       type: DarraSettingsFailureType.unavailable,
-      message: 'Your account settings are temporarily unavailable.',
+      message: L10n.current.settingsTemporarilyUnavailable,
       canRetry: true,
       shouldHideProtectedData: false,
     );
   }
 
   factory DarraSettingsFailure.inconsistentResponse() {
-    return const DarraSettingsFailure._(
+    return DarraSettingsFailure._(
       type: DarraSettingsFailureType.inconsistentResponse,
-      message: 'Your account settings could not be verified.',
+      message: L10n.current.settingsCouldNotVerify,
       canRetry: false,
       shouldHideProtectedData: false,
     );
   }
 
   factory DarraSettingsFailure.server() {
-    return const DarraSettingsFailure._(
+    return DarraSettingsFailure._(
       type: DarraSettingsFailureType.server,
-      message: 'DARRA could not update your settings right now.',
+      message: L10n.current.settingsUpdateUnavailable,
       canRetry: true,
       shouldHideProtectedData: false,
     );
   }
 
   factory DarraSettingsFailure.unknown() {
-    return const DarraSettingsFailure._(
+    return DarraSettingsFailure._(
       type: DarraSettingsFailureType.unknown,
-      message: 'Something went wrong with your account settings.',
+      message: L10n.current.settingsUnknown,
       canRetry: true,
       shouldHideProtectedData: false,
     );

@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/home/presentation/providers/home_summary_provider.dart';
 import 'package:darra_app/features/notifications/presentation/providers/notification_unread_count_provider.dart';
@@ -79,7 +80,7 @@ class DarraAppShell extends ConsumerWidget {
     required int selectedIndex,
   }) {
     if (currentPath == AppRoutes.modules) {
-      return const _ShellPageConfiguration(title: 'Home');
+      return _ShellPageConfiguration(title: L10n.current.home);
     }
 
     // -----------------------------------------------------------------
@@ -87,58 +88,58 @@ class DarraAppShell extends ConsumerWidget {
     // -----------------------------------------------------------------
 
     if (currentPath == AppRoutes.associations) {
-      return const _ShellPageConfiguration(
-        title: 'Jam3ete',
+      return _ShellPageConfiguration(
+        title: L10n.current.moduleJam3ete,
         backFallbackRoute: AppRoutes.modules,
       );
     }
 
     if (currentPath == AppRoutes.associationsPublic) {
-      return const _ShellPageConfiguration(
-        title: 'Public Jam3ete',
+      return _ShellPageConfiguration(
+        title: L10n.current.publicJam3ete,
         backFallbackRoute: AppRoutes.associations,
       );
     }
 
     if (currentPath == AppRoutes.associationsJoinCode) {
-      return const _ShellPageConfiguration(
-        title: 'Join by Code',
+      return _ShellPageConfiguration(
+        title: L10n.current.joinByCode,
         backFallbackRoute: AppRoutes.associations,
       );
     }
 
     if (currentPath == AppRoutes.associationsCreate) {
-      return const _ShellPageConfiguration(
-        title: 'Create Jam3ete',
+      return _ShellPageConfiguration(
+        title: L10n.current.createJam3ete,
         backFallbackRoute: AppRoutes.associations,
       );
     }
 
     if (currentPath == AppRoutes.associationsInvitations) {
-      return const _ShellPageConfiguration(
-        title: 'Invitations',
+      return _ShellPageConfiguration(
+        title: L10n.current.invitations,
         backFallbackRoute: AppRoutes.associations,
       );
     }
 
     if (currentPath.startsWith('${AppRoutes.associations}/join-requests/')) {
-      return const _ShellPageConfiguration(
-        title: 'Review Join Request',
+      return _ShellPageConfiguration(
+        title: L10n.current.reviewJoinRequest,
         backFallbackRoute: AppRoutes.associations,
       );
     }
 
     if (currentPath.startsWith('${AppRoutes.associations}/') &&
         currentPath.endsWith('/manage')) {
-      return const _ShellPageConfiguration(
-        title: 'Manage Jam3ete',
+      return _ShellPageConfiguration(
+        title: L10n.current.manageJam3ete,
         backFallbackRoute: AppRoutes.associations,
       );
     }
 
     if (currentPath.startsWith('${AppRoutes.associations}/')) {
-      return const _ShellPageConfiguration(
-        title: 'Jam3ete Details',
+      return _ShellPageConfiguration(
+        title: L10n.current.jam3eteDetails,
         backFallbackRoute: AppRoutes.associations,
       );
     }
@@ -148,44 +149,44 @@ class DarraAppShell extends ConsumerWidget {
     // -----------------------------------------------------------------
 
     if (currentPath == AppRoutes.rentals) {
-      return const _ShellPageConfiguration(
-        title: 'Rentals',
+      return _ShellPageConfiguration(
+        title: L10n.current.moduleRentals,
         backFallbackRoute: AppRoutes.modules,
       );
     }
 
     if (currentPath == AppRoutes.rentalsCreate) {
-      return const _ShellPageConfiguration(
-        title: 'Create Contract',
+      return _ShellPageConfiguration(
+        title: L10n.current.createContract,
         backFallbackRoute: AppRoutes.rentals,
       );
     }
 
     if (currentPath == AppRoutes.rentalsCreateReview) {
-      return const _ShellPageConfiguration(
-        title: 'Review Contract',
+      return _ShellPageConfiguration(
+        title: L10n.current.reviewContract,
         backFallbackRoute: AppRoutes.rentalsCreate,
       );
     }
 
     if (currentPath == AppRoutes.rentalsCreateSuccess) {
-      return const _ShellPageConfiguration(
-        title: 'Contract Saved',
+      return _ShellPageConfiguration(
+        title: L10n.current.contractSaved,
         backFallbackRoute: AppRoutes.rentals,
       );
     }
 
     if (currentPath.startsWith('${AppRoutes.rentals}/verification-requests/')) {
-      return const _ShellPageConfiguration(
-        title: 'Tenant Verification',
+      return _ShellPageConfiguration(
+        title: L10n.current.tenantVerification,
         backFallbackRoute: AppRoutes.rentals,
       );
     }
 
     if (currentPath.startsWith('${AppRoutes.rentals}/') &&
         currentPath.endsWith('/tenant-review')) {
-      return const _ShellPageConfiguration(
-        title: 'Review Contract',
+      return _ShellPageConfiguration(
+        title: L10n.current.reviewContract,
         backFallbackRoute: AppRoutes.rentals,
       );
     }
@@ -195,7 +196,7 @@ class DarraAppShell extends ConsumerWidget {
       final String? contractId = _extractRentalContractId(currentPath);
 
       return _ShellPageConfiguration(
-        title: 'Request Termination',
+        title: L10n.current.requestTermination,
         backFallbackRoute: contractId == null
             ? AppRoutes.rentals
             : AppRoutes.rentalDetails(contractId),
@@ -208,7 +209,7 @@ class DarraAppShell extends ConsumerWidget {
       final String? contractId = _extractRentalContractId(currentPath);
 
       return _ShellPageConfiguration(
-        title: 'Review Termination',
+        title: L10n.current.reviewTermination,
         backFallbackRoute: contractId == null
             ? AppRoutes.rentals
             : AppRoutes.rentalDetails(contractId),
@@ -216,8 +217,8 @@ class DarraAppShell extends ConsumerWidget {
     }
 
     if (currentPath.startsWith('${AppRoutes.rentals}/')) {
-      return const _ShellPageConfiguration(
-        title: 'Contract Details',
+      return _ShellPageConfiguration(
+        title: L10n.current.contractDetails,
         backFallbackRoute: AppRoutes.rentals,
       );
     }
@@ -227,33 +228,33 @@ class DarraAppShell extends ConsumerWidget {
     // -----------------------------------------------------------------
 
     if (currentPath == AppRoutes.wallet) {
-      return const _ShellPageConfiguration(title: 'Unified Wallet');
+      return _ShellPageConfiguration(title: L10n.current.unifiedWallet);
     }
 
     if (currentPath == AppRoutes.walletTransactions) {
-      return const _ShellPageConfiguration(
-        title: 'All Transactions',
+      return _ShellPageConfiguration(
+        title: L10n.current.allTransactions,
         backFallbackRoute: AppRoutes.wallet,
       );
     }
 
     if (currentPath.startsWith('${AppRoutes.walletTransactions}/')) {
-      return const _ShellPageConfiguration(
-        title: 'Transaction Details',
+      return _ShellPageConfiguration(
+        title: L10n.current.transactionDetails,
         backFallbackRoute: AppRoutes.walletTransactions,
       );
     }
 
     if (currentPath.startsWith('${AppRoutes.wallet}/payments/')) {
-      return const _ShellPageConfiguration(
-        title: 'Payment Details',
+      return _ShellPageConfiguration(
+        title: L10n.current.paymentDetails,
         backFallbackRoute: AppRoutes.wallet,
       );
     }
 
     if (currentPath == AppRoutes.walletCard) {
-      return const _ShellPageConfiguration(
-        title: 'Mock Payment Card',
+      return _ShellPageConfiguration(
+        title: L10n.current.mockPaymentCard,
         backFallbackRoute: AppRoutes.wallet,
       );
     }
@@ -263,7 +264,7 @@ class DarraAppShell extends ConsumerWidget {
     // -----------------------------------------------------------------
 
     if (currentPath == AppRoutes.notifications) {
-      return const _ShellPageConfiguration(title: 'Notifications');
+      return _ShellPageConfiguration(title: L10n.current.notifications);
     }
 
     // -----------------------------------------------------------------
@@ -271,19 +272,19 @@ class DarraAppShell extends ConsumerWidget {
     // -----------------------------------------------------------------
 
     if (currentPath == AppRoutes.profile) {
-      return const _ShellPageConfiguration(title: 'Profile');
+      return _ShellPageConfiguration(title: L10n.current.profile);
     }
 
     if (currentPath == AppRoutes.profileEdit) {
-      return const _ShellPageConfiguration(
-        title: 'Edit Profile',
+      return _ShellPageConfiguration(
+        title: L10n.current.editProfile,
         backFallbackRoute: AppRoutes.profile,
       );
     }
 
     if (currentPath == AppRoutes.profileSettings) {
-      return const _ShellPageConfiguration(
-        title: 'Settings',
+      return _ShellPageConfiguration(
+        title: L10n.current.settings,
         backFallbackRoute: AppRoutes.profile,
       );
     }
@@ -293,11 +294,11 @@ class DarraAppShell extends ConsumerWidget {
     // -----------------------------------------------------------------
 
     return switch (selectedIndex) {
-      0 => const _ShellPageConfiguration(title: 'Home'),
-      1 => const _ShellPageConfiguration(title: 'Unified Wallet'),
-      2 => const _ShellPageConfiguration(title: 'Notifications'),
-      3 => const _ShellPageConfiguration(title: 'Profile'),
-      _ => const _ShellPageConfiguration(title: 'Home'),
+      0 => _ShellPageConfiguration(title: L10n.current.home),
+      1 => _ShellPageConfiguration(title: L10n.current.unifiedWallet),
+      2 => _ShellPageConfiguration(title: L10n.current.notifications),
+      3 => _ShellPageConfiguration(title: L10n.current.profile),
+      _ => _ShellPageConfiguration(title: L10n.current.home),
     };
   }
 

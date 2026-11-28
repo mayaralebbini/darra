@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/network/api_failure.dart';
 import 'package:darra_app/features/rentals/data/rentals_repository.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_tenant_verification_models.dart';
@@ -250,8 +251,7 @@ class RentalTenantVerificationNotifier
 
       state = RentalTenantVerificationState.ready(
         request: updatedRequest,
-        feedbackMessage:
-            'Tenant username approved. The contract is ready for tenant review.',
+        feedbackMessage: L10n.current.tenantUsernameApproved,
       );
 
       return result;
@@ -321,7 +321,7 @@ class RentalTenantVerificationNotifier
 
       state = RentalTenantVerificationState.ready(
         request: updatedRequest,
-        feedbackMessage: 'Tenant username request rejected.',
+        feedbackMessage: L10n.current.tenantUsernameRejected,
       );
 
       return result;
@@ -368,8 +368,7 @@ class RentalTenantVerificationNotifier
       await _executeLoad(
         requestId: request.requestId,
         fallbackRequest: request,
-        feedbackMessage:
-            'This verification request was refreshed to its latest status.',
+        feedbackMessage: L10n.current.verificationRefreshed,
       );
 
       return;
@@ -469,9 +468,9 @@ void _validateLoadedRequest({
   required RentalTenantVerificationRequest request,
 }) {
   if (request.requestId.trim() != requestedId.trim()) {
-    throw const RentalTenantVerificationFailure(
+    throw RentalTenantVerificationFailure(
       type: RentalTenantVerificationFailureType.inconsistentResponse,
-      message: 'The verification response does not match the requested record.',
+      message: L10n.current.verificationResponseRecordMismatch,
     );
   }
 

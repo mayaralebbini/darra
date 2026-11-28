@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/features/associations/domain/models/association_invitations_models.dart';
 import 'package:flutter/material.dart';
 
@@ -33,7 +34,7 @@ class AssociationInvitationsSummaryCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      'Invite Members',
+                      context.l10n.inviteMembers,
                       style: theme.textTheme.titleLarge?.copyWith(
                         color: colors.onSurface,
                         fontWeight: FontWeight.w900,
@@ -74,7 +75,7 @@ class AssociationInvitationsSummaryCard extends StatelessWidget {
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: colors.onPrimaryContainer,
                     fontWeight: FontWeight.w900,
-                    letterSpacing: 0.35,
+                    letterSpacing: L10n.tracking(0.35),
                   ),
                 ),
               ),
@@ -108,7 +109,7 @@ class AssociationInvitationsSummaryCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        'Available Shares',
+                        context.l10n.availableSharesTitle,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colors.onSurfaceVariant,
                           fontWeight: FontWeight.w700,
@@ -127,7 +128,10 @@ class AssociationInvitationsSummaryCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${data.filledShares}/${data.totalShares} filled',
+                  context.l10n.filledFraction(
+                    data.filledShares,
+                    data.totalShares,
+                  ),
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: colors.onSurfaceVariant,
                     fontWeight: FontWeight.w700,
@@ -183,7 +187,7 @@ class AssociationInvitationFormCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(
-            'Invite by Username',
+            context.l10n.inviteByUsername,
             style: theme.textTheme.titleMedium?.copyWith(
               color: colors.onSurface,
               fontWeight: FontWeight.w900,
@@ -191,7 +195,7 @@ class AssociationInvitationFormCard extends StatelessWidget {
           ),
           const SizedBox(height: 5),
           Text(
-            'Enter the DARRA username and choose how many shares to offer.',
+            context.l10n.inviteByUsernameIntro,
             style: theme.textTheme.bodySmall?.copyWith(
               color: colors.onSurfaceVariant,
               height: 1.45,
@@ -199,21 +203,22 @@ class AssociationInvitationFormCard extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           TextField(
+            textDirection: TextDirection.ltr,
             key: const Key('invitation-username-field'),
             controller: usernameController,
             enabled: enabled && !isSubmitting,
             textInputAction: TextInputAction.done,
             autocorrect: false,
             enableSuggestions: false,
-            decoration: const InputDecoration(
-              labelText: 'Username',
-              hintText: 'e.g. maya.khalil',
+            decoration: InputDecoration(
+              labelText: context.l10n.usernameLabel,
+              hintText: context.l10n.usernameExampleHint,
               prefixIcon: Icon(Icons.alternate_email_rounded),
             ),
           ),
           const SizedBox(height: 18),
           Text(
-            'Shares',
+            context.l10n.sortShares,
             style: theme.textTheme.labelLarge?.copyWith(
               color: colors.onSurface,
               fontWeight: FontWeight.w800,
@@ -242,7 +247,7 @@ class AssociationInvitationFormCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      requestedShares == 1 ? 'Share' : 'Shares',
+                      context.l10n.shareWord(requestedShares),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),
@@ -274,7 +279,11 @@ class AssociationInvitationFormCard extends StatelessWidget {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.send_outlined),
-              label: Text(isSubmitting ? 'Sending...' : 'Send Invitation'),
+              label: Text(
+                isSubmitting
+                    ? context.l10n.sending
+                    : context.l10n.sendInvitation,
+              ),
             ),
           ),
         ],
@@ -340,7 +349,7 @@ class AssociationPrivateAccessCard extends StatelessWidget {
               const SizedBox(width: 9),
               Expanded(
                 child: Text(
-                  'Private Access',
+                  context.l10n.privateAccess,
                   style: theme.textTheme.titleMedium?.copyWith(
                     color: colors.onSurface,
                     fontWeight: FontWeight.w900,
@@ -351,7 +360,7 @@ class AssociationPrivateAccessCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'Members can also use this private join code to request access.',
+            context.l10n.privateAccessNote,
             style: theme.textTheme.bodySmall?.copyWith(
               color: colors.onSurfaceVariant,
               height: 1.45,
@@ -374,7 +383,7 @@ class AssociationPrivateAccessCard extends StatelessWidget {
                     style: theme.textTheme.titleLarge?.copyWith(
                       color: colors.onSurface,
                       fontWeight: FontWeight.w900,
-                      letterSpacing: 1.4,
+                      letterSpacing: L10n.tracking(1.4),
                     ),
                   ),
                 ),
@@ -394,7 +403,7 @@ class AssociationPrivateAccessCard extends StatelessWidget {
                   key: const Key('copy-private-join-code-button'),
                   onPressed: access.canCopyCode ? onCopy : null,
                   icon: const Icon(Icons.copy_rounded),
-                  label: const Text('Copy Code'),
+                  label: Text(context.l10n.copyCode),
                 ),
               ),
               const SizedBox(width: 10),
@@ -403,7 +412,7 @@ class AssociationPrivateAccessCard extends StatelessWidget {
                   key: const Key('share-private-join-code-button'),
                   onPressed: access.canShareCode ? onShare : null,
                   icon: const Icon(Icons.share_outlined),
-                  label: const Text('Share'),
+                  label: Text(context.l10n.share),
                 ),
               ),
             ],
@@ -475,7 +484,7 @@ class AssociationInvitationCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      '@${invitation.username}',
+                      L10n.isolateLtr('@${invitation.username}'),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),
@@ -507,7 +516,7 @@ class AssociationInvitationCard extends StatelessWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  'Sent ${_formatInvitationDate(invitation.sentAt)}',
+                  context.l10n.sentOn(_formatInvitationDate(invitation.sentAt)),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colors.onSurfaceVariant,
                     fontWeight: FontWeight.w600,
@@ -531,7 +540,9 @@ class AssociationInvitationCard extends StatelessWidget {
                       )
                     : const Icon(Icons.close_rounded),
                 label: Text(
-                  isCancelling ? 'Cancelling...' : 'Cancel Invitation',
+                  isCancelling
+                      ? context.l10n.cancelling
+                      : context.l10n.cancelInvitation,
                 ),
               ),
             ),
@@ -581,7 +592,7 @@ class _InvitationStatusChip extends StatelessWidget {
         style: theme.textTheme.labelSmall?.copyWith(
           color: foreground,
           fontWeight: FontWeight.w900,
-          letterSpacing: 0.35,
+          letterSpacing: L10n.tracking(0.35),
         ),
       ),
     );
@@ -605,7 +616,7 @@ class _InvitationSharesChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
-        shares == 1 ? '1 Share' : '$shares Shares',
+        L10n.current.sharesCount(shares),
         style: theme.textTheme.labelSmall?.copyWith(
           color: colors.onSurfaceVariant,
           fontWeight: FontWeight.w900,
@@ -647,7 +658,7 @@ class AssociationInvitationsReadOnlyBanner extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  'Invitations Unavailable',
+                  context.l10n.invitationsUnavailableTitle,
                   style: theme.textTheme.titleSmall?.copyWith(
                     color: colors.onSurface,
                     fontWeight: FontWeight.w900,
@@ -703,7 +714,7 @@ class AssociationInvitationsEmptyView extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            'No Invitations Yet',
+            context.l10n.noInvitationsYet,
             textAlign: TextAlign.center,
             style: theme.textTheme.titleMedium?.copyWith(
               color: colors.onSurface,
@@ -712,7 +723,7 @@ class AssociationInvitationsEmptyView extends StatelessWidget {
           ),
           const SizedBox(height: 7),
           Text(
-            'Invitations you send will appear here.',
+            context.l10n.invitationsWillAppearHere,
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: colors.onSurfaceVariant,
@@ -726,20 +737,11 @@ class AssociationInvitationsEmptyView extends StatelessWidget {
 }
 
 String _formatInvitationDate(DateTime date) {
-  const List<String> months = <String>[
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
+  final List<String> months = L10n.monthShortNames;
 
-  return '${months[date.month - 1]} ${date.day}, ${date.year}';
+  return L10n.current.dateMonthDayYear(
+    months[date.month - 1],
+    date.day,
+    date.year,
+  );
 }

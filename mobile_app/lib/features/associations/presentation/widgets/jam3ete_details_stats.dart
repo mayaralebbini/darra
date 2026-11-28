@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/features/associations/domain/models/association_details_models.dart';
 import 'package:flutter/material.dart';
 
@@ -18,27 +19,33 @@ class Jam3eteDetailsStats extends StatelessWidget {
       children: <Widget>[
         _StatCard(
           icon: Icons.payments_outlined,
-          label: 'MONTHLY CONTRIBUTION',
-          value: '${_formatAmount(details.monthlyContribution)} JOD',
-          supportingText: 'Per share',
+          label: context.l10n.monthlyContributionUpper,
+          value: L10n.current.amountJod(
+            _formatAmount(details.monthlyContribution),
+          ),
+          supportingText: context.l10n.perShare,
         ),
         _StatCard(
           icon: Icons.account_balance_wallet_outlined,
-          label: 'RECEIVING AMOUNT',
-          value: '${_formatAmount(details.monthlyReceivingAmount)} JOD',
-          supportingText: 'Each cycle',
+          label: context.l10n.receivingAmountUpper,
+          value: L10n.current.amountJod(
+            _formatAmount(details.monthlyReceivingAmount),
+          ),
+          supportingText: context.l10n.eachCycle,
         ),
         _StatCard(
           icon: Icons.calendar_month_outlined,
-          label: 'DURATION',
-          value: '${details.durationMonths} Months',
+          label: context.l10n.durationUpper,
+          value: context.l10n.monthsCount(details.durationMonths),
           supportingText: '${details.totalShares} cycles',
         ),
         _StatCard(
           icon: Icons.event_repeat_rounded,
-          label: 'STARTS',
+          label: context.l10n.startsUpper,
           value: _formatMonthYear(details.startDate),
-          supportingText: '${details.approvedMembers} approved members',
+          supportingText: context.l10n.approvedMembersCount(
+            details.approvedMembers,
+          ),
         ),
       ],
     );
@@ -51,22 +58,9 @@ class Jam3eteDetailsStats extends StatelessWidget {
   }
 
   String _formatMonthYear(DateTime date) {
-    const List<String> months = <String>[
-      'January',
-      'February',
-      'March',
-      'April',
-      'May',
-      'June',
-      'July',
-      'August',
-      'September',
-      'October',
-      'November',
-      'December',
-    ];
+    final List<String> months = L10n.monthNames;
 
-    return '${months[date.month - 1]} ${date.year}';
+    return L10n.current.dateMonthYear(months[date.month - 1], date.year);
   }
 }
 
@@ -106,7 +100,7 @@ class _StatCard extends StatelessWidget {
               style: theme.textTheme.labelSmall?.copyWith(
                 color: colors.onSurfaceVariant,
                 fontWeight: FontWeight.w700,
-                letterSpacing: 0.4,
+                letterSpacing: L10n.tracking(0.4),
               ),
             ),
             const SizedBox(height: 7),

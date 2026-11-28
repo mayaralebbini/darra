@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/features/wallet/domain/models/wallet_models.dart';
 
 enum WalletPaymentStatus {
@@ -31,19 +32,19 @@ enum WalletPaymentStatus {
   String get displayLabel {
     switch (this) {
       case WalletPaymentStatus.scheduled:
-        return 'Scheduled';
+        return L10n.current.paymentStatusScheduled;
       case WalletPaymentStatus.due:
-        return 'Due';
+        return L10n.current.paymentStatusDue;
       case WalletPaymentStatus.processing:
-        return 'Processing';
+        return L10n.current.paymentStatusProcessing;
       case WalletPaymentStatus.paid:
-        return 'Paid';
+        return L10n.current.paymentStatusPaid;
       case WalletPaymentStatus.failed:
-        return 'Failed';
+        return L10n.current.statusFailed;
       case WalletPaymentStatus.retrying:
-        return 'Retrying';
+        return L10n.current.paymentStatusRetrying;
       case WalletPaymentStatus.overdue:
-        return 'Overdue';
+        return L10n.current.paymentStatusOverdue;
     }
   }
 }
@@ -326,60 +327,58 @@ class WalletPaymentDetailsFailure implements Exception {
   }
 
   factory WalletPaymentDetailsFailure.authenticationRequired() {
-    return const WalletPaymentDetailsFailure(
+    return WalletPaymentDetailsFailure(
       type: WalletPaymentDetailsFailureType.authenticationRequired,
-      message: 'Your session has expired. Please sign in again.',
+      message: L10n.current.errorSessionExpired,
     );
   }
 
   factory WalletPaymentDetailsFailure.forbidden() {
-    return const WalletPaymentDetailsFailure(
+    return WalletPaymentDetailsFailure(
       type: WalletPaymentDetailsFailureType.forbidden,
-      message: 'You do not have access to this payment.',
+      message: L10n.current.paymentNoAccess,
     );
   }
 
   factory WalletPaymentDetailsFailure.notFound() {
-    return const WalletPaymentDetailsFailure(
+    return WalletPaymentDetailsFailure(
       type: WalletPaymentDetailsFailureType.notFound,
-      message: 'This payment could not be found.',
+      message: L10n.current.paymentNotFound,
     );
   }
 
   factory WalletPaymentDetailsFailure.unavailable() {
-    return const WalletPaymentDetailsFailure(
+    return WalletPaymentDetailsFailure(
       type: WalletPaymentDetailsFailureType.unavailable,
-      message: 'This payment is temporarily unavailable.',
+      message: L10n.current.paymentTemporarilyUnavailable,
     );
   }
 
   factory WalletPaymentDetailsFailure.network() {
-    return const WalletPaymentDetailsFailure(
+    return WalletPaymentDetailsFailure(
       type: WalletPaymentDetailsFailureType.network,
-      message:
-          'We could not load this information. '
-          'Check your connection and try again.',
+      message: L10n.current.errorLoadInfoConnection,
     );
   }
 
   factory WalletPaymentDetailsFailure.inconsistentResponse() {
-    return const WalletPaymentDetailsFailure(
+    return WalletPaymentDetailsFailure(
       type: WalletPaymentDetailsFailureType.inconsistentResponse,
-      message: 'Payment information could not be verified.',
+      message: L10n.current.paymentCouldNotVerify,
     );
   }
 
   factory WalletPaymentDetailsFailure.server() {
-    return const WalletPaymentDetailsFailure(
+    return WalletPaymentDetailsFailure(
       type: WalletPaymentDetailsFailureType.server,
-      message: 'Payment information could not be loaded right now.',
+      message: L10n.current.paymentCouldNotLoadNow,
     );
   }
 
   factory WalletPaymentDetailsFailure.unknown() {
-    return const WalletPaymentDetailsFailure(
+    return WalletPaymentDetailsFailure(
       type: WalletPaymentDetailsFailureType.unknown,
-      message: 'Something went wrong while loading this payment.',
+      message: L10n.current.paymentLoadUnknown,
     );
   }
 

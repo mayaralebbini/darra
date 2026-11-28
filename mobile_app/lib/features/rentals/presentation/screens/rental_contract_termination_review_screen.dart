@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_termination_models.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_termination_review_models.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_home_models.dart';
@@ -46,11 +47,11 @@ class _RentalContractTerminationReviewScreenState
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          tooltip: 'Back',
+          tooltip: context.l10n.back,
           onPressed: decisionState.isSubmitting ? null : _goBackSafely,
           icon: const Icon(Icons.arrow_back),
         ),
-        title: const Text('Review Contract Termination'),
+        title: Text(context.l10n.reviewContractTermination),
       ),
       body: SafeArea(
         child: reviewState.when(
@@ -134,7 +135,7 @@ class _RentalContractTerminationReviewScreenState
           const SizedBox(height: 20),
           FilledButton(
             onPressed: decisionState.isSubmitting ? null : _goToContractDetails,
-            child: const Text('Back to Contract Details'),
+            child: Text(context.l10n.backToContractDetails),
           ),
         ],
       ],
@@ -151,24 +152,20 @@ class _RentalContractTerminationReviewScreenState
           context: context,
           builder: (BuildContext dialogContext) {
             return AlertDialog(
-              title: const Text('Approve termination?'),
-              content: const Text(
-                'Approving this request will end the simulated rental '
-                'contract. Historical contract, payment, and activity '
-                'records will remain available.',
-              ),
+              title: Text(context.l10n.approveTerminationQuestion),
+              content: Text(context.l10n.approveTerminationMessage),
               actions: <Widget>[
                 TextButton(
                   onPressed: () {
                     Navigator.of(dialogContext).pop(false);
                   },
-                  child: const Text('Cancel'),
+                  child: Text(context.l10n.cancel),
                 ),
                 FilledButton(
                   onPressed: () {
                     Navigator.of(dialogContext).pop(true);
                   },
-                  child: const Text('Approve Termination'),
+                  child: Text(context.l10n.approveTermination),
                 ),
               ],
             );
@@ -192,12 +189,7 @@ class _RentalContractTerminationReviewScreenState
       ScaffoldMessenger.of(context)
         ..clearSnackBars()
         ..showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Termination approved. The simulated rental contract '
-              'is now terminated.',
-            ),
-          ),
+          SnackBar(content: Text(context.l10n.terminationApprovedMessage)),
         );
 
       _goToContractDetails();
@@ -216,16 +208,13 @@ class _RentalContractTerminationReviewScreenState
           context: context,
           builder: (BuildContext dialogContext) {
             return AlertDialog(
-              title: const Text('Reject termination request?'),
+              title: Text(context.l10n.rejectTerminationQuestion),
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    const Text(
-                      'The simulated rental contract will remain in effect. '
-                      'You may optionally add a note for the request history.',
-                    ),
+                    Text(context.l10n.rejectTerminationMessage),
                     const SizedBox(height: 18),
                     TextField(
                       minLines: 3,
@@ -234,9 +223,9 @@ class _RentalContractTerminationReviewScreenState
                       onChanged: (String value) {
                         rejectionNote = value;
                       },
-                      decoration: const InputDecoration(
-                        labelText: 'Rejection Note (Optional)',
-                        hintText: 'Add a short explanation if you want to.',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.rejectionNoteOptional,
+                        hintText: context.l10n.rejectionNoteHint,
                         alignLabelWithHint: true,
                         border: OutlineInputBorder(),
                       ),
@@ -249,7 +238,7 @@ class _RentalContractTerminationReviewScreenState
                   onPressed: () {
                     Navigator.of(dialogContext).pop();
                   },
-                  child: const Text('Cancel'),
+                  child: Text(context.l10n.cancel),
                 ),
                 FilledButton(
                   onPressed: () {
@@ -257,7 +246,7 @@ class _RentalContractTerminationReviewScreenState
                       dialogContext,
                     ).pop(_RejectionDialogResult(note: rejectionNote));
                   },
-                  child: const Text('Reject Request'),
+                  child: Text(context.l10n.rejectRequest),
                 ),
               ],
             );
@@ -284,12 +273,7 @@ class _RentalContractTerminationReviewScreenState
       ScaffoldMessenger.of(context)
         ..clearSnackBars()
         ..showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Termination request rejected. The simulated rental '
-              'contract remains in effect.',
-            ),
-          ),
+          SnackBar(content: Text(context.l10n.terminationRejectedMessage)),
         );
 
       _goToContractDetails();
@@ -362,7 +346,7 @@ class _DecisionActionBar extends StatelessWidget {
                         height: 18,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Text('Reject Request'),
+                    : Text(context.l10n.rejectRequest),
               ),
             ),
             const SizedBox(width: 12),
@@ -378,7 +362,9 @@ class _DecisionActionBar extends StatelessWidget {
                       )
                     : const Icon(Icons.check_circle_outline),
                 label: Text(
-                  state.isApproving ? 'Approving...' : 'Approve Termination',
+                  state.isApproving
+                      ? context.l10n.approvingEllipsis
+                      : context.l10n.approveTermination,
                 ),
               ),
             ),
@@ -410,9 +396,7 @@ class _TrainingNotice extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              'Training environment: this termination workflow is '
-              'simulated. No legal termination or real-world financial '
-              'transaction is performed.',
+              context.l10n.terminationReviewTrainingNotice,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSecondaryContainer,
               ),
@@ -445,7 +429,7 @@ class _ContractSummaryCard extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Contract Summary',
+                    context.l10n.contractSummary,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -454,20 +438,32 @@ class _ContractSummaryCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 18),
-            _SummaryRow(label: 'Contract', value: data.contract.contractName),
-            const Divider(height: 24),
-            _SummaryRow(label: 'Contract ID', value: data.contract.displayId),
+            _SummaryRow(
+              label: context.l10n.contract,
+              value: data.contract.contractName,
+            ),
             const Divider(height: 24),
             _SummaryRow(
-              label: 'Your Role',
+              label: context.l10n.contractId,
+              value: data.contract.displayId,
+            ),
+            const Divider(height: 24),
+            _SummaryRow(
+              label: context.l10n.yourRole,
               value: _roleLabel(data.contract.role),
             ),
             const Divider(height: 24),
-            _SummaryRow(label: 'Status', value: data.contract.status.label),
+            _SummaryRow(
+              label: context.l10n.status,
+              value: data.contract.status.label,
+            ),
             if (otherPartyName != null &&
                 otherPartyName.trim().isNotEmpty) ...<Widget>[
               const Divider(height: 24),
-              _SummaryRow(label: 'Other Party', value: otherPartyName.trim()),
+              _SummaryRow(
+                label: context.l10n.otherPartyTitle,
+                value: otherPartyName.trim(),
+              ),
             ],
           ],
         ),
@@ -497,7 +493,7 @@ class _TerminationRequestCard extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Termination Request',
+                    context.l10n.terminationRequestTitle,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -508,22 +504,22 @@ class _TerminationRequestCard extends StatelessWidget {
             ),
             const SizedBox(height: 18),
             _SummaryRow(
-              label: 'Requested By',
+              label: context.l10n.requestedBy,
               value: request.requester.fullName,
             ),
             const Divider(height: 24),
             _SummaryRow(
-              label: 'Requester Role',
+              label: context.l10n.requesterRole,
               value: _roleLabel(request.requester.role),
             ),
             const Divider(height: 24),
             _SummaryRow(
-              label: 'Requested At',
+              label: context.l10n.requestedAt,
               value: _formatDateTime(request.requestedAt),
             ),
             const SizedBox(height: 22),
             Text(
-              'Reason',
+              context.l10n.reason,
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
                 fontWeight: FontWeight.w700,
@@ -566,29 +562,29 @@ class _DecisionDetails extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(
-          'Decision',
+          context.l10n.decision,
           style: Theme.of(
             context,
           ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 14),
-        _SummaryRow(label: 'Result', value: decision.status.label),
+        _SummaryRow(label: context.l10n.result, value: decision.status.label),
         const Divider(height: 24),
         _SummaryRow(
-          label: 'Decided At',
+          label: context.l10n.decidedAt,
           value: _formatDateTime(decision.decidedAt),
         ),
         if (decision.hasEffectiveAt) ...<Widget>[
           const Divider(height: 24),
           _SummaryRow(
-            label: 'Effective At',
+            label: context.l10n.effectiveAt,
             value: _formatDateTime(decision.effectiveAt!),
           ),
         ],
         if (decision.hasNote) ...<Widget>[
           const SizedBox(height: 18),
           Text(
-            'Decision Note',
+            context.l10n.decisionNote,
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
               fontWeight: FontWeight.w700,
@@ -622,30 +618,19 @@ class _WhatHappensNextCard extends StatelessWidget {
 
     if (data.request.isApproved) {
       icon = Icons.check_circle_outline;
-      message =
-          'This termination request was approved. The simulated contract '
-          'is preserved as a historical read-only record.';
+      message = context.l10n.terminationApprovedHistorical;
     } else if (data.request.isRejected) {
       icon = Icons.cancel_outlined;
-      message =
-          'This termination request was rejected. The simulated rental '
-          'relationship was not terminated by this request.';
+      message = context.l10n.terminationRejectedNotTerminated;
     } else if (data.isCurrentUserRequester) {
       icon = Icons.hourglass_top_outlined;
-      message =
-          'You submitted this request. Only the other contract party can '
-          'approve or reject it.';
+      message = context.l10n.youSubmittedRequestNote;
     } else if (data.canDecide) {
       icon = Icons.info_outline;
-      message =
-          'Approve to end the simulated rental contract, or reject to keep '
-          'the contract continuing. Historical records are preserved in '
-          'either case.';
+      message = context.l10n.approveOrRejectNote;
     } else {
       icon = Icons.lock_outline;
-      message =
-          'This termination request cannot be changed from the current '
-          'account or contract state.';
+      message = context.l10n.terminationCannotChange;
     }
 
     return Card(
@@ -661,7 +646,7 @@ class _WhatHappensNextCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    'What happens next?',
+                    context.l10n.whatHappensNext,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -696,27 +681,20 @@ class _ReadOnlyDecisionCard extends StatelessWidget {
 
     if (data.request.isApproved) {
       icon = Icons.check_circle_outline;
-      title = 'Termination Approved';
-      message =
-          'This request has already been approved. No further decision '
-          'is available.';
+      title = context.l10n.terminationApprovedTitle;
+      message = context.l10n.alreadyApprovedNoDecision;
     } else if (data.request.isRejected) {
       icon = Icons.cancel_outlined;
-      title = 'Termination Rejected';
-      message =
-          'This request has already been rejected. No further decision '
-          'is available.';
+      title = context.l10n.terminationRejectedTitle;
+      message = context.l10n.alreadyRejectedNoDecision;
     } else if (data.isCurrentUserRequester) {
       icon = Icons.hourglass_top_outlined;
-      title = 'Awaiting Other Party';
-      message =
-          'You requested this termination. The other contract party must '
-          'review it before the request can be completed.';
+      title = context.l10n.awaitingOtherParty;
+      message = context.l10n.youRequestedTermination;
     } else {
       icon = Icons.lock_outline;
-      title = 'Review Unavailable';
-      message =
-          'You cannot approve or reject this request in its current state.';
+      title = context.l10n.reviewUnavailable;
+      message = context.l10n.cannotApproveRejectState;
     }
 
     return Container(
@@ -793,7 +771,7 @@ class _DecisionFailureCard extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'Refresh the latest status before attempting another decision.',
+              context.l10n.refreshBeforeDecision,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
@@ -806,11 +784,11 @@ class _DecisionFailureCard extends StatelessWidget {
                 FilledButton.tonalIcon(
                   onPressed: onRefresh,
                   icon: const Icon(Icons.refresh),
-                  label: const Text('Refresh Status'),
+                  label: Text(context.l10n.refreshStatus),
                 ),
                 OutlinedButton(
                   onPressed: onBack,
-                  child: const Text('Back to Contract'),
+                  child: Text(context.l10n.backToContract),
                 ),
               ],
             ),
@@ -852,8 +830,8 @@ class _TerminationReviewLoadFailureView extends StatelessWidget {
               const SizedBox(height: 18),
               Text(
                 failure.shouldHideProtectedData
-                    ? 'Termination Request Unavailable'
-                    : 'Could Not Load Termination Request',
+                    ? context.l10n.terminationRequestUnavailable
+                    : context.l10n.couldNotLoadTerminationRequest,
                 textAlign: TextAlign.center,
                 style: Theme.of(
                   context,
@@ -872,13 +850,13 @@ class _TerminationReviewLoadFailureView extends StatelessWidget {
                 FilledButton.icon(
                   onPressed: onRetry,
                   icon: const Icon(Icons.refresh),
-                  label: const Text('Try Again'),
+                  label: Text(context.l10n.tryAgain),
                 ),
                 const SizedBox(height: 10),
               ],
               OutlinedButton(
                 onPressed: onBack,
-                child: const Text('Back to Contract'),
+                child: Text(context.l10n.backToContract),
               ),
             ],
           ),
@@ -970,8 +948,8 @@ class _RejectionDialogResult {
 
 String _roleLabel(RentalContractRole role) {
   return switch (role) {
-    RentalContractRole.landlord => 'Landlord',
-    RentalContractRole.tenant => 'Tenant',
+    RentalContractRole.landlord => L10n.current.roleLandlord,
+    RentalContractRole.tenant => L10n.current.roleTenant,
   };
 }
 
@@ -990,7 +968,9 @@ String _formatDateTime(DateTime value) {
       : rawHour;
 
   final String minute = localValue.minute.toString().padLeft(2, '0');
-  final String period = rawHour >= 12 ? 'PM' : 'AM';
+  final String period = rawHour >= 12
+      ? L10n.current.timePm
+      : L10n.current.timeAm;
 
   return '$year-$month-$day  $displayHour:$minute $period';
 }

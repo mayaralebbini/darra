@@ -1,10 +1,12 @@
+import 'package:darra_app/core/localization/l10n.dart';
+
 enum AssociationVisibility { public, private }
 
 extension AssociationVisibilityLabel on AssociationVisibility {
   String get label {
     return switch (this) {
-      AssociationVisibility.public => 'Public',
-      AssociationVisibility.private => 'Private',
+      AssociationVisibility.public => L10n.current.visibilityPublic,
+      AssociationVisibility.private => L10n.current.visibilityPrivate,
     };
   }
 }
@@ -23,14 +25,16 @@ enum AssociationLifecycleStatus {
 extension AssociationLifecycleStatusLabel on AssociationLifecycleStatus {
   String get label {
     return switch (this) {
-      AssociationLifecycleStatus.draft => 'Draft',
-      AssociationLifecycleStatus.openForJoining => 'Open for Joining',
-      AssociationLifecycleStatus.full => 'Full',
-      AssociationLifecycleStatus.readyToStart => 'Ready to Start',
-      AssociationLifecycleStatus.active => 'Active',
-      AssociationLifecycleStatus.suspended => 'Suspended',
-      AssociationLifecycleStatus.cancelled => 'Cancelled',
-      AssociationLifecycleStatus.completed => 'Completed',
+      AssociationLifecycleStatus.draft => L10n.current.statusDraft,
+      AssociationLifecycleStatus.openForJoining =>
+        L10n.current.statusOpenForJoining,
+      AssociationLifecycleStatus.full => L10n.current.statusFull,
+      AssociationLifecycleStatus.readyToStart =>
+        L10n.current.statusReadyToStart,
+      AssociationLifecycleStatus.active => L10n.current.statusActive,
+      AssociationLifecycleStatus.suspended => L10n.current.statusSuspended,
+      AssociationLifecycleStatus.cancelled => L10n.current.statusCancelled,
+      AssociationLifecycleStatus.completed => L10n.current.statusCompleted,
     };
   }
 
@@ -55,11 +59,12 @@ enum AssociationUserRelationship {
 extension AssociationUserRelationshipLabel on AssociationUserRelationship {
   String get label {
     return switch (this) {
-      AssociationUserRelationship.guest => 'Not Joined',
-      AssociationUserRelationship.pendingRequester => 'Request Pending',
-      AssociationUserRelationship.owner => 'Owner',
-      AssociationUserRelationship.member => 'Member',
-      AssociationUserRelationship.invited => 'Invited',
+      AssociationUserRelationship.guest => L10n.current.relationshipNotJoined,
+      AssociationUserRelationship.pendingRequester =>
+        L10n.current.relationshipRequestPending,
+      AssociationUserRelationship.owner => L10n.current.roleOwner,
+      AssociationUserRelationship.member => L10n.current.roleMember,
+      AssociationUserRelationship.invited => L10n.current.relationshipInvited,
     };
   }
 }
@@ -165,6 +170,6 @@ class AssociationDetailsNotFoundException implements Exception {
 
   @override
   String toString() {
-    return 'Association details could not be found.';
+    return L10n.current.associationDetailsNotFound;
   }
 }

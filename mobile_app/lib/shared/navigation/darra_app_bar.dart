@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/constants/app_assets.dart';
 import 'package:flutter/material.dart';
 
@@ -35,7 +36,7 @@ class DarraAppBar extends StatelessWidget implements PreferredSizeWidget {
       scrolledUnderElevation: 1,
       leading: showBackButton
           ? IconButton(
-              tooltip: 'Back',
+              tooltip: context.l10n.back,
               onPressed: onBackPressed,
               icon: const Icon(Icons.arrow_back_rounded),
             )
@@ -45,7 +46,7 @@ class DarraAppBar extends StatelessWidget implements PreferredSizeWidget {
         children: <Widget>[
           Semantics(
             image: true,
-            label: 'DARRA logo',
+            label: context.l10n.darraLogo,
             child: Image.asset(
               AppAssets.iconLogo,
               width: 31,
@@ -59,7 +60,7 @@ class DarraAppBar extends StatelessWidget implements PreferredSizeWidget {
             style: theme.textTheme.titleMedium?.copyWith(
               color: colors.primary,
               fontWeight: FontWeight.w800,
-              letterSpacing: 1,
+              letterSpacing: L10n.tracking(1),
             ),
           ),
           const SizedBox(width: 12),
@@ -83,17 +84,17 @@ class DarraAppBar extends StatelessWidget implements PreferredSizeWidget {
           count: unreadNotifications,
           isLabelVisible: unreadNotifications > 0,
           child: IconButton(
-            tooltip: 'Notifications',
+            tooltip: context.l10n.notifications,
             onPressed: onNotificationsPressed,
             icon: const Icon(Icons.notifications_outlined),
           ),
         ),
         const SizedBox(width: 5),
         Padding(
-          padding: const EdgeInsets.only(right: 14),
+          padding: const EdgeInsetsDirectional.only(end: 14),
           child: Semantics(
             button: true,
-            label: 'Open profile',
+            label: context.l10n.openProfile,
             child: InkWell(
               customBorder: const CircleBorder(),
               onTap: onProfilePressed,

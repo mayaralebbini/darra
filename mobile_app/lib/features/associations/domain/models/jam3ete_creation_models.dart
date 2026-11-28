@@ -1,13 +1,12 @@
-enum Jam3eteCreationType {
-  publicGroup,
-  privateGroup,
-}
+import 'package:darra_app/core/localization/l10n.dart';
+
+enum Jam3eteCreationType { publicGroup, privateGroup }
 
 extension Jam3eteCreationTypeDetails on Jam3eteCreationType {
   String get label {
     return switch (this) {
-      Jam3eteCreationType.publicGroup => 'Public',
-      Jam3eteCreationType.privateGroup => 'Private',
+      Jam3eteCreationType.publicGroup => L10n.current.visibilityPublic,
+      Jam3eteCreationType.privateGroup => L10n.current.visibilityPrivate,
     };
   }
 
@@ -20,12 +19,9 @@ extension Jam3eteCreationTypeDetails on Jam3eteCreationType {
 
   String get description {
     return switch (this) {
-      Jam3eteCreationType.publicGroup =>
-        'Appears in the Public Jam3ete directory. '
-            'Joining still requires your approval.',
+      Jam3eteCreationType.publicGroup => L10n.current.creationPublicDescription,
       Jam3eteCreationType.privateGroup =>
-        'Hidden from the public directory. Members access it '
-            'using a private code or invitation.',
+        L10n.current.creationPrivateDescription,
     };
   }
 }
@@ -109,17 +105,15 @@ class Jam3eteCreationDraft {
     final String value = name.trim();
 
     if (value.isEmpty) {
-      return 'Enter a Jam3ete name.';
+      return L10n.current.validationEnterJam3eteName;
     }
 
     if (value.length < minimumNameLength) {
-      return 'The Jam3ete name must contain at least '
-          '$minimumNameLength characters.';
+      return L10n.current.validationJam3eteNameMin(minimumNameLength);
     }
 
     if (value.length > maximumNameLength) {
-      return 'The Jam3ete name must not exceed '
-          '$maximumNameLength characters.';
+      return L10n.current.validationJam3eteNameMax(maximumNameLength);
     }
 
     return null;
@@ -129,65 +123,54 @@ class Jam3eteCreationDraft {
     final double? amount = monthlyReceivingAmount;
 
     if (amount == null) {
-      return 'Enter the monthly receiving amount.';
+      return L10n.current.validationEnterMonthlyReceiving;
     }
 
     if (amount <= 0) {
-      return 'The monthly receiving amount must be greater than zero.';
+      return L10n.current.validationMonthlyReceivingPositive;
     }
 
     if (amount > 1000000) {
-      return 'The monthly receiving amount is too large.';
+      return L10n.current.validationMonthlyReceivingTooLarge;
     }
 
     return null;
   }
 
   String? get totalSharesError {
-    if (totalShares < minimumShares ||
-        totalShares > maximumShares) {
-      return 'Total shares must be between '
-          '$minimumShares and $maximumShares.';
+    if (totalShares < minimumShares || totalShares > maximumShares) {
+      return L10n.current.validationTotalSharesRange(
+        minimumShares,
+        maximumShares,
+      );
     }
 
     return null;
   }
 
-  String? startDateError({
-    DateTime? currentDate,
-  }) {
+  String? startDateError({DateTime? currentDate}) {
     final DateTime? value = startDate;
 
     if (value == null) {
-      return 'Select a start date.';
+      return L10n.current.validationSelectStartDate;
     }
 
     final DateTime now = currentDate ?? DateTime.now();
 
-    final DateTime today = DateTime(
-      now.year,
-      now.month,
-      now.day,
-    );
+    final DateTime today = DateTime(now.year, now.month, now.day);
 
-    final DateTime selectedDate = DateTime(
-      value.year,
-      value.month,
-      value.day,
-    );
+    final DateTime selectedDate = DateTime(value.year, value.month, value.day);
 
     if (!selectedDate.isAfter(today)) {
-      return 'The start date must be in the future.';
+      return L10n.current.validationStartDateFuture;
     }
 
     return null;
   }
 
   String? get ownerReceivingTurnError {
-    if (ownerReceivingTurn < 1 ||
-        ownerReceivingTurn > totalShares) {
-      return 'Select an owner receiving turn between '
-          '1 and $totalShares.';
+    if (ownerReceivingTurn < 1 || ownerReceivingTurn > totalShares) {
+      return L10n.current.validationOwnerTurnRange(totalShares);
     }
 
     return null;
@@ -197,17 +180,15 @@ class Jam3eteCreationDraft {
     final String value = description.trim();
 
     if (value.isEmpty) {
-      return 'Enter a short Jam3ete description.';
+      return L10n.current.validationEnterDescription;
     }
 
     if (value.length < minimumDescriptionLength) {
-      return 'The description must contain at least '
-          '$minimumDescriptionLength characters.';
+      return L10n.current.validationDescriptionMin(minimumDescriptionLength);
     }
 
     if (value.length > maximumDescriptionLength) {
-      return 'The description must not exceed '
-          '$maximumDescriptionLength characters.';
+      return L10n.current.validationDescriptionMax(maximumDescriptionLength);
     }
 
     return null;
@@ -217,25 +198,21 @@ class Jam3eteCreationDraft {
     final String value = conditions.trim();
 
     if (value.isEmpty) {
-      return 'Enter the Jam3ete conditions.';
+      return L10n.current.validationEnterConditions;
     }
 
     if (value.length < minimumConditionsLength) {
-      return 'The conditions must contain at least '
-          '$minimumConditionsLength characters.';
+      return L10n.current.validationConditionsMin(minimumConditionsLength);
     }
 
     if (value.length > maximumConditionsLength) {
-      return 'The conditions must not exceed '
-          '$maximumConditionsLength characters.';
+      return L10n.current.validationConditionsMax(maximumConditionsLength);
     }
 
     return null;
   }
 
-  bool isValid({
-    DateTime? currentDate,
-  }) {
+  bool isValid({DateTime? currentDate}) {
     return nameError == null &&
         monthlyReceivingAmountError == null &&
         totalSharesError == null &&
@@ -273,16 +250,14 @@ class Jam3eteCreationDraft {
     return Jam3eteCreationDraft(
       name: name ?? this.name,
       type: type ?? this.type,
-      monthlyReceivingAmount:
-          identical(monthlyReceivingAmount, _notProvided)
-              ? this.monthlyReceivingAmount
-              : monthlyReceivingAmount as double?,
+      monthlyReceivingAmount: identical(monthlyReceivingAmount, _notProvided)
+          ? this.monthlyReceivingAmount
+          : monthlyReceivingAmount as double?,
       totalShares: totalShares ?? this.totalShares,
       startDate: identical(startDate, _notProvided)
           ? this.startDate
           : startDate as DateTime?,
-      ownerReceivingTurn:
-          ownerReceivingTurn ?? this.ownerReceivingTurn,
+      ownerReceivingTurn: ownerReceivingTurn ?? this.ownerReceivingTurn,
       description: description ?? this.description,
       conditions: conditions ?? this.conditions,
     );

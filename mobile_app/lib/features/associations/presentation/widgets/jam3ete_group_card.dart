@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/features/associations/domain/models/association_home_models.dart';
 import 'package:flutter/material.dart';
 
@@ -14,7 +15,7 @@ class Jam3eteGroupCard extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: 'Open ${group.name}',
+      label: context.l10n.openItem(group.name),
       child: Material(
         color: colors.surfaceContainerLowest,
         elevation: 1.5,
@@ -67,16 +68,18 @@ class Jam3eteGroupCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
-                            'MONTHLY CONTRIBUTION',
+                            context.l10n.monthlyContributionUpper,
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: colors.onSurfaceVariant,
                               fontWeight: FontWeight.w700,
-                              letterSpacing: 0.5,
+                              letterSpacing: L10n.tracking(0.5),
                             ),
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            '${group.monthlyContribution.toStringAsFixed(0)} JOD',
+                            L10n.current.amountJod(
+                              group.monthlyContribution.toStringAsFixed(0),
+                            ),
                             style: theme.textTheme.titleLarge?.copyWith(
                               color: colors.primary,
                               fontWeight: FontWeight.w700,
@@ -86,7 +89,10 @@ class Jam3eteGroupCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '${group.filledShares}/${group.totalShares} shares',
+                      context.l10n.sharesFraction(
+                        group.filledShares,
+                        group.totalShares,
+                      ),
                       style: theme.textTheme.labelLarge?.copyWith(
                         color: colors.onSurfaceVariant,
                         fontWeight: FontWeight.w600,
@@ -192,7 +198,7 @@ class _StatusChip extends StatelessWidget {
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
           color: foreground,
           fontWeight: FontWeight.w800,
-          letterSpacing: 0.4,
+          letterSpacing: L10n.tracking(0.4),
         ),
       ),
     );

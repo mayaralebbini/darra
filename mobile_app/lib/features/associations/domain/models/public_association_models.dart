@@ -1,12 +1,15 @@
+import 'package:darra_app/core/localization/l10n.dart';
+
 enum PublicAssociationStatus { openForJoining, full, ready, active }
 
 extension PublicAssociationStatusLabel on PublicAssociationStatus {
   String get label {
     return switch (this) {
-      PublicAssociationStatus.openForJoining => 'Open for Joining',
-      PublicAssociationStatus.full => 'Full',
-      PublicAssociationStatus.ready => 'Ready',
-      PublicAssociationStatus.active => 'Active',
+      PublicAssociationStatus.openForJoining =>
+        L10n.current.statusOpenForJoining,
+      PublicAssociationStatus.full => L10n.current.statusFull,
+      PublicAssociationStatus.ready => L10n.current.statusReady,
+      PublicAssociationStatus.active => L10n.current.statusActive,
     };
   }
 
@@ -20,10 +23,12 @@ enum PublicAssociationQuickFilter { all, open, startingSoon, fewSharesLeft }
 extension PublicAssociationQuickFilterLabel on PublicAssociationQuickFilter {
   String get label {
     return switch (this) {
-      PublicAssociationQuickFilter.all => 'All',
-      PublicAssociationQuickFilter.open => 'Open',
-      PublicAssociationQuickFilter.startingSoon => 'Starting Soon',
-      PublicAssociationQuickFilter.fewSharesLeft => 'Few Shares Left',
+      PublicAssociationQuickFilter.all => L10n.current.filterAll,
+      PublicAssociationQuickFilter.open => L10n.current.statusOpen,
+      PublicAssociationQuickFilter.startingSoon =>
+        L10n.current.filterStartingSoon,
+      PublicAssociationQuickFilter.fewSharesLeft =>
+        L10n.current.filterFewSharesLeft,
     };
   }
 }

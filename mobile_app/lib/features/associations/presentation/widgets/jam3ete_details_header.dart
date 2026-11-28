@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/features/associations/domain/models/association_details_models.dart';
 import 'package:flutter/material.dart';
 
@@ -51,8 +52,8 @@ class Jam3eteDetailsHeader extends StatelessWidget {
                     color: colors.onPrimary.withValues(alpha: 0.82),
                   ),
                 ),
-                Positioned(
-                  left: 20,
+                PositionedDirectional(
+                  start: 20,
                   bottom: 18,
                   child: Container(
                     padding: const EdgeInsets.symmetric(
@@ -119,7 +120,7 @@ class Jam3eteDetailsHeader extends StatelessWidget {
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                'Owner: ${details.ownerName}',
+                                context.l10n.ownerWithName(details.ownerName),
                                 style: theme.textTheme.bodyMedium?.copyWith(
                                   color: colors.onSurfaceVariant,
                                 ),
@@ -136,17 +137,19 @@ class Jam3eteDetailsHeader extends StatelessWidget {
                       children: <Widget>[
                         Expanded(
                           child: Text(
-                            'FILLING PROGRESS',
+                            context.l10n.fillingProgressUpper,
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: colors.onSurfaceVariant,
                               fontWeight: FontWeight.w700,
-                              letterSpacing: 0.45,
+                              letterSpacing: L10n.tracking(0.45),
                             ),
                           ),
                         ),
                         Text(
-                          '${details.filledShares} of '
-                          '${details.totalShares} shares filled',
+                          context.l10n.sharesFilledOf(
+                            details.filledShares,
+                            details.totalShares,
+                          ),
                           style: theme.textTheme.labelMedium?.copyWith(
                             color: colors.primary,
                             fontWeight: FontWeight.w800,
@@ -166,7 +169,7 @@ class Jam3eteDetailsHeader extends StatelessWidget {
                     ),
                     const SizedBox(height: 9),
                     Align(
-                      alignment: Alignment.centerRight,
+                      alignment: AlignmentDirectional.centerEnd,
                       child: Text(
                         _availabilityText(details.availableShares),
                         key: const Key('jam3ete_details_availability'),
@@ -189,15 +192,7 @@ class Jam3eteDetailsHeader extends StatelessWidget {
   }
 
   String _availabilityText(int availableShares) {
-    if (availableShares == 0) {
-      return 'No shares available';
-    }
-
-    if (availableShares == 1) {
-      return 'Only 1 share available';
-    }
-
-    return '$availableShares shares available';
+    return L10n.current.availabilityText(availableShares);
   }
 }
 
@@ -291,7 +286,7 @@ class _StatusBadge extends StatelessWidget {
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
                 color: foreground,
                 fontWeight: FontWeight.w800,
-                letterSpacing: 0.3,
+                letterSpacing: L10n.tracking(0.3),
               ),
             ),
           ),

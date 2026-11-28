@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/constants/app_assets.dart';
 import 'package:darra_app/core/constants/app_validation.dart';
 import 'package:darra_app/core/network/api_failure.dart';
@@ -21,9 +22,8 @@ class RegisterScreen extends ConsumerStatefulWidget {
 class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   static const int _maximumPasswordLength = 72;
 
-  static const String _generalRegistrationError =
-      'We could not create your account. '
-      'Check your connection and try again.';
+  static String get _generalRegistrationError =>
+      L10n.current.registerGeneralError;
 
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
@@ -117,7 +117,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final String fullName = _fullNameController.text.trim();
 
     if (fullName.isEmpty) {
-      return 'CARD HOLDER';
+      return context.l10n.cardHolderPlaceholder;
     }
 
     return fullName.toUpperCase();
@@ -149,11 +149,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final String fullName = value?.trim() ?? '';
 
     if (fullName.isEmpty) {
-      return 'Enter your full name.';
+      return context.l10n.validationEnterFullName;
     }
 
     if (fullName.length < 2 || fullName.length > 100) {
-      return 'Full name must be between 2 and 100 characters.';
+      return context.l10n.validationFullNameLength;
     }
 
     return null;
@@ -163,11 +163,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final String username = value?.trim() ?? '';
 
     if (username.isEmpty) {
-      return 'Choose a username.';
+      return context.l10n.validationChooseUsername;
     }
 
     if (!RegExp(r'^[A-Za-z0-9._]{3,30}$').hasMatch(username)) {
-      return 'Use 3-30 letters, numbers, dots, or underscores.';
+      return context.l10n.validationUsernameFormat;
     }
 
     return null;
@@ -177,11 +177,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final String mobile = value?.trim() ?? '';
 
     if (mobile.isEmpty) {
-      return 'Enter your mobile number.';
+      return context.l10n.validationEnterMobile;
     }
 
     if (!RegExp(r'^\d{8,10}$').hasMatch(mobile)) {
-      return 'Enter a valid mobile number.';
+      return context.l10n.validationInvalidMobile;
     }
 
     return null;
@@ -191,12 +191,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final String email = value?.trim() ?? '';
 
     if (email.isEmpty) {
-      return 'Enter your email address.';
+      return context.l10n.validationEnterEmail;
     }
 
     if (email.length > 254 ||
         !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
-      return 'Enter a valid email address.';
+      return context.l10n.validationInvalidEmail;
     }
 
     return null;
@@ -206,21 +206,22 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final String password = value ?? '';
 
     if (password.isEmpty) {
-      return 'Enter your password.';
+      return context.l10n.validationEnterPassword;
     }
 
     if (password.length < AppValidation.minimumPasswordLength) {
-      return 'Password must be at least '
-          '${AppValidation.minimumPasswordLength} characters.';
+      return context.l10n.validationPasswordMinLength(
+        AppValidation.minimumPasswordLength,
+      );
     }
 
     if (password.length > _maximumPasswordLength) {
-      return 'Password must not exceed $_maximumPasswordLength characters.';
+      return context.l10n.validationPasswordMaxLength(_maximumPasswordLength);
     }
 
     if (!RegExp(r'[A-Za-z]').hasMatch(password) ||
         !RegExp(r'[0-9]').hasMatch(password)) {
-      return 'Password must contain at least one letter and one number.';
+      return context.l10n.validationPasswordLetterNumber;
     }
 
     return null;
@@ -230,11 +231,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final String confirmation = value ?? '';
 
     if (confirmation.isEmpty) {
-      return 'Confirm your password.';
+      return context.l10n.validationConfirmPassword;
     }
 
     if (confirmation != _passwordController.text) {
-      return 'Passwords must match.';
+      return context.l10n.validationPasswordsMustMatch;
     }
 
     return null;
@@ -243,22 +244,22 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   String _messageForFailure(ApiFailure failure) {
     switch (failure.code) {
       case 'USERNAME_ALREADY_EXISTS':
-        return 'This username is already in use.';
+        return context.l10n.registerUsernameInUse;
 
       case 'EMAIL_ALREADY_EXISTS':
-        return 'This email address is already in use.';
+        return context.l10n.registerEmailInUse;
 
       case 'MOBILE_NUMBER_ALREADY_EXISTS':
-        return 'This mobile number is already in use.';
+        return context.l10n.registerMobileInUse;
 
       case 'ACCOUNT_ALREADY_EXISTS':
-        return 'An account already exists with one of the provided identifiers.';
+        return context.l10n.registerAccountExists;
 
       case 'TERMS_VERSION_MISMATCH':
-        return 'The current Terms and Conditions must be accepted.';
+        return context.l10n.registerTermsMustBeAccepted;
 
       case 'PASSWORD_CONFIRMATION_MISMATCH':
-        return 'The passwords do not match.';
+        return context.l10n.recoveryPasswordsMismatch;
 
       default:
         return _generalRegistrationError;
@@ -291,20 +292,20 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       context: context,
       builder: (BuildContext dialogContext) {
         return AlertDialog(
-          title: const Text('Discard registration?'),
-          content: const Text('Discard the information you entered?'),
+          title: Text(context.l10n.registerDiscardTitle),
+          content: Text(context.l10n.registerDiscardMessage),
           actions: <Widget>[
             TextButton(
               onPressed: () {
                 Navigator.of(dialogContext).pop(false);
               },
-              child: const Text('Keep Editing'),
+              child: Text(context.l10n.keepEditing),
             ),
             FilledButton(
               onPressed: () {
                 Navigator.of(dialogContext).pop(true);
               },
-              child: const Text('Discard'),
+              child: Text(context.l10n.discard),
             ),
           ],
         );
@@ -336,7 +337,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     if (!isValid || !_acceptedTerms || _isLoading) {
       if (!_acceptedTerms) {
         setState(() {
-          _formError = 'You must accept the Terms and Conditions.';
+          _formError = context.l10n.registerMustAcceptTerms;
         });
       }
 
@@ -455,7 +456,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   children: <Widget>[
                     Center(
                       child: Semantics(
-                        label: 'DARRA logo',
+                        label: context.l10n.darraLogo,
                         image: true,
                         child: Image.asset(
                           AppAssets.iconLogo,
@@ -467,7 +468,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                     const SizedBox(height: 18),
                     Text(
-                      'Create Account',
+                      context.l10n.createAccount,
                       textAlign: TextAlign.center,
                       style: textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.w600,
@@ -475,7 +476,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Join the DARRA community today',
+                      context.l10n.registerJoinCommunity,
                       textAlign: TextAlign.center,
                       style: textTheme.bodyMedium?.copyWith(
                         color: const Color(0xFF454652),
@@ -483,7 +484,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                     const SizedBox(height: 32),
 
-                    const _FieldLabel(label: 'Full Name'),
+                    _FieldLabel(label: context.l10n.fullNameLabel),
                     const SizedBox(height: 8),
                     TextFormField(
                       key: const Key('register_full_name'),
@@ -493,17 +494,18 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       textInputAction: TextInputAction.next,
                       maxLength: 100,
                       validator: _validateFullName,
-                      decoration: const InputDecoration(
-                        hintText: 'e.g. Ahmad Al-Zoubi',
+                      decoration: InputDecoration(
+                        hintText: context.l10n.fullNameHint,
                         counterText: '',
                         prefixIcon: Icon(Icons.person_outline),
                       ),
                     ),
                     const SizedBox(height: 20),
 
-                    const _FieldLabel(label: 'Username'),
+                    _FieldLabel(label: context.l10n.usernameLabel),
                     const SizedBox(height: 8),
                     TextFormField(
+                      textDirection: TextDirection.ltr,
                       key: const Key('register_username'),
                       controller: _usernameController,
                       autofillHints: const <String>[AutofillHints.newUsername],
@@ -525,7 +527,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                     const SizedBox(height: 20),
 
-                    const _FieldLabel(label: 'Mobile Number'),
+                    _FieldLabel(label: context.l10n.mobileNumberLabel),
                     const SizedBox(height: 8),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -545,7 +547,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                 .map(
                                   (String dialCode) => DropdownMenuItem<String>(
                                     value: dialCode,
-                                    child: Text(dialCode),
+                                    child: Text(
+                                      dialCode,
+                                      textDirection: TextDirection.ltr,
+                                    ),
                                   ),
                                 )
                                 .toList(),
@@ -566,6 +571,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: TextFormField(
+                            textDirection: TextDirection.ltr,
                             key: const Key('register_mobile'),
                             controller: _mobileController,
                             autofillHints: const <String>[
@@ -588,9 +594,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                     const SizedBox(height: 20),
 
-                    const _FieldLabel(label: 'Email Address'),
+                    _FieldLabel(label: context.l10n.emailAddressLabel),
                     const SizedBox(height: 8),
                     TextFormField(
+                      textDirection: TextDirection.ltr,
                       key: const Key('register_email'),
                       controller: _emailController,
                       autofillHints: const <String>[AutofillHints.email],
@@ -608,9 +615,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                     const SizedBox(height: 20),
 
-                    const _FieldLabel(label: 'Password'),
+                    _FieldLabel(label: context.l10n.passwordLabel),
                     const SizedBox(height: 8),
                     TextFormField(
+                      textDirection: TextDirection.ltr,
                       key: const Key('register_password'),
                       controller: _passwordController,
                       autofillHints: const <String>[AutofillHints.newPassword],
@@ -621,15 +629,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       maxLength: _maximumPasswordLength,
                       validator: _validatePassword,
                       decoration: InputDecoration(
-                        hintText: 'Enter your password',
+                        hintText: context.l10n.passwordHint,
                         counterText: '',
-                        helperText:
-                            'Use 8-72 characters with at least one letter and one number.',
+                        helperText: context.l10n.registerPasswordHelper,
                         prefixIcon: const Icon(Icons.lock_outline),
                         suffixIcon: IconButton(
                           tooltip: _obscurePassword
-                              ? 'Show password'
-                              : 'Hide password',
+                              ? context.l10n.showPassword
+                              : context.l10n.hidePassword,
                           onPressed: () {
                             setState(() {
                               _obscurePassword = !_obscurePassword;
@@ -645,9 +652,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                     const SizedBox(height: 20),
 
-                    const _FieldLabel(label: 'Confirm Password'),
+                    _FieldLabel(label: context.l10n.confirmPasswordLabel),
                     const SizedBox(height: 8),
                     TextFormField(
+                      textDirection: TextDirection.ltr,
                       key: const Key('register_confirm_password'),
                       controller: _confirmPasswordController,
                       obscureText: _obscureConfirmPassword,
@@ -657,13 +665,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       maxLength: _maximumPasswordLength,
                       validator: _validateConfirmPassword,
                       decoration: InputDecoration(
-                        hintText: 'Confirm your password',
+                        hintText: context.l10n.confirmPasswordHint,
                         counterText: '',
                         prefixIcon: const Icon(Icons.verified_user_outlined),
                         suffixIcon: IconButton(
                           tooltip: _obscureConfirmPassword
-                              ? 'Show password'
-                              : 'Hide password',
+                              ? context.l10n.showPassword
+                              : context.l10n.hidePassword,
                           onPressed: () {
                             setState(() {
                               _obscureConfirmPassword =
@@ -688,17 +696,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         color: const Color(0xFFFFF4DA),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Row(
+                      child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Icon(Icons.info_outline, color: Color(0xFF7E5700)),
                           SizedBox(width: 10),
                           Expanded(
-                            child: Text(
-                              'A synthetic mock card is generated '
-                              'automatically after account creation. '
-                              'No real card data is collected here.',
-                            ),
+                            child: Text(context.l10n.registerMockCardNotice),
                           ),
                         ],
                       ),
@@ -726,16 +730,16 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             child: Wrap(
                               crossAxisAlignment: WrapCrossAlignment.center,
                               children: <Widget>[
-                                const Text('I agree to the '),
+                                Text(context.l10n.registerAgreePrefix),
                                 _InlineLink(
-                                  label: 'Terms and Conditions',
+                                  label: context.l10n.termsAndConditions,
                                   onTap: () {
                                     _openLegalScreen(section: 'terms');
                                   },
                                 ),
-                                const Text(' and '),
+                                Text(context.l10n.registerAgreeAnd),
                                 _InlineLink(
-                                  label: 'Privacy Policy',
+                                  label: context.l10n.privacyPolicy,
                                   onTap: () {
                                     _openLegalScreen(section: 'privacy');
                                   },
@@ -776,7 +780,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                   color: Colors.white,
                                 ),
                               )
-                            : const Text('Create Account'),
+                            : Text(context.l10n.createAccount),
                       ),
                     ),
                     const SizedBox(height: 22),
@@ -786,14 +790,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: <Widget>[
                         Text(
-                          'Already have an account?',
+                          context.l10n.alreadyHaveAccount,
                           style: textTheme.bodyLarge?.copyWith(
                             color: const Color(0xFF454652),
                           ),
                         ),
                         TextButton(
                           onPressed: _isLoading ? null : _returnToLogin,
-                          child: const Text('Log In'),
+                          child: Text(context.l10n.login),
                         ),
                       ],
                     ),
@@ -820,7 +824,7 @@ class _FieldLabel extends StatelessWidget {
       style: Theme.of(context).textTheme.labelLarge?.copyWith(
         color: const Color(0xFF454652),
         fontWeight: FontWeight.w600,
-        letterSpacing: 0.4,
+        letterSpacing: L10n.tracking(0.4),
       ),
     );
   }
@@ -870,11 +874,11 @@ class _MockPaymentCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          const Row(
+          Row(
             children: <Widget>[
               Expanded(
                 child: Text(
-                  'DEMO / MOCK PAYMENT DATA',
+                  context.l10n.demoMockPaymentData,
                   style: TextStyle(
                     color: Color(0xFF7E5700),
                     fontWeight: FontWeight.w600,
@@ -919,7 +923,7 @@ class _MockPaymentCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: <Widget>[
-                        const Row(
+                        Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: <Widget>[
                             Text(
@@ -929,7 +933,7 @@ class _MockPaymentCard extends StatelessWidget {
                                 fontSize: 18,
                                 fontStyle: FontStyle.italic,
                                 fontWeight: FontWeight.w600,
-                                letterSpacing: 2,
+                                letterSpacing: L10n.tracking(2),
                               ),
                             ),
                             Icon(
@@ -940,15 +944,15 @@ class _MockPaymentCard extends StatelessWidget {
                           ],
                         ),
                         const Spacer(),
-                        const FittedBox(
-                          alignment: Alignment.centerLeft,
+                        FittedBox(
+                          alignment: AlignmentDirectional.centerStart,
                           fit: BoxFit.scaleDown,
                           child: Text(
                             '****  ****  ****  ----',
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 19,
-                              letterSpacing: 3,
+                              letterSpacing: L10n.tracking(3),
                             ),
                           ),
                         ),
@@ -960,8 +964,8 @@ class _MockPaymentCard extends StatelessWidget {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: <Widget>[
-                                  const Text(
-                                    'CARD HOLDER',
+                                  Text(
+                                    context.l10n.cardHolderPlaceholder,
                                     style: TextStyle(
                                       color: Color(0xB3FFFFFF),
                                       fontSize: 10,
@@ -972,20 +976,20 @@ class _MockPaymentCard extends StatelessWidget {
                                     cardholderName,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: Colors.white,
                                       fontSize: 16,
-                                      letterSpacing: 1,
+                                      letterSpacing: L10n.tracking(1),
                                     ),
                                   ),
                                 ],
                               ),
                             ),
-                            const Column(
+                            Column(
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: <Widget>[
                                 Text(
-                                  'EXPIRES',
+                                  context.l10n.expiresUpper,
                                   style: TextStyle(
                                     color: Color(0xB3FFFFFF),
                                     fontSize: 10,
@@ -1011,12 +1015,12 @@ class _MockPaymentCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          const _ReadOnlyMockValue(
-            label: 'Card Number',
+          _ReadOnlyMockValue(
+            label: context.l10n.cardNumberLabel,
             value: '**** **** **** ----',
           ),
           const SizedBox(height: 12),
-          const _ReadOnlyMockValue(label: 'Expiry', value: '--/--'),
+          _ReadOnlyMockValue(label: context.l10n.expiryLabel, value: '--/--'),
         ],
       ),
     );
@@ -1043,7 +1047,7 @@ class _ReadOnlyMockValue extends StatelessWidget {
         const SizedBox(height: 6),
         Container(
           height: 50,
-          alignment: Alignment.centerLeft,
+          alignment: AlignmentDirectional.centerStart,
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
             color: const Color(0xFFE1E2E4),

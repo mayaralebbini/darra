@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
@@ -92,8 +93,8 @@ class RentalContractShareNotifier extends Notifier<RentalContractShareState> {
     final String normalizedCode = contractCode.trim();
 
     if (normalizedCode.isEmpty) {
-      state = const RentalContractShareState(
-        errorMessage: 'The Contract Code is unavailable.',
+      state = RentalContractShareState(
+        errorMessage: L10n.current.contractCodeUnavailable,
       );
 
       return false;
@@ -102,7 +103,7 @@ class RentalContractShareNotifier extends Notifier<RentalContractShareState> {
     return _copy(
       text: normalizedCode,
       action: RentalContractShareAction.copyCode,
-      failureMessage: 'The Contract Code could not be copied.',
+      failureMessage: L10n.current.contractCodeCouldNotCopy,
     );
   }
 
@@ -110,8 +111,8 @@ class RentalContractShareNotifier extends Notifier<RentalContractShareState> {
     final String normalizedLink = applicationLink.trim();
 
     if (normalizedLink.isEmpty) {
-      state = const RentalContractShareState(
-        errorMessage: 'The application link is unavailable.',
+      state = RentalContractShareState(
+        errorMessage: L10n.current.applicationLinkUnavailable,
       );
 
       return false;
@@ -120,7 +121,7 @@ class RentalContractShareNotifier extends Notifier<RentalContractShareState> {
     return _copy(
       text: normalizedLink,
       action: RentalContractShareAction.copyLink,
-      failureMessage: 'The application link could not be copied.',
+      failureMessage: L10n.current.applicationLinkCouldNotCopy,
     );
   }
 
@@ -130,8 +131,8 @@ class RentalContractShareNotifier extends Notifier<RentalContractShareState> {
     }
 
     if (payload.text.trim().isEmpty) {
-      state = const RentalContractShareState(
-        errorMessage: 'The contract sharing information is unavailable.',
+      state = RentalContractShareState(
+        errorMessage: L10n.current.contractSharingInfoUnavailable,
       );
 
       return false;
@@ -154,8 +155,8 @@ class RentalContractShareNotifier extends Notifier<RentalContractShareState> {
 
       return true;
     } catch (_) {
-      state = const RentalContractShareState(
-        errorMessage: 'The contract could not be shared.',
+      state = RentalContractShareState(
+        errorMessage: L10n.current.contractCouldNotBeShared,
       );
 
       return false;

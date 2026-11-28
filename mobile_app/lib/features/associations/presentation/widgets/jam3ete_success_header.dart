@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:flutter/material.dart';
 
 class Jam3eteSuccessHeader extends StatelessWidget {
@@ -31,7 +32,7 @@ class Jam3eteSuccessHeader extends StatelessWidget {
       child: Column(
         children: <Widget>[
           Semantics(
-            label: 'Jam3ete created successfully',
+            label: context.l10n.jam3eteCreatedSuccessfully,
             child: Stack(
               clipBehavior: Clip.none,
               children: <Widget>[
@@ -74,8 +75,8 @@ class Jam3eteSuccessHeader extends StatelessWidget {
                     ),
                   ),
                 ),
-                Positioned(
-                  right: -2,
+                PositionedDirectional(
+                  end: -2,
                   bottom: -4,
                   child: Transform.rotate(
                     angle: 0.16,
@@ -107,7 +108,7 @@ class Jam3eteSuccessHeader extends StatelessWidget {
           ),
           const SizedBox(height: 28),
           Text(
-            'Jam3ete Created',
+            context.l10n.jam3eteCreated,
             textAlign: TextAlign.center,
             style: theme.textTheme.headlineMedium?.copyWith(
               color: colors.onSurface,
@@ -117,7 +118,7 @@ class Jam3eteSuccessHeader extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            '$jam3eteName was created successfully.',
+            context.l10n.nameCreatedSuccessfully(jam3eteName),
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyLarge?.copyWith(
               color: colors.onSurfaceVariant,

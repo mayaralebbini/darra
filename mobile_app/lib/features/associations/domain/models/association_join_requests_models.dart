@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'association_details_models.dart';
 
 enum AssociationJoinRequestSource { publicListing, privateCode }
@@ -6,7 +7,8 @@ extension AssociationJoinRequestSourceX on AssociationJoinRequestSource {
   String get label {
     return switch (this) {
       AssociationJoinRequestSource.publicListing => 'PUBLIC',
-      AssociationJoinRequestSource.privateCode => 'PRIVATE CODE',
+      AssociationJoinRequestSource.privateCode =>
+        L10n.current.sourcePrivateCode,
     };
   }
 }
@@ -106,13 +108,13 @@ extension AssociationJoinRequestsDataIssueX
   String get message {
     return switch (this) {
       AssociationJoinRequestsDataIssue.invalidShareTotals =>
-        'The Jam3ete share totals are inconsistent.',
+        L10n.current.joinRequestsShareTotalsInconsistent,
       AssociationJoinRequestsDataIssue.duplicateRequestId =>
-        'Duplicate join-request identifiers were returned.',
+        L10n.current.joinRequestsDuplicateIds,
       AssociationJoinRequestsDataIssue.invalidRequest =>
-        'One or more join requests contain invalid data.',
+        L10n.current.joinRequestsInvalidData,
       AssociationJoinRequestsDataIssue.invalidPermissions =>
-        'Join-request permissions are inconsistent.',
+        L10n.current.joinRequestsPermissionsInconsistent,
     };
   }
 }
@@ -272,34 +274,34 @@ class AssociationJoinRequestsFailure implements Exception {
     required this.canRetry,
   });
 
-  const AssociationJoinRequestsFailure.notFound()
+  AssociationJoinRequestsFailure.notFound()
     : type = AssociationJoinRequestsFailureType.notFound,
-      message = 'This Jam3ete could not be found.',
+      message = L10n.current.jam3eteNotFound,
       canRetry = false;
 
-  const AssociationJoinRequestsFailure.permissionDenied()
+  AssociationJoinRequestsFailure.permissionDenied()
     : type = AssociationJoinRequestsFailureType.permissionDenied,
-      message = 'Only the Jam3ete owner can review join requests.',
+      message = L10n.current.joinRequestsOwnerOnly,
       canRetry = false;
 
-  const AssociationJoinRequestsFailure.managementDisabled()
+  AssociationJoinRequestsFailure.managementDisabled()
     : type = AssociationJoinRequestsFailureType.managementDisabled,
-      message = 'Join-request management is currently unavailable.',
+      message = L10n.current.joinRequestsManagementUnavailable,
       canRetry = false;
 
-  const AssociationJoinRequestsFailure.unavailable()
+  AssociationJoinRequestsFailure.unavailable()
     : type = AssociationJoinRequestsFailureType.unavailable,
-      message = 'Join requests are temporarily unavailable.',
+      message = L10n.current.joinRequestsTemporarilyUnavailable,
       canRetry = true;
 
-  const AssociationJoinRequestsFailure.inconsistentData()
+  AssociationJoinRequestsFailure.inconsistentData()
     : type = AssociationJoinRequestsFailureType.inconsistentData,
-      message = 'Join-request data is currently inconsistent.',
+      message = L10n.current.joinRequestsDataInconsistent,
       canRetry = true;
 
-  const AssociationJoinRequestsFailure.unknown()
+  AssociationJoinRequestsFailure.unknown()
     : type = AssociationJoinRequestsFailureType.unknown,
-      message = 'Something went wrong while loading join requests.',
+      message = L10n.current.joinRequestsLoadUnknown,
       canRetry = true;
 
   final AssociationJoinRequestsFailureType type;
@@ -334,45 +336,44 @@ class AssociationJoinRequestActionFailure implements Exception {
     required this.canRetry,
   });
 
-  const AssociationJoinRequestActionFailure.validation()
+  AssociationJoinRequestActionFailure.validation()
     : type = AssociationJoinRequestActionFailureType.validation,
-      message = 'The join request is not valid.',
+      message = L10n.current.joinRequestInvalid,
       canRetry = false;
 
-  const AssociationJoinRequestActionFailure.forbidden()
+  AssociationJoinRequestActionFailure.forbidden()
     : type = AssociationJoinRequestActionFailureType.forbidden,
-      message = 'You are not allowed to process this join request.',
+      message = L10n.current.joinRequestNotAllowed,
       canRetry = false;
 
-  const AssociationJoinRequestActionFailure.notFound()
+  AssociationJoinRequestActionFailure.notFound()
     : type = AssociationJoinRequestActionFailureType.notFound,
-      message = 'This join request no longer exists.',
+      message = L10n.current.joinRequestNoLongerExists,
       canRetry = false;
 
-  const AssociationJoinRequestActionFailure.insufficientCapacity()
+  AssociationJoinRequestActionFailure.insufficientCapacity()
     : type = AssociationJoinRequestActionFailureType.insufficientCapacity,
-      message = 'There are not enough available shares for this request.',
+      message = L10n.current.joinRequestNotEnoughShares,
       canRetry = false;
 
-  const AssociationJoinRequestActionFailure.conflict()
+  AssociationJoinRequestActionFailure.conflict()
     : type = AssociationJoinRequestActionFailureType.conflict,
-      message =
-          'The Jam3ete changed while this request was being processed. Refresh and try again.',
+      message = L10n.current.joinRequestJam3eteChanged,
       canRetry = true;
 
-  const AssociationJoinRequestActionFailure.lifecycleReadOnly()
+  AssociationJoinRequestActionFailure.lifecycleReadOnly()
     : type = AssociationJoinRequestActionFailureType.lifecycleReadOnly,
-      message = 'This Jam3ete no longer allows join-request changes.',
+      message = L10n.current.joinRequestChangesNotAllowed,
       canRetry = false;
 
-  const AssociationJoinRequestActionFailure.unavailable()
+  AssociationJoinRequestActionFailure.unavailable()
     : type = AssociationJoinRequestActionFailureType.unavailable,
-      message = 'The request could not be processed right now.',
+      message = L10n.current.requestCouldNotBeProcessed,
       canRetry = true;
 
-  const AssociationJoinRequestActionFailure.unknown()
+  AssociationJoinRequestActionFailure.unknown()
     : type = AssociationJoinRequestActionFailureType.unknown,
-      message = 'Something went wrong while processing the request.',
+      message = L10n.current.requestProcessingUnknown,
       canRetry = true;
 
   final AssociationJoinRequestActionFailureType type;

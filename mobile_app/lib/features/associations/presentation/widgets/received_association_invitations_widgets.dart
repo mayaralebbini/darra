@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/features/associations/domain/models/received_association_invitations_models.dart';
 import 'package:flutter/material.dart';
 
@@ -28,7 +29,7 @@ class ReceivedInvitationsSummaryCard extends StatelessWidget {
           Expanded(
             child: _SummaryItem(
               icon: Icons.mark_email_unread_outlined,
-              label: 'Pending',
+              label: context.l10n.statusPending,
               value: '$pendingCount',
             ),
           ),
@@ -36,7 +37,7 @@ class ReceivedInvitationsSummaryCard extends StatelessWidget {
           Expanded(
             child: _SummaryItem(
               icon: Icons.history_rounded,
-              label: 'History',
+              label: context.l10n.tabHistory,
               value: '$historyCount',
             ),
           ),
@@ -150,32 +151,33 @@ class ReceivedInvitationCard extends StatelessWidget {
             const SizedBox(height: 18),
             _InfoRow(
               icon: Icons.person_outline_rounded,
-              label: 'Invited by',
+              label: context.l10n.invitedBy,
               value: invitation.inviterName,
             ),
             const SizedBox(height: 11),
             _InfoRow(
               icon: Icons.pie_chart_outline_rounded,
-              label: 'Requested shares',
+              label: context.l10n.requestedSharesLower,
               value: invitation.requestedSharesLabel,
             ),
             const SizedBox(height: 11),
             _InfoRow(
               icon: Icons.payments_outlined,
-              label: 'Monthly contribution',
-              value:
-                  '${_formatAmount(invitation.monthlyContribution)} JOD / share',
+              label: context.l10n.monthlyContributionLower,
+              value: context.l10n.amountPerShare(
+                _formatAmount(invitation.monthlyContribution),
+              ),
             ),
             const SizedBox(height: 11),
             _InfoRow(
               icon: Icons.event_outlined,
-              label: 'Planned start',
+              label: context.l10n.plannedStart,
               value: _formatDate(invitation.plannedStartDate),
             ),
             const SizedBox(height: 11),
             _InfoRow(
               icon: Icons.schedule_rounded,
-              label: 'Invitation sent',
+              label: context.l10n.invitationSent,
               value: _formatDate(invitation.sentAt),
             ),
             if (invitation.expiresAt != null &&
@@ -184,7 +186,7 @@ class ReceivedInvitationCard extends StatelessWidget {
               const SizedBox(height: 11),
               _InfoRow(
                 icon: Icons.timer_outlined,
-                label: 'Expires',
+                label: context.l10n.expires,
                 value: _formatDate(invitation.expiresAt!),
               ),
             ],
@@ -192,7 +194,7 @@ class ReceivedInvitationCard extends StatelessWidget {
               const SizedBox(height: 16),
               _NoticeBox(
                 icon: Icons.verified_user_outlined,
-                message: 'You are already a member of this Jam3ete.',
+                message: context.l10n.youAreAlreadyMember,
               ),
             ],
             const SizedBox(height: 18),
@@ -202,7 +204,7 @@ class ReceivedInvitationCard extends StatelessWidget {
                   ? onViewDetails
                   : null,
               icon: const Icon(Icons.visibility_outlined),
-              label: const Text('View Details'),
+              label: Text(context.l10n.viewDetailsTitle),
             ),
             if (invitation.isPending && !invitation.alreadyMember) ...<Widget>[
               const SizedBox(height: 10),
@@ -214,7 +216,7 @@ class ReceivedInvitationCard extends StatelessWidget {
                         'received_invitation_decline_${invitation.invitationId}',
                       ),
                       onPressed: isSubmitting ? null : onDecline,
-                      child: const Text('Decline'),
+                      child: Text(context.l10n.decline),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -232,7 +234,7 @@ class ReceivedInvitationCard extends StatelessWidget {
                                 strokeWidth: 2.2,
                               ),
                             )
-                          : const Text('Accept'),
+                          : Text(context.l10n.accept),
                     ),
                   ),
                 ],
@@ -303,11 +305,14 @@ class ReceivedInvitationStatusChip extends StatelessWidget {
           Icon(icon, size: 14, color: foreground),
           const SizedBox(width: 5),
           Text(
-            invitation.effectiveStatusLabel,
+            _invitationStatusDisplayLabel(
+              context,
+              invitation.effectiveStatusLabel,
+            ),
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
               color: foreground,
               fontWeight: FontWeight.w800,
-              letterSpacing: 0.3,
+              letterSpacing: L10n.tracking(0.3),
             ),
           ),
         ],
@@ -332,14 +337,12 @@ class ReceivedInvitationsEmptyState extends StatelessWidget {
 
     switch (tab) {
       case ReceivedAssociationInvitationsTab.pending:
-        title = 'No Pending Invitations';
-        message =
-            'You do not have any Jam3ete invitations waiting for your response.';
+        title = context.l10n.noPendingInvitations;
+        message = context.l10n.noPendingInvitationsMessage;
         icon = Icons.mark_email_read_outlined;
       case ReceivedAssociationInvitationsTab.history:
-        title = 'No Invitation History';
-        message =
-            'Accepted, declined, cancelled, and expired invitations will appear here.';
+        title = context.l10n.noInvitationHistory;
+        message = context.l10n.noInvitationHistoryMessage;
         icon = Icons.history_rounded;
     }
 
@@ -445,7 +448,7 @@ class ReceivedInvitationsErrorView extends StatelessWidget {
         Icon(Icons.cloud_off_outlined, size: 58, color: colors.error),
         const SizedBox(height: 18),
         Text(
-          'Unable to Load Invitations',
+          context.l10n.unableToLoadInvitations,
           textAlign: TextAlign.center,
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.w800,
@@ -466,7 +469,7 @@ class ReceivedInvitationsErrorView extends StatelessWidget {
             child: FilledButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Retry'),
+              label: Text(context.l10n.retry),
             ),
           ),
         ],
@@ -496,8 +499,7 @@ class ReceivedInvitationsTrainingNotice extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Training mode — invitations, memberships, shares, '
-              'and contributions shown here are simulated.',
+              context.l10n.receivedInvitationsTrainingNotice,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colors.onSurfaceVariant,
                 height: 1.4,
@@ -651,20 +653,24 @@ String _formatAmount(double amount) {
 }
 
 String _formatDate(DateTime value) {
-  const List<String> months = <String>[
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
+  final List<String> months = L10n.monthShortNames;
 
-  return '${months[value.month - 1]} ${value.day}, ${value.year}';
+  return L10n.current.dateMonthDayYear(
+    months[value.month - 1],
+    value.day,
+    value.year,
+  );
+}
+
+/// Localized display text for an invitation status label. The raw status
+/// label itself is kept unchanged because it also drives the badge styling.
+String _invitationStatusDisplayLabel(BuildContext context, String label) {
+  return switch (label) {
+    'PENDING' => context.l10n.invitationStatusPendingUpper,
+    'ACCEPTED' => context.l10n.invitationStatusAcceptedUpper,
+    'DECLINED' => context.l10n.invitationStatusDeclinedUpper,
+    'CANCELLED' => context.l10n.invitationStatusCancelledUpper,
+    'EXPIRED' => context.l10n.invitationStatusExpiredUpper,
+    _ => label,
+  };
 }

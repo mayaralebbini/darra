@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_code_models.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_home_models.dart';
@@ -115,7 +116,7 @@ class _RentalsHomeScreenState extends ConsumerState<RentalsHomeScreen> {
         if (data.needsAttention.isNotEmpty) ...<Widget>[
           const SizedBox(height: 28),
           _SectionHeader(
-            title: 'Needs Attention',
+            title: context.l10n.needsAttention,
             subtitle:
                 '${data.needsAttention.length} '
                 '${data.needsAttention.length == 1 ? 'item' : 'items'}',
@@ -141,7 +142,7 @@ class _RentalsHomeScreenState extends ConsumerState<RentalsHomeScreen> {
         ],
         const SizedBox(height: 28),
         _SectionHeader(
-          title: 'My Rentals',
+          title: context.l10n.myRentals,
           subtitle:
               '${data.summary.totalContracts} '
               '${data.summary.totalContracts == 1 ? 'contract' : 'contracts'}',
@@ -276,25 +277,23 @@ class _HeroSection extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      'RENTAL MANAGEMENT',
+                      context.l10n.rentalManagementUpper,
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: colors.onSurfaceVariant,
                         fontWeight: FontWeight.w800,
-                        letterSpacing: 0.7,
+                        letterSpacing: L10n.tracking(0.7),
                       ),
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Manage Your Rentals',
+                      context.l10n.manageYourRentals,
                       style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w800,
                       ),
                     ),
                     const SizedBox(height: 9),
                     Text(
-                      'Create and manage your simulated rental '
-                      'agreements with clear roles, reviews, '
-                      'payments, and contract status tracking.',
+                      context.l10n.rentalsHomeIntro,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: colors.onSurfaceVariant,
                         height: 1.45,
@@ -325,11 +324,11 @@ class _HeroSection extends StatelessWidget {
             child: FilledButton.icon(
               onPressed: onAddContract,
               icon: const Icon(Icons.add_rounded),
-              label: const Text(
-                'ADD NEW CONTRACT',
+              label: Text(
+                context.l10n.addNewContractUpper,
                 style: TextStyle(
                   fontWeight: FontWeight.w800,
-                  letterSpacing: 0.35,
+                  letterSpacing: L10n.tracking(0.35),
                 ),
               ),
             ),
@@ -356,7 +355,7 @@ class _SummaryCounts extends StatelessWidget {
         Expanded(
           child: _CountCard(
             icon: Icons.description_outlined,
-            label: 'Contracts',
+            label: context.l10n.contracts,
             count: totalContracts,
           ),
         ),
@@ -364,7 +363,7 @@ class _SummaryCounts extends StatelessWidget {
         Expanded(
           child: _CountCard(
             icon: Icons.notifications_active_outlined,
-            label: 'Needs Attention',
+            label: context.l10n.needsAttention,
             count: needsAttentionCount,
           ),
         ),
@@ -475,9 +474,9 @@ class _EmptyContractsState extends StatelessWidget {
     final ColorScheme colors = theme.colorScheme;
 
     final String message = switch (filter) {
-      RentalHomeFilter.all => 'You do not have any rental contracts yet.',
-      RentalHomeFilter.landlord => 'You do not have any rentals as a landlord.',
-      RentalHomeFilter.tenant => 'You do not have any rentals as a tenant.',
+      RentalHomeFilter.all => context.l10n.noRentalContractsYet,
+      RentalHomeFilter.landlord => context.l10n.noRentalsAsLandlord,
+      RentalHomeFilter.tenant => context.l10n.noRentalsAsTenant,
     };
 
     return Container(
@@ -509,7 +508,7 @@ class _EmptyContractsState extends StatelessWidget {
             OutlinedButton.icon(
               onPressed: onCreateContract,
               icon: const Icon(Icons.add_rounded),
-              label: const Text('Create Contract'),
+              label: Text(context.l10n.createContract),
             ),
           ],
         ],
@@ -586,7 +585,7 @@ class _ErrorContent extends StatelessWidget {
 
     final String message = error is RentalHomeFailure
         ? (error as RentalHomeFailure).message
-        : 'We could not load your rental information.';
+        : context.l10n.couldNotLoadRentalInfo;
 
     final bool canRetry =
         error is! RentalHomeFailure || (error as RentalHomeFailure).isRetryable;
@@ -615,7 +614,7 @@ class _ErrorContent extends StatelessWidget {
           ),
           if (canRetry) ...<Widget>[
             const SizedBox(height: 14),
-            TextButton(onPressed: onRetry, child: const Text('Retry')),
+            TextButton(onPressed: onRetry, child: Text(context.l10n.retry)),
           ],
         ],
       ),
@@ -629,7 +628,7 @@ class _TrainingNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(
-      'Training mode - all rental activity is simulated.',
+      context.l10n.rentalsTrainingNotice,
       textAlign: TextAlign.center,
       style: Theme.of(context).textTheme.bodySmall?.copyWith(
         color: Theme.of(context).colorScheme.onSurfaceVariant,

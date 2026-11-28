@@ -204,7 +204,7 @@ void main() {
     await tester.pumpWidget(
       buildScreen(
         loader: () async {
-          throw const ReceivedAssociationInvitationsFailure.unavailable();
+          throw ReceivedAssociationInvitationsFailure.unavailable();
         },
       ),
     );

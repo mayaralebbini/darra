@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'rental_contract_types.dart';
 import 'rental_home_models.dart';
 
@@ -326,73 +327,73 @@ class RentalContractDraft {
 
     if (contractName.trim().isEmpty) {
       errors[RentalContractDraftField.contractName] =
-          'Contract name is required.';
+          L10n.current.contractNameRequired;
     }
 
     if (startDate == null) {
-      errors[RentalContractDraftField.startDate] = 'Start date is required.';
+      errors[RentalContractDraftField.startDate] =
+          L10n.current.startDateRequired;
     }
 
     if (endDate == null) {
-      errors[RentalContractDraftField.endDate] = 'End date is required.';
+      errors[RentalContractDraftField.endDate] = L10n.current.endDateRequired;
     }
 
     if (startDate != null && endDate != null && !endDate!.isAfter(startDate!)) {
-      errors[RentalContractDraftField.endDate] =
-          'End date must be after the start date.';
+      errors[RentalContractDraftField.endDate] = L10n.current.endDateAfterStart;
     }
 
     if (monthlyRent == null || monthlyRent! <= 0) {
       errors[RentalContractDraftField.monthlyRent] =
-          'Monthly rent must be greater than zero.';
+          L10n.current.monthlyRentPositive;
     }
 
     if (paymentFrequency == null) {
       errors[RentalContractDraftField.paymentFrequency] =
-          'Payment frequency is required.';
+          L10n.current.paymentFrequencyRequired;
     }
 
     if (propertyName.trim().isEmpty) {
       errors[RentalContractDraftField.propertyName] =
-          'Property name is required.';
+          L10n.current.propertyNameRequired;
     }
 
     if (propertyType == null) {
       errors[RentalContractDraftField.propertyType] =
-          'Property type is required.';
+          L10n.current.propertyTypeRequired;
     }
 
     if (governorate.trim().isEmpty) {
-      errors[RentalContractDraftField.governorate] = 'Governorate is required.';
+      errors[RentalContractDraftField.governorate] =
+          L10n.current.governorateRequired;
     }
 
     if (cityArea.trim().isEmpty) {
-      errors[RentalContractDraftField.cityArea] = 'City or area is required.';
+      errors[RentalContractDraftField.cityArea] = L10n.current.cityAreaRequired;
     }
 
     if (detailedAddress.trim().isEmpty) {
       errors[RentalContractDraftField.detailedAddress] =
-          'Detailed address is required.';
+          L10n.current.detailedAddressRequired;
     }
 
     if (rooms == null || rooms! <= 0) {
-      errors[RentalContractDraftField.rooms] =
-          'Rooms must be greater than zero.';
+      errors[RentalContractDraftField.rooms] = L10n.current.roomsPositive;
     }
 
     if (bathrooms == null || bathrooms! <= 0) {
       errors[RentalContractDraftField.bathrooms] =
-          'Bathrooms must be greater than zero.';
+          L10n.current.bathroomsPositive;
     }
 
     if (approximateAreaSqM == null || approximateAreaSqM! <= 0) {
       errors[RentalContractDraftField.approximateAreaSqM] =
-          'Property area must be greater than zero.';
+          L10n.current.propertyAreaPositive;
     }
 
     if (upfrontReceived && (upfrontAmount == null || upfrontAmount! <= 0)) {
       errors[RentalContractDraftField.upfrontAmount] =
-          'Enter the upfront amount received.';
+          L10n.current.enterUpfrontAmountReceived;
     }
 
     if (isEditMode) {
@@ -401,12 +402,12 @@ class RentalContractDraft {
           revisionNumber == null ||
           revisionNumber! <= 0) {
         errors[RentalContractDraftField.editRevision] =
-            'The latest contract revision must be loaded before review.';
+            L10n.current.latestRevisionMustLoad;
       }
 
       if (sourceStatus != RentalContractStatus.returnedWithNotes) {
         errors[RentalContractDraftField.editRevision] =
-            'This contract is no longer available for landlord editing.';
+            L10n.current.contractNoLongerEditable;
       }
     }
 

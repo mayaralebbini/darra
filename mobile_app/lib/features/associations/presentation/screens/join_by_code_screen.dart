@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/network/api_failure.dart';
 import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/associations/data/associations_repository.dart';
@@ -108,8 +109,7 @@ class _JoinByCodeScreenState extends ConsumerState<JoinByCodeScreen> {
       }
 
       setState(() {
-        _validationError =
-            'Unable to validate the code right now. Please try again.';
+        _validationError = context.l10n.unableToValidateCode;
         _isValidating = false;
       });
     }
@@ -119,9 +119,7 @@ class _JoinByCodeScreenState extends ConsumerState<JoinByCodeScreen> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        const SnackBar(
-          content: Text('Enter a valid 6-character Jam3ete code.'),
-        ),
+        SnackBar(content: Text(context.l10n.enterValidJam3eteCode)),
       );
 
     _codeFocusNode.requestFocus();
@@ -133,9 +131,7 @@ class _JoinByCodeScreenState extends ConsumerState<JoinByCodeScreen> {
     }
 
     if (!preview.hasAvailableShares) {
-      _showMessage(
-        'This Jam3ete does not currently have any available shares.',
-      );
+      _showMessage(context.l10n.noAvailableSharesJam3ete);
       return;
     }
 
@@ -203,7 +199,7 @@ class _JoinByCodeScreenState extends ConsumerState<JoinByCodeScreen> {
         _isSubmitting = false;
       });
 
-      _showMessage('Your join request was sent to the Jam3ete owner.');
+      _showMessage(context.l10n.joinRequestSentToOwner);
 
       context.push(AppRoutes.associationDetails(preview.associationId));
     } on ApiFailure catch (failure) {
@@ -222,29 +218,25 @@ class _JoinByCodeScreenState extends ConsumerState<JoinByCodeScreen> {
 
       setState(() {
         _isSubmitting = false;
-        _submissionError =
-            'Unable to submit your join request right now. Please try again.';
+        _submissionError = context.l10n.unableToSubmitJoinRequestNow;
       });
     }
   }
 
   String _messageForSubmissionFailure(ApiFailure failure) {
     return switch (failure.code) {
-      'JOIN_REQUEST_ALREADY_PENDING' =>
-        'You already have a pending request for this Jam3ete.',
-      'ALREADY_ASSOCIATION_MEMBER' =>
-        'You are already a member of this Jam3ete.',
+      'JOIN_REQUEST_ALREADY_PENDING' => context.l10n.alreadyPendingRequest,
+      'ALREADY_ASSOCIATION_MEMBER' => context.l10n.youAreAlreadyMember,
       'INSUFFICIENT_SHARE_CAPACITY' =>
-        'The requested shares are no longer available.',
-      'ASSOCIATION_LIFECYCLE_CONFLICT' =>
-        'This Jam3ete is not accepting join requests right now.',
-      'JOIN_REQUEST_FORBIDDEN' =>
-        'You are not permitted to request membership in this Jam3ete.',
-      'ASSOCIATION_NOT_FOUND' => 'This Jam3ete is no longer available.',
-      'INVALID_JOIN_CODE' || 'JOIN_CODE_INVALID' || 'JOIN_CODE_EXPIRED' =>
-        'This join code is no longer valid. Please validate the code again.',
+        context.l10n.requestedSharesNoLongerAvailable,
+      'ASSOCIATION_LIFECYCLE_CONFLICT' => context.l10n.notAcceptingJoinRequests,
+      'JOIN_REQUEST_FORBIDDEN' => context.l10n.notPermittedRequestMembership,
+      'ASSOCIATION_NOT_FOUND' => context.l10n.jam3eteNoLongerAvailable,
+      'INVALID_JOIN_CODE' ||
+      'JOIN_CODE_INVALID' ||
+      'JOIN_CODE_EXPIRED' => context.l10n.joinCodeNoLongerValid,
       _ when failure.isRetryable =>
-        'Unable to submit your join request. Check your connection and try again.',
+        context.l10n.unableToSubmitJoinRequestConnection,
       _ => failure.message,
     };
   }
@@ -275,7 +267,7 @@ class _JoinByCodeScreenState extends ConsumerState<JoinByCodeScreen> {
           const _JoinCodeHero(),
           const SizedBox(height: 26),
           Text(
-            'Private Jam3ete Code',
+            context.l10n.privateJam3eteCode,
             style: theme.textTheme.titleMedium?.copyWith(
               color: colors.onSurface,
               fontWeight: FontWeight.w800,
@@ -283,8 +275,7 @@ class _JoinByCodeScreenState extends ConsumerState<JoinByCodeScreen> {
           ),
           const SizedBox(height: 7),
           Text(
-            'Enter the 6-character code shared with you by '
-            'the Jam3ete owner.',
+            context.l10n.enterSixCharCode,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: colors.onSurfaceVariant,
               height: 1.4,
@@ -292,6 +283,7 @@ class _JoinByCodeScreenState extends ConsumerState<JoinByCodeScreen> {
           ),
           const SizedBox(height: 18),
           TextField(
+            textDirection: TextDirection.ltr,
             key: const Key('join_code_input'),
             controller: _codeController,
             focusNode: _codeFocusNode,
@@ -310,7 +302,7 @@ class _JoinByCodeScreenState extends ConsumerState<JoinByCodeScreen> {
             style: theme.textTheme.headlineMedium?.copyWith(
               color: colors.primary,
               fontWeight: FontWeight.w800,
-              letterSpacing: 10,
+              letterSpacing: L10n.tracking(10),
             ),
             decoration: InputDecoration(
               counterText: '',
@@ -318,7 +310,7 @@ class _JoinByCodeScreenState extends ConsumerState<JoinByCodeScreen> {
               hintStyle: theme.textTheme.headlineMedium?.copyWith(
                 color: colors.outlineVariant,
                 fontWeight: FontWeight.w700,
-                letterSpacing: 10,
+                letterSpacing: L10n.tracking(10),
               ),
               filled: true,
               fillColor: colors.surfaceContainerLowest,
@@ -333,7 +325,7 @@ class _JoinByCodeScreenState extends ConsumerState<JoinByCodeScreen> {
                       !_isSubmitting
                   ? IconButton(
                       key: const Key('clear_join_code_button'),
-                      tooltip: 'Clear code',
+                      tooltip: context.l10n.clearCode,
                       onPressed: () {
                         _codeController.clear();
                         _codeFocusNode.requestFocus();
@@ -381,10 +373,10 @@ class _JoinByCodeScreenState extends ConsumerState<JoinByCodeScreen> {
                           ),
                         ),
                         const SizedBox(width: 11),
-                        const Text('Validating Code...'),
+                        Text(context.l10n.validatingCode),
                       ],
                     )
-                  : const Text('Validate Code'),
+                  : Text(context.l10n.validateCode),
             ),
           ),
           const SizedBox(height: 12),
@@ -394,10 +386,10 @@ class _JoinByCodeScreenState extends ConsumerState<JoinByCodeScreen> {
             _ValidationFeedbackCard(
               key: const Key('join_code_api_error'),
               icon: Icons.cloud_off_outlined,
-              title: 'Validation Unavailable',
+              title: context.l10n.validationUnavailable,
               message: _validationError!,
               isError: true,
-              actionLabel: 'Try Again',
+              actionLabel: context.l10n.tryAgain,
               onAction: _validateCode,
             ),
           ],
@@ -409,7 +401,7 @@ class _JoinByCodeScreenState extends ConsumerState<JoinByCodeScreen> {
               title: result.status.label,
               message: result.message,
               isError: true,
-              actionLabel: 'Edit Code',
+              actionLabel: context.l10n.editCode,
               onAction: () {
                 _codeFocusNode.requestFocus();
               },
@@ -421,7 +413,7 @@ class _JoinByCodeScreenState extends ConsumerState<JoinByCodeScreen> {
               children: <Widget>[
                 Expanded(
                   child: Text(
-                    'Jam3ete Preview',
+                    context.l10n.jam3etePreview,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w800,
                     ),
@@ -437,7 +429,7 @@ class _JoinByCodeScreenState extends ConsumerState<JoinByCodeScreen> {
                     ),
                     const SizedBox(width: 5),
                     Text(
-                      'Code verified',
+                      context.l10n.codeVerifiedLower,
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: const Color(0xFF17652A),
                         fontWeight: FontWeight.w800,
@@ -456,9 +448,7 @@ class _JoinByCodeScreenState extends ConsumerState<JoinByCodeScreen> {
             ),
             const SizedBox(height: 14),
             Text(
-              'Choose the number of shares you want to request. '
-              'The Jam3ete owner must approve the request before '
-              'membership is created.',
+              context.l10n.chooseSharesToRequest,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colors.onSurfaceVariant,
@@ -487,8 +477,8 @@ class _JoinByCodeScreenState extends ConsumerState<JoinByCodeScreen> {
                     : const Icon(Icons.person_add_alt_1_rounded),
                 label: Text(
                   _isSubmitting
-                      ? 'Submitting Request...'
-                      : 'Select Shares & Request to Join',
+                      ? context.l10n.submittingRequest
+                      : context.l10n.selectSharesAndRequest,
                 ),
               ),
             ),
@@ -498,10 +488,10 @@ class _JoinByCodeScreenState extends ConsumerState<JoinByCodeScreen> {
             _ValidationFeedbackCard(
               key: const Key('join_request_submission_error'),
               icon: Icons.error_outline_rounded,
-              title: 'Request Not Submitted',
+              title: context.l10n.requestNotSubmitted,
               message: _submissionError!,
               isError: true,
-              actionLabel: 'Try Again',
+              actionLabel: context.l10n.tryAgain,
               onAction: () {
                 final JoinCodePreview? preview = _validationResult?.preview;
 
@@ -572,7 +562,7 @@ class _JoinCodeHero extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            'Join a Private Jam3ete',
+            context.l10n.joinPrivateJam3ete,
             textAlign: TextAlign.center,
             style: theme.textTheme.titleLarge?.copyWith(
               color: colors.primary,
@@ -581,8 +571,7 @@ class _JoinCodeHero extends StatelessWidget {
           ),
           const SizedBox(height: 7),
           Text(
-            'Validate your code, review the safe group summary, '
-            'select your shares, and send a request to the owner.',
+            context.l10n.joinPrivateJam3eteIntro,
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: colors.onSurfaceVariant,
@@ -614,8 +603,7 @@ class _CodeRulesNotice extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(
           child: Text(
-            'Codes contain 6 uppercase letters or numbers '
-            'and are single-use.',
+            context.l10n.codeFormatNote,
             style: theme.textTheme.bodySmall?.copyWith(
               color: colors.onSurfaceVariant,
             ),

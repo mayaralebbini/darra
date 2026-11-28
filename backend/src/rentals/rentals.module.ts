@@ -1,9 +1,16 @@
 import { Module } from '@nestjs/common';
 
 import { AuthTokenModule } from '../auth/security/auth-token.module';
+import { StorageModule } from '../storage/storage.module';
 import { RentalContractCalculatorService } from './rental-contract-calculator.service';
 import { RentalContractCommandRepository } from './rental-contract-command.repository';
 import { RentalContractCommandService } from './rental-contract-command.service';
+import {
+  RentalAttachmentUploadErrorInterceptor,
+  RentalContractAttachmentsController,
+} from './rental-contract-attachments.controller';
+import { RentalContractAttachmentsRepository } from './rental-contract-attachments.repository';
+import { RentalContractAttachmentsService } from './rental-contract-attachments.service';
 import { RentalContractDetailsController } from './rental-contract-details.controller';
 import { RentalContractDetailsRepository } from './rental-contract-details.repository';
 import { RentalContractDetailsService } from './rental-contract-details.service';
@@ -26,18 +33,22 @@ import { RentalTenantReviewRepository } from './rental-tenant-review.repository'
 import { RentalTenantReviewService } from './rental-tenant-review.service';
 
 @Module({
-  imports: [AuthTokenModule],
+  imports: [AuthTokenModule, StorageModule],
 
   controllers: [
     RentalsController,
     RentalLinkVerificationController,
     RentalTenantReviewController,
     RentalContractDetailsController,
+    RentalContractAttachmentsController,
     RentalTerminationContractController,
     RentalTerminationRequestController,
   ],
 
   providers: [
+    RentalAttachmentUploadErrorInterceptor,
+    RentalContractAttachmentsRepository,
+    RentalContractAttachmentsService,
     RentalContractCalculatorService,
     RentalContractCommandRepository,
     RentalContractCommandService,
@@ -56,6 +67,8 @@ import { RentalTenantReviewService } from './rental-tenant-review.service';
   ],
 
   exports: [
+    RentalContractAttachmentsRepository,
+    RentalContractAttachmentsService,
     RentalContractCalculatorService,
     RentalContractCommandRepository,
     RentalContractCommandService,

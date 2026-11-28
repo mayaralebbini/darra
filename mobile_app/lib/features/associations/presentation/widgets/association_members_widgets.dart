@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/features/associations/domain/models/association_details_models.dart';
 import 'package:darra_app/features/associations/domain/models/association_members_models.dart';
 import 'package:flutter/material.dart';
@@ -9,13 +10,13 @@ class AssociationMembersStatsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-  return Row(
-  crossAxisAlignment: CrossAxisAlignment.start,
-  children: <Widget>[
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
         Expanded(
           child: _MembersStatCard(
             key: const Key('members-total-members-card'),
-            label: 'TOTAL MEMBERS',
+            label: context.l10n.totalMembersUpper,
             value: data.totalMembers.toString(),
             icon: Icons.groups_outlined,
           ),
@@ -24,11 +25,11 @@ class AssociationMembersStatsSection extends StatelessWidget {
         Expanded(
           child: _MembersStatCard(
             key: const Key('members-filled-shares-card'),
-            label: 'SHARES FILLED',
+            label: context.l10n.sharesFilledUpper,
             value: '${data.filledShares} / ${data.totalShares}',
-            supportingText: data.availableShares == 1
-                ? '1 share available'
-                : '${data.availableShares} shares available',
+            supportingText: context.l10n.sharesAvailablePlural(
+              data.availableShares,
+            ),
             progress: data.filledSharesProgress,
             emphasized: true,
             icon: Icons.pie_chart_outline_rounded,
@@ -59,18 +60,18 @@ class AssociationMembersDirectoryHeader extends StatelessWidget {
       children: <Widget>[
         Expanded(
           child: Text(
-            'DIRECTORY',
+            context.l10n.directoryUpper,
             style: theme.textTheme.labelMedium?.copyWith(
               color: colors.onSurfaceVariant,
               fontWeight: FontWeight.w900,
-              letterSpacing: 0.8,
+              letterSpacing: L10n.tracking(0.8),
             ),
           ),
         ),
         PopupMenuButton<AssociationMembersSort>(
           key: const Key('members-sort-button'),
           initialValue: sort,
-          tooltip: 'Sort members',
+          tooltip: context.l10n.sortMembers,
           onSelected: onSortChanged,
           itemBuilder: (BuildContext context) {
             return AssociationMembersSort.values
@@ -110,7 +111,7 @@ class AssociationMembersDirectoryHeader extends StatelessWidget {
                 Icon(Icons.sort_rounded, size: 18, color: colors.primary),
                 const SizedBox(width: 6),
                 Text(
-                  'Sort: ${sort.label}',
+                  context.l10n.sortLabel(sort.label),
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: colors.primary,
                     fontWeight: FontWeight.w800,
@@ -136,9 +137,9 @@ class AssociationMembersDirectoryHeader extends StatelessWidget {
 
   static String _menuLabelForSort(AssociationMembersSort sort) {
     return switch (sort) {
-      AssociationMembersSort.receivingTurn => 'Receiving Turn',
-      AssociationMembersSort.memberName => 'Member Name',
-      AssociationMembersSort.shareCount => 'Share Count',
+      AssociationMembersSort.receivingTurn => L10n.current.receivingTurn,
+      AssociationMembersSort.memberName => L10n.current.memberName,
+      AssociationMembersSort.shareCount => L10n.current.shareCount,
     };
   }
 }
@@ -247,7 +248,7 @@ class AssociationMemberCard extends StatelessWidget {
                   else if (onOpenActions != null)
                     IconButton(
                       key: Key('member-actions-button-${member.memberId}'),
-                      tooltip: 'Member actions',
+                      tooltip: context.l10n.memberActions,
                       visualDensity: VisualDensity.compact,
                       onPressed: onOpenActions,
                       icon: Icon(
@@ -326,7 +327,7 @@ class AssociationMemberContributionBadge extends StatelessWidget {
         style: theme.textTheme.labelSmall?.copyWith(
           color: statusColors.foreground,
           fontWeight: FontWeight.w900,
-          letterSpacing: 0.3,
+          letterSpacing: L10n.tracking(0.3),
         ),
       ),
     );
@@ -421,29 +422,25 @@ class AssociationMembersReadOnlyBanner extends StatelessWidget {
 
   _ReadOnlyMessage? _contentForStatus(AssociationLifecycleStatus status) {
     return switch (status) {
-      AssociationLifecycleStatus.active => const _ReadOnlyMessage(
+      AssociationLifecycleStatus.active => _ReadOnlyMessage(
         icon: Icons.lock_clock_outlined,
-        title: 'Active Jam3ete',
-        message:
-            'Member shares and receiving turns are locked '
-            'after the Jam3ete starts.',
+        title: L10n.current.activeJam3ete,
+        message: L10n.current.memberSharesLockedNote,
       ),
-      AssociationLifecycleStatus.suspended => const _ReadOnlyMessage(
+      AssociationLifecycleStatus.suspended => _ReadOnlyMessage(
         icon: Icons.pause_circle_outline_rounded,
-        title: 'Jam3ete Suspended',
-        message:
-            'Member management is unavailable while this '
-            'Jam3ete is suspended.',
+        title: L10n.current.jam3eteSuspended,
+        message: L10n.current.memberManagementSuspendedNote,
       ),
-      AssociationLifecycleStatus.cancelled => const _ReadOnlyMessage(
+      AssociationLifecycleStatus.cancelled => _ReadOnlyMessage(
         icon: Icons.cancel_outlined,
-        title: 'Jam3ete Cancelled',
-        message: 'This member directory is available for reference only.',
+        title: L10n.current.jam3eteCancelled,
+        message: L10n.current.memberDirectoryReferenceOnly,
       ),
-      AssociationLifecycleStatus.completed => const _ReadOnlyMessage(
+      AssociationLifecycleStatus.completed => _ReadOnlyMessage(
         icon: Icons.task_alt_rounded,
-        title: 'Jam3ete Completed',
-        message: 'The completed member and share records cannot be changed.',
+        title: L10n.current.jam3eteCompleted,
+        message: L10n.current.completedRecordsCannotChange,
       ),
       AssociationLifecycleStatus.draft ||
       AssociationLifecycleStatus.openForJoining ||
@@ -514,7 +511,7 @@ class AssociationMemberDetailsSheet extends StatelessWidget {
                 ),
                 IconButton(
                   key: const Key('member-details-close-button'),
-                  tooltip: 'Close',
+                  tooltip: context.l10n.close,
                   onPressed: () {
                     Navigator.of(context).pop();
                   },
@@ -525,19 +522,19 @@ class AssociationMemberDetailsSheet extends StatelessWidget {
             const SizedBox(height: 22),
             _MemberDetailRow(
               icon: Icons.pie_chart_outline_rounded,
-              label: 'Allocated Shares',
+              label: context.l10n.allocatedShares,
               value: member.sharesLabel,
             ),
             const Divider(height: 25),
             _MemberDetailRow(
               icon: Icons.event_repeat_rounded,
-              label: 'Receiving Schedule',
+              label: context.l10n.receivingSchedule,
               value: member.receivingTurnsLabel,
             ),
             const Divider(height: 25),
             _MemberDetailRow(
               icon: Icons.payments_outlined,
-              label: 'Current Contribution',
+              label: context.l10n.currentContribution,
               value: member.contributionStatus.label,
             ),
             if (member.hasPartialTurnAssignment ||
@@ -554,10 +551,8 @@ class AssociationMemberDetailsSheet extends StatelessWidget {
                 ),
                 child: Text(
                   member.hasPartialTurnAssignment
-                      ? 'This member still needs receiving turns '
-                            'for all allocated shares.'
-                      : 'No receiving turn has been assigned '
-                            'to this member yet.',
+                      ? context.l10n.memberStillNeedsTurns
+                      : context.l10n.noReceivingTurnAssignedYet,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: member.hasPartialTurnAssignment
                         ? colors.onErrorContainer
@@ -632,7 +627,7 @@ class AssociationMemberActionsSheet extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Close',
+                  tooltip: context.l10n.close,
                   onPressed: () {
                     Navigator.of(context).pop();
                   },
@@ -650,8 +645,7 @@ class AssociationMemberActionsSheet extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Text(
-                  'No management actions are currently available '
-                  'for this member.',
+                  context.l10n.noManagementActionsMember,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: colors.onSurfaceVariant,
@@ -663,8 +657,8 @@ class AssociationMemberActionsSheet extends StatelessWidget {
               _MemberActionTile(
                 key: const Key('adjust-member-shares-action'),
                 icon: Icons.pie_chart_outline_rounded,
-                title: 'Adjust Shares',
-                subtitle: 'Change this member’s allocated shares.',
+                title: context.l10n.adjustShares,
+                subtitle: context.l10n.adjustSharesSubtitle,
                 onTap: () {
                   Navigator.of(context).pop();
                   onAdjustShares?.call();
@@ -675,9 +669,9 @@ class AssociationMemberActionsSheet extends StatelessWidget {
                 key: const Key('assign-member-turns-action'),
                 icon: Icons.event_repeat_rounded,
                 title: member.receivingTurns.isEmpty
-                    ? 'Assign Receiving Turns'
-                    : 'Edit Receiving Turns',
-                subtitle: 'Open the receiving schedule for this member.',
+                    ? context.l10n.assignReceivingTurns
+                    : context.l10n.editReceivingTurns,
+                subtitle: context.l10n.openScheduleForMember,
                 onTap: () {
                   Navigator.of(context).pop();
                   onAssignTurns?.call();
@@ -687,8 +681,8 @@ class AssociationMemberActionsSheet extends StatelessWidget {
               _MemberActionTile(
                 key: const Key('remove-member-action'),
                 icon: Icons.person_remove_outlined,
-                title: 'Remove Member',
-                subtitle: 'Release this member’s shares and receiving turns.',
+                title: context.l10n.removeMember,
+                subtitle: context.l10n.removeMemberSubtitle,
                 destructive: true,
                 onTap: () {
                   Navigator.of(context).pop();
@@ -744,7 +738,7 @@ class _AdjustMemberSharesDialogState extends State<AdjustMemberSharesDialog> {
 
     if (sharesCount == null || sharesCount < 1) {
       setState(() {
-        _errorText = 'Enter at least 1 share.';
+        _errorText = context.l10n.enterAtLeastOneShare;
       });
 
       return;
@@ -752,8 +746,7 @@ class _AdjustMemberSharesDialogState extends State<AdjustMemberSharesDialog> {
 
     if (sharesCount > widget.maximumShares) {
       setState(() {
-        _errorText =
-            'A maximum of ${widget.maximumShares} shares is available.';
+        _errorText = context.l10n.maximumSharesAvailable(widget.maximumShares);
       });
 
       return;
@@ -769,14 +762,13 @@ class _AdjustMemberSharesDialogState extends State<AdjustMemberSharesDialog> {
 
     return AlertDialog(
       key: const Key('adjust-member-shares-dialog'),
-      title: const Text('Adjust Shares'),
+      title: Text(context.l10n.adjustShares),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(
-            'Update the number of shares allocated to '
-            '${widget.member.fullName}.',
+            context.l10n.updateSharesAllocatedTo(widget.member.fullName),
             style: theme.textTheme.bodyMedium?.copyWith(
               color: colors.onSurfaceVariant,
               height: 1.4,
@@ -793,16 +785,15 @@ class _AdjustMemberSharesDialogState extends State<AdjustMemberSharesDialog> {
               _submit();
             },
             decoration: InputDecoration(
-              labelText: 'Number of shares',
+              labelText: context.l10n.numberOfShares,
               errorText: _errorText,
-              helperText: 'Available range: 1–${widget.maximumShares}',
+              helperText: context.l10n.availableRange(widget.maximumShares),
               prefixIcon: const Icon(Icons.pie_chart_outline_rounded),
             ),
           ),
           const SizedBox(height: 12),
           Text(
-            'Reducing shares may remove receiving turns '
-            'that are no longer needed.',
+            context.l10n.reducingSharesNote,
             style: theme.textTheme.bodySmall?.copyWith(
               color: colors.onSurfaceVariant,
               height: 1.4,
@@ -816,12 +807,12 @@ class _AdjustMemberSharesDialogState extends State<AdjustMemberSharesDialog> {
           onPressed: () {
             Navigator.of(context).pop();
           },
-          child: const Text('Cancel'),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(
           key: const Key('save-adjust-shares-button'),
           onPressed: _submit,
-          child: const Text('Save Changes'),
+          child: Text(context.l10n.saveChanges),
         ),
       ],
     );
@@ -841,11 +832,12 @@ class RemoveAssociationMemberDialog extends StatelessWidget {
     return AlertDialog(
       key: const Key('remove-member-confirmation-dialog'),
       icon: Icon(Icons.person_remove_outlined, color: colors.error),
-      title: const Text('Remove Member?'),
+      title: Text(context.l10n.removeMemberQuestion),
       content: Text(
-        '${member.fullName} and their ${member.sharesLabel.toLowerCase()} '
-        'will be removed. Available capacity and receiving turns '
-        'will be updated.',
+        context.l10n.removeMemberMessage(
+          member.fullName,
+          member.sharesLabel.toLowerCase(),
+        ),
         style: theme.textTheme.bodyMedium?.copyWith(
           color: colors.onSurfaceVariant,
           height: 1.5,
@@ -857,7 +849,7 @@ class RemoveAssociationMemberDialog extends StatelessWidget {
           onPressed: () {
             Navigator.of(context).pop(false);
           },
-          child: const Text('Cancel'),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(
           key: const Key('confirm-remove-member-button'),
@@ -868,7 +860,7 @@ class RemoveAssociationMemberDialog extends StatelessWidget {
           onPressed: () {
             Navigator.of(context).pop(true);
           },
-          child: const Text('Remove Member'),
+          child: Text(context.l10n.removeMember),
         ),
       ],
     );
@@ -898,8 +890,7 @@ class AssociationMembersTrainingNotice extends StatelessWidget {
           const SizedBox(width: 11),
           Expanded(
             child: Text(
-              'Training mode: members, shares, receiving turns, '
-              'contributions, and payments are simulated.',
+              context.l10n.membersTrainingNotice,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colors.onSurfaceVariant,
                 height: 1.45,
@@ -962,7 +953,7 @@ class AssociationMembersStateView extends StatelessWidget {
               key: const Key('members-retry-button'),
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Retry'),
+              label: Text(context.l10n.retry),
             ),
           ),
         ],
@@ -1074,9 +1065,9 @@ class _MembersStatCard extends StatelessWidget {
       ),
       child: Stack(
         children: <Widget>[
-          Positioned(
+          PositionedDirectional(
             top: -3,
-            right: -2,
+            end: -2,
             child: Icon(
               icon,
               size: 42,
@@ -1091,10 +1082,10 @@ class _MembersStatCard extends StatelessWidget {
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: secondaryForeground,
                   fontWeight: FontWeight.w900,
-                  letterSpacing: 0.6,
+                  letterSpacing: L10n.tracking(0.6),
                 ),
               ),
-const SizedBox(height: 18),
+              const SizedBox(height: 18),
               Text(
                 value,
                 style: theme.textTheme.headlineSmall?.copyWith(
@@ -1229,12 +1220,12 @@ class _OwnerBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
-        'OWNER',
+        context.l10n.ownerUpper,
         style: theme.textTheme.labelSmall?.copyWith(
           color: colors.onPrimaryContainer,
           fontWeight: FontWeight.w900,
           fontSize: 9,
-          letterSpacing: 0.4,
+          letterSpacing: L10n.tracking(0.4),
         ),
       ),
     );
@@ -1275,7 +1266,7 @@ class _MemberInfoChip extends StatelessWidget {
               color: foregroundColor,
               fontWeight: FontWeight.w800,
               fontSize: 9,
-              letterSpacing: 0.2,
+              letterSpacing: L10n.tracking(0.2),
             ),
           ),
         ],

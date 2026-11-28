@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'association_details_models.dart';
 
 enum AssociationManagementActorRole { owner, member }
@@ -239,30 +240,29 @@ class AssociationManagementLoadFailure implements Exception {
     required this.canRetry,
   });
 
-  const AssociationManagementLoadFailure.notFound()
+  AssociationManagementLoadFailure.notFound()
     : type = AssociationManagementFailureType.notFound,
-      message = 'This Jam3ete could not be found.',
+      message = L10n.current.jam3eteNotFound,
       canRetry = false;
 
-  const AssociationManagementLoadFailure.permissionDenied()
+  AssociationManagementLoadFailure.permissionDenied()
     : type = AssociationManagementFailureType.permissionDenied,
-      message =
-          'You are not authorized to access this Jam3ete management area.',
+      message = L10n.current.managementNotAuthorized,
       canRetry = false;
 
-  const AssociationManagementLoadFailure.managementDisabled()
+  AssociationManagementLoadFailure.managementDisabled()
     : type = AssociationManagementFailureType.managementDisabled,
-      message = 'Management actions are currently unavailable.',
+      message = L10n.current.managementActionsUnavailable,
       canRetry = false;
 
-  const AssociationManagementLoadFailure.unavailable()
+  AssociationManagementLoadFailure.unavailable()
     : type = AssociationManagementFailureType.unavailable,
-      message = 'Management data is temporarily unavailable.',
+      message = L10n.current.managementDataUnavailable,
       canRetry = true;
 
-  const AssociationManagementLoadFailure.unknown()
+  AssociationManagementLoadFailure.unknown()
     : type = AssociationManagementFailureType.unknown,
-      message = 'Something went wrong while loading management data.',
+      message = L10n.current.managementLoadUnknown,
       canRetry = true;
 
   final AssociationManagementFailureType type;

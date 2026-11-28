@@ -140,6 +140,8 @@ describe('RentalTenantReviewService', () => {
             createdAt: new Date('2026-08-28T20:00:00.000Z'),
             updatedAt: new Date('2026-08-28T20:00:00.000Z'),
           },
+
+          attachments: [],
         },
       ],
     };

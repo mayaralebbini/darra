@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/associations/domain/models/received_association_invitations_models.dart';
 import 'package:darra_app/features/associations/presentation/providers/association_home_provider.dart';
@@ -30,12 +31,12 @@ class _AssociationInvitationsScreenState
     ReceivedAssociationInvitation invitation,
   ) async {
     final bool confirmed = await _showConfirmation(
-      title: 'Accept Invitation?',
-      message:
-          'You will join ${invitation.associationName} with '
-          '${invitation.requestedSharesLabel}. '
-          'Receiving turns will be assigned later by the Jam3ete owner.',
-      confirmLabel: 'Accept Invitation',
+      title: context.l10n.acceptInvitationQuestion,
+      message: context.l10n.acceptInvitationJoinMessage(
+        invitation.associationName,
+        invitation.requestedSharesLabel,
+      ),
+      confirmLabel: context.l10n.acceptInvitation,
       destructive: false,
     );
 
@@ -59,9 +60,7 @@ class _AssociationInvitationsScreenState
     ref.invalidate(associationHomeProvider);
 
     _showSuccessMessage(
-      message:
-          'Invitation accepted. You are now a member of '
-          '${result.associationName}.',
+      message: context.l10n.invitationAcceptedMember(result.associationName),
     );
   }
 
@@ -69,11 +68,11 @@ class _AssociationInvitationsScreenState
     ReceivedAssociationInvitation invitation,
   ) async {
     final bool confirmed = await _showConfirmation(
-      title: 'Decline Invitation?',
-      message:
-          'You will not join ${invitation.associationName}. '
-          'This invitation will move to your history.',
-      confirmLabel: 'Decline Invitation',
+      title: context.l10n.declineInvitationQuestion,
+      message: context.l10n.declineInvitationJoinMessage(
+        invitation.associationName,
+      ),
+      confirmLabel: context.l10n.declineInvitation,
       destructive: true,
     );
 
@@ -96,7 +95,7 @@ class _AssociationInvitationsScreenState
 
     ref.invalidate(associationHomeProvider);
 
-    _showSuccessMessage(message: 'Invitation declined.');
+    _showSuccessMessage(message: context.l10n.invitationDeclined);
   }
 
   void _openDetails(ReceivedAssociationInvitation invitation) {
@@ -116,9 +115,7 @@ class _AssociationInvitationsScreenState
         actionState.failure;
 
     if (failure == null) {
-      _showSuccessMessage(
-        message: 'The invitation action could not be completed.',
-      );
+      _showSuccessMessage(message: context.l10n.invitationActionNotCompleted);
       return;
     }
 
@@ -139,7 +136,7 @@ class _AssociationInvitationsScreenState
               onPressed: () {
                 Navigator.of(dialogContext).pop();
               },
-              child: const Text('OK'),
+              child: Text(context.l10n.ok),
             ),
           ],
         );
@@ -172,7 +169,7 @@ class _AssociationInvitationsScreenState
               onPressed: () {
                 Navigator.of(dialogContext).pop(false);
               },
-              child: const Text('Keep Invitation'),
+              child: Text(context.l10n.keepInvitation),
             ),
             if (destructive)
               FilledButton(
@@ -233,7 +230,7 @@ class _AssociationInvitationsScreenState
               final ReceivedAssociationInvitationsFailure failure =
                   error is ReceivedAssociationInvitationsFailure
                   ? error
-                  : const ReceivedAssociationInvitationsFailure.unknown();
+                  : ReceivedAssociationInvitationsFailure.unknown();
 
               return ReceivedInvitationsErrorView(
                 message: failure.message,
@@ -270,15 +267,14 @@ class _AssociationInvitationsScreenState
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 36),
         children: <Widget>[
           Text(
-            'Your Invitations',
+            context.l10n.yourInvitations,
             style: Theme.of(
               context,
             ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 7),
           Text(
-            'Review invitations sent to you and decide whether '
-            'you want to join each Jam3ete.',
+            context.l10n.yourInvitationsIntro,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
               height: 1.45,
@@ -360,12 +356,12 @@ class _InvitationsHeader extends StatelessWidget {
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 8, 20, 10),
+          padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 20, 10),
           child: Row(
             children: <Widget>[
               IconButton(
                 key: const Key('association_invitations_back'),
-                tooltip: 'Back',
+                tooltip: context.l10n.back,
                 onPressed: onBack,
                 icon: const Icon(Icons.arrow_back_rounded),
               ),
@@ -375,14 +371,14 @@ class _InvitationsHeader extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      'Invitations',
+                      context.l10n.invitations,
                       style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w800,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Jam3ete',
+                      context.l10n.moduleJam3ete,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colors.onSurfaceVariant,
                         fontWeight: FontWeight.w600,

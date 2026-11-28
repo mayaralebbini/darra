@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '../database/prisma.service';
+import { RENTAL_ATTACHMENT_VIEW_SELECT } from './rental-contract-attachment.policy';
 
 export interface RentalTenantReviewApprovedData {
   contractId: string;
@@ -167,6 +168,42 @@ export class RentalTenantReviewRepository {
                 decidedAt: true,
                 createdAt: true,
                 updatedAt: true,
+              },
+            },
+
+            attachments: {
+              orderBy: {
+                displayOrder: 'asc',
+              },
+              select: RENTAL_ATTACHMENT_VIEW_SELECT,
+            },
+          },
+        },
+      },
+    });
+  }
+
+  /** Lightweight lookup used to bind an approval to an exact image set. */
+  findLatestRevisionAttachmentIds(contractId: string) {
+    return this.prisma.rentalContract.findUnique({
+      where: {
+        id: contractId,
+      },
+      select: {
+        tenantId: true,
+        revisions: {
+          orderBy: {
+            revisionNumber: 'desc',
+          },
+          take: 1,
+          select: {
+            revisionNumber: true,
+            attachments: {
+              orderBy: {
+                displayOrder: 'asc',
+              },
+              select: {
+                id: true,
               },
             },
           },

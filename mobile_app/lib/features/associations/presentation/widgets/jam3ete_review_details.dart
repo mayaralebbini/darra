@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/features/associations/domain/models/jam3ete_creation_models.dart';
 import 'package:flutter/material.dart';
 
@@ -28,11 +29,11 @@ class Jam3eteReviewDetails extends StatelessWidget {
         ),
         const SizedBox(height: 22),
         Text(
-          'JAM3ETE DETAILS',
+          context.l10n.jam3eteDetailsUpper,
           style: theme.textTheme.labelSmall?.copyWith(
             color: colors.onSurfaceVariant,
             fontWeight: FontWeight.w800,
-            letterSpacing: 0.8,
+            letterSpacing: L10n.tracking(0.8),
           ),
         ),
         const SizedBox(height: 10),
@@ -48,40 +49,40 @@ class Jam3eteReviewDetails extends StatelessWidget {
             children: <Widget>[
               _ReviewDetailRow(
                 icon: Icons.payments_outlined,
-                label: 'Receiving Amount',
+                label: context.l10n.receivingAmount,
                 value: receivingAmount == null
-                    ? 'Not entered'
-                    : '${_formatAmount(receivingAmount)} JOD',
+                    ? context.l10n.notEntered
+                    : L10n.current.amountJod(_formatAmount(receivingAmount)),
                 valueKey: const Key('review_receiving_amount'),
               ),
               const _ReviewDivider(),
               _ReviewDetailRow(
                 icon: Icons.pie_chart_outline_rounded,
-                label: 'Total Shares',
+                label: context.l10n.totalShares,
                 value: '${draft.totalShares} shares',
                 valueKey: const Key('review_total_shares'),
               ),
               const _ReviewDivider(),
               _ReviewDetailRow(
                 icon: Icons.autorenew_rounded,
-                label: 'Monthly Cycles',
+                label: context.l10n.monthlyCycles,
                 value: '${draft.monthlyCycles} months',
                 valueKey: const Key('review_monthly_cycles'),
               ),
               const _ReviewDivider(),
               _ReviewDetailRow(
                 icon: Icons.calendar_month_outlined,
-                label: 'Start Date',
+                label: context.l10n.startDate,
                 value: startDate == null
-                    ? 'Not selected'
+                    ? context.l10n.notSelected
                     : _formatDate(startDate),
                 valueKey: const Key('review_start_date'),
               ),
               const _ReviewDivider(),
               _ReviewDetailRow(
                 icon: Icons.stars_rounded,
-                label: 'Owner Receiving Turn',
-                value: 'Turn ${draft.ownerReceivingTurn}',
+                label: context.l10n.ownerReceivingTurn,
+                value: context.l10n.turnNumber(draft.ownerReceivingTurn),
                 valueKey: const Key('review_owner_receiving_turn'),
                 highlight: true,
               ),
@@ -92,14 +93,14 @@ class Jam3eteReviewDetails extends StatelessWidget {
         _ReviewTextCard(
           key: const Key('review_description_card'),
           icon: Icons.description_outlined,
-          title: 'DESCRIPTION',
+          title: context.l10n.descriptionUpper,
           text: draft.description.trim(),
         ),
         const SizedBox(height: 14),
         _ReviewTextCard(
           key: const Key('review_conditions_card'),
           icon: Icons.rule_outlined,
-          title: 'CONDITIONS',
+          title: context.l10n.conditionsUpper,
           text: draft.conditions.trim(),
         ),
         const SizedBox(height: 18),
@@ -116,9 +117,7 @@ class Jam3eteReviewDetails extends StatelessWidget {
               const SizedBox(width: 9),
               Expanded(
                 child: Text(
-                  'Training mode — all financial activity is '
-                  'simulated. The backend will validate every '
-                  'value before final creation.',
+                  context.l10n.reviewTrainingNotice,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colors.onSurfaceVariant,
                     height: 1.4,
@@ -152,22 +151,13 @@ class Jam3eteReviewDetails extends StatelessWidget {
   }
 
   static String _formatDate(DateTime date) {
-    const List<String> months = <String>[
-      'January',
-      'February',
-      'March',
-      'April',
-      'May',
-      'June',
-      'July',
-      'August',
-      'September',
-      'October',
-      'November',
-      'December',
-    ];
+    final List<String> months = L10n.monthNames;
 
-    return '${months[date.month - 1]} ${date.day}, ${date.year}';
+    return L10n.current.dateMonthDayYear(
+      months[date.month - 1],
+      date.day,
+      date.year,
+    );
   }
 }
 
@@ -203,12 +193,12 @@ class _ContributionCard extends StatelessWidget {
           Icon(Icons.calculate_outlined, color: colors.primary, size: 28),
           const SizedBox(height: 10),
           Text(
-            'MONTHLY CONTRIBUTION PER SHARE',
+            context.l10n.monthlyContributionPerShareUpper,
             textAlign: TextAlign.center,
             style: theme.textTheme.labelSmall?.copyWith(
               color: colors.onSurfaceVariant,
               fontWeight: FontWeight.w800,
-              letterSpacing: 0.65,
+              letterSpacing: L10n.tracking(0.65),
             ),
           ),
           const SizedBox(height: 8),
@@ -229,7 +219,7 @@ class _ContributionCard extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 3),
                   child: Text(
-                    'JOD',
+                    context.l10n.currencyJod,
                     style: theme.textTheme.labelLarge?.copyWith(
                       color: colors.primary,
                       fontWeight: FontWeight.w800,
@@ -240,7 +230,7 @@ class _ContributionCard extends StatelessWidget {
             )
           else
             Text(
-              'Calculation unavailable',
+              context.l10n.calculationUnavailable,
               key: const Key('review_contribution_unavailable'),
               style: theme.textTheme.titleMedium?.copyWith(
                 color: colors.onSurfaceVariant,
@@ -250,9 +240,11 @@ class _ContributionCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             hasCalculation
-                ? '${Jam3eteReviewDetails._formatAmount(monthlyReceivingAmount!)} JOD ÷ $totalShares shares'
-                : 'Return to the creation form and review '
-                      'the financial information.',
+                ? context.l10n.amountDividedByShares(
+                    Jam3eteReviewDetails._formatAmount(monthlyReceivingAmount!),
+                    totalShares,
+                  )
+                : context.l10n.returnToFormReviewFinancial,
             key: const Key('review_contribution_breakdown'),
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall?.copyWith(
@@ -267,7 +259,7 @@ class _ContributionCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(30),
             ),
             child: Text(
-              'Backend validation required',
+              context.l10n.backendValidationRequired,
               style: theme.textTheme.labelSmall?.copyWith(
                 color: colors.onSurfaceVariant,
                 fontWeight: FontWeight.w700,
@@ -404,12 +396,12 @@ class _ReviewTextCard extends StatelessWidget {
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: colors.onSurfaceVariant,
                     fontWeight: FontWeight.w800,
-                    letterSpacing: 0.65,
+                    letterSpacing: L10n.tracking(0.65),
                   ),
                 ),
                 const SizedBox(height: 7),
                 Text(
-                  text.isEmpty ? 'Not provided' : text,
+                  text.isEmpty ? context.l10n.notProvided : text,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: colors.onSurface,
                     height: 1.45,

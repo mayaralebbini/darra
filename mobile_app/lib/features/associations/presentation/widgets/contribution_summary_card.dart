@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:flutter/material.dart';
 
 class ContributionSummaryCard extends StatelessWidget {
@@ -13,10 +14,7 @@ class ContributionSummaryCard extends StatelessWidget {
   double? get _monthlyContributionPerShare {
     final double? amount = monthlyReceivingAmount;
 
-    if (amount == null ||
-        !amount.isFinite ||
-        amount <= 0 ||
-        totalShares <= 0) {
+    if (amount == null || !amount.isFinite || amount <= 0 || totalShares <= 0) {
       return null;
     }
 
@@ -43,19 +41,12 @@ class ContributionSummaryCard extends StatelessWidget {
           ],
         ),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: colors.primary.withValues(alpha: 0.12),
-        ),
+        border: Border.all(color: colors.primary.withValues(alpha: 0.12)),
       ),
       child: Column(
         children: <Widget>[
           Padding(
-            padding: const EdgeInsets.fromLTRB(
-              18,
-              20,
-              18,
-              18,
-            ),
+            padding: const EdgeInsets.fromLTRB(18, 20, 18, 18),
             child: Column(
               children: <Widget>[
                 Container(
@@ -66,27 +57,22 @@ class ContributionSummaryCard extends StatelessWidget {
                     shape: BoxShape.circle,
                     boxShadow: <BoxShadow>[
                       BoxShadow(
-                        color: Colors.black.withValues(
-                          alpha: 0.06,
-                        ),
+                        color: Colors.black.withValues(alpha: 0.06),
                         blurRadius: 10,
                         offset: const Offset(0, 4),
                       ),
                     ],
                   ),
-                  child: Icon(
-                    Icons.calculate_outlined,
-                    color: colors.primary,
-                  ),
+                  child: Icon(Icons.calculate_outlined, color: colors.primary),
                 ),
                 const SizedBox(height: 13),
                 Text(
-                  'MONTHLY CONTRIBUTION PER SHARE',
+                  context.l10n.monthlyContributionPerShareUpper,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: colors.onSurfaceVariant,
                     fontWeight: FontWeight.w800,
-                    letterSpacing: 0.65,
+                    letterSpacing: L10n.tracking(0.65),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -94,62 +80,51 @@ class ContributionSummaryCard extends StatelessWidget {
                   duration: const Duration(milliseconds: 180),
                   child: hasCalculation
                       ? Row(
-                          key: const Key(
-                            'calculated_contribution_value',
-                          ),
-                          mainAxisAlignment:
-                              MainAxisAlignment.center,
-                          crossAxisAlignment:
-                              CrossAxisAlignment.end,
+                          key: const Key('calculated_contribution_value'),
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.end,
                           children: <Widget>[
                             Text(
                               _formatAmount(contribution),
-                              style: theme
-                                  .textTheme
-                                  .headlineMedium
-                                  ?.copyWith(
-                                    color: colors.primary,
-                                    fontWeight: FontWeight.w900,
-                                  ),
+                              style: theme.textTheme.headlineMedium?.copyWith(
+                                color: colors.primary,
+                                fontWeight: FontWeight.w900,
+                              ),
                             ),
                             const SizedBox(width: 6),
                             Padding(
-                              padding:
-                                  const EdgeInsets.only(bottom: 3),
+                              padding: const EdgeInsets.only(bottom: 3),
                               child: Text(
-                                'JOD',
-                                style: theme.textTheme.labelLarge
-                                    ?.copyWith(
-                                      color: colors.primary,
-                                      fontWeight: FontWeight.w800,
-                                    ),
+                                context.l10n.currencyJod,
+                                style: theme.textTheme.labelLarge?.copyWith(
+                                  color: colors.primary,
+                                  fontWeight: FontWeight.w800,
+                                ),
                               ),
                             ),
                           ],
                         )
                       : Text(
-                          'Enter an amount to calculate',
+                          context.l10n.enterAmountToCalculate,
                           key: const Key(
                             'contribution_calculation_placeholder',
                           ),
                           textAlign: TextAlign.center,
-                          style: theme.textTheme.titleMedium
-                              ?.copyWith(
-                                color: colors.onSurfaceVariant,
-                                fontWeight: FontWeight.w700,
-                              ),
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: colors.onSurfaceVariant,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   hasCalculation
-                      ? '${_formatAmount(monthlyReceivingAmount!)} JOD '
-                          '÷ $totalShares shares'
-                      : 'The contribution is calculated automatically '
-                          'from the receiving amount and total shares.',
-                  key: const Key(
-                    'contribution_calculation_breakdown',
-                  ),
+                      ? context.l10n.amountDividedByShares(
+                          _formatAmount(monthlyReceivingAmount!),
+                          totalShares,
+                        )
+                      : context.l10n.contributionCalculatedAutomatically,
+                  key: const Key('contribution_calculation_breakdown'),
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colors.onSurfaceVariant,
@@ -170,32 +145,26 @@ class ContributionSummaryCard extends StatelessWidget {
                 Expanded(
                   child: _SummaryMetric(
                     icon: Icons.payments_outlined,
-                    label: 'RECEIVING AMOUNT',
+                    label: context.l10n.receivingAmountUpper,
                     value: monthlyReceivingAmount == null
-                        ? 'Not entered'
-                        : '${_formatAmount(
-                            monthlyReceivingAmount!,
-                          )} JOD',
-                    valueKey: const Key(
-                      'summary_receiving_amount',
-                    ),
+                        ? context.l10n.notEntered
+                        : L10n.current.amountJod(
+                            _formatAmount(monthlyReceivingAmount!),
+                          ),
+                    valueKey: const Key('summary_receiving_amount'),
                   ),
                 ),
                 Container(
                   width: 1,
                   height: 42,
-                  color: colors.outlineVariant.withValues(
-                    alpha: 0.55,
-                  ),
+                  color: colors.outlineVariant.withValues(alpha: 0.55),
                 ),
                 Expanded(
                   child: _SummaryMetric(
                     icon: Icons.pie_chart_outline_rounded,
-                    label: 'SHARES / CYCLES',
+                    label: context.l10n.sharesCyclesUpper,
                     value: '$totalShares / $totalShares',
-                    valueKey: const Key(
-                      'summary_shares_cycles',
-                    ),
+                    valueKey: const Key('summary_shares_cycles'),
                   ),
                 ),
               ],
@@ -203,12 +172,7 @@ class ContributionSummaryCard extends StatelessWidget {
           ),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(
-              14,
-              11,
-              14,
-              12,
-            ),
+            padding: const EdgeInsets.fromLTRB(14, 11, 14, 12),
             decoration: BoxDecoration(
               color: colors.surface.withValues(alpha: 0.55),
               borderRadius: const BorderRadius.vertical(
@@ -226,8 +190,7 @@ class ContributionSummaryCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'This is a preview calculation. The backend '
-                    'will validate all amounts before creation.',
+                    context.l10n.previewCalculationNote,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: colors.onSurfaceVariant,
                       height: 1.4,
@@ -244,9 +207,7 @@ class ContributionSummaryCard extends StatelessWidget {
 
   static String _formatAmount(double amount) {
     final bool hasDecimals = amount != amount.roundToDouble();
-    final String raw = amount.toStringAsFixed(
-      hasDecimals ? 2 : 0,
-    );
+    final String raw = amount.toStringAsFixed(hasDecimals ? 2 : 0);
 
     final List<String> parts = raw.split('.');
     final String whole = parts.first.replaceAllMapped(
@@ -284,11 +245,7 @@ class _SummaryMetric extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 9),
       child: Column(
         children: <Widget>[
-          Icon(
-            icon,
-            size: 20,
-            color: colors.primary,
-          ),
+          Icon(icon, size: 20, color: colors.primary),
           const SizedBox(height: 6),
           Text(
             label,
@@ -296,7 +253,7 @@ class _SummaryMetric extends StatelessWidget {
             style: theme.textTheme.labelSmall?.copyWith(
               color: colors.onSurfaceVariant,
               fontWeight: FontWeight.w700,
-              letterSpacing: 0.4,
+              letterSpacing: L10n.tracking(0.4),
             ),
           ),
           const SizedBox(height: 4),

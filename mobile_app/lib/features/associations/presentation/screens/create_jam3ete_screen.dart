@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/features/associations/domain/models/jam3ete_creation_models.dart';
 import 'package:darra_app/features/associations/presentation/providers/jam3ete_creation_draft_provider.dart';
 import 'package:darra_app/features/associations/presentation/widgets/contribution_summary_card.dart';
@@ -68,7 +69,7 @@ class _CreateJam3eteScreenState extends ConsumerState<CreateJam3eteScreen> {
       initialDate: initialDate.isBefore(firstDate) ? firstDate : initialDate,
       firstDate: firstDate,
       lastDate: lastDate,
-      helpText: 'Select Jam3ete start date',
+      helpText: context.l10n.selectJam3eteStartDate,
     );
 
     if (selectedDate == null || !mounted) {
@@ -85,21 +86,21 @@ class _CreateJam3eteScreenState extends ConsumerState<CreateJam3eteScreen> {
       context: context,
       builder: (BuildContext dialogContext) {
         return AlertDialog(
-          title: const Text('Discard creation draft?'),
-          content: const Text('Your entered Jam3ete information will be lost.'),
+          title: Text(context.l10n.discardCreationDraftTitle),
+          content: Text(context.l10n.discardCreationDraftMessage),
           actions: <Widget>[
             TextButton(
               onPressed: () {
                 Navigator.of(dialogContext).pop(false);
               },
-              child: const Text('Keep Editing'),
+              child: Text(context.l10n.keepEditing),
             ),
             FilledButton(
               key: const Key('confirm_discard_draft_button'),
               onPressed: () {
                 Navigator.of(dialogContext).pop(true);
               },
-              child: const Text('Discard Draft'),
+              child: Text(context.l10n.discardDraft),
             ),
           ],
         );
@@ -158,9 +159,7 @@ class _CreateJam3eteScreenState extends ConsumerState<CreateJam3eteScreen> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(
-            content: Text('Review the highlighted fields before continuing.'),
-          ),
+          SnackBar(content: Text(context.l10n.reviewHighlightedFields)),
         );
 
       return;
@@ -198,9 +197,8 @@ class _CreateJam3eteScreenState extends ConsumerState<CreateJam3eteScreen> {
               const SizedBox(height: 26),
 
               _FormSection(
-                title: 'Basic Information',
-                description:
-                    'Choose a clear name and decide how members can discover this Jam3ete.',
+                title: context.l10n.basicInformation,
+                description: context.l10n.basicInformationDescription,
                 child: Column(
                   children: <Widget>[
                     TextFormField(
@@ -209,9 +207,9 @@ class _CreateJam3eteScreenState extends ConsumerState<CreateJam3eteScreen> {
                       maxLength: Jam3eteCreationDraft.maximumNameLength,
                       textCapitalization: TextCapitalization.words,
                       textInputAction: TextInputAction.next,
-                      decoration: const InputDecoration(
-                        labelText: 'Jam3ete Name',
-                        hintText: 'Example: Future Builders',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.jam3eteNameLabel,
+                        hintText: context.l10n.jam3eteNameHint,
                         prefixIcon: Icon(Icons.groups_2_outlined),
                       ),
                       validator: (String? value) {
@@ -231,9 +229,8 @@ class _CreateJam3eteScreenState extends ConsumerState<CreateJam3eteScreen> {
               const SizedBox(height: 22),
 
               _FormSection(
-                title: 'Financial Configuration',
-                description:
-                    'Set the amount received each month and the total number of shares.',
+                title: context.l10n.financialConfiguration,
+                description: context.l10n.financialConfigurationDescription,
                 child: Column(
                   children: <Widget>[
                     TextFormField(
@@ -246,11 +243,11 @@ class _CreateJam3eteScreenState extends ConsumerState<CreateJam3eteScreen> {
                       inputFormatters: const <TextInputFormatter>[
                         _MoneyInputFormatter(),
                       ],
-                      decoration: const InputDecoration(
-                        labelText: 'Monthly Receiving Amount',
-                        hintText: 'Enter amount',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.monthlyReceivingAmount,
+                        hintText: context.l10n.enterAmount,
                         prefixIcon: Icon(Icons.payments_outlined),
-                        suffixText: 'JOD',
+                        suffixText: L10n.current.currencyJod,
                       ),
                       validator: (String? value) {
                         final double? amount = _parseAmount(value ?? '');
@@ -280,9 +277,8 @@ class _CreateJam3eteScreenState extends ConsumerState<CreateJam3eteScreen> {
               const SizedBox(height: 22),
 
               _FormSection(
-                title: 'Schedule Configuration',
-                description:
-                    'Choose the planned start date and the owner receiving turn.',
+                title: context.l10n.scheduleConfiguration,
+                description: context.l10n.scheduleConfigurationDescription,
                 child: Column(
                   children: <Widget>[
                     FormField<DateTime>(
@@ -311,7 +307,7 @@ class _CreateJam3eteScreenState extends ConsumerState<CreateJam3eteScreen> {
                               borderRadius: BorderRadius.circular(13),
                               child: InputDecorator(
                                 decoration: InputDecoration(
-                                  labelText: 'Start Date',
+                                  labelText: context.l10n.startDate,
                                   prefixIcon: const Icon(
                                     Icons.calendar_month_outlined,
                                   ),
@@ -323,7 +319,7 @@ class _CreateJam3eteScreenState extends ConsumerState<CreateJam3eteScreen> {
                                           key: const Key(
                                             'clear_start_date_button',
                                           ),
-                                          tooltip: 'Clear start date',
+                                          tooltip: context.l10n.clearStartDate,
                                           onPressed: () {
                                             draftNotifier.clearStartDate();
 
@@ -337,7 +333,7 @@ class _CreateJam3eteScreenState extends ConsumerState<CreateJam3eteScreen> {
                                 ),
                                 child: Text(
                                   draft.startDate == null
-                                      ? 'Select a future date'
+                                      ? context.l10n.selectFutureDate
                                       : _formatDate(draft.startDate!),
                                   key: const Key('selected_start_date_value'),
                                   style: theme.textTheme.bodyLarge?.copyWith(
@@ -358,8 +354,8 @@ class _CreateJam3eteScreenState extends ConsumerState<CreateJam3eteScreen> {
                         'owner-turn-${draft.totalShares}-${draft.ownerReceivingTurn}',
                       ),
                       initialValue: draft.ownerReceivingTurn,
-                      decoration: const InputDecoration(
-                        labelText: 'Owner Receiving Turn',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.ownerReceivingTurn,
                         prefixIcon: Icon(Icons.event_repeat_outlined),
                       ),
                       items: List<DropdownMenuItem<int>>.generate(
@@ -369,7 +365,7 @@ class _CreateJam3eteScreenState extends ConsumerState<CreateJam3eteScreen> {
 
                           return DropdownMenuItem<int>(
                             value: turn,
-                            child: Text('Turn $turn'),
+                            child: Text(context.l10n.turnNumber(turn)),
                           );
                         },
                       ),
@@ -377,7 +373,7 @@ class _CreateJam3eteScreenState extends ConsumerState<CreateJam3eteScreen> {
                         if (value == null ||
                             value < 1 ||
                             value > draft.totalShares) {
-                          return 'Select an available owner receiving turn.';
+                          return context.l10n.selectAvailableOwnerTurn;
                         }
 
                         return null;
@@ -400,8 +396,7 @@ class _CreateJam3eteScreenState extends ConsumerState<CreateJam3eteScreen> {
                         const SizedBox(width: 7),
                         Expanded(
                           child: Text(
-                            'This turn belongs to the owner. '
-                            'Other members do not select their receiving turns.',
+                            context.l10n.ownerTurnNote,
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: colors.onSurfaceVariant,
                               height: 1.4,
@@ -417,9 +412,8 @@ class _CreateJam3eteScreenState extends ConsumerState<CreateJam3eteScreen> {
               const SizedBox(height: 22),
 
               _FormSection(
-                title: 'Description and Conditions',
-                description:
-                    'Explain the purpose separately from the membership rules.',
+                title: context.l10n.descriptionAndConditions,
+                description: context.l10n.descriptionAndConditionsIntro,
                 child: Column(
                   children: <Widget>[
                     TextFormField(
@@ -429,9 +423,9 @@ class _CreateJam3eteScreenState extends ConsumerState<CreateJam3eteScreen> {
                       maxLines: 5,
                       maxLength: Jam3eteCreationDraft.maximumDescriptionLength,
                       textCapitalization: TextCapitalization.sentences,
-                      decoration: const InputDecoration(
-                        labelText: 'Description',
-                        hintText: 'Describe the purpose of this Jam3ete.',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.descriptionLabel,
+                        hintText: context.l10n.descriptionHint,
                         alignLabelWithHint: true,
                       ),
                       validator: (String? value) {
@@ -449,9 +443,9 @@ class _CreateJam3eteScreenState extends ConsumerState<CreateJam3eteScreen> {
                       maxLines: 7,
                       maxLength: Jam3eteCreationDraft.maximumConditionsLength,
                       textCapitalization: TextCapitalization.sentences,
-                      decoration: const InputDecoration(
-                        labelText: 'Conditions',
-                        hintText: 'Enter the membership and commitment rules.',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.conditionsLabel,
+                        hintText: context.l10n.conditionsHint,
                         alignLabelWithHint: true,
                       ),
                       validator: (String? value) {
@@ -484,8 +478,7 @@ class _CreateJam3eteScreenState extends ConsumerState<CreateJam3eteScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Training mode: all financial activity '
-                        'and future deductions are simulated.',
+                        context.l10n.createTrainingNotice,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colors.onSurfaceVariant,
                           height: 1.4,
@@ -504,15 +497,14 @@ class _CreateJam3eteScreenState extends ConsumerState<CreateJam3eteScreen> {
                   key: const Key('review_jam3ete_button'),
                   onPressed: _reviewJam3ete,
                   icon: const Icon(Icons.arrow_forward_rounded),
-                  label: const Text('Review Jam3ete'),
+                  label: Text(context.l10n.reviewJam3ete),
                 ),
               ),
 
               const SizedBox(height: 10),
 
               Text(
-                'Nothing will be created until you confirm '
-                'the information on the review screen.',
+                context.l10n.nothingCreatedUntilConfirm,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colors.onSurfaceVariant,
@@ -548,22 +540,13 @@ class _CreateJam3eteScreenState extends ConsumerState<CreateJam3eteScreen> {
   }
 
   static String _formatDate(DateTime date) {
-    const List<String> months = <String>[
-      'January',
-      'February',
-      'March',
-      'April',
-      'May',
-      'June',
-      'July',
-      'August',
-      'September',
-      'October',
-      'November',
-      'December',
-    ];
+    final List<String> months = L10n.monthNames;
 
-    return '${months[date.month - 1]} ${date.day}, ${date.year}';
+    return L10n.current.dateMonthDayYear(
+      months[date.month - 1],
+      date.day,
+      date.year,
+    );
   }
 }
 
@@ -616,16 +599,16 @@ class _CreateJam3eteHero extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  'NEW JAM3ETE',
+                  context.l10n.newJam3eteUpper,
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: colors.primary,
                     fontWeight: FontWeight.w800,
-                    letterSpacing: 0.8,
+                    letterSpacing: L10n.tracking(0.8),
                   ),
                 ),
                 const SizedBox(height: 5),
                 Text(
-                  'Build your Jam3ete',
+                  context.l10n.buildYourJam3ete,
                   style: theme.textTheme.titleLarge?.copyWith(
                     color: colors.onSurface,
                     fontWeight: FontWeight.w900,
@@ -633,8 +616,7 @@ class _CreateJam3eteHero extends StatelessWidget {
                 ),
                 const SizedBox(height: 5),
                 Text(
-                  'Configure the group now and review everything '
-                  'before creation.',
+                  context.l10n.buildYourJam3eteIntro,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colors.onSurfaceVariant,
                     height: 1.4,

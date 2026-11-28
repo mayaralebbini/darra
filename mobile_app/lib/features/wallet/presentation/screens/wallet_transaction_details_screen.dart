@@ -1,3 +1,4 @@
+import 'package:darra_app/core/localization/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -85,8 +86,8 @@ class _TransactionDetailsContent extends StatelessWidget {
               ),
               label: Text(
                 transaction.module == WalletTransactionModule.jam3ete
-                    ? 'VIEW JAM3ETE DETAILS'
-                    : 'VIEW RENTAL CONTRACT',
+                    ? context.l10n.viewJam3eteDetailsUpper
+                    : context.l10n.viewRentalContractUpper,
               ),
             ),
           ),
@@ -103,7 +104,7 @@ class _TransactionDetailsContent extends StatelessWidget {
                 );
               },
               icon: const Icon(Icons.payments_outlined),
-              label: const Text('VIEW PAYMENT DETAILS'),
+              label: Text(context.l10n.viewPaymentDetailsUpper),
             ),
           ),
         ],
@@ -114,7 +115,7 @@ class _TransactionDetailsContent extends StatelessWidget {
             key: const Key('wallet-transaction-back-wallet'),
             onPressed: () => context.go(AppRoutes.wallet),
             icon: const Icon(Icons.account_balance_wallet_outlined),
-            label: const Text('BACK TO WALLET'),
+            label: Text(context.l10n.backToWalletUpper),
           ),
         ),
         const SizedBox(height: 14),
@@ -132,7 +133,7 @@ class _TransactionDetailsContent extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'This is a simulated transaction and is not financial proof.',
+                  context.l10n.transactionTrainingNotice,
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
@@ -226,7 +227,7 @@ class _TransactionHero extends StatelessWidget {
               style: Theme.of(context).textTheme.labelMedium?.copyWith(
                 color: colors.onSurfaceVariant,
                 fontWeight: FontWeight.w800,
-                letterSpacing: 0.7,
+                letterSpacing: L10n.tracking(0.7),
               ),
             ),
           ],
@@ -278,19 +279,19 @@ class _TransactionInfoCard extends StatelessWidget {
         child: Column(
           children: <Widget>[
             _InfoRow(
-              label: 'Transaction Type',
+              label: context.l10n.transactionType,
               value: transaction.type.displayLabel,
               trailing: _StatusBadge(status: transaction.status),
             ),
             const SizedBox(height: 18),
             _InfoRow(
-              label: 'Date & Time',
+              label: context.l10n.dateAndTime,
               value: _formatDateTime(context, transaction.occurredAt),
               icon: Icons.calendar_today_outlined,
             ),
             const SizedBox(height: 18),
             _InfoRow(
-              label: 'Source Module',
+              label: context.l10n.sourceModule,
               value: transaction.module.displayLabel,
               icon: transaction.module == WalletTransactionModule.jam3ete
                   ? Icons.groups_outlined
@@ -301,7 +302,7 @@ class _TransactionInfoCard extends StatelessWidget {
             if (transaction.canOpenPaymentDetails) ...<Widget>[
               const SizedBox(height: 18),
               _InfoRow(
-                label: 'Related Payment',
+                label: context.l10n.relatedPayment,
                 value: transaction.paymentId!.trim(),
                 icon: Icons.payments_outlined,
               ),
@@ -384,7 +385,7 @@ class _RelatedSourceRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(
-          'Related To',
+          context.l10n.relatedTo,
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
             color: colors.onSurfaceVariant,
             fontWeight: FontWeight.w700,
@@ -423,7 +424,7 @@ class _RelatedSourceRow extends StatelessWidget {
         if (!transaction.canOpenSourceDetails) ...<Widget>[
           const SizedBox(height: 4),
           Text(
-            'Source details are no longer available.',
+            context.l10n.sourceDetailsUnavailable,
             style: Theme.of(
               context,
             ).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
@@ -445,7 +446,7 @@ class _ReferenceRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(
-          'Transaction ID',
+          context.l10n.transactionId,
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
             fontWeight: FontWeight.w700,
@@ -476,11 +477,11 @@ class _ReferenceRow extends StatelessWidget {
                 ScaffoldMessenger.of(context)
                   ..hideCurrentSnackBar()
                   ..showSnackBar(
-                    const SnackBar(content: Text('Transaction ID copied.')),
+                    SnackBar(content: Text(context.l10n.transactionIdCopied)),
                   );
               },
               icon: const Icon(Icons.content_copy, size: 18),
-              label: const Text('COPY'),
+              label: Text(context.l10n.copyUpper),
             ),
           ],
         ),
@@ -618,18 +619,21 @@ class _TransactionDetailsErrorView extends StatelessWidget {
 
     final String title = switch (failure.type) {
       WalletTransactionDetailsFailureType.authenticationRequired =>
-        'Session Required',
-      WalletTransactionDetailsFailureType.forbidden => 'Access Restricted',
-      WalletTransactionDetailsFailureType.notFound => 'Transaction Not Found',
-      WalletTransactionDetailsFailureType.network => 'Connection Problem',
+        context.l10n.sessionRequired,
+      WalletTransactionDetailsFailureType.forbidden =>
+        context.l10n.accessRestricted,
+      WalletTransactionDetailsFailureType.notFound =>
+        context.l10n.transactionNotFoundTitle,
+      WalletTransactionDetailsFailureType.network =>
+        context.l10n.connectionProblem,
       WalletTransactionDetailsFailureType.unavailable =>
-        'Transaction Unavailable',
+        context.l10n.transactionUnavailable,
       WalletTransactionDetailsFailureType.inconsistentResponse =>
-        'Unable to Verify Transaction',
+        context.l10n.unableToVerifyTransaction,
       WalletTransactionDetailsFailureType.server =>
-        'Unable to Load Transaction',
+        context.l10n.unableToLoadTransaction,
       WalletTransactionDetailsFailureType.unknown =>
-        'Unable to Load Transaction',
+        context.l10n.unableToLoadTransaction,
     };
 
     return ListView(
@@ -657,20 +661,20 @@ class _TransactionDetailsErrorView extends StatelessWidget {
           FilledButton(
             key: const Key('wallet-transaction-details-sign-in'),
             onPressed: () => context.go(AppRoutes.login),
-            child: const Text('SIGN IN'),
+            child: Text(context.l10n.signInUpper),
           )
         else if (forbidden || notFound)
           FilledButton(
             key: const Key('wallet-transaction-details-back-wallet'),
             onPressed: () => context.go(AppRoutes.wallet),
-            child: const Text('BACK TO WALLET'),
+            child: Text(context.l10n.backToWalletUpper),
           )
         else if (onRetry != null)
           FilledButton.icon(
             key: const Key('wallet-transaction-details-retry'),
             onPressed: onRetry,
             icon: const Icon(Icons.refresh),
-            label: const Text('RETRY'),
+            label: Text(context.l10n.retryUpper),
           ),
       ],
     );

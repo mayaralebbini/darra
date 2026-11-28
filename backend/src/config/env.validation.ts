@@ -69,6 +69,19 @@ class EnvironmentVariables {
   @IsString()
   @MinLength(1)
   RENTALS_SHARE_APP_LINK?: string;
+
+  @IsOptional()
+  @IsIn(['local', 's3'])
+  ATTACHMENT_STORAGE_DRIVER?: string;
+
+  @IsOptional()
+  @IsString()
+  @MinLength(1)
+  ATTACHMENT_STORAGE_LOCAL_DIR?: string;
+
+  @IsOptional()
+  @IsIn(['true', 'false'])
+  ATTACHMENT_S3_FORCE_PATH_STYLE?: string;
 }
 
 export function validateEnvironment(
