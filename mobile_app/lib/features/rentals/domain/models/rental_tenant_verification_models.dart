@@ -1,3 +1,4 @@
+import 'rental_category_models.dart';
 import 'package:darra_app/core/localization/l10n.dart';
 
 enum RentalTenantVerificationStatus { pending, approved, rejected }
@@ -84,7 +85,10 @@ class RentalTenantVerificationRequest {
     required this.status,
     required this.requestedAt,
     required this.permissions,
+    this.category = RentalCategory.residential,
   });
+
+  final RentalCategory category;
 
   final String requestId;
   final String contractId;
@@ -141,6 +145,7 @@ class RentalTenantVerificationRequest {
       status: status ?? this.status,
       requestedAt: requestedAt ?? this.requestedAt,
       permissions: permissions ?? this.permissions,
+      category: category,
     );
   }
 }

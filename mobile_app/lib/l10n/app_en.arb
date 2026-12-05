@@ -2944,5 +2944,280 @@
   "contractAttachmentsUploadBeforeSendFailed": "Some contract images could not be uploaded. Retry before sending the contract.",
   "contractAttachmentsAddImages": "Add images",
   "contractAttachmentsNewPage": "New",
-  "contractAttachmentsRevisionNotice": "These pages will be sent with the new revision for tenant review."
+  "contractAttachmentsRevisionNotice": "These pages will be sent with the new revision for tenant review.",
+  "rentalCategoryResidential": "Residential",
+  "rentalCategoryCommercial": "Commercial",
+  "rentalCategoryVehicle": "Vehicles",
+  "rentalCategoryMachinery": "Machinery & equipment",
+  "rentalCategoryResidentialHint": "Apartments, houses, villas and chalets",
+  "rentalCategoryCommercialHint": "Shops, offices, warehouses and showrooms",
+  "rentalCategoryVehicleHint": "Cars, pickups and vans",
+  "rentalCategoryMachineryHint": "Excavators, loaders, cranes and generators",
+  "rentalCategoryPickerTitle": "What are you renting?",
+  "rentalCategoryLabel": "Rental category",
+  "changeRentalCategory": "Change",
+  "subtypeChaletFarm": "Chalet or farm",
+  "subtypeShop": "Shop",
+  "subtypeOffice": "Office",
+  "subtypeWarehouse": "Warehouse",
+  "subtypeShowroom": "Showroom",
+  "subtypeCar": "Car",
+  "subtypePickupVan": "Pickup or van",
+  "subtypeExcavator": "Excavator",
+  "subtypeLoader": "Loader",
+  "subtypeBulldozer": "Bulldozer",
+  "subtypeCrane": "Crane",
+  "subtypeForklift": "Forklift",
+  "subtypeGenerator": "Generator",
+  "subtypeConcreteMixer": "Concrete mixer",
+  "pricingUnitLabel": "Pricing unit",
+  "pricingUnitDay": "Daily",
+  "pricingUnitWeek": "Weekly",
+  "pricingUnitMonth": "Monthly",
+  "dailyPrice": "Daily price",
+  "weeklyPrice": "Weekly price",
+  "unitPrice": "Price",
+  "frequencyEveryYear": "Every year",
+  "frequency12Months": "12 Months",
+  "selectorUnitMonth": "month",
+  "selectorUnitMonths": "months",
+  "selectorUnitDays": "days",
+  "selectorUnitWeek": "week",
+  "selectorUnitWeeks": "weeks",
+  "billingSinglePayment": "One payment on the start date",
+  "billingEveryNDays": "Every {days} days",
+  "@billingEveryNDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "billingEveryNWeeks": "{weeks, plural, =1{Every week} other{Every {weeks} weeks}}",
+  "@billingEveryNWeeks": {
+    "placeholders": {
+      "weeks": {
+        "type": "int"
+      }
+    }
+  },
+  "singlePaymentNotice": "This contract is paid in one payment on the start date.",
+  "periodMonthN": "Month {n}",
+  "@periodMonthN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "periodWeekN": "Week {n}",
+  "@periodWeekN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "periodDayN": "Day {n}",
+  "@periodDayN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "periodDayRange": "Day {from}–{to}",
+  "@periodDayRange": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "attributeRequired": "This field is required.",
+  "attributeRange": "Enter a value between {min} and {max}.",
+  "@attributeRange": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "attributeMaxLength": "Use {count} characters or fewer.",
+  "@attributeMaxLength": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "attributeInvalid": "Enter a valid value.",
+  "dailyLengthRange": "Daily contracts must be between {min} and {max} days.",
+  "@dailyLengthRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "weeklyLengthRange": "Weekly contracts must be between {min} and {max} days.",
+  "@weeklyLengthRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "unitPricePositive": "Enter a price greater than zero.",
+  "pricingUnitNotAvailable": "This pricing unit is not available for the selected type.",
+  "securityDepositInvalid": "Enter a valid deposit amount.",
+  "assetTypeRequired": "Select a type.",
+  "upfrontWholePaymentsOnly": "The upfront amount must cover whole scheduled payments exactly.",
+  "securityDeposit": "Security deposit",
+  "securityDepositHint": "Optional refundable guarantee. It is shown on the contract and never charged.",
+  "vehicleInformation": "Vehicle Information",
+  "equipmentInformation": "Equipment Information",
+  "vehicleDetails": "Vehicle Details",
+  "equipmentDetails": "Equipment Details",
+  "assetType": "Type",
+  "vehicleName": "Vehicle name",
+  "vehicleNameHint": "e.g. Toyota Corolla 2022",
+  "equipmentName": "Equipment name",
+  "equipmentNameHint": "e.g. Hyundai R220 excavator",
+  "pickupLocation": "Pickup location",
+  "workSite": "Work site",
+  "rentalTerms": "Rental Terms",
+  "totalContractValue": "Total contract value",
+  "numberOfPayments": "Number of payments",
+  "paymentsCoveredByUpfront": "Payments covered by upfront",
+  "contractLength": "Contract length",
+  "valueDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@valueDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "valueMeters": "{value} m",
+  "@valueMeters": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "valuePercent": "{value}%",
+  "@valuePercent": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "valueKm": "{value} km",
+  "@valueKm": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "valueHours": "{value} h",
+  "@valueHours": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "valueUnlimited": "Unlimited",
+  "valueNotSpecified": "Not specified",
+  "drivingLicenseConfirmation": "I confirm that I hold a valid driving license.",
+  "drivingLicenseConfirmationRequired": "Confirm your driving license to approve this contract.",
+  "attrMaxGuests": "Max guests",
+  "attrHasPool": "Pool",
+  "attrFloorLevel": "Floor",
+  "attrFrontageWidth": "Frontage width",
+  "attrStreetFacing": "Street-facing",
+  "attrPermittedActivity": "Permitted business activity",
+  "attrKeyMoney": "Key money",
+  "attrAnnualIncrease": "Annual rent increase %",
+  "attrSeparateMeters": "Separate electricity and water meters",
+  "attrSignageAllowed": "Signage allowed",
+  "attrBusinessLicenseBy": "Business license handled by",
+  "attrMake": "Make",
+  "attrModel": "Model",
+  "attrYear": "Year",
+  "attrPlateNumber": "Plate number",
+  "attrColor": "Color",
+  "attrTransmission": "Transmission",
+  "attrFuelType": "Fuel type",
+  "attrSeats": "Seats",
+  "attrOdometer": "Odometer at handover",
+  "attrIncludedKmPerDay": "Included km per day",
+  "attrExtraKmFee": "Extra km fee",
+  "attrFuelPolicy": "Fuel policy",
+  "attrInsuranceType": "Insurance type",
+  "attrTrafficFinesPaidBy": "Traffic fines paid by",
+  "attrMinimumDriverAge": "Minimum driver age",
+  "attrDeliveryIncluded": "Delivery included",
+  "attrSerialNumber": "Serial or registration number",
+  "attrCapacity": "Capacity",
+  "attrCapacityUnit": "Capacity unit",
+  "attrHourMeter": "Hour meter at handover",
+  "attrOperatorIncluded": "Operator included",
+  "attrOperatorCostIncluded": "Operator cost included in price",
+  "attrOperatorDailyCost": "Operator daily cost",
+  "attrMaxHoursPerDay": "Max working hours per day",
+  "attrOvertimeRate": "Overtime rate per hour",
+  "attrFuelPaidBy": "Fuel on",
+  "attrTransportIncluded": "Transport to site included",
+  "attrMaintenanceBy": "Maintenance responsibility",
+  "attrDamageResponsibility": "Damage responsibility",
+  "attrInsured": "Insurance included",
+  "optFloorGround": "Ground",
+  "optFloorMezzanine": "Mezzanine",
+  "optFloorBasement": "Basement",
+  "optFloorUpper": "Upper",
+  "optPartyRenter": "Renter",
+  "optPartyOwner": "Owner",
+  "optTransmissionAutomatic": "Automatic",
+  "optTransmissionManual": "Manual",
+  "optFuelPetrol": "Petrol",
+  "optFuelDiesel": "Diesel",
+  "optFuelHybrid": "Hybrid",
+  "optFuelElectric": "Electric",
+  "optFuelPolicySameLevel": "Return at the same level",
+  "optFuelPolicyFullToFull": "Full to full",
+  "optInsuranceThirdParty": "Third-party",
+  "optInsuranceComprehensive": "Comprehensive",
+  "optCapacityTons": "Tons",
+  "optCapacityCubicMeters": "m³",
+  "optCapacityKva": "kVA",
+  "optCapacityMetersReach": "Meters reach",
+  "upfrontCoversPayments": "{count, plural, =1{Covers the first scheduled payment.} other{Covers the first {count} scheduled payments.}}",
+  "@upfrontCoversPayments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "enterPriceToPreview": "Enter the price and dates to preview the payments.",
+  "selectOption": "Select",
+  "optionalField": "Optional",
+  "regularPayment": "Regular payment"
 }

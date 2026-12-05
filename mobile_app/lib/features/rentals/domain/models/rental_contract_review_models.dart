@@ -85,7 +85,11 @@ class RentalContractReviewSnapshot {
       draft: draft,
       validation: validation,
       paymentPreview: paymentPreview,
-      durationLabel: _durationLabel(draft.startDate, draft.endDate),
+      durationLabel: draft.isMonthly
+          ? _durationLabel(draft.startDate, draft.endDate)
+          : draft.contractDays == null || draft.contractDays! < 1
+          ? L10n.current.notAvailable
+          : L10n.current.daysDuration(draft.contractDays!),
       schedulePreview: schedulePreview,
     );
   }
@@ -145,7 +149,7 @@ class RentalSchedulePreview {
     if (!resolvedValidation.isValid ||
         draft.startDate == null ||
         draft.endDate == null ||
-        draft.paymentFrequency == null ||
+        (draft.isMonthly && draft.paymentFrequency == null) ||
         draft.monthlyRent == null ||
         draft.monthlyRent! <= 0) {
       return RentalSchedulePreview(
@@ -154,6 +158,10 @@ class RentalSchedulePreview {
         items: const <RentalSchedulePreviewItem>[],
         scheduledPaymentAmount: scheduledPaymentAmount,
       );
+    }
+
+    if (!draft.isMonthly) {
+      return _shortTermPreview(draft, scheduledPaymentAmount);
     }
 
     if (draft.hasUpfrontRemainder) {
@@ -248,6 +256,68 @@ class RentalSchedulePreview {
     return RentalSchedulePreview(
       state: requiresBackendConfirmation
           ? RentalSchedulePreviewState.requiresBackendConfirmation
+          : RentalSchedulePreviewState.available,
+      firstDeductionDate: firstDeductionDate,
+      items: List<RentalSchedulePreviewItem>.unmodifiable(items),
+      scheduledPaymentAmount: scheduledPaymentAmount,
+    );
+  }
+
+  /// DAY / WEEK preview: consecutive periods from the start date; leading
+  /// periods covered by the upfront payment are not scheduled.
+  static RentalSchedulePreview _shortTermPreview(
+    RentalContractDraft draft,
+    double scheduledPaymentAmount,
+  ) {
+    final RentalShortTermPreview? preview = draft.shortTermPreview;
+    final int? covered = preview?.installmentsCoveredBy(
+      (draft.effectiveUpfrontAmount * 100).round(),
+    );
+
+    if (preview == null || covered == null) {
+      return RentalSchedulePreview(
+        state: RentalSchedulePreviewState.requiresBackendConfirmation,
+        firstDeductionDate: null,
+        items: const <RentalSchedulePreviewItem>[],
+        scheduledPaymentAmount: scheduledPaymentAmount,
+      );
+    }
+
+    final List<RentalSchedulePreviewItem> items = <RentalSchedulePreviewItem>[];
+    DateTime periodStart = _dateOnly(draft.startDate!);
+    DateTime? firstDeductionDate;
+
+    for (int index = 0; index < preview.installmentCount; index += 1) {
+      final DateTime periodEnd = DateTime(
+        periodStart.year,
+        periodStart.month,
+        periodStart.day + preview.installmentDays[index] - 1,
+      );
+
+      if (index >= covered) {
+        firstDeductionDate ??= periodStart;
+
+        items.add(
+          RentalSchedulePreviewItem(
+            sequence: items.length + 1,
+            periodStart: periodStart,
+            periodEnd: periodEnd,
+            scheduledDate: periodStart,
+            amount: preview.installmentCents[index] / 100,
+          ),
+        );
+      }
+
+      periodStart = DateTime(
+        periodEnd.year,
+        periodEnd.month,
+        periodEnd.day + 1,
+      );
+    }
+
+    return RentalSchedulePreview(
+      state: items.isEmpty
+          ? RentalSchedulePreviewState.upfrontCoversEntireContract
           : RentalSchedulePreviewState.available,
       firstDeductionDate: firstDeductionDate,
       items: List<RentalSchedulePreviewItem>.unmodifiable(items),
@@ -367,6 +437,7 @@ int _frequencyMonths(RentalPaymentFrequency frequency) {
     RentalPaymentFrequency.monthly => 1,
     RentalPaymentFrequency.everyThreeMonths => 3,
     RentalPaymentFrequency.everySixMonths => 6,
+    RentalPaymentFrequency.annually => 12,
   };
 }
 

@@ -95,12 +95,25 @@ class RentalContractDraftNotifier extends Notifier<RentalContractDraftState> {
   ///
   /// Use this when the user explicitly starts "Add New Contract"
   /// from RNT-01.
-  void startNewCreateDraft() {
-    _initializeCreate();
+  void startNewCreateDraft({
+    RentalCategory category = RentalCategory.residential,
+  }) {
+    _initializeCreate(category: category);
   }
 
-  void _initializeCreate() {
-    final draft = RentalContractDraft.create();
+  void _initializeCreate({
+    RentalCategory category = RentalCategory.residential,
+  }) {
+    final RentalContractDraft created = RentalContractDraft.create(
+      category: category,
+    );
+    final draft = created.copyWith(
+      attributes: RentalCategoryRegistry.withDefaults(
+        category,
+        null,
+        const <String, Object>{},
+      ),
+    );
 
     // A fresh contract starts without contract images.
     ref.read(rentalContractAttachmentsDraftProvider.notifier).clear();
@@ -177,7 +190,124 @@ class RentalContractDraftNotifier extends Notifier<RentalContractDraftState> {
   }
 
   void updatePropertyType(RentalPropertyType? value) {
-    _update((draft) => draft.copyWith(propertyType: value));
+    _update(
+      (draft) => draft.copyWith(
+        propertyType: value,
+        subtype: switch (value) {
+          RentalPropertyType.apartment => RentalAssetSubtype.apartment,
+          RentalPropertyType.studio => RentalAssetSubtype.studio,
+          RentalPropertyType.house => RentalAssetSubtype.house,
+          RentalPropertyType.villa => RentalAssetSubtype.villa,
+          RentalPropertyType.other => RentalAssetSubtype.other,
+          null => null,
+        },
+      ),
+    );
+  }
+
+  /// Changes the rental category of a new contract. The category is locked
+  /// once the first revision exists (edit mode), as on the backend.
+  void updateCategory(RentalCategory category) {
+    _update((draft) {
+      if (!draft.isCreateMode || draft.category == category) {
+        return draft;
+      }
+
+      return draft.copyWith(
+        category: category,
+        subtype: null,
+        propertyType: null,
+        pricingUnit: RentalPricingUnit.month,
+        billingEveryUnits: null,
+        attributes: RentalCategoryRegistry.withDefaults(
+          category,
+          null,
+          const <String, Object>{},
+        ),
+        rooms: null,
+        bathrooms: null,
+        approximateAreaSqM: null,
+        furnished: false,
+        buildingNumber: '',
+        floorNumber: '',
+        unitNumber: '',
+        paymentFrequency: RentalPaymentFrequency.monthly,
+      );
+    });
+  }
+
+  void updateSubtype(RentalAssetSubtype? value) {
+    _update((draft) {
+      final List<RentalPricingUnit> units = RentalCategoryRegistry.pricingUnits(
+        draft.category,
+        value,
+      );
+
+      final RentalPricingUnit unit = units.contains(draft.pricingUnit)
+          ? draft.pricingUnit
+          : units.first;
+
+      return draft.copyWith(
+        subtype: value,
+        propertyType: legacyPropertyTypeForSubtype(draft.category, value),
+        pricingUnit: unit,
+        billingEveryUnits: unit == draft.pricingUnit
+            ? draft.billingEveryUnits
+            : null,
+        attributes: RentalCategoryRegistry.withDefaults(
+          draft.category,
+          value,
+          draft.attributes,
+        ),
+      );
+    });
+  }
+
+  void updatePricingUnit(RentalPricingUnit value) {
+    _update((draft) {
+      if (draft.pricingUnit == value) {
+        return draft;
+      }
+
+      return draft.copyWith(
+        pricingUnit: value,
+        billingEveryUnits: null,
+        paymentFrequency:
+            value == RentalPricingUnit.month && draft.paymentFrequency == null
+            ? RentalPaymentFrequency.monthly
+            : draft.paymentFrequency,
+      );
+    });
+  }
+
+  void updateBillingEveryUnits(int? value) {
+    _update((draft) => draft.copyWith(billingEveryUnits: value));
+  }
+
+  void updateSecurityDepositAmount(double? value) {
+    _update((draft) => draft.copyWith(securityDepositAmount: value));
+  }
+
+  /// Sets (or clears, with null) one category attribute and drops values
+  /// whose condition no longer holds.
+  void updateAttribute(String key, Object? value) {
+    _update((draft) {
+      final Map<String, Object> next = Map<String, Object>.of(draft.attributes);
+
+      if (value == null || (value is String && value.isEmpty)) {
+        next.remove(key);
+      } else {
+        next[key] = value;
+      }
+
+      return draft.copyWith(
+        attributes: RentalCategoryRegistry.withDefaults(
+          draft.category,
+          draft.subtype,
+          next,
+        ),
+      );
+    });
   }
 
   void updateGovernorate(String value) {
@@ -361,7 +491,28 @@ bool _sameEditableDraftContent(
       left.furnished == right.furnished &&
       left.propertyDescription == right.propertyDescription &&
       left.upfrontReceived == right.upfrontReceived &&
-      left.effectiveUpfrontAmount == right.effectiveUpfrontAmount;
+      left.effectiveUpfrontAmount == right.effectiveUpfrontAmount &&
+      left.category == right.category &&
+      left.subtype == right.subtype &&
+      left.pricingUnit == right.pricingUnit &&
+      left.billingEveryUnits == right.billingEveryUnits &&
+      left.effectiveSecurityDepositAmount ==
+          right.effectiveSecurityDepositAmount &&
+      _sameAttributes(left.attributes, right.attributes);
+}
+
+bool _sameAttributes(Map<String, Object> left, Map<String, Object> right) {
+  if (left.length != right.length) {
+    return false;
+  }
+
+  for (final MapEntry<String, Object> entry in left.entries) {
+    if (right[entry.key] != entry.value) {
+      return false;
+    }
+  }
+
+  return true;
 }
 
 bool _sameDate(DateTime? left, DateTime? right) {

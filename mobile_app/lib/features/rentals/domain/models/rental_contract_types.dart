@@ -1,5 +1,7 @@
 import 'package:darra_app/core/localization/l10n.dart';
 
+export 'rental_category_models.dart';
+
 enum RentalPropertyType { apartment, studio, house, villa, other }
 
 extension RentalPropertyTypeX on RentalPropertyType {
@@ -40,7 +42,10 @@ extension RentalPropertyTypeX on RentalPropertyType {
 enum RentalPaymentFrequency {
   monthly(1),
   everyThreeMonths(3),
-  everySixMonths(6);
+  everySixMonths(6),
+
+  /// Annual billing (commercial contracts only).
+  annually(12);
 
   const RentalPaymentFrequency(this.months);
 
@@ -55,6 +60,7 @@ enum RentalPaymentFrequency {
         L10n.current.frequencyEvery3Months,
       RentalPaymentFrequency.everySixMonths =>
         L10n.current.frequencyEvery6Months,
+      RentalPaymentFrequency.annually => L10n.current.frequencyEveryYear,
     };
   }
 
@@ -63,6 +69,7 @@ enum RentalPaymentFrequency {
       RentalPaymentFrequency.monthly => L10n.current.frequency1Month,
       RentalPaymentFrequency.everyThreeMonths => L10n.current.frequency3Months,
       RentalPaymentFrequency.everySixMonths => L10n.current.frequency6Months,
+      RentalPaymentFrequency.annually => L10n.current.frequency12Months,
     };
   }
 

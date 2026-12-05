@@ -495,31 +495,48 @@ void _validateCreateResultAgainstRequest({
     );
   }
 
-  if (!_approximatelyEqual(result.monthlyRent, request.monthlyRent)) {
-    throw RentalContractSubmissionFailure(
-      type: RentalContractSubmissionFailureType.inconsistentResponse,
-      message: L10n.current.savedRentMismatch,
-    );
-  }
+  final double? requestedRent = request.monthlyRent;
+  final int? requestedFrequency = request.paymentFrequencyMonths;
 
-  if (result.paymentFrequencyMonths != request.paymentFrequencyMonths) {
-    throw RentalContractSubmissionFailure(
-      type: RentalContractSubmissionFailureType.inconsistentResponse,
-      message: L10n.current.savedFrequencyMismatch,
-    );
-  }
+  if (requestedRent != null && requestedFrequency != null) {
+    if (result.monthlyRent == null ||
+        !_approximatelyEqual(result.monthlyRent!, requestedRent)) {
+      throw RentalContractSubmissionFailure(
+        type: RentalContractSubmissionFailureType.inconsistentResponse,
+        message: L10n.current.savedRentMismatch,
+      );
+    }
 
-  final double expectedScheduledAmount =
-      request.monthlyRent * request.paymentFrequencyMonths;
+    if (result.paymentFrequencyMonths != requestedFrequency) {
+      throw RentalContractSubmissionFailure(
+        type: RentalContractSubmissionFailureType.inconsistentResponse,
+        message: L10n.current.savedFrequencyMismatch,
+      );
+    }
 
-  if (!_approximatelyEqual(
-    result.scheduledPaymentAmount,
-    expectedScheduledAmount,
-  )) {
-    throw RentalContractSubmissionFailure(
-      type: RentalContractSubmissionFailureType.inconsistentResponse,
-      message: L10n.current.unexpectedScheduledAmount,
-    );
+    if (!_approximatelyEqual(
+      result.scheduledPaymentAmount,
+      requestedRent * requestedFrequency,
+    )) {
+      throw RentalContractSubmissionFailure(
+        type: RentalContractSubmissionFailureType.inconsistentResponse,
+        message: L10n.current.unexpectedScheduledAmount,
+      );
+    }
+  } else {
+    // DAY / WEEK: the backend owns the schedule; check the saved price.
+    final double? requestedPrice = request.pricing.unitPrice;
+    final double? savedPrice = result.pricing?.unitPrice;
+
+    if (requestedPrice == null ||
+        savedPrice == null ||
+        !_approximatelyEqual(savedPrice, requestedPrice) ||
+        result.pricing?.pricingUnit != request.pricing.pricingUnit) {
+      throw RentalContractSubmissionFailure(
+        type: RentalContractSubmissionFailureType.inconsistentResponse,
+        message: L10n.current.savedRentMismatch,
+      );
+    }
   }
 
   if (result.upfront.received != request.upfront.received) {
@@ -555,13 +572,15 @@ void _validateResubmitResultAgainstRequest({
     );
   }
 
-  final double expectedScheduledAmount =
-      request.monthlyRent * request.paymentFrequencyMonths;
+  final double? requestedRent = request.monthlyRent;
+  final int? requestedFrequency = request.paymentFrequencyMonths;
 
-  if (!_approximatelyEqual(
-    result.scheduledPaymentAmount,
-    expectedScheduledAmount,
-  )) {
+  if (requestedRent != null &&
+      requestedFrequency != null &&
+      !_approximatelyEqual(
+        result.scheduledPaymentAmount,
+        requestedRent * requestedFrequency,
+      )) {
     throw RentalContractSubmissionFailure(
       type: RentalContractSubmissionFailureType.inconsistentResponse,
       message: L10n.current.unexpectedScheduledAmount,

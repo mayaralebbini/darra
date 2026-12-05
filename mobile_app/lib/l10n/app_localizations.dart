@@ -11239,6 +11239,912 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'These pages will be sent with the new revision for tenant review.'**
   String get contractAttachmentsRevisionNotice;
+
+  /// No description provided for @rentalCategoryResidential.
+  ///
+  /// In en, this message translates to:
+  /// **'Residential'**
+  String get rentalCategoryResidential;
+
+  /// No description provided for @rentalCategoryCommercial.
+  ///
+  /// In en, this message translates to:
+  /// **'Commercial'**
+  String get rentalCategoryCommercial;
+
+  /// No description provided for @rentalCategoryVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicles'**
+  String get rentalCategoryVehicle;
+
+  /// No description provided for @rentalCategoryMachinery.
+  ///
+  /// In en, this message translates to:
+  /// **'Machinery & equipment'**
+  String get rentalCategoryMachinery;
+
+  /// No description provided for @rentalCategoryResidentialHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Apartments, houses, villas and chalets'**
+  String get rentalCategoryResidentialHint;
+
+  /// No description provided for @rentalCategoryCommercialHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shops, offices, warehouses and showrooms'**
+  String get rentalCategoryCommercialHint;
+
+  /// No description provided for @rentalCategoryVehicleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Cars, pickups and vans'**
+  String get rentalCategoryVehicleHint;
+
+  /// No description provided for @rentalCategoryMachineryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Excavators, loaders, cranes and generators'**
+  String get rentalCategoryMachineryHint;
+
+  /// No description provided for @rentalCategoryPickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What are you renting?'**
+  String get rentalCategoryPickerTitle;
+
+  /// No description provided for @rentalCategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Rental category'**
+  String get rentalCategoryLabel;
+
+  /// No description provided for @changeRentalCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get changeRentalCategory;
+
+  /// No description provided for @subtypeChaletFarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Chalet or farm'**
+  String get subtypeChaletFarm;
+
+  /// No description provided for @subtypeShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop'**
+  String get subtypeShop;
+
+  /// No description provided for @subtypeOffice.
+  ///
+  /// In en, this message translates to:
+  /// **'Office'**
+  String get subtypeOffice;
+
+  /// No description provided for @subtypeWarehouse.
+  ///
+  /// In en, this message translates to:
+  /// **'Warehouse'**
+  String get subtypeWarehouse;
+
+  /// No description provided for @subtypeShowroom.
+  ///
+  /// In en, this message translates to:
+  /// **'Showroom'**
+  String get subtypeShowroom;
+
+  /// No description provided for @subtypeCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Car'**
+  String get subtypeCar;
+
+  /// No description provided for @subtypePickupVan.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup or van'**
+  String get subtypePickupVan;
+
+  /// No description provided for @subtypeExcavator.
+  ///
+  /// In en, this message translates to:
+  /// **'Excavator'**
+  String get subtypeExcavator;
+
+  /// No description provided for @subtypeLoader.
+  ///
+  /// In en, this message translates to:
+  /// **'Loader'**
+  String get subtypeLoader;
+
+  /// No description provided for @subtypeBulldozer.
+  ///
+  /// In en, this message translates to:
+  /// **'Bulldozer'**
+  String get subtypeBulldozer;
+
+  /// No description provided for @subtypeCrane.
+  ///
+  /// In en, this message translates to:
+  /// **'Crane'**
+  String get subtypeCrane;
+
+  /// No description provided for @subtypeForklift.
+  ///
+  /// In en, this message translates to:
+  /// **'Forklift'**
+  String get subtypeForklift;
+
+  /// No description provided for @subtypeGenerator.
+  ///
+  /// In en, this message translates to:
+  /// **'Generator'**
+  String get subtypeGenerator;
+
+  /// No description provided for @subtypeConcreteMixer.
+  ///
+  /// In en, this message translates to:
+  /// **'Concrete mixer'**
+  String get subtypeConcreteMixer;
+
+  /// No description provided for @pricingUnitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pricing unit'**
+  String get pricingUnitLabel;
+
+  /// No description provided for @pricingUnitDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get pricingUnitDay;
+
+  /// No description provided for @pricingUnitWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get pricingUnitWeek;
+
+  /// No description provided for @pricingUnitMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get pricingUnitMonth;
+
+  /// No description provided for @dailyPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily price'**
+  String get dailyPrice;
+
+  /// No description provided for @weeklyPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly price'**
+  String get weeklyPrice;
+
+  /// No description provided for @unitPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get unitPrice;
+
+  /// No description provided for @frequencyEveryYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Every year'**
+  String get frequencyEveryYear;
+
+  /// No description provided for @frequency12Months.
+  ///
+  /// In en, this message translates to:
+  /// **'12 Months'**
+  String get frequency12Months;
+
+  /// No description provided for @selectorUnitMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'month'**
+  String get selectorUnitMonth;
+
+  /// No description provided for @selectorUnitMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'months'**
+  String get selectorUnitMonths;
+
+  /// No description provided for @selectorUnitDays.
+  ///
+  /// In en, this message translates to:
+  /// **'days'**
+  String get selectorUnitDays;
+
+  /// No description provided for @selectorUnitWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'week'**
+  String get selectorUnitWeek;
+
+  /// No description provided for @selectorUnitWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'weeks'**
+  String get selectorUnitWeeks;
+
+  /// No description provided for @billingSinglePayment.
+  ///
+  /// In en, this message translates to:
+  /// **'One payment on the start date'**
+  String get billingSinglePayment;
+
+  /// No description provided for @billingEveryNDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {days} days'**
+  String billingEveryNDays(int days);
+
+  /// No description provided for @billingEveryNWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'{weeks, plural, =1{Every week} other{Every {weeks} weeks}}'**
+  String billingEveryNWeeks(int weeks);
+
+  /// No description provided for @singlePaymentNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This contract is paid in one payment on the start date.'**
+  String get singlePaymentNotice;
+
+  /// No description provided for @periodMonthN.
+  ///
+  /// In en, this message translates to:
+  /// **'Month {n}'**
+  String periodMonthN(int n);
+
+  /// No description provided for @periodWeekN.
+  ///
+  /// In en, this message translates to:
+  /// **'Week {n}'**
+  String periodWeekN(int n);
+
+  /// No description provided for @periodDayN.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {n}'**
+  String periodDayN(int n);
+
+  /// No description provided for @periodDayRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {from}–{to}'**
+  String periodDayRange(int from, int to);
+
+  /// No description provided for @attributeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'This field is required.'**
+  String get attributeRequired;
+
+  /// No description provided for @attributeRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a value between {min} and {max}.'**
+  String attributeRange(String min, String max);
+
+  /// No description provided for @attributeMaxLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {count} characters or fewer.'**
+  String attributeMaxLength(int count);
+
+  /// No description provided for @attributeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid value.'**
+  String get attributeInvalid;
+
+  /// No description provided for @dailyLengthRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily contracts must be between {min} and {max} days.'**
+  String dailyLengthRange(int min, int max);
+
+  /// No description provided for @weeklyLengthRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly contracts must be between {min} and {max} days.'**
+  String weeklyLengthRange(int min, int max);
+
+  /// No description provided for @unitPricePositive.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a price greater than zero.'**
+  String get unitPricePositive;
+
+  /// No description provided for @pricingUnitNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This pricing unit is not available for the selected type.'**
+  String get pricingUnitNotAvailable;
+
+  /// No description provided for @securityDepositInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid deposit amount.'**
+  String get securityDepositInvalid;
+
+  /// No description provided for @assetTypeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a type.'**
+  String get assetTypeRequired;
+
+  /// No description provided for @upfrontWholePaymentsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'The upfront amount must cover whole scheduled payments exactly.'**
+  String get upfrontWholePaymentsOnly;
+
+  /// No description provided for @securityDeposit.
+  ///
+  /// In en, this message translates to:
+  /// **'Security deposit'**
+  String get securityDeposit;
+
+  /// No description provided for @securityDepositHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional refundable guarantee. It is shown on the contract and never charged.'**
+  String get securityDepositHint;
+
+  /// No description provided for @vehicleInformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle Information'**
+  String get vehicleInformation;
+
+  /// No description provided for @equipmentInformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Equipment Information'**
+  String get equipmentInformation;
+
+  /// No description provided for @vehicleDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle Details'**
+  String get vehicleDetails;
+
+  /// No description provided for @equipmentDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Equipment Details'**
+  String get equipmentDetails;
+
+  /// No description provided for @assetType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get assetType;
+
+  /// No description provided for @vehicleName.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle name'**
+  String get vehicleName;
+
+  /// No description provided for @vehicleNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Toyota Corolla 2022'**
+  String get vehicleNameHint;
+
+  /// No description provided for @equipmentName.
+  ///
+  /// In en, this message translates to:
+  /// **'Equipment name'**
+  String get equipmentName;
+
+  /// No description provided for @equipmentNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Hyundai R220 excavator'**
+  String get equipmentNameHint;
+
+  /// No description provided for @pickupLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup location'**
+  String get pickupLocation;
+
+  /// No description provided for @workSite.
+  ///
+  /// In en, this message translates to:
+  /// **'Work site'**
+  String get workSite;
+
+  /// No description provided for @rentalTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Rental Terms'**
+  String get rentalTerms;
+
+  /// No description provided for @totalContractValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Total contract value'**
+  String get totalContractValue;
+
+  /// No description provided for @numberOfPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of payments'**
+  String get numberOfPayments;
+
+  /// No description provided for @paymentsCoveredByUpfront.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments covered by upfront'**
+  String get paymentsCoveredByUpfront;
+
+  /// No description provided for @contractLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Contract length'**
+  String get contractLength;
+
+  /// No description provided for @valueDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String valueDays(int count);
+
+  /// No description provided for @valueMeters.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} m'**
+  String valueMeters(String value);
+
+  /// No description provided for @valuePercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}%'**
+  String valuePercent(String value);
+
+  /// No description provided for @valueKm.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} km'**
+  String valueKm(String value);
+
+  /// No description provided for @valueHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} h'**
+  String valueHours(String value);
+
+  /// No description provided for @valueUnlimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited'**
+  String get valueUnlimited;
+
+  /// No description provided for @valueNotSpecified.
+  ///
+  /// In en, this message translates to:
+  /// **'Not specified'**
+  String get valueNotSpecified;
+
+  /// No description provided for @drivingLicenseConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'I confirm that I hold a valid driving license.'**
+  String get drivingLicenseConfirmation;
+
+  /// No description provided for @drivingLicenseConfirmationRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your driving license to approve this contract.'**
+  String get drivingLicenseConfirmationRequired;
+
+  /// No description provided for @attrMaxGuests.
+  ///
+  /// In en, this message translates to:
+  /// **'Max guests'**
+  String get attrMaxGuests;
+
+  /// No description provided for @attrHasPool.
+  ///
+  /// In en, this message translates to:
+  /// **'Pool'**
+  String get attrHasPool;
+
+  /// No description provided for @attrFloorLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Floor'**
+  String get attrFloorLevel;
+
+  /// No description provided for @attrFrontageWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Frontage width'**
+  String get attrFrontageWidth;
+
+  /// No description provided for @attrStreetFacing.
+  ///
+  /// In en, this message translates to:
+  /// **'Street-facing'**
+  String get attrStreetFacing;
+
+  /// No description provided for @attrPermittedActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Permitted business activity'**
+  String get attrPermittedActivity;
+
+  /// No description provided for @attrKeyMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Key money'**
+  String get attrKeyMoney;
+
+  /// No description provided for @attrAnnualIncrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Annual rent increase %'**
+  String get attrAnnualIncrease;
+
+  /// No description provided for @attrSeparateMeters.
+  ///
+  /// In en, this message translates to:
+  /// **'Separate electricity and water meters'**
+  String get attrSeparateMeters;
+
+  /// No description provided for @attrSignageAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Signage allowed'**
+  String get attrSignageAllowed;
+
+  /// No description provided for @attrBusinessLicenseBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Business license handled by'**
+  String get attrBusinessLicenseBy;
+
+  /// No description provided for @attrMake.
+  ///
+  /// In en, this message translates to:
+  /// **'Make'**
+  String get attrMake;
+
+  /// No description provided for @attrModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get attrModel;
+
+  /// No description provided for @attrYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get attrYear;
+
+  /// No description provided for @attrPlateNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Plate number'**
+  String get attrPlateNumber;
+
+  /// No description provided for @attrColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get attrColor;
+
+  /// No description provided for @attrTransmission.
+  ///
+  /// In en, this message translates to:
+  /// **'Transmission'**
+  String get attrTransmission;
+
+  /// No description provided for @attrFuelType.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel type'**
+  String get attrFuelType;
+
+  /// No description provided for @attrSeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Seats'**
+  String get attrSeats;
+
+  /// No description provided for @attrOdometer.
+  ///
+  /// In en, this message translates to:
+  /// **'Odometer at handover'**
+  String get attrOdometer;
+
+  /// No description provided for @attrIncludedKmPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Included km per day'**
+  String get attrIncludedKmPerDay;
+
+  /// No description provided for @attrExtraKmFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra km fee'**
+  String get attrExtraKmFee;
+
+  /// No description provided for @attrFuelPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel policy'**
+  String get attrFuelPolicy;
+
+  /// No description provided for @attrInsuranceType.
+  ///
+  /// In en, this message translates to:
+  /// **'Insurance type'**
+  String get attrInsuranceType;
+
+  /// No description provided for @attrTrafficFinesPaidBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Traffic fines paid by'**
+  String get attrTrafficFinesPaidBy;
+
+  /// No description provided for @attrMinimumDriverAge.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum driver age'**
+  String get attrMinimumDriverAge;
+
+  /// No description provided for @attrDeliveryIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery included'**
+  String get attrDeliveryIncluded;
+
+  /// No description provided for @attrSerialNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Serial or registration number'**
+  String get attrSerialNumber;
+
+  /// No description provided for @attrCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Capacity'**
+  String get attrCapacity;
+
+  /// No description provided for @attrCapacityUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Capacity unit'**
+  String get attrCapacityUnit;
+
+  /// No description provided for @attrHourMeter.
+  ///
+  /// In en, this message translates to:
+  /// **'Hour meter at handover'**
+  String get attrHourMeter;
+
+  /// No description provided for @attrOperatorIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Operator included'**
+  String get attrOperatorIncluded;
+
+  /// No description provided for @attrOperatorCostIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Operator cost included in price'**
+  String get attrOperatorCostIncluded;
+
+  /// No description provided for @attrOperatorDailyCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Operator daily cost'**
+  String get attrOperatorDailyCost;
+
+  /// No description provided for @attrMaxHoursPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Max working hours per day'**
+  String get attrMaxHoursPerDay;
+
+  /// No description provided for @attrOvertimeRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Overtime rate per hour'**
+  String get attrOvertimeRate;
+
+  /// No description provided for @attrFuelPaidBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel on'**
+  String get attrFuelPaidBy;
+
+  /// No description provided for @attrTransportIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Transport to site included'**
+  String get attrTransportIncluded;
+
+  /// No description provided for @attrMaintenanceBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintenance responsibility'**
+  String get attrMaintenanceBy;
+
+  /// No description provided for @attrDamageResponsibility.
+  ///
+  /// In en, this message translates to:
+  /// **'Damage responsibility'**
+  String get attrDamageResponsibility;
+
+  /// No description provided for @attrInsured.
+  ///
+  /// In en, this message translates to:
+  /// **'Insurance included'**
+  String get attrInsured;
+
+  /// No description provided for @optFloorGround.
+  ///
+  /// In en, this message translates to:
+  /// **'Ground'**
+  String get optFloorGround;
+
+  /// No description provided for @optFloorMezzanine.
+  ///
+  /// In en, this message translates to:
+  /// **'Mezzanine'**
+  String get optFloorMezzanine;
+
+  /// No description provided for @optFloorBasement.
+  ///
+  /// In en, this message translates to:
+  /// **'Basement'**
+  String get optFloorBasement;
+
+  /// No description provided for @optFloorUpper.
+  ///
+  /// In en, this message translates to:
+  /// **'Upper'**
+  String get optFloorUpper;
+
+  /// No description provided for @optPartyRenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Renter'**
+  String get optPartyRenter;
+
+  /// No description provided for @optPartyOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get optPartyOwner;
+
+  /// No description provided for @optTransmissionAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get optTransmissionAutomatic;
+
+  /// No description provided for @optTransmissionManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get optTransmissionManual;
+
+  /// No description provided for @optFuelPetrol.
+  ///
+  /// In en, this message translates to:
+  /// **'Petrol'**
+  String get optFuelPetrol;
+
+  /// No description provided for @optFuelDiesel.
+  ///
+  /// In en, this message translates to:
+  /// **'Diesel'**
+  String get optFuelDiesel;
+
+  /// No description provided for @optFuelHybrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Hybrid'**
+  String get optFuelHybrid;
+
+  /// No description provided for @optFuelElectric.
+  ///
+  /// In en, this message translates to:
+  /// **'Electric'**
+  String get optFuelElectric;
+
+  /// No description provided for @optFuelPolicySameLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Return at the same level'**
+  String get optFuelPolicySameLevel;
+
+  /// No description provided for @optFuelPolicyFullToFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Full to full'**
+  String get optFuelPolicyFullToFull;
+
+  /// No description provided for @optInsuranceThirdParty.
+  ///
+  /// In en, this message translates to:
+  /// **'Third-party'**
+  String get optInsuranceThirdParty;
+
+  /// No description provided for @optInsuranceComprehensive.
+  ///
+  /// In en, this message translates to:
+  /// **'Comprehensive'**
+  String get optInsuranceComprehensive;
+
+  /// No description provided for @optCapacityTons.
+  ///
+  /// In en, this message translates to:
+  /// **'Tons'**
+  String get optCapacityTons;
+
+  /// No description provided for @optCapacityCubicMeters.
+  ///
+  /// In en, this message translates to:
+  /// **'m³'**
+  String get optCapacityCubicMeters;
+
+  /// No description provided for @optCapacityKva.
+  ///
+  /// In en, this message translates to:
+  /// **'kVA'**
+  String get optCapacityKva;
+
+  /// No description provided for @optCapacityMetersReach.
+  ///
+  /// In en, this message translates to:
+  /// **'Meters reach'**
+  String get optCapacityMetersReach;
+
+  /// No description provided for @upfrontCoversPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Covers the first scheduled payment.} other{Covers the first {count} scheduled payments.}}'**
+  String upfrontCoversPayments(int count);
+
+  /// No description provided for @enterPriceToPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the price and dates to preview the payments.'**
+  String get enterPriceToPreview;
+
+  /// No description provided for @selectOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get selectOption;
+
+  /// No description provided for @optionalField.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get optionalField;
+
+  /// No description provided for @regularPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Regular payment'**
+  String get regularPayment;
 }
 
 class _AppLocalizationsDelegate

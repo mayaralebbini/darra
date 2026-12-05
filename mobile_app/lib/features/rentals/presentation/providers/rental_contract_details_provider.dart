@@ -1,3 +1,4 @@
+import 'package:darra_app/features/rentals/domain/models/rental_contract_types.dart';
 import 'package:darra_app/core/network/api_failure.dart';
 import 'package:darra_app/features/rentals/data/rentals_repository.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_details_models.dart';
@@ -215,7 +216,11 @@ void _validateContractDetails({
     throw RentalContractDetailsFailure.inconsistentResponse();
   }
 
-  if (!details.endDate.isAfter(details.startDate)) {
+  if (!rentalEndDateIsValid(
+    details.payment?.pricingUnit ?? RentalPricingUnit.month,
+    details.startDate,
+    details.endDate,
+  )) {
     throw RentalContractDetailsFailure.inconsistentResponse();
   }
 
@@ -277,9 +282,13 @@ void _validateProperty(RentalContractDetailsProperty property) {
       property.governorate.trim().isEmpty ||
       property.cityArea.trim().isEmpty ||
       property.detailedAddress.trim().isEmpty ||
-      property.rooms <= 0 ||
-      property.bathrooms <= 0 ||
-      property.approximateAreaSqM <= 0) {
+      !rentalPropertyColumnsAreConsistent(
+        asset: property.asset,
+        rooms: property.rooms,
+        bathrooms: property.bathrooms,
+        approximateAreaSqM: property.approximateAreaSqM,
+        minimumRooms: 1,
+      )) {
     throw RentalContractDetailsFailure.inconsistentResponse();
   }
 }
@@ -293,11 +302,16 @@ void _validatePaymentConfiguration({
     throw RentalContractDetailsFailure.inconsistentResponse();
   }
 
-  final double expectedScheduledPayment =
-      payment.monthlyRent * payment.paymentFrequency.months;
+  final RentalPaymentFrequency? frequency = payment.paymentFrequency;
 
-  if (!_sameMoney(payment.scheduledPaymentAmount, expectedScheduledPayment)) {
-    throw RentalContractDetailsFailure.inconsistentResponse();
+  if (payment.pricingUnit == RentalPricingUnit.month) {
+    if (frequency == null ||
+        !_sameMoney(
+          payment.scheduledPaymentAmount,
+          payment.monthlyRent * frequency.months,
+        )) {
+      throw RentalContractDetailsFailure.inconsistentResponse();
+    }
   }
 
   final RentalContractDetailsUpfront upfront = payment.upfront;
@@ -342,10 +356,16 @@ void _validatePaymentConfiguration({
         _dateOnly(item.periodEnd).isAfter(_dateOnly(contractEndDate))) {
       throw RentalContractDetailsFailure.inconsistentResponse();
     }
+  }
 
-    if (!_sameMoney(item.amount, payment.scheduledPaymentAmount)) {
-      throw RentalContractDetailsFailure.inconsistentResponse();
-    }
+  if (!rentalScheduleAmountsAreConsistent(
+    unit: payment.pricingUnit,
+    regularAmount: payment.scheduledPaymentAmount,
+    amounts: payment.schedule
+        .map((RentalContractDetailsScheduleItem item) => item.amount)
+        .toList(growable: false),
+  )) {
+    throw RentalContractDetailsFailure.inconsistentResponse();
   }
 }
 

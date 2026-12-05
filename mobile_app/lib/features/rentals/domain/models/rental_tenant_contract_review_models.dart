@@ -52,19 +52,23 @@ class RentalTenantContractReviewProperty {
     required this.approximateAreaSqM,
     required this.furnished,
     required this.description,
+    this.asset = const RentalAssetInfo.residential(),
   });
 
   final String name;
-  final RentalPropertyType type;
+
+  /// Legacy residential type; null for non-residential categories.
+  final RentalPropertyType? type;
+  final RentalAssetInfo asset;
   final String governorate;
   final String cityArea;
   final String detailedAddress;
   final String buildingNumber;
   final String floorNumber;
   final String unitNumber;
-  final int rooms;
-  final int bathrooms;
-  final double approximateAreaSqM;
+  final int? rooms;
+  final int? bathrooms;
+  final double? approximateAreaSqM;
   final bool furnished;
   final String description;
 
@@ -200,7 +204,21 @@ class RentalTenantContractReview {
     required this.revisionHistory,
     required this.permissions,
     this.attachments = const <RentalContractAttachment>[],
+    this.pricing,
+    this.requiresDrivingLicenseConfirmation = false,
   });
+
+  /// Generic pricing (absent in responses from pre-category backends).
+  final RentalPricingInfo? pricing;
+
+  /// Vehicle contracts: the tenant must confirm holding a valid driving
+  /// license before Approve is enabled (not required to return).
+  final bool requiresDrivingLicenseConfirmation;
+
+  RentalPricingUnit get pricingUnit =>
+      pricing?.pricingUnit ?? RentalPricingUnit.month;
+
+  RentalAssetInfo get asset => property.asset;
 
   /// Ordered contract page images of the revision under review.
   final List<RentalContractAttachment> attachments;
@@ -223,8 +241,11 @@ class RentalTenantContractReview {
   final DateTime startDate;
   final DateTime endDate;
 
+  /// Price per pricing unit (the monthly rent for MONTH pricing).
   final double monthlyRent;
-  final RentalPaymentFrequency paymentFrequency;
+
+  /// MONTH billing frequency; null for DAY / WEEK pricing.
+  final RentalPaymentFrequency? paymentFrequency;
 
   /// Backend-calculated amount for one configured payment-frequency period.
   final double scheduledPaymentAmount;
@@ -334,6 +355,8 @@ class RentalTenantContractReview {
       revisionHistory: revisionHistory,
       permissions: permissions ?? this.permissions,
       attachments: attachments,
+      pricing: pricing,
+      requiresDrivingLicenseConfirmation: requiresDrivingLicenseConfirmation,
     );
   }
 }

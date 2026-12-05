@@ -1856,5 +1856,280 @@
   "contractAttachmentsUploadBeforeSendFailed": "تعذّر رفع بعض صور العقد. أعد المحاولة قبل إرسال العقد.",
   "contractAttachmentsAddImages": "إضافة صور",
   "contractAttachmentsNewPage": "جديدة",
-  "contractAttachmentsRevisionNotice": "سيتم إرسال هذه الصفحات مع النسخة الجديدة لمراجعة المستأجر."
+  "contractAttachmentsRevisionNotice": "سيتم إرسال هذه الصفحات مع النسخة الجديدة لمراجعة المستأجر.",
+  "rentalCategoryResidential": "سكني",
+  "rentalCategoryCommercial": "تجاري",
+  "rentalCategoryVehicle": "مركبات",
+  "rentalCategoryMachinery": "معدات وآليات",
+  "rentalCategoryResidentialHint": "شقق، بيوت، فلل وشاليهات",
+  "rentalCategoryCommercialHint": "محلات، مكاتب، مستودعات ومعارض",
+  "rentalCategoryVehicleHint": "سيارات، بكبات وفانات",
+  "rentalCategoryMachineryHint": "حفارات، لودرات، رافعات ومولدات",
+  "rentalCategoryPickerTitle": "شو بدك تأجّر؟",
+  "rentalCategoryLabel": "نوع الإيجار",
+  "changeRentalCategory": "تغيير",
+  "subtypeChaletFarm": "شاليه أو مزرعة",
+  "subtypeShop": "محل تجاري",
+  "subtypeOffice": "مكتب",
+  "subtypeWarehouse": "مستودع",
+  "subtypeShowroom": "معرض",
+  "subtypeCar": "سيارة",
+  "subtypePickupVan": "بكب أو فان",
+  "subtypeExcavator": "حفارة",
+  "subtypeLoader": "لودر (شيول)",
+  "subtypeBulldozer": "جرافة (بلدوزر)",
+  "subtypeCrane": "رافعة (كرين)",
+  "subtypeForklift": "رافعة شوكية (فوركلفت)",
+  "subtypeGenerator": "مولد كهرباء",
+  "subtypeConcreteMixer": "خلاطة باطون",
+  "pricingUnitLabel": "وحدة التسعير",
+  "pricingUnitDay": "يومي",
+  "pricingUnitWeek": "أسبوعي",
+  "pricingUnitMonth": "شهري",
+  "dailyPrice": "السعر اليومي",
+  "weeklyPrice": "السعر الأسبوعي",
+  "unitPrice": "السعر",
+  "frequencyEveryYear": "سنوي",
+  "frequency12Months": "12 شهرًا",
+  "selectorUnitMonth": "شهر",
+  "selectorUnitMonths": "أشهر",
+  "selectorUnitDays": "يوم",
+  "selectorUnitWeek": "أسبوع",
+  "selectorUnitWeeks": "أسابيع",
+  "billingSinglePayment": "دفعة واحدة بتاريخ البداية",
+  "billingEveryNDays": "كل ⁨{days}⁩ يوم",
+  "@billingEveryNDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "billingEveryNWeeks": "{weeks, plural, =1{كل أسبوع} =2{كل أسبوعين} other{كل ⁨{weeks}⁩ أسابيع}}",
+  "@billingEveryNWeeks": {
+    "placeholders": {
+      "weeks": {
+        "type": "int"
+      }
+    }
+  },
+  "singlePaymentNotice": "هذا العقد بيندفع دفعة وحدة بتاريخ البداية.",
+  "periodMonthN": "الشهر ⁨{n}⁩",
+  "@periodMonthN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "periodWeekN": "الأسبوع ⁨{n}⁩",
+  "@periodWeekN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "periodDayN": "اليوم ⁨{n}⁩",
+  "@periodDayN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "periodDayRange": "اليوم ⁨{from}⁩–⁨{to}⁩",
+  "@periodDayRange": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "attributeRequired": "هذا الحقل مطلوب.",
+  "attributeRange": "أدخل قيمة بين ⁨{min}⁩ و⁨{max}⁩.",
+  "@attributeRange": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "attributeMaxLength": "استخدم ⁨{count}⁩ حرفًا أو أقل.",
+  "@attributeMaxLength": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "attributeInvalid": "أدخل قيمة صحيحة.",
+  "dailyLengthRange": "العقد اليومي لازم يكون بين ⁨{min}⁩ و⁨{max}⁩ يوم.",
+  "@dailyLengthRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "weeklyLengthRange": "العقد الأسبوعي لازم يكون بين ⁨{min}⁩ و⁨{max}⁩ يوم.",
+  "@weeklyLengthRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "unitPricePositive": "أدخل سعرًا أكبر من صفر.",
+  "pricingUnitNotAvailable": "وحدة التسعير هاي مش متاحة للنوع المختار.",
+  "securityDepositInvalid": "أدخل مبلغ تأمين صحيح.",
+  "assetTypeRequired": "اختر النوع.",
+  "upfrontWholePaymentsOnly": "لازم المبلغ المقدّم يغطي دفعات كاملة بالضبط.",
+  "securityDeposit": "التأمين المسترد",
+  "securityDepositHint": "ضمان مسترد اختياري. بينعرض على العقد وما بيتخصم.",
+  "vehicleInformation": "معلومات المركبة",
+  "equipmentInformation": "معلومات المعدّة",
+  "vehicleDetails": "تفاصيل المركبة",
+  "equipmentDetails": "تفاصيل المعدّة",
+  "assetType": "النوع",
+  "vehicleName": "اسم المركبة",
+  "vehicleNameHint": "مثال: تويوتا كورولا 2022",
+  "equipmentName": "اسم المعدّة",
+  "equipmentNameHint": "مثال: حفارة هيونداي R220",
+  "pickupLocation": "مكان الاستلام",
+  "workSite": "موقع العمل",
+  "rentalTerms": "شروط الإيجار",
+  "totalContractValue": "إجمالي قيمة العقد",
+  "numberOfPayments": "عدد الدفعات",
+  "paymentsCoveredByUpfront": "دفعات مغطاة بالمقدّم",
+  "contractLength": "مدة العقد",
+  "valueDays": "{count, plural, =1{يوم واحد} =2{يومين} few{⁨{count}⁩ أيام} other{⁨{count}⁩ يوم}}",
+  "@valueDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "valueMeters": "⁨{value}⁩ م",
+  "@valueMeters": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "valuePercent": "⁨{value}⁩٪",
+  "@valuePercent": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "valueKm": "⁨{value}⁩ كم",
+  "@valueKm": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "valueHours": "⁨{value}⁩ ساعة",
+  "@valueHours": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "valueUnlimited": "غير محدود",
+  "valueNotSpecified": "غير محدد",
+  "drivingLicenseConfirmation": "أقرّ بأنني أحمل رخصة قيادة سارية.",
+  "drivingLicenseConfirmationRequired": "أكّد رخصة القيادة حتى تقدر توافق على العقد.",
+  "attrMaxGuests": "الحد الأقصى للضيوف",
+  "attrHasPool": "مسبح",
+  "attrFloorLevel": "الطابق",
+  "attrFrontageWidth": "عرض الواجهة",
+  "attrStreetFacing": "على الشارع",
+  "attrPermittedActivity": "النشاط التجاري المسموح",
+  "attrKeyMoney": "الخلو",
+  "attrAnnualIncrease": "نسبة الزيادة السنوية",
+  "attrSeparateMeters": "عدادات كهرباء وماء مستقلة",
+  "attrSignageAllowed": "مسموح تركيب يافطة",
+  "attrBusinessLicenseBy": "مسؤولية رخصة المهن",
+  "attrMake": "الشركة المصنعة",
+  "attrModel": "الموديل",
+  "attrYear": "سنة الصنع",
+  "attrPlateNumber": "رقم اللوحة",
+  "attrColor": "اللون",
+  "attrTransmission": "ناقل الحركة",
+  "attrFuelType": "نوع الوقود",
+  "attrSeats": "عدد المقاعد",
+  "attrOdometer": "عداد الكيلومترات عند الاستلام",
+  "attrIncludedKmPerDay": "كيلومترات مسموحة باليوم",
+  "attrExtraKmFee": "رسوم الكيلو الإضافي",
+  "attrFuelPolicy": "سياسة الوقود",
+  "attrInsuranceType": "نوع التأمين",
+  "attrTrafficFinesPaidBy": "المخالفات على",
+  "attrMinimumDriverAge": "الحد الأدنى لعمر السائق",
+  "attrDeliveryIncluded": "التوصيل مشمول",
+  "attrSerialNumber": "الرقم التسلسلي أو رقم التسجيل",
+  "attrCapacity": "السعة",
+  "attrCapacityUnit": "وحدة السعة",
+  "attrHourMeter": "عداد ساعات التشغيل عند الاستلام",
+  "attrOperatorIncluded": "مع مشغّل",
+  "attrOperatorCostIncluded": "أجرة المشغّل مشمولة",
+  "attrOperatorDailyCost": "أجرة المشغّل اليومية",
+  "attrMaxHoursPerDay": "ساعات العمل اليومية القصوى",
+  "attrOvertimeRate": "أجرة الساعة الإضافية",
+  "attrFuelPaidBy": "الوقود على",
+  "attrTransportIncluded": "النقل للموقع مشمول",
+  "attrMaintenanceBy": "مسؤولية الصيانة",
+  "attrDamageResponsibility": "مسؤولية الأضرار",
+  "attrInsured": "مؤمّنة",
+  "optFloorGround": "أرضي",
+  "optFloorMezzanine": "ميزانين",
+  "optFloorBasement": "تسوية",
+  "optFloorUpper": "علوي",
+  "optPartyRenter": "المستأجر",
+  "optPartyOwner": "المالك",
+  "optTransmissionAutomatic": "أوتوماتيك",
+  "optTransmissionManual": "عادي (يدوي)",
+  "optFuelPetrol": "بنزين",
+  "optFuelDiesel": "ديزل",
+  "optFuelHybrid": "هايبرد",
+  "optFuelElectric": "كهرباء",
+  "optFuelPolicySameLevel": "إرجاع بنفس المستوى",
+  "optFuelPolicyFullToFull": "فل مقابل فل",
+  "optInsuranceThirdParty": "ضد الغير",
+  "optInsuranceComprehensive": "شامل",
+  "optCapacityTons": "طن",
+  "optCapacityCubicMeters": "م³",
+  "optCapacityKva": "كيلو فولت أمبير",
+  "optCapacityMetersReach": "متر (مدى الوصول)",
+  "upfrontCoversPayments": "{count, plural, =1{يغطي أول دفعة مجدولة.} =2{يغطي أول دفعتين مجدولتين.} few{يغطي أول ⁨{count}⁩ دفعات مجدولة.} other{يغطي أول ⁨{count}⁩ دفعة مجدولة.}}",
+  "@upfrontCoversPayments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "enterPriceToPreview": "أدخل السعر والتواريخ لتشوف الدفعات.",
+  "selectOption": "اختر",
+  "optionalField": "اختياري",
+  "regularPayment": "الدفعة الدورية"
 }

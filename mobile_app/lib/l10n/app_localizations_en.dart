@@ -6634,4 +6634,517 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get contractAttachmentsRevisionNotice =>
       'These pages will be sent with the new revision for tenant review.';
+
+  @override
+  String get rentalCategoryResidential => 'Residential';
+
+  @override
+  String get rentalCategoryCommercial => 'Commercial';
+
+  @override
+  String get rentalCategoryVehicle => 'Vehicles';
+
+  @override
+  String get rentalCategoryMachinery => 'Machinery & equipment';
+
+  @override
+  String get rentalCategoryResidentialHint =>
+      'Apartments, houses, villas and chalets';
+
+  @override
+  String get rentalCategoryCommercialHint =>
+      'Shops, offices, warehouses and showrooms';
+
+  @override
+  String get rentalCategoryVehicleHint => 'Cars, pickups and vans';
+
+  @override
+  String get rentalCategoryMachineryHint =>
+      'Excavators, loaders, cranes and generators';
+
+  @override
+  String get rentalCategoryPickerTitle => 'What are you renting?';
+
+  @override
+  String get rentalCategoryLabel => 'Rental category';
+
+  @override
+  String get changeRentalCategory => 'Change';
+
+  @override
+  String get subtypeChaletFarm => 'Chalet or farm';
+
+  @override
+  String get subtypeShop => 'Shop';
+
+  @override
+  String get subtypeOffice => 'Office';
+
+  @override
+  String get subtypeWarehouse => 'Warehouse';
+
+  @override
+  String get subtypeShowroom => 'Showroom';
+
+  @override
+  String get subtypeCar => 'Car';
+
+  @override
+  String get subtypePickupVan => 'Pickup or van';
+
+  @override
+  String get subtypeExcavator => 'Excavator';
+
+  @override
+  String get subtypeLoader => 'Loader';
+
+  @override
+  String get subtypeBulldozer => 'Bulldozer';
+
+  @override
+  String get subtypeCrane => 'Crane';
+
+  @override
+  String get subtypeForklift => 'Forklift';
+
+  @override
+  String get subtypeGenerator => 'Generator';
+
+  @override
+  String get subtypeConcreteMixer => 'Concrete mixer';
+
+  @override
+  String get pricingUnitLabel => 'Pricing unit';
+
+  @override
+  String get pricingUnitDay => 'Daily';
+
+  @override
+  String get pricingUnitWeek => 'Weekly';
+
+  @override
+  String get pricingUnitMonth => 'Monthly';
+
+  @override
+  String get dailyPrice => 'Daily price';
+
+  @override
+  String get weeklyPrice => 'Weekly price';
+
+  @override
+  String get unitPrice => 'Price';
+
+  @override
+  String get frequencyEveryYear => 'Every year';
+
+  @override
+  String get frequency12Months => '12 Months';
+
+  @override
+  String get selectorUnitMonth => 'month';
+
+  @override
+  String get selectorUnitMonths => 'months';
+
+  @override
+  String get selectorUnitDays => 'days';
+
+  @override
+  String get selectorUnitWeek => 'week';
+
+  @override
+  String get selectorUnitWeeks => 'weeks';
+
+  @override
+  String get billingSinglePayment => 'One payment on the start date';
+
+  @override
+  String billingEveryNDays(int days) {
+    return 'Every $days days';
+  }
+
+  @override
+  String billingEveryNWeeks(int weeks) {
+    String _temp0 = intl.Intl.pluralLogic(
+      weeks,
+      locale: localeName,
+      other: 'Every $weeks weeks',
+      one: 'Every week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get singlePaymentNotice =>
+      'This contract is paid in one payment on the start date.';
+
+  @override
+  String periodMonthN(int n) {
+    return 'Month $n';
+  }
+
+  @override
+  String periodWeekN(int n) {
+    return 'Week $n';
+  }
+
+  @override
+  String periodDayN(int n) {
+    return 'Day $n';
+  }
+
+  @override
+  String periodDayRange(int from, int to) {
+    return 'Day $from–$to';
+  }
+
+  @override
+  String get attributeRequired => 'This field is required.';
+
+  @override
+  String attributeRange(String min, String max) {
+    return 'Enter a value between $min and $max.';
+  }
+
+  @override
+  String attributeMaxLength(int count) {
+    return 'Use $count characters or fewer.';
+  }
+
+  @override
+  String get attributeInvalid => 'Enter a valid value.';
+
+  @override
+  String dailyLengthRange(int min, int max) {
+    return 'Daily contracts must be between $min and $max days.';
+  }
+
+  @override
+  String weeklyLengthRange(int min, int max) {
+    return 'Weekly contracts must be between $min and $max days.';
+  }
+
+  @override
+  String get unitPricePositive => 'Enter a price greater than zero.';
+
+  @override
+  String get pricingUnitNotAvailable =>
+      'This pricing unit is not available for the selected type.';
+
+  @override
+  String get securityDepositInvalid => 'Enter a valid deposit amount.';
+
+  @override
+  String get assetTypeRequired => 'Select a type.';
+
+  @override
+  String get upfrontWholePaymentsOnly =>
+      'The upfront amount must cover whole scheduled payments exactly.';
+
+  @override
+  String get securityDeposit => 'Security deposit';
+
+  @override
+  String get securityDepositHint =>
+      'Optional refundable guarantee. It is shown on the contract and never charged.';
+
+  @override
+  String get vehicleInformation => 'Vehicle Information';
+
+  @override
+  String get equipmentInformation => 'Equipment Information';
+
+  @override
+  String get vehicleDetails => 'Vehicle Details';
+
+  @override
+  String get equipmentDetails => 'Equipment Details';
+
+  @override
+  String get assetType => 'Type';
+
+  @override
+  String get vehicleName => 'Vehicle name';
+
+  @override
+  String get vehicleNameHint => 'e.g. Toyota Corolla 2022';
+
+  @override
+  String get equipmentName => 'Equipment name';
+
+  @override
+  String get equipmentNameHint => 'e.g. Hyundai R220 excavator';
+
+  @override
+  String get pickupLocation => 'Pickup location';
+
+  @override
+  String get workSite => 'Work site';
+
+  @override
+  String get rentalTerms => 'Rental Terms';
+
+  @override
+  String get totalContractValue => 'Total contract value';
+
+  @override
+  String get numberOfPayments => 'Number of payments';
+
+  @override
+  String get paymentsCoveredByUpfront => 'Payments covered by upfront';
+
+  @override
+  String get contractLength => 'Contract length';
+
+  @override
+  String valueDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String valueMeters(String value) {
+    return '$value m';
+  }
+
+  @override
+  String valuePercent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String valueKm(String value) {
+    return '$value km';
+  }
+
+  @override
+  String valueHours(String value) {
+    return '$value h';
+  }
+
+  @override
+  String get valueUnlimited => 'Unlimited';
+
+  @override
+  String get valueNotSpecified => 'Not specified';
+
+  @override
+  String get drivingLicenseConfirmation =>
+      'I confirm that I hold a valid driving license.';
+
+  @override
+  String get drivingLicenseConfirmationRequired =>
+      'Confirm your driving license to approve this contract.';
+
+  @override
+  String get attrMaxGuests => 'Max guests';
+
+  @override
+  String get attrHasPool => 'Pool';
+
+  @override
+  String get attrFloorLevel => 'Floor';
+
+  @override
+  String get attrFrontageWidth => 'Frontage width';
+
+  @override
+  String get attrStreetFacing => 'Street-facing';
+
+  @override
+  String get attrPermittedActivity => 'Permitted business activity';
+
+  @override
+  String get attrKeyMoney => 'Key money';
+
+  @override
+  String get attrAnnualIncrease => 'Annual rent increase %';
+
+  @override
+  String get attrSeparateMeters => 'Separate electricity and water meters';
+
+  @override
+  String get attrSignageAllowed => 'Signage allowed';
+
+  @override
+  String get attrBusinessLicenseBy => 'Business license handled by';
+
+  @override
+  String get attrMake => 'Make';
+
+  @override
+  String get attrModel => 'Model';
+
+  @override
+  String get attrYear => 'Year';
+
+  @override
+  String get attrPlateNumber => 'Plate number';
+
+  @override
+  String get attrColor => 'Color';
+
+  @override
+  String get attrTransmission => 'Transmission';
+
+  @override
+  String get attrFuelType => 'Fuel type';
+
+  @override
+  String get attrSeats => 'Seats';
+
+  @override
+  String get attrOdometer => 'Odometer at handover';
+
+  @override
+  String get attrIncludedKmPerDay => 'Included km per day';
+
+  @override
+  String get attrExtraKmFee => 'Extra km fee';
+
+  @override
+  String get attrFuelPolicy => 'Fuel policy';
+
+  @override
+  String get attrInsuranceType => 'Insurance type';
+
+  @override
+  String get attrTrafficFinesPaidBy => 'Traffic fines paid by';
+
+  @override
+  String get attrMinimumDriverAge => 'Minimum driver age';
+
+  @override
+  String get attrDeliveryIncluded => 'Delivery included';
+
+  @override
+  String get attrSerialNumber => 'Serial or registration number';
+
+  @override
+  String get attrCapacity => 'Capacity';
+
+  @override
+  String get attrCapacityUnit => 'Capacity unit';
+
+  @override
+  String get attrHourMeter => 'Hour meter at handover';
+
+  @override
+  String get attrOperatorIncluded => 'Operator included';
+
+  @override
+  String get attrOperatorCostIncluded => 'Operator cost included in price';
+
+  @override
+  String get attrOperatorDailyCost => 'Operator daily cost';
+
+  @override
+  String get attrMaxHoursPerDay => 'Max working hours per day';
+
+  @override
+  String get attrOvertimeRate => 'Overtime rate per hour';
+
+  @override
+  String get attrFuelPaidBy => 'Fuel on';
+
+  @override
+  String get attrTransportIncluded => 'Transport to site included';
+
+  @override
+  String get attrMaintenanceBy => 'Maintenance responsibility';
+
+  @override
+  String get attrDamageResponsibility => 'Damage responsibility';
+
+  @override
+  String get attrInsured => 'Insurance included';
+
+  @override
+  String get optFloorGround => 'Ground';
+
+  @override
+  String get optFloorMezzanine => 'Mezzanine';
+
+  @override
+  String get optFloorBasement => 'Basement';
+
+  @override
+  String get optFloorUpper => 'Upper';
+
+  @override
+  String get optPartyRenter => 'Renter';
+
+  @override
+  String get optPartyOwner => 'Owner';
+
+  @override
+  String get optTransmissionAutomatic => 'Automatic';
+
+  @override
+  String get optTransmissionManual => 'Manual';
+
+  @override
+  String get optFuelPetrol => 'Petrol';
+
+  @override
+  String get optFuelDiesel => 'Diesel';
+
+  @override
+  String get optFuelHybrid => 'Hybrid';
+
+  @override
+  String get optFuelElectric => 'Electric';
+
+  @override
+  String get optFuelPolicySameLevel => 'Return at the same level';
+
+  @override
+  String get optFuelPolicyFullToFull => 'Full to full';
+
+  @override
+  String get optInsuranceThirdParty => 'Third-party';
+
+  @override
+  String get optInsuranceComprehensive => 'Comprehensive';
+
+  @override
+  String get optCapacityTons => 'Tons';
+
+  @override
+  String get optCapacityCubicMeters => 'm³';
+
+  @override
+  String get optCapacityKva => 'kVA';
+
+  @override
+  String get optCapacityMetersReach => 'Meters reach';
+
+  @override
+  String upfrontCoversPayments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Covers the first $count scheduled payments.',
+      one: 'Covers the first scheduled payment.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get enterPriceToPreview =>
+      'Enter the price and dates to preview the payments.';
+
+  @override
+  String get selectOption => 'Select';
+
+  @override
+  String get optionalField => 'Optional';
+
+  @override
+  String get regularPayment => 'Regular payment';
 }

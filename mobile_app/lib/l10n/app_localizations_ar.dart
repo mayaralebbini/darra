@@ -6573,4 +6573,517 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get contractAttachmentsRevisionNotice =>
       'سيتم إرسال هذه الصفحات مع النسخة الجديدة لمراجعة المستأجر.';
+
+  @override
+  String get rentalCategoryResidential => 'سكني';
+
+  @override
+  String get rentalCategoryCommercial => 'تجاري';
+
+  @override
+  String get rentalCategoryVehicle => 'مركبات';
+
+  @override
+  String get rentalCategoryMachinery => 'معدات وآليات';
+
+  @override
+  String get rentalCategoryResidentialHint => 'شقق، بيوت، فلل وشاليهات';
+
+  @override
+  String get rentalCategoryCommercialHint => 'محلات، مكاتب، مستودعات ومعارض';
+
+  @override
+  String get rentalCategoryVehicleHint => 'سيارات، بكبات وفانات';
+
+  @override
+  String get rentalCategoryMachineryHint => 'حفارات، لودرات، رافعات ومولدات';
+
+  @override
+  String get rentalCategoryPickerTitle => 'شو بدك تأجّر؟';
+
+  @override
+  String get rentalCategoryLabel => 'نوع الإيجار';
+
+  @override
+  String get changeRentalCategory => 'تغيير';
+
+  @override
+  String get subtypeChaletFarm => 'شاليه أو مزرعة';
+
+  @override
+  String get subtypeShop => 'محل تجاري';
+
+  @override
+  String get subtypeOffice => 'مكتب';
+
+  @override
+  String get subtypeWarehouse => 'مستودع';
+
+  @override
+  String get subtypeShowroom => 'معرض';
+
+  @override
+  String get subtypeCar => 'سيارة';
+
+  @override
+  String get subtypePickupVan => 'بكب أو فان';
+
+  @override
+  String get subtypeExcavator => 'حفارة';
+
+  @override
+  String get subtypeLoader => 'لودر (شيول)';
+
+  @override
+  String get subtypeBulldozer => 'جرافة (بلدوزر)';
+
+  @override
+  String get subtypeCrane => 'رافعة (كرين)';
+
+  @override
+  String get subtypeForklift => 'رافعة شوكية (فوركلفت)';
+
+  @override
+  String get subtypeGenerator => 'مولد كهرباء';
+
+  @override
+  String get subtypeConcreteMixer => 'خلاطة باطون';
+
+  @override
+  String get pricingUnitLabel => 'وحدة التسعير';
+
+  @override
+  String get pricingUnitDay => 'يومي';
+
+  @override
+  String get pricingUnitWeek => 'أسبوعي';
+
+  @override
+  String get pricingUnitMonth => 'شهري';
+
+  @override
+  String get dailyPrice => 'السعر اليومي';
+
+  @override
+  String get weeklyPrice => 'السعر الأسبوعي';
+
+  @override
+  String get unitPrice => 'السعر';
+
+  @override
+  String get frequencyEveryYear => 'سنوي';
+
+  @override
+  String get frequency12Months => '12 شهرًا';
+
+  @override
+  String get selectorUnitMonth => 'شهر';
+
+  @override
+  String get selectorUnitMonths => 'أشهر';
+
+  @override
+  String get selectorUnitDays => 'يوم';
+
+  @override
+  String get selectorUnitWeek => 'أسبوع';
+
+  @override
+  String get selectorUnitWeeks => 'أسابيع';
+
+  @override
+  String get billingSinglePayment => 'دفعة واحدة بتاريخ البداية';
+
+  @override
+  String billingEveryNDays(int days) {
+    return 'كل ⁨$days⁩ يوم';
+  }
+
+  @override
+  String billingEveryNWeeks(int weeks) {
+    String _temp0 = intl.Intl.pluralLogic(
+      weeks,
+      locale: localeName,
+      other: 'كل ⁨$weeks⁩ أسابيع',
+      two: 'كل أسبوعين',
+      one: 'كل أسبوع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get singlePaymentNotice =>
+      'هذا العقد بيندفع دفعة وحدة بتاريخ البداية.';
+
+  @override
+  String periodMonthN(int n) {
+    return 'الشهر ⁨$n⁩';
+  }
+
+  @override
+  String periodWeekN(int n) {
+    return 'الأسبوع ⁨$n⁩';
+  }
+
+  @override
+  String periodDayN(int n) {
+    return 'اليوم ⁨$n⁩';
+  }
+
+  @override
+  String periodDayRange(int from, int to) {
+    return 'اليوم ⁨$from⁩–⁨$to⁩';
+  }
+
+  @override
+  String get attributeRequired => 'هذا الحقل مطلوب.';
+
+  @override
+  String attributeRange(String min, String max) {
+    return 'أدخل قيمة بين ⁨$min⁩ و⁨$max⁩.';
+  }
+
+  @override
+  String attributeMaxLength(int count) {
+    return 'استخدم ⁨$count⁩ حرفًا أو أقل.';
+  }
+
+  @override
+  String get attributeInvalid => 'أدخل قيمة صحيحة.';
+
+  @override
+  String dailyLengthRange(int min, int max) {
+    return 'العقد اليومي لازم يكون بين ⁨$min⁩ و⁨$max⁩ يوم.';
+  }
+
+  @override
+  String weeklyLengthRange(int min, int max) {
+    return 'العقد الأسبوعي لازم يكون بين ⁨$min⁩ و⁨$max⁩ يوم.';
+  }
+
+  @override
+  String get unitPricePositive => 'أدخل سعرًا أكبر من صفر.';
+
+  @override
+  String get pricingUnitNotAvailable =>
+      'وحدة التسعير هاي مش متاحة للنوع المختار.';
+
+  @override
+  String get securityDepositInvalid => 'أدخل مبلغ تأمين صحيح.';
+
+  @override
+  String get assetTypeRequired => 'اختر النوع.';
+
+  @override
+  String get upfrontWholePaymentsOnly =>
+      'لازم المبلغ المقدّم يغطي دفعات كاملة بالضبط.';
+
+  @override
+  String get securityDeposit => 'التأمين المسترد';
+
+  @override
+  String get securityDepositHint =>
+      'ضمان مسترد اختياري. بينعرض على العقد وما بيتخصم.';
+
+  @override
+  String get vehicleInformation => 'معلومات المركبة';
+
+  @override
+  String get equipmentInformation => 'معلومات المعدّة';
+
+  @override
+  String get vehicleDetails => 'تفاصيل المركبة';
+
+  @override
+  String get equipmentDetails => 'تفاصيل المعدّة';
+
+  @override
+  String get assetType => 'النوع';
+
+  @override
+  String get vehicleName => 'اسم المركبة';
+
+  @override
+  String get vehicleNameHint => 'مثال: تويوتا كورولا 2022';
+
+  @override
+  String get equipmentName => 'اسم المعدّة';
+
+  @override
+  String get equipmentNameHint => 'مثال: حفارة هيونداي R220';
+
+  @override
+  String get pickupLocation => 'مكان الاستلام';
+
+  @override
+  String get workSite => 'موقع العمل';
+
+  @override
+  String get rentalTerms => 'شروط الإيجار';
+
+  @override
+  String get totalContractValue => 'إجمالي قيمة العقد';
+
+  @override
+  String get numberOfPayments => 'عدد الدفعات';
+
+  @override
+  String get paymentsCoveredByUpfront => 'دفعات مغطاة بالمقدّم';
+
+  @override
+  String get contractLength => 'مدة العقد';
+
+  @override
+  String valueDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '⁨$count⁩ يوم',
+      few: '⁨$count⁩ أيام',
+      two: 'يومين',
+      one: 'يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String valueMeters(String value) {
+    return '⁨$value⁩ م';
+  }
+
+  @override
+  String valuePercent(String value) {
+    return '⁨$value⁩٪';
+  }
+
+  @override
+  String valueKm(String value) {
+    return '⁨$value⁩ كم';
+  }
+
+  @override
+  String valueHours(String value) {
+    return '⁨$value⁩ ساعة';
+  }
+
+  @override
+  String get valueUnlimited => 'غير محدود';
+
+  @override
+  String get valueNotSpecified => 'غير محدد';
+
+  @override
+  String get drivingLicenseConfirmation => 'أقرّ بأنني أحمل رخصة قيادة سارية.';
+
+  @override
+  String get drivingLicenseConfirmationRequired =>
+      'أكّد رخصة القيادة حتى تقدر توافق على العقد.';
+
+  @override
+  String get attrMaxGuests => 'الحد الأقصى للضيوف';
+
+  @override
+  String get attrHasPool => 'مسبح';
+
+  @override
+  String get attrFloorLevel => 'الطابق';
+
+  @override
+  String get attrFrontageWidth => 'عرض الواجهة';
+
+  @override
+  String get attrStreetFacing => 'على الشارع';
+
+  @override
+  String get attrPermittedActivity => 'النشاط التجاري المسموح';
+
+  @override
+  String get attrKeyMoney => 'الخلو';
+
+  @override
+  String get attrAnnualIncrease => 'نسبة الزيادة السنوية';
+
+  @override
+  String get attrSeparateMeters => 'عدادات كهرباء وماء مستقلة';
+
+  @override
+  String get attrSignageAllowed => 'مسموح تركيب يافطة';
+
+  @override
+  String get attrBusinessLicenseBy => 'مسؤولية رخصة المهن';
+
+  @override
+  String get attrMake => 'الشركة المصنعة';
+
+  @override
+  String get attrModel => 'الموديل';
+
+  @override
+  String get attrYear => 'سنة الصنع';
+
+  @override
+  String get attrPlateNumber => 'رقم اللوحة';
+
+  @override
+  String get attrColor => 'اللون';
+
+  @override
+  String get attrTransmission => 'ناقل الحركة';
+
+  @override
+  String get attrFuelType => 'نوع الوقود';
+
+  @override
+  String get attrSeats => 'عدد المقاعد';
+
+  @override
+  String get attrOdometer => 'عداد الكيلومترات عند الاستلام';
+
+  @override
+  String get attrIncludedKmPerDay => 'كيلومترات مسموحة باليوم';
+
+  @override
+  String get attrExtraKmFee => 'رسوم الكيلو الإضافي';
+
+  @override
+  String get attrFuelPolicy => 'سياسة الوقود';
+
+  @override
+  String get attrInsuranceType => 'نوع التأمين';
+
+  @override
+  String get attrTrafficFinesPaidBy => 'المخالفات على';
+
+  @override
+  String get attrMinimumDriverAge => 'الحد الأدنى لعمر السائق';
+
+  @override
+  String get attrDeliveryIncluded => 'التوصيل مشمول';
+
+  @override
+  String get attrSerialNumber => 'الرقم التسلسلي أو رقم التسجيل';
+
+  @override
+  String get attrCapacity => 'السعة';
+
+  @override
+  String get attrCapacityUnit => 'وحدة السعة';
+
+  @override
+  String get attrHourMeter => 'عداد ساعات التشغيل عند الاستلام';
+
+  @override
+  String get attrOperatorIncluded => 'مع مشغّل';
+
+  @override
+  String get attrOperatorCostIncluded => 'أجرة المشغّل مشمولة';
+
+  @override
+  String get attrOperatorDailyCost => 'أجرة المشغّل اليومية';
+
+  @override
+  String get attrMaxHoursPerDay => 'ساعات العمل اليومية القصوى';
+
+  @override
+  String get attrOvertimeRate => 'أجرة الساعة الإضافية';
+
+  @override
+  String get attrFuelPaidBy => 'الوقود على';
+
+  @override
+  String get attrTransportIncluded => 'النقل للموقع مشمول';
+
+  @override
+  String get attrMaintenanceBy => 'مسؤولية الصيانة';
+
+  @override
+  String get attrDamageResponsibility => 'مسؤولية الأضرار';
+
+  @override
+  String get attrInsured => 'مؤمّنة';
+
+  @override
+  String get optFloorGround => 'أرضي';
+
+  @override
+  String get optFloorMezzanine => 'ميزانين';
+
+  @override
+  String get optFloorBasement => 'تسوية';
+
+  @override
+  String get optFloorUpper => 'علوي';
+
+  @override
+  String get optPartyRenter => 'المستأجر';
+
+  @override
+  String get optPartyOwner => 'المالك';
+
+  @override
+  String get optTransmissionAutomatic => 'أوتوماتيك';
+
+  @override
+  String get optTransmissionManual => 'عادي (يدوي)';
+
+  @override
+  String get optFuelPetrol => 'بنزين';
+
+  @override
+  String get optFuelDiesel => 'ديزل';
+
+  @override
+  String get optFuelHybrid => 'هايبرد';
+
+  @override
+  String get optFuelElectric => 'كهرباء';
+
+  @override
+  String get optFuelPolicySameLevel => 'إرجاع بنفس المستوى';
+
+  @override
+  String get optFuelPolicyFullToFull => 'فل مقابل فل';
+
+  @override
+  String get optInsuranceThirdParty => 'ضد الغير';
+
+  @override
+  String get optInsuranceComprehensive => 'شامل';
+
+  @override
+  String get optCapacityTons => 'طن';
+
+  @override
+  String get optCapacityCubicMeters => 'م³';
+
+  @override
+  String get optCapacityKva => 'كيلو فولت أمبير';
+
+  @override
+  String get optCapacityMetersReach => 'متر (مدى الوصول)';
+
+  @override
+  String upfrontCoversPayments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'يغطي أول ⁨$count⁩ دفعة مجدولة.',
+      few: 'يغطي أول ⁨$count⁩ دفعات مجدولة.',
+      two: 'يغطي أول دفعتين مجدولتين.',
+      one: 'يغطي أول دفعة مجدولة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get enterPriceToPreview => 'أدخل السعر والتواريخ لتشوف الدفعات.';
+
+  @override
+  String get selectOption => 'اختر';
+
+  @override
+  String get optionalField => 'اختياري';
+
+  @override
+  String get regularPayment => 'الدفعة الدورية';
 }

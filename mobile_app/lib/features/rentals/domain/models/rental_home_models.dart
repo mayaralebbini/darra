@@ -1,5 +1,9 @@
 import 'package:darra_app/core/localization/l10n.dart';
 
+import 'rental_category_models.dart';
+
+export 'rental_category_models.dart';
+
 enum RentalContractRole { landlord, tenant }
 
 extension RentalContractRoleLabel on RentalContractRole {
@@ -159,7 +163,20 @@ class RentalContractSummary {
     required this.startDate,
     required this.endDate,
     required this.permissions,
+    this.asset = const RentalAssetInfo.residential(),
+    this.pricing,
   });
+
+  /// Category / subtype of the latest revision (residential by default).
+  final RentalAssetInfo asset;
+
+  /// Generic pricing (absent in responses from pre-category backends).
+  final RentalPricingInfo? pricing;
+
+  RentalCategory get category => asset.category;
+
+  RentalPricingUnit get pricingUnit =>
+      pricing?.pricingUnit ?? RentalPricingUnit.month;
 
   final String contractId;
   final String displayId;
@@ -174,8 +191,12 @@ class RentalContractSummary {
   /// It may be null before the tenant-link verification flow is completed.
   final String? otherPartyName;
 
+  /// Price per pricing unit (the monthly rent for MONTH pricing).
   final double monthlyRent;
-  final int paymentFrequencyMonths;
+
+  /// Months / days / weeks per installment; null for single-payment
+  /// DAY / WEEK contracts.
+  final int? paymentFrequencyMonths;
   final DateTime startDate;
   final DateTime endDate;
   final RentalContractPermissions permissions;
@@ -229,6 +250,21 @@ class RentalHomeData {
   final List<RentalContractSummary> contracts;
 
   bool get isEmpty => contracts.isEmpty;
+
+  /// Distinct categories of the user's contracts, in registry order.
+  List<RentalCategory> get categories {
+    final Set<RentalCategory> present = contracts
+        .map((RentalContractSummary contract) => contract.category)
+        .toSet();
+
+    return RentalCategory.values
+        .where(present.contains)
+        .toList(growable: false);
+  }
+
+  /// Category filter chips are only shown when contracts span more than
+  /// one category.
+  bool get hasMultipleCategories => categories.length > 1;
 
   List<RentalContractSummary> contractsFor(RentalHomeFilter filter) {
     return switch (filter) {

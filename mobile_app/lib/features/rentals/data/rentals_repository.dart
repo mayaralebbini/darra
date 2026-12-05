@@ -48,6 +48,7 @@ abstract interface class RentalsRepository {
   Future<RentalTenantContractReviewApproveResult> approveTenantContractReview(
     String contractId, {
     required int revisionNumber,
+    bool drivingLicenseConfirmed = false,
   });
 
   Future<RentalTenantContractReviewReturnResult> returnTenantContractReview(
@@ -356,6 +357,7 @@ class DioRentalsRepository implements RentalsRepository {
   Future<RentalTenantContractReviewApproveResult> approveTenantContractReview(
     String contractId, {
     required int revisionNumber,
+    bool drivingLicenseConfirmed = false,
   }) async {
     final String normalizedId = _requireIdentifier(
       contractId,
@@ -368,7 +370,11 @@ class DioRentalsRepository implements RentalsRepository {
 
     final response = await _apiClient.patch<Map<String, dynamic>>(
       'rentals/contracts/${Uri.encodeComponent(normalizedId)}/approve',
-      data: <String, dynamic>{'revisionNumber': revisionNumber},
+      data: <String, dynamic>{
+        'revisionNumber': revisionNumber,
+        // Only sent for vehicle contracts, so older backends keep working.
+        if (drivingLicenseConfirmed) 'drivingLicenseConfirmed': true,
+      },
       decodeData: (Object? value) {
         return _requireObject(value, 'tenant contract approval');
       },
@@ -821,11 +827,16 @@ RentalHomeData _decodeRentalHome(Map<String, dynamic> json) {
           status: _parseStatus(_requireString(item['status'], 'status')),
           propertyName: _requireString(item['propertyName'], 'propertyName'),
           otherPartyName: _optionalString(item['otherParty'], 'otherParty'),
-          monthlyRent: _requireDouble(item['monthlyRent'], 'monthlyRent'),
-          paymentFrequencyMonths: _requireInt(
-            item['paymentFrequencyMonths'],
+          monthlyRent: _requireDouble(
+            item['monthlyRent'] ?? item['unitPrice'],
+            'monthlyRent',
+          ),
+          paymentFrequencyMonths: _optionalInt(
+            item['paymentFrequencyMonths'] ?? item['billingEveryUnits'],
             'paymentFrequencyMonths',
           ),
+          asset: RentalAssetInfo.fromJson(item),
+          pricing: RentalPricingInfo.fromJson(item),
           startDate: _requireDate(item['startDate'], 'startDate'),
           endDate: _requireDate(item['endDate'], 'endDate'),
           permissions: RentalContractPermissions(
@@ -905,6 +916,9 @@ RentalTenantVerificationRequest _decodeTenantVerification(
     ),
     contractName: _requireString(json['contractName'], 'contractName'),
     propertyName: _requireString(json['propertyName'], 'propertyName'),
+    category:
+        RentalCategoryX.fromApiValue(json['category']?.toString()) ??
+        RentalCategory.residential,
     requester: RentalTenantVerificationRequester(
       userId: _requireString(requester['userId'], 'requester.userId'),
       username: _requireString(requester['username'], 'requester.username'),
@@ -981,9 +995,13 @@ RentalTenantContractReview _decodeTenantContractReview(
     'permissions',
   );
 
-  final RentalPaymentFrequency paymentFrequency = _parsePaymentFrequency(
-    _requireInt(json['paymentFrequencyMonths'], 'paymentFrequencyMonths'),
-  );
+  final RentalPricingInfo pricing = RentalPricingInfo.fromJson(json);
+
+  final RentalPaymentFrequency? paymentFrequency = pricing.isMonthly
+      ? _parsePaymentFrequency(
+          _requireInt(json['paymentFrequencyMonths'], 'paymentFrequencyMonths'),
+        )
+      : null;
 
   final List<RentalTenantContractReviewScheduleItem> schedule =
       _requireList(json['schedule'], 'schedule')
@@ -1058,8 +1076,13 @@ RentalTenantContractReview _decodeTenantContractReview(
     description: _requireText(json['description'], 'description'),
     startDate: _requireDate(json['startDate'], 'startDate'),
     endDate: _requireDate(json['endDate'], 'endDate'),
-    monthlyRent: _requireDouble(json['monthlyRent'], 'monthlyRent'),
+    monthlyRent: pricing.isMonthly
+        ? _requireDouble(json['monthlyRent'], 'monthlyRent')
+        : _requireDouble(json['unitPrice'], 'unitPrice'),
     paymentFrequency: paymentFrequency,
+    pricing: pricing,
+    requiresDrivingLicenseConfirmation:
+        json['requiresDrivingLicenseConfirmation'] == true,
     scheduledPaymentAmount: _requireDouble(
       json['scheduledPaymentAmount'],
       'scheduledPaymentAmount',
@@ -1084,9 +1107,12 @@ RentalTenantContractReview _decodeTenantContractReview(
     notes: _requireText(json['notes'], 'notes'),
     property: RentalTenantContractReviewProperty(
       name: _requireString(property['name'], 'property.name'),
-      type: _parsePropertyType(
-        _requireString(property['type'], 'property.type'),
-      ),
+      asset: RentalAssetInfo.fromJson(json, property: property),
+      type: property['type'] == null
+          ? null
+          : _parsePropertyType(
+              _requireString(property['type'], 'property.type'),
+            ),
       governorate: _requireString(
         property['governorate'],
         'property.governorate',
@@ -1105,9 +1131,9 @@ RentalTenantContractReview _decodeTenantContractReview(
         'property.floorNumber',
       ),
       unitNumber: _requireText(property['unitNumber'], 'property.unitNumber'),
-      rooms: _requireInt(property['rooms'], 'property.rooms'),
-      bathrooms: _requireInt(property['bathrooms'], 'property.bathrooms'),
-      approximateAreaSqM: _requireDouble(
+      rooms: _optionalInt(property['rooms'], 'property.rooms'),
+      bathrooms: _optionalInt(property['bathrooms'], 'property.bathrooms'),
+      approximateAreaSqM: _optionalDouble(
         property['approximateAreaSqM'],
         'property.approximateAreaSqM',
       ),
@@ -1164,8 +1190,13 @@ RentalContractDetails _decodeContractDetails(Map<String, dynamic> json) {
           _requireObject(terminationValue, 'termination'),
         );
 
+  // Pre-category backends signalled the payment configuration through
+  // monthlyRent; DAY / WEEK contracts have no monthly rent, so the
+  // scheduled payment amount is used as the signal as well.
   final bool hasPaymentConfiguration =
-      json.containsKey('monthlyRent') && json['monthlyRent'] != null;
+      (json.containsKey('monthlyRent') && json['monthlyRent'] != null) ||
+      (json.containsKey('scheduledPaymentAmount') &&
+          json['scheduledPaymentAmount'] != null);
 
   RentalContractDetailsPaymentConfiguration? payment;
 
@@ -1203,11 +1234,21 @@ RentalContractDetails _decodeContractDetails(Map<String, dynamic> json) {
             })
             .toList(growable: false);
 
+    final RentalPricingInfo pricing = RentalPricingInfo.fromJson(json);
+
     payment = RentalContractDetailsPaymentConfiguration(
-      monthlyRent: _requireDouble(json['monthlyRent'], 'monthlyRent'),
-      paymentFrequency: _parsePaymentFrequency(
-        _requireInt(json['paymentFrequencyMonths'], 'paymentFrequencyMonths'),
-      ),
+      pricing: pricing,
+      monthlyRent: pricing.isMonthly
+          ? _requireDouble(json['monthlyRent'], 'monthlyRent')
+          : _requireDouble(json['unitPrice'], 'unitPrice'),
+      paymentFrequency: pricing.isMonthly
+          ? _parsePaymentFrequency(
+              _requireInt(
+                json['paymentFrequencyMonths'],
+                'paymentFrequencyMonths',
+              ),
+            )
+          : null,
       scheduledPaymentAmount: _requireDouble(
         json['scheduledPaymentAmount'],
         'scheduledPaymentAmount',
@@ -1243,9 +1284,12 @@ RentalContractDetails _decodeContractDetails(Map<String, dynamic> json) {
     tenant: tenant,
     property: RentalContractDetailsProperty(
       name: _requireString(property['name'], 'property.name'),
-      type: _parsePropertyType(
-        _requireString(property['type'], 'property.type'),
-      ),
+      asset: RentalAssetInfo.fromJson(json, property: property),
+      type: property['type'] == null
+          ? null
+          : _parsePropertyType(
+              _requireString(property['type'], 'property.type'),
+            ),
       governorate: _requireString(
         property['governorate'],
         'property.governorate',
@@ -1267,9 +1311,9 @@ RentalContractDetails _decodeContractDetails(Map<String, dynamic> json) {
         property['unitNumber'],
         'property.unitNumber',
       ),
-      rooms: _requireInt(property['rooms'], 'property.rooms'),
-      bathrooms: _requireInt(property['bathrooms'], 'property.bathrooms'),
-      approximateAreaSqM: _requireDouble(
+      rooms: _optionalInt(property['rooms'], 'property.rooms'),
+      bathrooms: _optionalInt(property['bathrooms'], 'property.bathrooms'),
+      approximateAreaSqM: _optionalDouble(
         property['approximateAreaSqM'],
         'property.approximateAreaSqM',
       ),
@@ -1629,6 +1673,14 @@ double _requireDouble(Object? value, String field) {
   }
 
   throw FormatException('Expected $field to be a finite number.');
+}
+
+double? _optionalDouble(Object? value, String field) {
+  if (value == null) {
+    return null;
+  }
+
+  return _requireDouble(value, field);
 }
 
 DateTime _requireDate(Object? value, String field) {

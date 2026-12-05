@@ -64,13 +64,24 @@ class RentalContractEditContractData {
     required this.notes,
     required this.upfrontReceived,
     required this.upfrontAmount,
+    this.pricing,
   });
 
   final String contractName;
   final DateTime startDate;
   final DateTime endDate;
+
+  /// Price per pricing unit (the monthly rent for MONTH pricing).
   final double monthlyRent;
-  final RentalPaymentFrequency paymentFrequency;
+
+  /// MONTH billing frequency; null for DAY / WEEK pricing.
+  final RentalPaymentFrequency? paymentFrequency;
+
+  /// Generic pricing (absent in responses from pre-category backends).
+  final RentalPricingInfo? pricing;
+
+  RentalPricingUnit get pricingUnit =>
+      pricing?.pricingUnit ?? RentalPricingUnit.month;
 
   final String description;
   final String terms;
@@ -98,14 +109,26 @@ class RentalContractEditContractData {
       path: 'contract.upfront',
     );
 
+    final RentalPricingInfo pricing = RentalPricingInfo.fromJson(json);
+    final bool monthly = pricing.isMonthly;
+
     return RentalContractEditContractData(
       contractName: _readRequiredString(json, 'contractName', path: 'contract'),
       startDate: _readRequiredDate(json, 'startDate', path: 'contract'),
       endDate: _readRequiredDate(json, 'endDate', path: 'contract'),
-      monthlyRent: _readRequiredDouble(json, 'monthlyRent', path: 'contract'),
-      paymentFrequency: _parsePaymentFrequency(
-        _readRequiredInt(json, 'paymentFrequencyMonths', path: 'contract'),
-      ),
+      monthlyRent: monthly
+          ? _readRequiredDouble(json, 'monthlyRent', path: 'contract')
+          : _readRequiredDouble(json, 'unitPrice', path: 'contract'),
+      paymentFrequency: monthly
+          ? _parsePaymentFrequency(
+              _readRequiredInt(
+                json,
+                'paymentFrequencyMonths',
+                path: 'contract',
+              ),
+            )
+          : null,
+      pricing: pricing,
       description: _readOptionalString(json, 'description'),
       terms: _readOptionalString(json, 'terms'),
       notes: _readOptionalString(json, 'notes'),
@@ -130,10 +153,15 @@ class RentalContractEditPropertyData {
     required this.approximateAreaSqM,
     required this.furnished,
     required this.description,
+    this.asset = const RentalAssetInfo.residential(),
   });
 
   final String name;
-  final RentalPropertyType type;
+
+  /// Legacy residential type; null for non-residential categories.
+  final RentalPropertyType? type;
+
+  final RentalAssetInfo asset;
   final String governorate;
   final String cityArea;
   final String detailedAddress;
@@ -142,18 +170,26 @@ class RentalContractEditPropertyData {
   final String floorNumber;
   final String unitNumber;
 
-  final int rooms;
-  final int bathrooms;
-  final double approximateAreaSqM;
+  final int? rooms;
+  final int? bathrooms;
+  final double? approximateAreaSqM;
   final bool furnished;
   final String description;
 
   factory RentalContractEditPropertyData.fromJson(Map<String, dynamic> json) {
+    final RentalAssetInfo asset = RentalAssetInfo.fromJson(
+      json,
+      property: json,
+    );
+
     return RentalContractEditPropertyData(
       name: _readRequiredString(json, 'name', path: 'property'),
-      type: _parsePropertyType(
-        _readRequiredString(json, 'type', path: 'property'),
-      ),
+      asset: asset,
+      type: json['type'] == null
+          ? null
+          : _parsePropertyType(
+              _readRequiredString(json, 'type', path: 'property'),
+            ),
       governorate: _readRequiredString(json, 'governorate', path: 'property'),
       cityArea: _readRequiredString(json, 'cityArea', path: 'property'),
       detailedAddress: _readRequiredString(
@@ -164,13 +200,15 @@ class RentalContractEditPropertyData {
       buildingNumber: _readOptionalString(json, 'buildingNumber'),
       floorNumber: _readOptionalString(json, 'floorNumber'),
       unitNumber: _readOptionalString(json, 'unitNumber'),
-      rooms: _readRequiredInt(json, 'rooms', path: 'property'),
-      bathrooms: _readRequiredInt(json, 'bathrooms', path: 'property'),
-      approximateAreaSqM: _readRequiredDouble(
-        json,
-        'approximateAreaSqM',
-        path: 'property',
-      ),
+      rooms: json['rooms'] == null
+          ? null
+          : _readRequiredInt(json, 'rooms', path: 'property'),
+      bathrooms: json['bathrooms'] == null
+          ? null
+          : _readRequiredInt(json, 'bathrooms', path: 'property'),
+      approximateAreaSqM: json['approximateAreaSqM'] == null
+          ? null
+          : _readRequiredDouble(json, 'approximateAreaSqM', path: 'property'),
       furnished: _readRequiredBool(json, 'furnished', path: 'property'),
       description: _readOptionalString(json, 'description'),
     );
@@ -344,7 +382,10 @@ class RentalContractEditData {
       errors.add(L10n.current.editContractNameMissing);
     }
 
-    if (!contract.endDate.isAfter(contract.startDate)) {
+    final bool sameDayAllowed = contract.pricingUnit == RentalPricingUnit.day;
+
+    if (contract.endDate.isBefore(contract.startDate) ||
+        (!sameDayAllowed && !contract.endDate.isAfter(contract.startDate))) {
       errors.add(L10n.current.editEndDateAfterStart);
     }
 
@@ -373,15 +414,21 @@ class RentalContractEditData {
       errors.add(L10n.current.editAddressMissing);
     }
 
-    if (property.rooms <= 0) {
-      errors.add(L10n.current.editRoomsPositive);
+    final RentalCategory category = property.asset.category;
+
+    if (RentalCategoryRegistry.usesResidentialLayout(category) &&
+        !RentalCategoryRegistry.roomsOptional(property.asset.subtype)) {
+      if ((property.rooms ?? 0) <= 0) {
+        errors.add(L10n.current.editRoomsPositive);
+      }
+
+      if ((property.bathrooms ?? 0) <= 0) {
+        errors.add(L10n.current.editBathroomsPositive);
+      }
     }
 
-    if (property.bathrooms <= 0) {
-      errors.add(L10n.current.editBathroomsPositive);
-    }
-
-    if (property.approximateAreaSqM <= 0) {
+    if (RentalCategoryRegistry.usesArea(category) &&
+        (property.approximateAreaSqM ?? 0) <= 0) {
       errors.add(L10n.current.propertyAreaPositive);
     }
 
@@ -426,6 +473,16 @@ class RentalContractEditData {
       upfrontReceived: contract.upfrontReceived,
       upfrontAmount: contract.upfrontAmount,
       latestTenantReturn: latestTenantReturn,
+      category: property.asset.category,
+      subtype: property.asset.subtype,
+      pricingUnit: contract.pricingUnit,
+      billingEveryUnits: contract.pricingUnit == RentalPricingUnit.month
+          ? null
+          : contract.pricing?.billingEveryUnits,
+      securityDepositAmount: (contract.pricing?.securityDepositAmount ?? 0) > 0
+          ? contract.pricing!.securityDepositAmount
+          : null,
+      attributes: Map<String, Object>.of(property.asset.attributes),
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:darra_app/features/rentals/domain/models/rental_contract_types.dart';
 import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/network/api_failure.dart';
 import 'package:darra_app/features/rentals/data/rentals_repository.dart';
@@ -14,6 +15,7 @@ typedef RentalTenantContractReviewApproveExecutor =
     Future<RentalTenantContractReviewApproveResult> Function(
       String contractId, {
       required int revisionNumber,
+      bool drivingLicenseConfirmed,
     });
 
 typedef RentalTenantContractReviewReturnExecutor =
@@ -221,10 +223,20 @@ class RentalTenantContractReviewNotifier
     return load(contractId, force: true);
   }
 
-  Future<RentalTenantContractReviewApproveResult?> approve() async {
+  /// Approves the latest revision. Vehicle contracts additionally require
+  /// the tenant's [drivingLicenseConfirmed] acknowledgment (no license
+  /// number is collected); returning for changes never requires it.
+  Future<RentalTenantContractReviewApproveResult?> approve({
+    bool drivingLicenseConfirmed = false,
+  }) async {
     final RentalTenantContractReview? currentReview = state.review;
 
     if (currentReview == null || state.isBusy || !currentReview.canApprove) {
+      return null;
+    }
+
+    if (currentReview.requiresDrivingLicenseConfirmation &&
+        !drivingLicenseConfirmed) {
       return null;
     }
 
@@ -241,6 +253,9 @@ class RentalTenantContractReviewNotifier
       final RentalTenantContractReviewApproveResult result = await executor(
         currentReview.contractId,
         revisionNumber: currentReview.revisionNumber,
+        drivingLicenseConfirmed:
+            currentReview.requiresDrivingLicenseConfirmation &&
+            drivingLicenseConfirmed,
       );
 
       _validateApproveResult(review: currentReview, result: result);
@@ -532,7 +547,11 @@ void _validateLoadedReview({
     throw RentalTenantContractReviewFailure.inconsistentResponse();
   }
 
-  if (!review.endDate.isAfter(review.startDate)) {
+  if (!rentalEndDateIsValid(
+    review.pricingUnit,
+    review.startDate,
+    review.endDate,
+  )) {
     throw RentalTenantContractReviewFailure.inconsistentResponse();
   }
 
@@ -540,10 +559,14 @@ void _validateLoadedReview({
     throw RentalTenantContractReviewFailure.inconsistentResponse();
   }
 
-  final double expectedScheduledPayment =
-      review.monthlyRent * review.paymentFrequency.months;
+  final RentalPaymentFrequency? frequency = review.paymentFrequency;
 
-  if (!_moneyEquals(review.scheduledPaymentAmount, expectedScheduledPayment)) {
+  if (review.pricingUnit == RentalPricingUnit.month &&
+      (frequency == null ||
+          !_moneyEquals(
+            review.scheduledPaymentAmount,
+            review.monthlyRent * frequency.months,
+          ))) {
     throw RentalTenantContractReviewFailure.inconsistentResponse();
   }
 
@@ -566,9 +589,13 @@ void _validateProperty(RentalTenantContractReviewProperty property) {
       property.governorate.trim().isEmpty ||
       property.cityArea.trim().isEmpty ||
       property.detailedAddress.trim().isEmpty ||
-      property.rooms < 0 ||
-      property.bathrooms < 0 ||
-      property.approximateAreaSqM <= 0) {
+      !rentalPropertyColumnsAreConsistent(
+        asset: property.asset,
+        rooms: property.rooms,
+        bathrooms: property.bathrooms,
+        approximateAreaSqM: property.approximateAreaSqM,
+        minimumRooms: 0,
+      )) {
     throw RentalTenantContractReviewFailure.inconsistentResponse();
   }
 }
@@ -621,11 +648,19 @@ void _validateSchedule(RentalTenantContractReview review) {
       throw RentalTenantContractReviewFailure.inconsistentResponse();
     }
 
-    if (item.amount <= 0 ||
-        !_moneyEquals(item.amount, review.scheduledPaymentAmount) ||
-        item.status.trim().isEmpty) {
+    if (item.amount <= 0 || item.status.trim().isEmpty) {
       throw RentalTenantContractReviewFailure.inconsistentResponse();
     }
+  }
+
+  if (!rentalScheduleAmountsAreConsistent(
+    unit: review.pricingUnit,
+    regularAmount: review.scheduledPaymentAmount,
+    amounts: review.schedule
+        .map((RentalTenantContractReviewScheduleItem item) => item.amount)
+        .toList(growable: false),
+  )) {
+    throw RentalTenantContractReviewFailure.inconsistentResponse();
   }
 }
 

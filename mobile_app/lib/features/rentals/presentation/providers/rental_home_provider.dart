@@ -533,11 +533,15 @@ void _validateRentalHomeData(RentalHomeData data) {
       throw const RentalHomeFailure.inconsistentData();
     }
 
-    if (!_isSupportedPaymentFrequency(contract.paymentFrequencyMonths)) {
+    if (!_isSupportedBilling(contract)) {
       throw const RentalHomeFailure.inconsistentData();
     }
 
-    if (!contract.endDate.isAfter(contract.startDate)) {
+    if (!rentalEndDateIsValid(
+      contract.pricingUnit,
+      contract.startDate,
+      contract.endDate,
+    )) {
       throw const RentalHomeFailure.inconsistentData();
     }
 
@@ -588,8 +592,23 @@ void _validateRentalHomeData(RentalHomeData data) {
   }
 }
 
-bool _isSupportedPaymentFrequency(int months) {
-  return months == 1 || months == 3 || months == 6;
+bool _isSupportedBilling(RentalContractSummary contract) {
+  final int? units = contract.paymentFrequencyMonths;
+
+  if (contract.pricingUnit != RentalPricingUnit.month) {
+    // Single-payment DAY / WEEK contracts have no billing option.
+    return units == null ||
+        RentalPricingRules.billingOptions(
+          contract.category,
+          contract.pricingUnit,
+        ).contains(units);
+  }
+
+  return units != null &&
+      RentalPricingRules.billingOptions(
+        contract.category,
+        RentalPricingUnit.month,
+      ).contains(units);
 }
 
 bool _hasRequestId(RentalNeedsAttentionItem item) {

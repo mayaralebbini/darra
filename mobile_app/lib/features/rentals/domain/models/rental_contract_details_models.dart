@@ -63,10 +63,14 @@ class RentalContractDetailsProperty {
     this.floorNumber,
     this.unitNumber,
     this.description,
+    this.asset = const RentalAssetInfo.residential(),
   });
 
   final String name;
-  final RentalPropertyType type;
+
+  /// Legacy residential type; null for non-residential categories.
+  final RentalPropertyType? type;
+  final RentalAssetInfo asset;
 
   final String governorate;
   final String cityArea;
@@ -76,9 +80,9 @@ class RentalContractDetailsProperty {
   final String? floorNumber;
   final String? unitNumber;
 
-  final int rooms;
-  final int bathrooms;
-  final double approximateAreaSqM;
+  final int? rooms;
+  final int? bathrooms;
+  final double? approximateAreaSqM;
   final bool furnished;
 
   final String? description;
@@ -175,11 +179,26 @@ class RentalContractDetailsPaymentConfiguration {
     required this.scheduledPaymentAmount,
     required this.upfront,
     required this.schedule,
+    this.pricing,
   });
 
+  /// Price per pricing unit (the monthly rent for MONTH pricing).
   final double monthlyRent;
-  final RentalPaymentFrequency paymentFrequency;
+
+  /// MONTH billing frequency; null for DAY / WEEK pricing.
+  final RentalPaymentFrequency? paymentFrequency;
   final double scheduledPaymentAmount;
+
+  /// Generic pricing (absent in responses from pre-category backends).
+  final RentalPricingInfo? pricing;
+
+  RentalPricingUnit get pricingUnit =>
+      pricing?.pricingUnit ?? RentalPricingUnit.month;
+
+  double get securityDepositAmount => pricing?.securityDepositAmount ?? 0;
+
+  int? get billingEveryUnits =>
+      pricing?.billingEveryUnits ?? paymentFrequency?.months;
 
   final RentalContractDetailsUpfront upfront;
 
