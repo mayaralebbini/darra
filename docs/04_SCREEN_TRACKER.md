@@ -2489,3 +2489,21 @@ No approved Flutter mobile implementation screen remains.
 - Release APK / physical Android runtime verification: Pending.
 
 Recovery remains training-only until the real Authentication backend is implemented. No real SMS, email, OTP, government-identity recovery, password persistence, or session/token invalidation is claimed by the current Flutter mock flow.
+---
+
+## Rental Categories Update (December 2026)
+
+Rental categories (Residential, Commercial, Vehicles, Machinery & equipment) and DAY / WEEK / MONTH pricing were added to the existing Rentals screens without changing their layout or navigation. Local only; not yet deployed.
+
+| Screen | Change |
+|---|---|
+| RNT-01 Rentals Home | Add Contract opens a "What are you renting?" bottom sheet; category chip on contract cards; category filter chips when the user has more than one category. |
+| RNT-02 Create / Edit Contract Profile | Category row with Change (create only; locked after the first revision); security deposit; section titles, location label and detail fields follow the category; pricing-unit selector; Rental terms section for vehicles and machinery. |
+| RNT-03 Review Contract | Category chip and fields; unit-aware schedule labels; security deposit. |
+| RNT-04 Contract Saved and Share | Category chip in the summary. |
+| RNT-05 Tenant Verification Request | Category chip and asset name. |
+| RNT-06 Tenant Contract Review | Category fields; vehicle approval requires the driving-license confirmation checkbox (not needed to return with notes). |
+| RNT-07 Contract Details | Category chip; category-specific metric boxes; pricing unit, unit price, billing and deposit; unit-aware schedule and payment labels. |
+| RNT-08 / RNT-09 Termination | No change. |
+| OPT-ADM-01 Rental Contracts Management | Category filter and Category column; price shown with its pricing unit. |
+| OPT-ADM-02 Rental Contract Details | Category, subtype, pricing unit, unit price, billing, deposit and labeled category attributes. |

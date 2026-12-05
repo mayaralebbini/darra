@@ -6,6 +6,18 @@ This document records the major approved changes and completed development miles
 
 ## [Unreleased]
 
+### Added - Rental Categories (December 2026)
+
+- Rental categories: Residential, Commercial, Vehicles, Machinery & equipment, each with subtypes and category-specific attributes validated by a backend registry.
+- DAY / WEEK / MONTH pricing units with a unit-aware schedule calculator (DAY 1-90 days, WEEK 7-366 days, half-up rounding with the remainder on the last installment). Annual billing for commercial contracts.
+- Informational security deposit on every contract.
+- `GET /rentals/categories` endpoint.
+- Vehicle approval requires the tenant's driving-license confirmation (stored as a timestamp, no license number).
+- Mobile: "What are you renting?" bottom sheet, category-aware form sections, pricing-unit selector, Rental terms section for vehicles and machinery, category chips, Rentals Home category filter chips, category-specific metric boxes and unit-aware schedule labels. English and Arabic strings.
+- Admin portal: Category filter and column on Rental Contracts Management; category, pricing and attribute details on Rental Contract Details.
+- Demo seed: eight category demo contracts (DEMO-RNT-003 to DEMO-RNT-010).
+- Migrations `20261205143300_rental_categories` and `20261205160000_rental_categories_constraints` (additive; existing contracts become Residential / Monthly with unchanged schedules).
+
 ### Added
 
 - Created the official DARRA project directory.

@@ -1203,3 +1203,59 @@ MOB-15 will separately approve the profile-update fields and mutation contract.
 MOB-15 Edit Profile is the next active shared/account mobile screen.
 
 Its editable fields, read-only fields, validation rules, unsaved-change behavior, update API method, and backend conflict/error contract must be approved from the MOB-15 product/design review before implementation.
+---
+
+## Rental Categories Expansion (December 2026)
+
+### Decision
+
+The Rentals module supports four rental categories while keeping the existing contract workflow unchanged (owner creates contract, single-use Contract Code, owner verifies tenant, tenant reviews and approves, schedule, attachments, mutual termination). Rentals is still not a public listing marketplace.
+
+| Category | Subtypes | Pricing units |
+|---|---|---|
+| RESIDENTIAL | APARTMENT, STUDIO, HOUSE, VILLA, CHALET_FARM, OTHER | MONTH (CHALET_FARM also DAY and WEEK) |
+| COMMERCIAL | SHOP, OFFICE, WAREHOUSE, SHOWROOM, OTHER | MONTH (billing 1, 3, 6 or 12 months) |
+| VEHICLE | CAR, PICKUP_VAN, OTHER | DAY, WEEK, MONTH |
+| MACHINERY | EXCAVATOR, LOADER, BULLDOZER, CRANE, FORKLIFT, GENERATOR, CONCRETE_MIXER, OTHER | DAY, WEEK, MONTH |
+
+Out of scope: event halls, land, small tools, hotel-style short-stay booking.
+
+### Data Model
+
+- One generic contract model. `rental_property_snapshots` gains `category`, `subtype` and a backend-validated `attributes` JSONB; it is not renamed and no per-category tables are added.
+- `rental_contract_revisions` gains `pricing_unit` (default MONTH), `unit_price`, `billing_every_units` and `security_deposit_amount` (default 0).
+- The backend category registry (`backend/src/rentals/rental-category.registry.ts`) is the single source of truth for subtypes, pricing units, billing options and attribute rules. It is exposed through `GET /rentals/categories`.
+- Legacy monthly columns (`monthly_rent`, `payment_frequency_months`) are filled exactly for MONTH contracts and are NULL for DAY / WEEK contracts. No derived monthly amount is stored for DAY / WEEK.
+- Legacy `type` is kept for residential snapshots and is NULL for other categories.
+- Migrations are additive and data-preserving. Every pre-existing contract reads as RESIDENTIAL, its original property type, and MONTH, with unchanged schedules, payments and history.
+
+### Pricing and Schedule Rules
+
+- MONTH: unchanged behavior (1, 3 or 6 months; 12 months for COMMERCIAL only).
+- DAY: 1 to 90 days, inclusive dates. Up to 30 days is one payment on the start date; longer contracts are billed every 7 or 30 days.
+- WEEK: 7 to 366 days, any length (not forced to whole weeks). Up to 28 days is one payment on the start date; longer contracts are billed every 1 or 2 weeks.
+- Rounding: half-up to 0.01 JOD, once per contract. The last installment holds the remainder so the installments always sum to the contract total.
+- Upfront payment covers whole installments in every pricing unit.
+- Security deposit is informational only. It is never charged, deducted or moved in the wallet, and it is separate from the upfront payment.
+
+### Category Terms
+
+- Category-specific fees and terms (key money, extra km fee, overtime, operator cost, etc.) are recorded and displayed only. They are not charged automatically.
+- VEHICLE approval requires the tenant to confirm holding a valid driving license during approval. The confirmation time is stored on the tenant review (`driving_license_confirmed_at`); no license number is collected. Returning a contract with notes does not require the confirmation.
+- The category is locked after the first revision.
+
+### Compatibility
+
+- New request fields are optional; older mobile builds that send residential monthly payloads keep working with RESIDENTIAL / MONTH defaults.
+- Existing response fields are preserved; new fields are added alongside them.
+- Wallet transaction and notification texts are unchanged in this phase.
+
+### Testing
+
+- Backend e2e tests that need a real database use a separate local `darra_test` database passed inline, never `darra_local` and never Railway.
+
+### Administration Portal
+
+- Rental Contracts Management adds a Category filter and a Category column, and shows the unit price with its pricing unit.
+- Rental Contract Details shows category, subtype, pricing unit, unit price, billing, security deposit and all category attributes as labeled rows.
+- The dashboard has no rental counts area, so no category counts were added.

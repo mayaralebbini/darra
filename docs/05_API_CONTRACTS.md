@@ -4980,6 +4980,52 @@ Current Flutter Rentals behavior may use Riverpod mock providers and service/exe
 
 ---
 
+### Rental Categories and Pricing Units (December 2026)
+
+Status: Implemented locally on `feature/rental-categories`; not deployed.
+
+#### Read Rental Categories
+
+`GET /api/rentals/categories` (authenticated). Success code `RENTAL_CATEGORIES_LOADED`. Returns the backend registry: categories, subtypes, allowed pricing units per subtype, billing options per pricing unit, the shared property columns each category uses, and the attribute rules (key, type, required, subtypes, conditional `when`, min / max, enum options). Labels are owned by each client (Flutter l10n, admin constants).
+
+#### Create / Resubmit Contract: New Optional Fields
+
+`POST /api/rentals/contracts` and `PATCH /api/rentals/contracts/:contractId/resubmit` accept these optional fields. Omitting all of them produces the previous RESIDENTIAL / MONTH behavior, so older clients keep working.
+
+| Field | Type | Rules |
+|---|---|---|
+| `category` | `RESIDENTIAL` \| `COMMERCIAL` \| `VEHICLE` \| `MACHINERY` | Default `RESIDENTIAL`. Locked after the first revision. |
+| `pricingUnit` | `DAY` \| `WEEK` \| `MONTH` | Default `MONTH`. Must be allowed for the category / subtype. |
+| `unitPrice` | number (JOD, 2 decimals) | Required for DAY / WEEK. For MONTH, `monthlyRent` or `unitPrice`. |
+| `billingEveryUnits` | number | MONTH 1/3/6 (12 commercial only); DAY 7/30; WEEK 1/2. Ignored for single-payment DAY (<= 30 days) and WEEK (<= 28 days) contracts. |
+| `monthlyRent`, `paymentFrequencyMonths` | number | Legacy MONTH fields. Must be omitted or null for DAY / WEEK. |
+| `securityDepositAmount` | number (JOD) | Default 0. Informational; never charged. |
+| `property.subtype` | subtype code | Must belong to the category. Residential requests may send only the legacy `property.type`. |
+| `property.attributes` | object | Validated against the registry. Unknown keys, wrong types, out-of-range values and missing required keys return 400. |
+
+Residential-only property columns (rooms, bathrooms, building / floor / unit number) are nullable and are not required for categories that do not use them.
+
+#### Schedule Rules
+
+- MONTH: unchanged.
+- DAY: 1 to 90 days, inclusive dates; one payment on the start date up to 30 days.
+- WEEK: 7 to 366 days, any length; one payment on the start date up to 28 days.
+- Half-up rounding to 0.01 JOD once per contract; the last installment holds the remainder.
+
+#### Tenant Review
+
+`drivingLicenseConfirmed: true` is required to approve a VEHICLE contract and is ignored otherwise. It is stored as `driving_license_confirmed_at` on the tenant review. It is not required to return a contract with notes. No license number is collected.
+
+#### Responses
+
+Contract responses keep every existing field and add `category`, `subtype`, `attributes`, `pricingUnit`, `unitPrice`, `billingEveryUnits` and `securityDepositAmount`. `monthlyRent` and `paymentFrequencyMonths` are null for DAY / WEEK contracts. The tenant verification request response includes the contract category.
+
+#### Admin
+
+`GET /api/admin/rentals` accepts `category`. List items and details include category, subtype, pricing unit, unit price, billing, security deposit (details) and attributes (details).
+
+---
+
 ## 6.5 Wallet, Transactions, and Payments
 
 Status: Draft contracts approved for MOB-08 Unified Wallet, MOB-09 All Transactions, MOB-10 Transaction Details, MOB-11 Payment Details, and MOB-16 Manage Mock Payment Card. Flutter implementation is complete through MOB-16 using temporary mock/provider boundaries. Real NestJS / Dio integration remains pending.
@@ -6571,6 +6617,8 @@ Status: Not defined yet.
 | RNT-09 Read Termination Request | GET | `/api/rentals/contracts/:contractId/termination-request` | Draft Approved |
 | RNT-09 Approve Termination | PATCH | `/api/rental-termination-requests/:requestId/approve` | Draft Approved |
 | RNT-09 Reject Termination | PATCH | `/api/rental-termination-requests/:requestId/reject` | Draft Approved |
+| Rental Categories | GET | `/api/rentals/categories` | Implemented locally (not deployed) |
+| Admin Rentals Category Filter | GET | `/api/admin/rentals?category=RESIDENTIAL\|COMMERCIAL\|VEHICLE\|MACHINERY` | Implemented locally (not deployed) |
 
 ### 7.3 Wallet
 
