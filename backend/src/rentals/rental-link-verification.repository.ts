@@ -34,6 +34,8 @@ export interface RentalLinkVerificationRecord {
       revisionNumber: number;
       contractName: string;
       propertyName: string | null;
+      propertyCategory: string | null;
+      propertySubtype: string | null;
     } | null;
   };
 }
@@ -195,6 +197,11 @@ export class RentalLinkVerificationRepository {
               revisionNumber: latestRevision.revisionNumber,
               contractName: latestRevision.contractName,
               propertyName: latestRevision.property?.name ?? null,
+              propertyCategory: latestRevision.property?.category ?? null,
+              propertySubtype:
+                latestRevision.property?.subtype ??
+                latestRevision.property?.type ??
+                null,
             }
           : null,
       },

@@ -20,6 +20,10 @@ export interface RentalLinkVerificationView {
   contractDisplayId: string;
   contractName: string;
   propertyName: string;
+  /** Rental category code (RESIDENTIAL for pre-category contracts). */
+  category: string;
+  /** Canonical asset subtype code, when known. */
+  subtype: string | null;
 
   requester: {
     userId: string;
@@ -91,6 +95,8 @@ export class RentalLinkVerificationService {
       contractDisplayId: record.contract.displayId,
       contractName: revision.contractName,
       propertyName: revision.propertyName,
+      category: revision.propertyCategory ?? 'RESIDENTIAL',
+      subtype: revision.propertySubtype,
 
       requester: {
         userId: record.requester.userId,

@@ -109,6 +109,8 @@ describe('RentalLinkVerificationService', () => {
           revisionNumber: 1,
           contractName: 'Apartment Rental',
           propertyName: 'Al Yasmeen Apartment',
+          propertyCategory: 'RESIDENTIAL',
+          propertySubtype: 'APARTMENT',
         },
       },
     };
@@ -139,6 +141,8 @@ describe('RentalLinkVerificationService', () => {
       contractDisplayId: 'RNT-1001',
       contractName: 'Apartment Rental',
       propertyName: 'Al Yasmeen Apartment',
+      category: 'RESIDENTIAL',
+      subtype: 'APARTMENT',
 
       requester: {
         userId: 'tenant-1',
