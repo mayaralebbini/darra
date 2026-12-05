@@ -203,7 +203,11 @@ void main() {
     await tester.pumpWidget(
       buildScreen(
         approveExecutor:
-            (String contractId, {required int revisionNumber}) async {
+            (
+              String contractId, {
+              required int revisionNumber,
+              bool drivingLicenseConfirmed = false,
+            }) async {
               approveCallCount++;
               capturedRevision = revisionNumber;
 
@@ -518,7 +522,11 @@ void main() {
             return _buildReview(revisionNumber: 3);
           },
           approveExecutor:
-              (String contractId, {required int revisionNumber}) async {
+              (
+                String contractId, {
+                required int revisionNumber,
+                bool drivingLicenseConfirmed = false,
+              }) async {
                 approveCallCount++;
 
                 throw RentalTenantContractReviewFailure.revisionConflict();

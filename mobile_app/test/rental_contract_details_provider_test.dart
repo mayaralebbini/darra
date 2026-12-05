@@ -44,7 +44,7 @@ void main() {
 
         expect(details.payment, isNotNull);
         expect(details.payment!.monthlyRent, 550);
-        expect(details.payment!.paymentFrequency.months, 3);
+        expect(details.payment!.paymentFrequency?.months, 3);
         expect(details.payment!.scheduledPaymentAmount, 1650);
 
         expect(details.payment!.upfront.received, isFalse);

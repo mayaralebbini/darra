@@ -1143,7 +1143,7 @@ Future<RentalContractCreateResult> _successfulCreateExecutor(
     monthlyRent: request.monthlyRent,
     paymentFrequencyMonths: request.paymentFrequencyMonths,
     scheduledPaymentAmount:
-        request.monthlyRent * request.paymentFrequencyMonths,
+        request.monthlyRent! * request.paymentFrequencyMonths!,
     startDate: DateTime(
       request.startDate.year,
       request.startDate.month,
@@ -1158,10 +1158,10 @@ Future<RentalContractCreateResult> _successfulCreateExecutor(
       received: request.upfront.received,
       amount: request.upfront.amount,
       fullMonthsCovered: request.upfront.received
-          ? request.upfront.amount ~/ request.monthlyRent
+          ? request.upfront.amount ~/ request.monthlyRent!
           : 0,
       remainderAmount: request.upfront.received
-          ? request.upfront.amount % request.monthlyRent
+          ? request.upfront.amount % request.monthlyRent!
           : 0,
       firstDeductionDate: request.startDate,
     ),

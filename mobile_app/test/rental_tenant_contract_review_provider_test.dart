@@ -65,6 +65,7 @@ void main() {
           rentalTenantContractReviewApproveExecutorProvider.overrideWithValue((
             String contractId, {
             required int revisionNumber,
+            bool drivingLicenseConfirmed = false,
           }) async {
             approveCallCount++;
 
@@ -205,13 +206,16 @@ void main() {
 
               return revisionThree;
             }),
-            rentalTenantContractReviewApproveExecutorProvider.overrideWithValue(
-              (String contractId, {required int revisionNumber}) async {
-                approveCallCount++;
+            rentalTenantContractReviewApproveExecutorProvider
+                .overrideWithValue((
+                  String contractId, {
+                  required int revisionNumber,
+                  bool drivingLicenseConfirmed = false,
+                }) async {
+                  approveCallCount++;
 
-                throw RentalTenantContractReviewFailure.revisionConflict();
-              },
-            ),
+                  throw RentalTenantContractReviewFailure.revisionConflict();
+                }),
           ],
         );
 
@@ -285,13 +289,16 @@ void main() {
 
               return approvedReview;
             }),
-            rentalTenantContractReviewApproveExecutorProvider.overrideWithValue(
-              (String contractId, {required int revisionNumber}) async {
-                approveCallCount++;
+            rentalTenantContractReviewApproveExecutorProvider
+                .overrideWithValue((
+                  String contractId, {
+                  required int revisionNumber,
+                  bool drivingLicenseConfirmed = false,
+                }) async {
+                  approveCallCount++;
 
-                throw RentalTenantContractReviewFailure.alreadyProcessed();
-              },
-            ),
+                  throw RentalTenantContractReviewFailure.alreadyProcessed();
+                }),
           ],
         );
 
@@ -492,13 +499,16 @@ void main() {
             rentalTenantContractReviewLoaderProvider.overrideWithValue(
               (String contractId) async => pendingReview,
             ),
-            rentalTenantContractReviewApproveExecutorProvider.overrideWithValue(
-              (String contractId, {required int revisionNumber}) {
-                approveCallCount++;
+            rentalTenantContractReviewApproveExecutorProvider
+                .overrideWithValue((
+                  String contractId, {
+                  required int revisionNumber,
+                  bool drivingLicenseConfirmed = false,
+                }) {
+                  approveCallCount++;
 
-                return completer.future;
-              },
-            ),
+                  return completer.future;
+                }),
           ],
         );
 
