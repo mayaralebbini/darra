@@ -34,12 +34,14 @@ describe('RentalContractCommandService (rental categories)', () => {
   >;
 
   beforeEach(() => {
-    createContractIdempotently = jest.fn(() =>
-      Promise.resolve({ kind: 'FORBIDDEN' as const }),
-    );
-    resubmitContractIdempotently = jest.fn(() =>
-      Promise.resolve({ kind: 'CATEGORY_LOCKED' as const }),
-    );
+    createContractIdempotently = jest.fn<
+      Promise<CreateRentalContractTransactionResult>,
+      [CreateRentalContractTransactionInput]
+    >(() => Promise.resolve({ kind: 'FORBIDDEN' }));
+    resubmitContractIdempotently = jest.fn<
+      Promise<ResubmitRentalContractTransactionResult>,
+      [ResubmitRentalContractTransactionInput]
+    >(() => Promise.resolve({ kind: 'CATEGORY_LOCKED' }));
 
     service = new RentalContractCommandService(
       {

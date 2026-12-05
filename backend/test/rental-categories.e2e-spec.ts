@@ -768,6 +768,71 @@ describe('DARRA Rentals categories (e2e)', () => {
     expect(details.property.attributes.operatorDailyCost).toBe(30);
   });
 
+  it('persists annual commercial billing and one-day DAY contracts (DB constraints)', async () => {
+    const shopResponse = await createContract({
+      ...legacyApartmentPayload(),
+      contractName: 'Downtown shop yearly',
+      category: 'COMMERCIAL',
+      startDate: '2027-01-01',
+      endDate: '2028-12-31',
+      monthlyRent: 900,
+      paymentFrequencyMonths: 12,
+      securityDepositAmount: 1000,
+      upfront: { received: false, amount: 0 },
+      property: {
+        name: 'Downtown shop',
+        subtype: 'SHOP',
+        governorate: 'Amman',
+        cityArea: 'Downtown',
+        detailedAddress: 'King Faisal Street',
+        approximateAreaSqM: 45,
+        attributes: {
+          permittedActivity: 'Clothing retail',
+          frontageWidthM: 4.5,
+          floorLevel: 'GROUND',
+        },
+      },
+    });
+
+    expect(shopResponse.status).toBe(201);
+    expect(data(shopResponse)).toEqual(
+      expect.objectContaining({
+        category: 'COMMERCIAL',
+        paymentFrequencyMonths: 12,
+        scheduledPaymentAmount: 10800,
+        totalAmount: 21600,
+      }),
+    );
+
+    const oneDay = await createContract(
+      carPayload({ startDate: '2027-02-01', endDate: '2027-02-01' }),
+    );
+
+    expect(oneDay.status).toBe(201);
+    expect(data(oneDay).totalAmount).toBe(35);
+
+    const details = data(
+      await request(httpServer)
+        .get(`/api/rentals/contracts/${data(oneDay).contractId}`)
+        .set('Authorization', `Bearer ${landlord.accessToken}`)
+        .expect(200),
+    );
+
+    expect(details.startDate).toBe('2027-02-01');
+    expect(details.endDate).toBe('2027-02-01');
+
+    // Annual billing stays commercial-only.
+    expectError(
+      await createContract({
+        ...legacyApartmentPayload(),
+        paymentFrequencyMonths: 12,
+        upfront: { received: false },
+      }),
+      422,
+      'RENTAL_CONTRACT_VALIDATION_FAILED',
+    );
+  });
+
   it('rejects invalid category payloads with 400 / 422', async () => {
     const unknownAttribute = carPayload();
     (unknownAttribute.property.attributes as Json).licenseNumber = 'X-1';
