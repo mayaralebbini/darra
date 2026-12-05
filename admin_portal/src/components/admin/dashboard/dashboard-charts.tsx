@@ -17,22 +17,10 @@ import {
   YAxis,
 } from "recharts";
 
-/**
- * DARRA chart palette. Brand-adjacent hues (navy blue, sage green, clay,
- * sand) stepped to stay distinguishable for colour-blind readers. Each
- * entity keeps the same colour on every chart.
- */
-export const DASHBOARD_CHART_COLORS = {
-  blue: "#3b6fa8",
-  green: "#2f9a7c",
-  clay: "#c96a3f",
-  sand: "#d3a12c",
-  violet: "#8a6bb0",
-  red: "#c0503a",
-  gray: "#8c979b",
-  slate: "#5f6b70",
-  mist: "#c3ccce",
-} as const;
+import {
+  DASHBOARD_CHART_COLORS,
+  RENTAL_STAGE_SERIES,
+} from "@/components/admin/dashboard/dashboard-chart-theme";
 
 const AXIS_INK = "#758287";
 const GRID_INK = "#edf0ef";
@@ -724,12 +712,6 @@ export type RentalCategoryBar = {
   ended: number;
   href: string;
 };
-
-export const RENTAL_STAGE_SERIES = [
-  { key: "active", label: "Active", color: DASHBOARD_CHART_COLORS.green },
-  { key: "inSetup", label: "In setup", color: DASHBOARD_CHART_COLORS.sand },
-  { key: "ended", label: "Ended", color: DASHBOARD_CHART_COLORS.gray },
-] as const;
 
 export function RentalsByCategoryChart({
   categories,

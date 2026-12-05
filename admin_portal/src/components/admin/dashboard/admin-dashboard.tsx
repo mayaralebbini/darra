@@ -12,12 +12,14 @@ import {
 } from "lucide-react";
 
 import {
+  DASHBOARD_CHART_COLORS,
+  RENTAL_STAGE_SERIES,
+} from "@/components/admin/dashboard/dashboard-chart-theme";
+import {
   ChartLegend,
   ColumnBarChart,
-  DASHBOARD_CHART_COLORS,
   DonutChart,
   HorizontalBarChart,
-  RENTAL_STAGE_SERIES,
   RentalsByCategoryChart,
   TransactionsTrendChart,
 } from "@/components/admin/dashboard/dashboard-charts";
