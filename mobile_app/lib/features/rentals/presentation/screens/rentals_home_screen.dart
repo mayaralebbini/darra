@@ -3,8 +3,10 @@ import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_code_models.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_home_models.dart';
 import 'package:darra_app/features/rentals/presentation/providers/rental_contract_code_provider.dart';
+import 'package:darra_app/features/rentals/presentation/providers/rental_contract_draft_provider.dart';
 import 'package:darra_app/features/rentals/presentation/providers/rental_home_provider.dart';
 import 'package:darra_app/features/rentals/presentation/widgets/rental_attention_card.dart';
+import 'package:darra_app/features/rentals/presentation/widgets/rental_category_widgets.dart';
 import 'package:darra_app/features/rentals/presentation/widgets/rental_contract_card.dart';
 import 'package:darra_app/features/rentals/presentation/widgets/rental_contract_code_card.dart';
 import 'package:flutter/material.dart';
@@ -20,6 +22,25 @@ class RentalsHomeScreen extends ConsumerStatefulWidget {
 
 class _RentalsHomeScreenState extends ConsumerState<RentalsHomeScreen> {
   RentalHomeFilter _selectedFilter = RentalHomeFilter.all;
+
+  /// Local category filter (null = All).
+  RentalCategory? _selectedCategory;
+
+  /// RNT-01 Add Contract: choose what is being rented, then open RNT-02
+  /// with that category preselected.
+  Future<void> _startAddContract() async {
+    final RentalCategory? category = await showRentalCategoryPicker(context);
+
+    if (category == null || !mounted) {
+      return;
+    }
+
+    ref
+        .read(rentalContractDraftProvider.notifier)
+        .startNewCreateDraft(category: category);
+
+    await context.push(AppRoutes.rentalsCreate);
+  }
 
   Future<void> _refresh() async {
     ref.invalidate(rentalHomeProvider);
@@ -54,9 +75,7 @@ class _RentalsHomeScreenState extends ConsumerState<RentalsHomeScreen> {
             _HeroSection(
               onAddContract:
                   homeState.asData?.value.permissions.canCreateContract == true
-                  ? () {
-                      context.push(AppRoutes.rentalsCreate);
-                    }
+                  ? _startAddContract
                   : null,
             ),
             const SizedBox(height: 26),
@@ -89,9 +108,17 @@ class _RentalsHomeScreenState extends ConsumerState<RentalsHomeScreen> {
     required RentalHomeData data,
     required RentalContractCodeSubmissionState contractCodeState,
   }) {
-    final List<RentalContractSummary> filteredContracts = data.contractsFor(
-      _selectedFilter,
-    );
+    final RentalCategory? categoryFilter = data.hasMultipleCategories
+        ? _selectedCategory
+        : null;
+
+    final List<RentalContractSummary> filteredContracts = data
+        .contractsFor(_selectedFilter)
+        .where(
+          (RentalContractSummary contract) =>
+              categoryFilter == null || contract.category == categoryFilter,
+        )
+        .toList(growable: false);
 
     final Map<String, RentalContractSummary> contractsById =
         <String, RentalContractSummary>{
@@ -140,6 +167,34 @@ class _RentalsHomeScreenState extends ConsumerState<RentalsHomeScreen> {
             );
           }),
         ],
+        if (data.hasMultipleCategories) ...<Widget>[
+          const SizedBox(height: 28),
+          SingleChildScrollView(
+            key: const Key('rental_category_filters'),
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: <RentalCategory?>[null, ...data.categories].map((
+                RentalCategory? category,
+              ) {
+                return Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 8),
+                  child: ChoiceChip(
+                    key: ValueKey<String>(
+                      'rental_category_filter_${category?.apiValue ?? 'ALL'}',
+                    ),
+                    label: Text(category?.label ?? context.l10n.filterAll),
+                    selected: categoryFilter == category,
+                    onSelected: (_) {
+                      setState(() {
+                        _selectedCategory = category;
+                      });
+                    },
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+        ],
         const SizedBox(height: 28),
         _SectionHeader(
           title: context.l10n.myRentals,
@@ -171,9 +226,7 @@ class _RentalsHomeScreenState extends ConsumerState<RentalsHomeScreen> {
             filter: _selectedFilter,
             canCreateContract: data.permissions.canCreateContract,
             onCreateContract: data.permissions.canCreateContract
-                ? () {
-                    context.push(AppRoutes.rentalsCreate);
-                  }
+                ? _startAddContract
                 : null,
           )
         else

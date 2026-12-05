@@ -7,6 +7,7 @@ import 'package:darra_app/features/rentals/domain/models/rental_contract_details
 import 'package:darra_app/features/rentals/domain/models/rental_contract_types.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_home_models.dart';
 import 'package:darra_app/features/rentals/presentation/providers/rental_contract_details_provider.dart';
+import 'package:darra_app/features/rentals/presentation/widgets/rental_category_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -518,6 +519,7 @@ class _ContractDetailsHeader extends StatelessWidget {
               label: details.status.label,
               emphasis: _statusEmphasis(details.status),
             ),
+            RentalCategoryChip(category: details.property.asset.category),
             _StatusPill(
               key: const Key('rental-contract-details-role'),
               icon: details.role == RentalContractRole.landlord
@@ -679,10 +681,17 @@ class _ContractAndPropertyCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final RentalContractDetailsProperty property = details.property;
+    final RentalAssetInfo asset = property.asset;
+    final RentalCategory category = asset.category;
+    final List<MapEntry<String, String>> attributeRows =
+        <MapEntry<String, String>>[
+          ...asset.displayRows(RentalAttributeSection.details),
+          ...asset.displayRows(RentalAttributeSection.terms),
+        ];
 
     return _ExpandableDetailsCard(
       key: const Key('rental-contract-details-contract-property'),
-      icon: Icons.home_work_outlined,
+      icon: rentalCategoryIcon(category),
       title: context.l10n.contractAndProperty,
       initiallyExpanded: true,
       children: <Widget>[
@@ -696,14 +705,30 @@ class _ContractAndPropertyCard extends StatelessWidget {
           value: _formatDate(details.endDate),
         ),
         const _SectionDivider(),
-        _InfoRow(label: context.l10n.propertyName, value: property.name),
+        _InfoRow(
+          label: switch (category) {
+            RentalCategory.vehicle => context.l10n.vehicleName,
+            RentalCategory.machinery => context.l10n.equipmentName,
+            _ => context.l10n.propertyName,
+          },
+          value: property.name,
+        ),
         const _SectionDivider(),
-        _InfoRow(label: context.l10n.propertyType, value: property.type.label),
+        _InfoRow(
+          label: category == RentalCategory.residential
+              ? context.l10n.propertyType
+              : context.l10n.assetType,
+          value: asset.subtype?.label ?? property.type?.label ?? '—',
+        ),
         const _SectionDivider(),
         _InfoRow(label: context.l10n.location, value: property.locationLabel),
         const _SectionDivider(),
         _LongTextValue(
-          label: context.l10n.detailedAddressUpper,
+          label:
+              category == RentalCategory.residential ||
+                  category == RentalCategory.commercial
+              ? context.l10n.detailedAddressUpper
+              : rentalAddressLabel(category).toUpperCase(),
           value: property.detailedAddress,
         ),
         if (property.hasBuildingNumber) ...<Widget>[
@@ -726,11 +751,17 @@ class _ContractAndPropertyCard extends StatelessWidget {
         ],
         const _SectionDivider(),
         _PropertyMetrics(property: property),
-        const _SectionDivider(),
-        _InfoRow(
-          label: context.l10n.furnished,
-          value: property.furnished ? context.l10n.yes : context.l10n.no,
-        ),
+        if (RentalCategoryRegistry.usesResidentialLayout(category)) ...<Widget>[
+          const _SectionDivider(),
+          _InfoRow(
+            label: context.l10n.furnished,
+            value: property.furnished ? context.l10n.yes : context.l10n.no,
+          ),
+        ],
+        for (final MapEntry<String, String> row in attributeRows) ...<Widget>[
+          const _SectionDivider(),
+          _InfoRow(label: row.key, value: row.value),
+        ],
         if (property.hasDescription) ...<Widget>[
           const _SectionDivider(),
           _LongTextValue(
@@ -757,31 +788,25 @@ class _PropertyMetrics extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final List<RentalAssetMetric> metrics = rentalAssetMetrics(
+      asset: property.asset,
+      rooms: property.rooms,
+      bathrooms: property.bathrooms,
+      approximateAreaSqM: property.approximateAreaSqM,
+    );
+
     return Row(
       children: <Widget>[
-        Expanded(
-          child: _MetricBox(
-            icon: Icons.bed_outlined,
-            label: context.l10n.roomsUpper,
-            value: property.rooms.toString(),
+        for (int index = 0; index < metrics.length; index++) ...<Widget>[
+          if (index > 0) const SizedBox(width: 10),
+          Expanded(
+            child: _MetricBox(
+              icon: metrics[index].icon,
+              label: metrics[index].label,
+              value: metrics[index].value,
+            ),
           ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: _MetricBox(
-            icon: Icons.bathtub_outlined,
-            label: context.l10n.bathroomsUpper,
-            value: property.bathrooms.toString(),
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: _MetricBox(
-            icon: Icons.square_foot_rounded,
-            label: context.l10n.areaUpper,
-            value: _formatArea(property.approximateAreaSqM),
-          ),
-        ),
+        ],
       ],
     );
   }
@@ -855,15 +880,27 @@ class _PaymentConfigurationCard extends StatelessWidget {
           const SizedBox(height: 12),
           _InformationNotice(message: context.l10n.noLocalScheduleNote),
         ] else ...<Widget>[
+          if (payment.pricingUnit != RentalPricingUnit.month) ...<Widget>[
+            _InfoRow(
+              label: context.l10n.pricingUnitLabel,
+              value: payment.pricingUnit.label,
+            ),
+            const _SectionDivider(),
+          ],
           _InfoRow(
-            label: context.l10n.monthlyRentTitle,
+            label: payment.pricingUnit.priceLabel,
             value: _formatJod(payment.monthlyRent),
             emphasize: true,
           ),
           const _SectionDivider(),
           _InfoRow(
             label: context.l10n.paymentFrequency,
-            value: payment.paymentFrequency.label,
+            value:
+                payment.paymentFrequency?.label ??
+                rentalBillingLabel(
+                  payment.pricingUnit,
+                  payment.pricing?.billingEveryUnits,
+                ),
           ),
           const _SectionDivider(),
           _InfoRow(
@@ -883,16 +920,25 @@ class _PaymentConfigurationCard extends StatelessWidget {
             label: context.l10n.upfrontAmount,
             value: _formatJod(payment.upfront.amount),
           ),
-          const _SectionDivider(),
-          _InfoRow(
-            label: context.l10n.fullMonthsCovered,
-            value: payment.upfront.fullMonthsCovered.toString(),
-          ),
-          const _SectionDivider(),
-          _InfoRow(
-            label: context.l10n.remainderAmount,
-            value: _formatJod(payment.upfront.remainderAmount),
-          ),
+          if (payment.pricingUnit == RentalPricingUnit.month) ...<Widget>[
+            const _SectionDivider(),
+            _InfoRow(
+              label: context.l10n.fullMonthsCovered,
+              value: payment.upfront.fullMonthsCovered.toString(),
+            ),
+            const _SectionDivider(),
+            _InfoRow(
+              label: context.l10n.remainderAmount,
+              value: _formatJod(payment.upfront.remainderAmount),
+            ),
+          ],
+          if (payment.securityDepositAmount > 0) ...<Widget>[
+            const _SectionDivider(),
+            _InfoRow(
+              label: context.l10n.securityDeposit,
+              value: _formatJod(payment.securityDepositAmount),
+            ),
+          ],
           if (payment.upfront.hasFirstDeductionDate) ...<Widget>[
             const _SectionDivider(),
             _InfoRow(
@@ -1112,7 +1158,11 @@ class _FullScheduleCard extends StatelessWidget {
           const _ScheduleTableHeader(),
           const SizedBox(height: 8),
           for (int index = 0; index < visibleItems.length; index++) ...<Widget>[
-            _ScheduleRow(item: visibleItems[index]),
+            _ScheduleRow(
+              item: visibleItems[index],
+              pricingUnit: payment.pricingUnit,
+              contractStart: details.startDate,
+            ),
             if (index != visibleItems.length - 1) const Divider(height: 18),
           ],
           if (onToggleSchedule != null) ...<Widget>[
@@ -1179,9 +1229,15 @@ class _ScheduleTableHeader extends StatelessWidget {
 }
 
 class _ScheduleRow extends StatelessWidget {
-  const _ScheduleRow({required this.item});
+  const _ScheduleRow({
+    required this.item,
+    this.pricingUnit = RentalPricingUnit.month,
+    this.contractStart,
+  });
 
   final RentalContractDetailsScheduleItem item;
+  final RentalPricingUnit pricingUnit;
+  final DateTime? contractStart;
 
   @override
   Widget build(BuildContext context) {
@@ -1205,6 +1261,23 @@ class _ScheduleRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
+              if (pricingUnit != RentalPricingUnit.month &&
+                  contractStart != null) ...<Widget>[
+                Text(
+                  rentalPeriodLabel(
+                    unit: pricingUnit,
+                    contractStart: contractStart!,
+                    periodStart: item.periodStart,
+                    periodEnd: item.periodEnd,
+                    sequence: item.sequence,
+                  ),
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: colors.primary,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 3),
+              ],
               Text(
                 '${_formatDate(item.periodStart)} – '
                 '${_formatDate(item.periodEnd)}',
@@ -2561,14 +2634,6 @@ IconData _historyIcon(RentalContractDetailsHistoryKind kind) {
 
 String _formatJod(double value) {
   return L10n.current.jodAmount(value.toStringAsFixed(2));
-}
-
-String _formatArea(double value) {
-  final String formatted = value == value.roundToDouble()
-      ? value.toStringAsFixed(0)
-      : value.toStringAsFixed(1);
-
-  return L10n.current.areaSquareMeters(formatted);
 }
 
 String _formatDate(DateTime value) {

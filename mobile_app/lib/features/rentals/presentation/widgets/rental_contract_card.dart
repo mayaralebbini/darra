@@ -1,5 +1,6 @@
 import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_home_models.dart';
+import 'package:darra_app/features/rentals/presentation/widgets/rental_category_widgets.dart';
 import 'package:flutter/material.dart';
 
 class RentalContractCard extends StatelessWidget {
@@ -76,7 +77,7 @@ class RentalContractCard extends StatelessWidget {
                           Row(
                             children: <Widget>[
                               Icon(
-                                Icons.home_work_outlined,
+                                rentalCategoryIcon(contract.category),
                                 size: 18,
                                 color: colors.onSurfaceVariant,
                               ),
@@ -113,9 +114,16 @@ class RentalContractCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 16),
-                _StatusBadge(
-                  label: contract.status.label,
-                  presentation: statusPresentation,
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: <Widget>[
+                    _StatusBadge(
+                      label: contract.status.label,
+                      presentation: statusPresentation,
+                    ),
+                    RentalCategoryChip(category: contract.category),
+                  ],
                 ),
                 const SizedBox(height: 16),
                 Container(
@@ -137,7 +145,9 @@ class RentalContractCard extends StatelessWidget {
                       const SizedBox(height: 13),
                       _DetailRow(
                         icon: Icons.payments_outlined,
-                        label: context.l10n.monthlyRent,
+                        label: contract.pricingUnit == RentalPricingUnit.month
+                            ? context.l10n.monthlyRent
+                            : contract.pricingUnit.priceLabel,
                         value: L10n.current.amountJod(
                           _formatAmount(contract.monthlyRent),
                         ),
@@ -146,9 +156,14 @@ class RentalContractCard extends StatelessWidget {
                       _DetailRow(
                         icon: Icons.repeat_rounded,
                         label: context.l10n.paymentCycle,
-                        value: _paymentFrequencyLabel(
-                          contract.paymentFrequencyMonths,
-                        ),
+                        value: contract.pricingUnit == RentalPricingUnit.month
+                            ? _paymentFrequencyLabel(
+                                contract.paymentFrequencyMonths ?? 1,
+                              )
+                            : rentalBillingLabel(
+                                contract.pricingUnit,
+                                contract.paymentFrequencyMonths,
+                              ),
                       ),
                     ],
                   ),
@@ -220,6 +235,7 @@ class RentalContractCard extends StatelessWidget {
       1 => L10n.current.frequencyEveryMonth,
       3 => L10n.current.frequencyEvery3Months,
       6 => L10n.current.frequencyEvery6Months,
+      12 => L10n.current.frequencyEveryYear,
       _ => L10n.current.frequencyEveryNMonths(months),
     };
   }
@@ -351,6 +367,7 @@ class _StatusBadge extends StatelessWidget {
     final ColorScheme colors = theme.colorScheme;
 
     return Align(
+      widthFactor: 1,
       alignment: AlignmentDirectional.centerStart,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),

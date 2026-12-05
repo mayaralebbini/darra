@@ -1,7 +1,9 @@
 import 'package:darra_app/core/localization/l10n.dart';
 import 'package:darra_app/core/router/app_routes.dart';
+import 'package:darra_app/features/rentals/domain/models/rental_category_models.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_tenant_verification_models.dart';
 import 'package:darra_app/features/rentals/presentation/providers/rental_tenant_verification_provider.dart';
+import 'package:darra_app/features/rentals/presentation/widgets/rental_category_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -548,6 +550,7 @@ class _ContractSummaryCard extends StatelessWidget {
                   ),
                 ),
               ),
+              RentalCategoryChip(category: request.category),
             ],
           ),
           const SizedBox(height: 18),
@@ -562,7 +565,11 @@ class _ContractSummaryCard extends StatelessWidget {
           ),
           const Divider(height: 24),
           _SummaryRow(
-            label: context.l10n.property,
+            label: switch (request.category) {
+              RentalCategory.vehicle => context.l10n.vehicleName,
+              RentalCategory.machinery => context.l10n.equipmentName,
+              _ => context.l10n.property,
+            },
             value: request.propertyName,
           ),
           const SizedBox(height: 18),

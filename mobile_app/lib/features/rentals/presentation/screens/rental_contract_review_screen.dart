@@ -8,6 +8,7 @@ import 'package:darra_app/features/rentals/domain/models/rental_contract_review_
 import 'package:darra_app/features/rentals/domain/models/rental_contract_submission_models.dart';
 import 'package:darra_app/features/rentals/presentation/providers/rental_contract_draft_provider.dart';
 import 'package:darra_app/features/rentals/presentation/providers/rental_contract_submission_provider.dart';
+import 'package:darra_app/features/rentals/presentation/widgets/rental_category_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -624,26 +625,65 @@ class _PropertyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final RentalCategory category = draft.category;
+    final bool residential = category == RentalCategory.residential;
+    final RentalAssetInfo asset = RentalAssetInfo(
+      category: category,
+      subtype: draft.subtype,
+      attributes: draft.attributes,
+    );
+    final List<MapEntry<String, String>> attributeRows =
+        <MapEntry<String, String>>[
+          if (category == RentalCategory.commercial &&
+              draft.approximateAreaSqM != null)
+            MapEntry<String, String>(
+              context.l10n.approximateArea,
+              '${_formatArea(draft.approximateAreaSqM)} ${context.l10n.sqM}',
+            ),
+          ...asset.displayRows(RentalAttributeSection.details),
+          ...asset.displayRows(RentalAttributeSection.terms),
+        ];
+
     return _ReviewCard(
-      title: context.l10n.property,
-      icon: Icons.apartment_rounded,
+      title: residential
+          ? context.l10n.property
+          : rentalAssetInformationTitle(category),
+      icon: residential
+          ? Icons.apartment_rounded
+          : rentalCategoryIcon(category),
       child: Column(
         children: <Widget>[
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: RentalCategoryChip(category: category),
+          ),
+          const SizedBox(height: 16),
           _SingleInfo(
-            label: context.l10n.propertyNameUpper,
+            label: switch (category) {
+              RentalCategory.vehicle => context.l10n.vehicleName.toUpperCase(),
+              RentalCategory.machinery =>
+                context.l10n.equipmentName.toUpperCase(),
+              _ => context.l10n.propertyNameUpper,
+            },
             value: draft.propertyName,
           ),
           const SizedBox(height: 16),
-          _TwoColumnInfo(
-            left: _InfoValue(
+          if (residential)
+            _TwoColumnInfo(
+              left: _InfoValue(
+                label: context.l10n.typeUpper,
+                value: draft.subtype?.label ?? _propertyTypeLabel(null),
+              ),
+              right: _InfoValue(
+                label: context.l10n.furnishedUpper,
+                value: draft.furnished ? context.l10n.yes : context.l10n.no,
+              ),
+            )
+          else
+            _SingleInfo(
               label: context.l10n.typeUpper,
-              value: _propertyTypeLabel(draft.propertyType),
+              value: draft.subtype?.label ?? _propertyTypeLabel(null),
             ),
-            right: _InfoValue(
-              label: context.l10n.furnishedUpper,
-              value: draft.furnished ? context.l10n.yes : context.l10n.no,
-            ),
-          ),
           const SizedBox(height: 16),
           _TwoColumnInfo(
             left: _InfoValue(
@@ -657,57 +697,86 @@ class _PropertyCard extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           _SingleInfo(
-            label: context.l10n.detailedAddressUpper,
+            label: residential || category == RentalCategory.commercial
+                ? context.l10n.detailedAddressUpper
+                : rentalAddressLabel(category).toUpperCase(),
             value: draft.detailedAddress,
           ),
-          const SizedBox(height: 16),
-          _ThreeColumnInfo(
-            first: _InfoValue(
-              label: context.l10n.buildingUpper,
-              value: _optionalText(draft.buildingNumber),
+          if (RentalCategoryRegistry.usesBuildingAddress(category)) ...<Widget>[
+            const SizedBox(height: 16),
+            _ThreeColumnInfo(
+              first: _InfoValue(
+                label: context.l10n.buildingUpper,
+                value: _optionalText(draft.buildingNumber),
+              ),
+              second: _InfoValue(
+                label: context.l10n.floorUpper,
+                value: _optionalText(draft.floorNumber),
+              ),
+              third: _InfoValue(
+                label: context.l10n.unitUpper,
+                value: _optionalText(draft.unitNumber),
+              ),
             ),
-            second: _InfoValue(
-              label: context.l10n.floorUpper,
-              value: _optionalText(draft.floorNumber),
-            ),
-            third: _InfoValue(
-              label: context.l10n.unitUpper,
-              value: _optionalText(draft.unitNumber),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(13),
-            ),
-            child: Row(
-              children: <Widget>[
-                Expanded(
-                  child: _PropertyMetric(
-                    icon: Icons.bed_outlined,
-                    value: '${draft.rooms ?? 0}',
-                    label: context.l10n.rooms,
+          ],
+          if (residential) ...<Widget>[
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    child: _PropertyMetric(
+                      icon: Icons.bed_outlined,
+                      value: '${draft.rooms ?? 0}',
+                      label: context.l10n.rooms,
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: _PropertyMetric(
-                    icon: Icons.bathtub_outlined,
-                    value: '${draft.bathrooms ?? 0}',
-                    label: context.l10n.bathrooms,
+                  Expanded(
+                    child: _PropertyMetric(
+                      icon: Icons.bathtub_outlined,
+                      value: '${draft.bathrooms ?? 0}',
+                      label: context.l10n.bathrooms,
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: _PropertyMetric(
-                    icon: Icons.straighten_rounded,
-                    value: _formatArea(draft.approximateAreaSqM),
-                    label: context.l10n.sqM,
+                  Expanded(
+                    child: _PropertyMetric(
+                      icon: Icons.straighten_rounded,
+                      value: _formatArea(draft.approximateAreaSqM),
+                      label: context.l10n.sqM,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
+          ],
+          for (
+            int index = 0;
+            index < attributeRows.length;
+            index += 2
+          ) ...<Widget>[
+            const SizedBox(height: 16),
+            if (index + 1 < attributeRows.length)
+              _TwoColumnInfo(
+                left: _InfoValue(
+                  label: attributeRows[index].key.toUpperCase(),
+                  value: attributeRows[index].value,
+                ),
+                right: _InfoValue(
+                  label: attributeRows[index + 1].key.toUpperCase(),
+                  value: attributeRows[index + 1].value,
+                ),
+              )
+            else
+              _SingleInfo(
+                label: attributeRows[index].key.toUpperCase(),
+                value: attributeRows[index].value,
+              ),
+          ],
           if (draft.propertyDescription.trim().isNotEmpty) ...<Widget>[
             const SizedBox(height: 16),
             _SingleInfo(
@@ -736,21 +805,62 @@ class _PaymentConfigurationCard extends StatelessWidget {
       icon: Icons.payments_outlined,
       child: Column(
         children: <Widget>[
+          if (!draft.isMonthly) ...<Widget>[
+            _PaymentRow(
+              label: context.l10n.pricingUnitLabel,
+              value: draft.pricingUnit.label,
+            ),
+            const SizedBox(height: 13),
+          ],
           _PaymentRow(
-            label: context.l10n.monthlyRentTitle,
+            label: draft.pricingUnit.priceLabel,
             value: _formatJod(draft.monthlyRent ?? 0),
           ),
           const SizedBox(height: 13),
           _PaymentRow(
             label: context.l10n.paymentFrequency,
-            value: _paymentFrequencyLabel(draft.paymentFrequency),
+            value: draft.isMonthly
+                ? _paymentFrequencyLabel(draft.paymentFrequency)
+                : rentalBillingLabel(
+                    draft.pricingUnit,
+                    draft.requiresShortTermBilling
+                        ? draft.billingEveryUnits
+                        : null,
+                  ),
           ),
           const SizedBox(height: 13),
+          if (payment.isShortTerm) ...<Widget>[
+            _PaymentRow(
+              label: context.l10n.contractLength,
+              value: snapshot.durationLabel,
+            ),
+            const SizedBox(height: 13),
+            _PaymentRow(
+              label: context.l10n.totalContractValue,
+              value: _formatJod(payment.totalAmount ?? 0),
+              emphasize: true,
+            ),
+            const SizedBox(height: 13),
+            _PaymentRow(
+              label: context.l10n.numberOfPayments,
+              value: '${payment.installmentCount ?? 0}',
+            ),
+            const SizedBox(height: 13),
+          ],
           _PaymentRow(
-            label: context.l10n.scheduledPayment,
+            label: payment.isShortTerm
+                ? context.l10n.regularPayment
+                : context.l10n.scheduledPayment,
             value: _formatJod(payment.scheduledPaymentAmount),
-            emphasize: true,
+            emphasize: !payment.isShortTerm,
           ),
+          if (draft.effectiveSecurityDepositAmount > 0) ...<Widget>[
+            const SizedBox(height: 13),
+            _PaymentRow(
+              label: context.l10n.securityDeposit,
+              value: _formatJod(draft.effectiveSecurityDepositAmount),
+            ),
+          ],
           const SizedBox(height: 13),
           const Divider(height: 1),
           const SizedBox(height: 13),
@@ -764,15 +874,22 @@ class _PaymentConfigurationCard extends StatelessWidget {
             value: _formatJod(payment.upfrontAmount),
           ),
           const SizedBox(height: 13),
-          _PaymentRow(
-            label: context.l10n.fullMonthsCovered,
-            value: '${payment.fullMonthsCovered}',
-          ),
-          const SizedBox(height: 13),
-          _PaymentRow(
-            label: context.l10n.remainder,
-            value: _formatJod(payment.remainderAmount),
-          ),
+          if (payment.isShortTerm)
+            _PaymentRow(
+              label: context.l10n.paymentsCoveredByUpfront,
+              value: '${payment.installmentsCovered ?? 0}',
+            )
+          else ...<Widget>[
+            _PaymentRow(
+              label: context.l10n.fullMonthsCovered,
+              value: '${payment.fullMonthsCovered}',
+            ),
+            const SizedBox(height: 13),
+            _PaymentRow(
+              label: context.l10n.remainder,
+              value: _formatJod(payment.remainderAmount),
+            ),
+          ],
           const SizedBox(height: 13),
           _PaymentRow(
             label: context.l10n.firstDeductionPreview,
@@ -829,7 +946,11 @@ class _SchedulePreviewCard extends StatelessWidget {
             const _ScheduleHeader(),
             const Divider(height: 1),
             for (final RentalSchedulePreviewItem item in visibleItems)
-              _ScheduleRow(item: item),
+              _ScheduleRow(
+                item: item,
+                pricingUnit: snapshot.draft.pricingUnit,
+                contractStart: snapshot.draft.startDate,
+              ),
 
             if (preview.hasMoreThanThreeItems) ...<Widget>[
               const SizedBox(height: 4),
@@ -894,9 +1015,15 @@ class _ScheduleHeader extends StatelessWidget {
 }
 
 class _ScheduleRow extends StatelessWidget {
-  const _ScheduleRow({required this.item});
+  const _ScheduleRow({
+    required this.item,
+    this.pricingUnit = RentalPricingUnit.month,
+    this.contractStart,
+  });
 
   final RentalSchedulePreviewItem item;
+  final RentalPricingUnit pricingUnit;
+  final DateTime? contractStart;
 
   @override
   Widget build(BuildContext context) {
@@ -915,11 +1042,31 @@ class _ScheduleRow extends StatelessWidget {
         children: <Widget>[
           Expanded(
             flex: 4,
-            child: Text(
-              _formatDate(item.scheduledDate),
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                if (pricingUnit != RentalPricingUnit.month &&
+                    contractStart != null)
+                  Text(
+                    rentalPeriodLabel(
+                      unit: pricingUnit,
+                      contractStart: contractStart!,
+                      periodStart: item.periodStart,
+                      periodEnd: item.periodEnd,
+                      sequence: item.sequence,
+                    ),
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: colors.primary,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                Text(
+                  _formatDate(item.scheduledDate),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+                ),
+              ],
             ),
           ),
           Expanded(
@@ -1713,6 +1860,7 @@ String _paymentFrequencyLabel(RentalPaymentFrequency? frequency) {
       L10n.current.frequencyEvery3MonthsTitle,
     RentalPaymentFrequency.everySixMonths =>
       L10n.current.frequencyEvery6MonthsTitle,
+    RentalPaymentFrequency.annually => L10n.current.frequencyEveryYear,
   };
 }
 

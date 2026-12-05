@@ -5,6 +5,7 @@ import 'package:darra_app/features/rentals/domain/models/rental_contract_types.d
 import 'package:darra_app/features/rentals/domain/models/rental_home_models.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_tenant_contract_review_models.dart';
 import 'package:darra_app/features/rentals/presentation/providers/rental_tenant_contract_review_provider.dart';
+import 'package:darra_app/features/rentals/presentation/widgets/rental_category_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -23,6 +24,10 @@ class RentalTenantContractReviewScreen extends ConsumerStatefulWidget {
 class _RentalTenantContractReviewScreenState
     extends ConsumerState<RentalTenantContractReviewScreen> {
   bool _showFullSchedule = false;
+
+  /// Vehicle contracts: renter's driving-license acknowledgment, required
+  /// before Approve is enabled (never for Return With Notes).
+  bool _drivingLicenseConfirmed = false;
 
   @override
   void initState() {
@@ -48,6 +53,7 @@ class _RentalTenantContractReviewScreenState
     }
 
     _showFullSchedule = false;
+    _drivingLicenseConfirmed = false;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {
@@ -209,6 +215,14 @@ class _RentalTenantContractReviewScreenState
               if (review.isWaitingForTenantReview)
                 _PendingReviewActions(
                   state: state,
+                  requiresDrivingLicense:
+                      review.requiresDrivingLicenseConfirmation,
+                  drivingLicenseConfirmed: _drivingLicenseConfirmed,
+                  onDrivingLicenseChanged: (bool value) {
+                    setState(() {
+                      _drivingLicenseConfirmed = value;
+                    });
+                  },
                   onApprove: () {
                     _confirmApprove(review);
                   },
@@ -236,6 +250,11 @@ class _RentalTenantContractReviewScreenState
 
   Future<void> _confirmApprove(RentalTenantContractReview review) async {
     if (!review.canApprove) {
+      return;
+    }
+
+    if (review.requiresDrivingLicenseConfirmation &&
+        !_drivingLicenseConfirmed) {
       return;
     }
 
@@ -274,7 +293,7 @@ class _RentalTenantContractReviewScreenState
 
     final RentalTenantContractReviewApproveResult? result = await ref
         .read(rentalTenantContractReviewProvider.notifier)
-        .approve();
+        .approve(drivingLicenseConfirmed: _drivingLicenseConfirmed);
 
     if (result == null || !mounted) {
       return;
@@ -592,14 +611,14 @@ class _ContractInformationCard extends StatelessWidget {
         ),
         const _SectionDivider(),
         _InfoRow(
-          label: context.l10n.monthlyRentTitle,
+          label: review.pricingUnit.priceLabel,
           value: _formatJod(review.monthlyRent),
           emphasize: true,
         ),
         const _SectionDivider(),
         _InfoRow(
           label: context.l10n.paymentFrequency,
-          value: review.paymentFrequency.label,
+          value: _billingLabel(review),
         ),
         const _SectionDivider(),
         _InfoRow(
@@ -626,14 +645,37 @@ class _PropertyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final RentalAssetInfo asset = property.asset;
+    final RentalCategory category = asset.category;
+    final bool residential = category == RentalCategory.residential;
+
     return _ReviewSectionCard(
       key: const Key('tenant-contract-review-property'),
-      icon: Icons.home_work_outlined,
-      title: context.l10n.property,
+      icon: rentalCategoryIcon(category),
+      title: residential
+          ? context.l10n.property
+          : rentalAssetInformationTitle(category),
       children: <Widget>[
-        _InfoRow(label: context.l10n.propertyName, value: property.name),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: RentalCategoryChip(category: category),
+        ),
         const _SectionDivider(),
-        _InfoRow(label: context.l10n.propertyType, value: property.type.label),
+        _InfoRow(
+          label: switch (category) {
+            RentalCategory.vehicle => context.l10n.vehicleName,
+            RentalCategory.machinery => context.l10n.equipmentName,
+            _ => context.l10n.propertyName,
+          },
+          value: property.name,
+        ),
+        const _SectionDivider(),
+        _InfoRow(
+          label: residential
+              ? context.l10n.propertyType
+              : context.l10n.assetType,
+          value: asset.subtype?.label ?? property.type?.label ?? '—',
+        ),
         const _SectionDivider(),
         _InfoRow(
           label: context.l10n.governorate,
@@ -643,7 +685,9 @@ class _PropertyCard extends StatelessWidget {
         _InfoRow(label: context.l10n.cityArea, value: property.cityArea),
         const _SectionDivider(),
         _LongTextValue(
-          label: context.l10n.detailedAddressUpper,
+          label: residential || category == RentalCategory.commercial
+              ? context.l10n.detailedAddressUpper
+              : rentalAddressLabel(category).toUpperCase(),
           value: property.detailedAddress,
         ),
         if (property.hasBuildingNumber) ...<Widget>[
@@ -666,11 +710,20 @@ class _PropertyCard extends StatelessWidget {
         ],
         const _SectionDivider(),
         _PropertyMetrics(property: property),
-        const _SectionDivider(),
-        _InfoRow(
-          label: context.l10n.furnished,
-          value: property.furnished ? context.l10n.yes : context.l10n.no,
-        ),
+        if (residential) ...<Widget>[
+          const _SectionDivider(),
+          _InfoRow(
+            label: context.l10n.furnished,
+            value: property.furnished ? context.l10n.yes : context.l10n.no,
+          ),
+        ],
+        for (final MapEntry<String, String> row in <MapEntry<String, String>>[
+          ...asset.displayRows(RentalAttributeSection.details),
+          ...asset.displayRows(RentalAttributeSection.terms),
+        ]) ...<Widget>[
+          const _SectionDivider(),
+          _InfoRow(label: row.key, value: row.value),
+        ],
         if (property.hasDescription) ...<Widget>[
           const _SectionDivider(),
           _LongTextValue(
@@ -690,31 +743,25 @@ class _PropertyMetrics extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final List<RentalAssetMetric> metrics = rentalAssetMetrics(
+      asset: property.asset,
+      rooms: property.rooms,
+      bathrooms: property.bathrooms,
+      approximateAreaSqM: property.approximateAreaSqM,
+    );
+
     return Row(
       children: <Widget>[
-        Expanded(
-          child: _MetricBox(
-            icon: Icons.bed_outlined,
-            label: context.l10n.roomsUpper,
-            value: property.rooms.toString(),
+        for (int index = 0; index < metrics.length; index++) ...<Widget>[
+          if (index > 0) const SizedBox(width: 10),
+          Expanded(
+            child: _MetricBox(
+              icon: metrics[index].icon,
+              label: metrics[index].label,
+              value: metrics[index].value,
+            ),
           ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: _MetricBox(
-            icon: Icons.bathtub_outlined,
-            label: context.l10n.bathroomsUpper,
-            value: property.bathrooms.toString(),
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: _MetricBox(
-            icon: Icons.square_foot_rounded,
-            label: context.l10n.areaUpper,
-            value: _formatArea(property.approximateAreaSqM),
-          ),
-        ),
+        ],
       ],
     );
   }
@@ -782,14 +829,21 @@ class _PaymentConfigurationCard extends StatelessWidget {
       icon: Icons.account_balance_wallet_outlined,
       title: context.l10n.paymentConfiguration,
       children: <Widget>[
+        if (review.pricingUnit != RentalPricingUnit.month) ...<Widget>[
+          _InfoRow(
+            label: context.l10n.pricingUnitLabel,
+            value: review.pricingUnit.label,
+          ),
+          const _SectionDivider(),
+        ],
         _InfoRow(
-          label: context.l10n.monthlyRentTitle,
+          label: review.pricingUnit.priceLabel,
           value: _formatJod(review.monthlyRent),
         ),
         const _SectionDivider(),
         _InfoRow(
           label: context.l10n.paymentFrequency,
-          value: review.paymentFrequency.label,
+          value: _billingLabel(review),
         ),
         const _SectionDivider(),
         _InfoRow(
@@ -809,16 +863,25 @@ class _PaymentConfigurationCard extends StatelessWidget {
           label: context.l10n.upfrontAmount,
           value: _formatJod(upfront.amount),
         ),
-        const _SectionDivider(),
-        _InfoRow(
-          label: context.l10n.fullMonthsCovered,
-          value: upfront.fullMonthsCovered.toString(),
-        ),
-        const _SectionDivider(),
-        _InfoRow(
-          label: context.l10n.remainderAmount,
-          value: _formatJod(upfront.remainderAmount),
-        ),
+        if (review.pricingUnit == RentalPricingUnit.month) ...<Widget>[
+          const _SectionDivider(),
+          _InfoRow(
+            label: context.l10n.fullMonthsCovered,
+            value: upfront.fullMonthsCovered.toString(),
+          ),
+          const _SectionDivider(),
+          _InfoRow(
+            label: context.l10n.remainderAmount,
+            value: _formatJod(upfront.remainderAmount),
+          ),
+        ],
+        if ((review.pricing?.securityDepositAmount ?? 0) > 0) ...<Widget>[
+          const _SectionDivider(),
+          _InfoRow(
+            label: context.l10n.securityDeposit,
+            value: _formatJod(review.pricing!.securityDepositAmount),
+          ),
+        ],
         if (upfront.hasFirstDeductionDate) ...<Widget>[
           const _SectionDivider(),
           _InfoRow(
@@ -864,7 +927,11 @@ class _ScheduleCard extends StatelessWidget {
           const _ScheduleTableHeader(),
           const SizedBox(height: 8),
           for (int index = 0; index < visibleItems.length; index++) ...<Widget>[
-            _ScheduleRow(item: visibleItems[index]),
+            _ScheduleRow(
+              item: visibleItems[index],
+              pricingUnit: review.pricingUnit,
+              contractStart: review.startDate,
+            ),
             if (index != visibleItems.length - 1) const Divider(height: 18),
           ],
           if (onToggleSchedule != null) ...<Widget>[
@@ -929,9 +996,15 @@ class _ScheduleTableHeader extends StatelessWidget {
 }
 
 class _ScheduleRow extends StatelessWidget {
-  const _ScheduleRow({required this.item});
+  const _ScheduleRow({
+    required this.item,
+    this.pricingUnit = RentalPricingUnit.month,
+    this.contractStart,
+  });
 
   final RentalTenantContractReviewScheduleItem item;
+  final RentalPricingUnit pricingUnit;
+  final DateTime? contractStart;
 
   @override
   Widget build(BuildContext context) {
@@ -955,6 +1028,23 @@ class _ScheduleRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
+              if (pricingUnit != RentalPricingUnit.month &&
+                  contractStart != null) ...<Widget>[
+                Text(
+                  rentalPeriodLabel(
+                    unit: pricingUnit,
+                    contractStart: contractStart!,
+                    periodStart: item.periodStart,
+                    periodEnd: item.periodEnd,
+                    sequence: item.sequence,
+                  ),
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: colors.primary,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 3),
+              ],
               Text(
                 '${_formatDate(item.periodStart)} – '
                 '${_formatDate(item.periodEnd)}',
@@ -1348,23 +1438,75 @@ class _PendingReviewActions extends StatelessWidget {
     required this.state,
     required this.onApprove,
     required this.onReturnWithNotes,
+    this.requiresDrivingLicense = false,
+    this.drivingLicenseConfirmed = false,
+    this.onDrivingLicenseChanged,
   });
 
   final RentalTenantContractReviewState state;
   final VoidCallback onApprove;
   final VoidCallback onReturnWithNotes;
+  final bool requiresDrivingLicense;
+  final bool drivingLicenseConfirmed;
+  final ValueChanged<bool>? onDrivingLicenseChanged;
 
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme colors = theme.colorScheme;
 
+    final bool canApprove =
+        state.canApprove &&
+        (!requiresDrivingLicense || drivingLicenseConfirmed);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
+        if (requiresDrivingLicense) ...<Widget>[
+          InkWell(
+            key: const Key('tenant-contract-review-driving-license'),
+            borderRadius: BorderRadius.circular(12),
+            onTap: state.isBusy || onDrivingLicenseChanged == null
+                ? null
+                : () => onDrivingLicenseChanged!(!drivingLicenseConfirmed),
+            child: Row(
+              children: <Widget>[
+                Checkbox(
+                  key: const Key(
+                    'tenant-contract-review-driving-license-checkbox',
+                  ),
+                  value: drivingLicenseConfirmed,
+                  onChanged: state.isBusy || onDrivingLicenseChanged == null
+                      ? null
+                      : (bool? value) =>
+                            onDrivingLicenseChanged!(value ?? false),
+                ),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                    context.l10n.drivingLicenseConfirmation,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (!drivingLicenseConfirmed) ...<Widget>[
+            const SizedBox(height: 4),
+            Text(
+              context.l10n.drivingLicenseConfirmationRequired,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+          ],
+          const SizedBox(height: 14),
+        ],
         FilledButton.icon(
           key: const Key('tenant-contract-review-approve-button'),
-          onPressed: state.canApprove ? onApprove : null,
+          onPressed: canApprove ? onApprove : null,
           icon: state.isApproving
               ? SizedBox(
                   width: 18,
@@ -2032,12 +2174,18 @@ String _formatJod(double value) {
   return L10n.current.jodAmount(value.toStringAsFixed(2));
 }
 
-String _formatArea(double value) {
-  final String formatted = value == value.roundToDouble()
-      ? value.toStringAsFixed(0)
-      : value.toStringAsFixed(1);
+/// MONTH: the monthly frequency label; DAY / WEEK: unit-aware billing.
+String _billingLabel(RentalTenantContractReview review) {
+  final RentalPaymentFrequency? frequency = review.paymentFrequency;
 
-  return L10n.current.areaSquareMeters(formatted);
+  if (frequency != null) {
+    return frequency.label;
+  }
+
+  return rentalBillingLabel(
+    review.pricingUnit,
+    review.pricing?.billingEveryUnits,
+  );
 }
 
 String _formatDate(DateTime value) {

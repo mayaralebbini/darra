@@ -5,6 +5,7 @@ import 'package:darra_app/features/rentals/domain/models/rental_contract_draft.d
 import 'package:darra_app/features/rentals/domain/models/rental_contract_edit_models.dart';
 import 'package:darra_app/features/rentals/presentation/providers/rental_contract_draft_provider.dart';
 import 'package:darra_app/features/rentals/presentation/providers/rental_contract_edit_provider.dart';
+import 'package:darra_app/features/rentals/presentation/widgets/rental_category_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -50,6 +51,13 @@ class _RentalContractFormScreenState
 
   final TextEditingController _upfrontAmountController =
       TextEditingController();
+
+  final TextEditingController _securityDepositController =
+      TextEditingController();
+
+  /// Text controllers of category attribute fields, created on demand.
+  final Map<String, TextEditingController> _attributeControllers =
+      <String, TextEditingController>{};
 
   String? _controllerFlowKey;
   bool _allowPop = false;
@@ -151,6 +159,8 @@ class _RentalContractFormScreenState
     _propertyDescriptionController.dispose();
 
     _upfrontAmountController.dispose();
+    _securityDepositController.dispose();
+    _disposeAttributeControllers();
 
     super.dispose();
   }
@@ -304,11 +314,23 @@ class _RentalContractFormScreenState
                     const _ValidationSummaryCard(),
                   ],
                   const SizedBox(height: 26),
+                  _CategoryRow(
+                    category: draft.category,
+                    onChange: draft.isCreateMode
+                        ? () => _changeCategory(draft)
+                        : null,
+                  ),
+                  const SizedBox(height: 26),
                   _buildContractInformation(context, draft, visibleValidation),
                   const SizedBox(height: 28),
                   _buildPropertyInformation(context, draft, visibleValidation),
                   const SizedBox(height: 28),
                   _buildPropertyDetails(context, draft, visibleValidation),
+                  if (draft.category == RentalCategory.vehicle ||
+                      draft.category == RentalCategory.machinery) ...<Widget>[
+                    const SizedBox(height: 28),
+                    _buildRentalTerms(context, draft, visibleValidation),
+                  ],
                   const SizedBox(height: 28),
                   _buildPaymentConfiguration(context, draft, visibleValidation),
                   const SizedBox(height: 28),
@@ -397,6 +419,36 @@ class _RentalContractFormScreenState
             ],
           ),
           const SizedBox(height: 16),
+          if (draft.allowsPricingUnitChoice) ...<Widget>[
+            _FieldLabel(label: context.l10n.pricingUnitLabel),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<RentalPricingUnit>(
+                key: const Key('rental_pricing_unit_selector'),
+                showSelectedIcon: false,
+                segments: draft.allowedPricingUnits
+                    .map(
+                      (RentalPricingUnit unit) =>
+                          ButtonSegment<RentalPricingUnit>(
+                            value: unit,
+                            label: Text(
+                              unit.label,
+                              key: Key('rental_pricing_unit_${unit.apiValue}'),
+                            ),
+                          ),
+                    )
+                    .toList(growable: false),
+                selected: <RentalPricingUnit>{draft.pricingUnit},
+                onSelectionChanged: (Set<RentalPricingUnit> selection) {
+                  ref
+                      .read(rentalContractDraftProvider.notifier)
+                      .updatePricingUnit(selection.first);
+                },
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
           TextFormField(
             key: const Key('rental_monthly_rent_input'),
             controller: _monthlyRentController,
@@ -404,7 +456,7 @@ class _RentalContractFormScreenState
             textInputAction: TextInputAction.next,
             decoration: _fieldDecoration(
               context,
-              label: context.l10n.monthlyRentTitle,
+              label: draft.pricingUnit.priceLabel,
               hint: '0.00',
               suffixText: L10n.current.currencyJod,
               errorText: validation?.errorFor(
@@ -425,12 +477,85 @@ class _RentalContractFormScreenState
             ),
           ),
           const SizedBox(height: 8),
-          _PaymentFrequencySelector(
-            value: draft.paymentFrequency,
-            onChanged: (RentalPaymentFrequency frequency) {
+          if (draft.isMonthly)
+            _PaymentFrequencySelector(
+              options: draft.allowedPaymentFrequencies
+                  .map(
+                    (RentalPaymentFrequency frequency) => _BillingOption(
+                      key: Key('rental_payment_frequency_${frequency.months}'),
+                      value: frequency.months,
+                      unitLabel: frequency.months == 1
+                          ? context.l10n.selectorUnitMonth
+                          : context.l10n.selectorUnitMonths,
+                    ),
+                  )
+                  .toList(growable: false),
+              value: draft.paymentFrequency?.months,
+              onChanged: (int months) {
+                ref
+                    .read(rentalContractDraftProvider.notifier)
+                    .updatePaymentFrequency(
+                      RentalPaymentFrequency.fromMonths(months),
+                    );
+              },
+            )
+          else if (draft.requiresShortTermBilling)
+            _PaymentFrequencySelector(
+              options:
+                  RentalPricingRules.billingOptions(
+                        draft.category,
+                        draft.pricingUnit,
+                      )
+                      .map(
+                        (int units) => _BillingOption(
+                          key: Key(
+                            'rental_billing_${draft.pricingUnit.apiValue}_$units',
+                          ),
+                          value: units,
+                          unitLabel: draft.pricingUnit == RentalPricingUnit.day
+                              ? context.l10n.selectorUnitDays
+                              : units == 1
+                              ? context.l10n.selectorUnitWeek
+                              : context.l10n.selectorUnitWeeks,
+                        ),
+                      )
+                      .toList(growable: false),
+              value: draft.billingEveryUnits,
+              onChanged: (int units) {
+                ref
+                    .read(rentalContractDraftProvider.notifier)
+                    .updateBillingEveryUnits(units);
+              },
+            )
+          else
+            Text(
+              context.l10n.singlePaymentNotice,
+              key: const Key('rental_single_payment_notice'),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                height: 1.4,
+              ),
+            ),
+          const SizedBox(height: 16),
+          TextFormField(
+            key: const Key('rental_security_deposit_input'),
+            controller: _securityDepositController,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            textInputAction: TextInputAction.next,
+            decoration: _fieldDecoration(
+              context,
+              label: context.l10n.securityDeposit,
+              hint: '0.00',
+              suffixText: L10n.current.currencyJod,
+              helperText: context.l10n.securityDepositHint,
+              errorText: validation?.errorFor(
+                RentalContractDraftField.securityDepositAmount,
+              ),
+            ),
+            onChanged: (String value) {
               ref
                   .read(rentalContractDraftProvider.notifier)
-                  .updatePaymentFrequency(frequency);
+                  .updateSecurityDepositAmount(_parsePositiveDouble(value));
             },
           ),
           const SizedBox(height: 16),
@@ -492,9 +617,11 @@ class _RentalContractFormScreenState
   ) {
     final List<String> governorates = _governorateOptions(draft.governorate);
 
+    final RentalCategory category = draft.category;
+
     return _FormSection(
       icon: Icons.location_on_outlined,
-      title: context.l10n.propertyInformation,
+      title: rentalAssetInformationTitle(category),
       child: Column(
         children: <Widget>[
           TextFormField(
@@ -503,8 +630,16 @@ class _RentalContractFormScreenState
             textInputAction: TextInputAction.next,
             decoration: _fieldDecoration(
               context,
-              label: context.l10n.propertyName,
-              hint: context.l10n.propertyNameHint,
+              label: switch (category) {
+                RentalCategory.vehicle => context.l10n.vehicleName,
+                RentalCategory.machinery => context.l10n.equipmentName,
+                _ => context.l10n.propertyName,
+              },
+              hint: switch (category) {
+                RentalCategory.vehicle => context.l10n.vehicleNameHint,
+                RentalCategory.machinery => context.l10n.equipmentNameHint,
+                _ => context.l10n.propertyNameHint,
+              },
               errorText: validation?.errorFor(
                 RentalContractDraftField.propertyName,
               ),
@@ -516,30 +651,40 @@ class _RentalContractFormScreenState
             },
           ),
           const SizedBox(height: 16),
-          DropdownButtonFormField<RentalPropertyType>(
-            key: const Key('rental_property_type_input'),
-            initialValue: draft.propertyType,
+          DropdownButtonFormField<RentalAssetSubtype>(
+            key: ValueKey<String>(
+              'rental_property_type_input_${category.name}',
+            ),
+            initialValue:
+                RentalCategoryRegistry.subtypes(
+                  category,
+                ).contains(draft.subtype)
+                ? draft.subtype
+                : null,
             isExpanded: true,
             decoration: _fieldDecoration(
               context,
-              label: context.l10n.propertyType,
+              label: category == RentalCategory.residential
+                  ? context.l10n.propertyType
+                  : context.l10n.assetType,
               errorText: validation?.errorFor(
                 RentalContractDraftField.propertyType,
               ),
             ),
-            items: RentalPropertyType.values
+            items: RentalCategoryRegistry.subtypes(category)
                 .map(
-                  (RentalPropertyType type) =>
-                      DropdownMenuItem<RentalPropertyType>(
-                        value: type,
-                        child: Text(type.label),
+                  (RentalAssetSubtype subtype) =>
+                      DropdownMenuItem<RentalAssetSubtype>(
+                        value: subtype,
+                        child: Text(subtype.label),
                       ),
                 )
                 .toList(),
-            onChanged: (RentalPropertyType? value) {
+            onChanged: (RentalAssetSubtype? value) {
               ref
                   .read(rentalContractDraftProvider.notifier)
-                  .updatePropertyType(value);
+                  .updateSubtype(value);
+              _syncAttributeControllers();
             },
           ),
           const SizedBox(height: 16),
@@ -597,7 +742,7 @@ class _RentalContractFormScreenState
             maxLines: 4,
             decoration: _fieldDecoration(
               context,
-              label: context.l10n.detailedAddress,
+              label: rentalAddressLabel(category),
               hint: context.l10n.detailedAddressHint,
               errorText: validation?.errorFor(
                 RentalContractDraftField.detailedAddress,
@@ -609,65 +754,67 @@ class _RentalContractFormScreenState
                   .updateDetailedAddress(value);
             },
           ),
-          const SizedBox(height: 16),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Expanded(
-                child: TextFormField(
-                  key: const Key('rental_building_number_input'),
-                  controller: _buildingNumberController,
-                  textInputAction: TextInputAction.next,
-                  decoration: _fieldDecoration(
-                    context,
-                    label: context.l10n.building,
-                    hint: context.l10n.numberHint,
+          if (RentalCategoryRegistry.usesBuildingAddress(category)) ...<Widget>[
+            const SizedBox(height: 16),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Expanded(
+                  child: TextFormField(
+                    key: const Key('rental_building_number_input'),
+                    controller: _buildingNumberController,
+                    textInputAction: TextInputAction.next,
+                    decoration: _fieldDecoration(
+                      context,
+                      label: context.l10n.building,
+                      hint: context.l10n.numberHint,
+                    ),
+                    onChanged: (String value) {
+                      ref
+                          .read(rentalContractDraftProvider.notifier)
+                          .updateBuildingNumber(value);
+                    },
                   ),
-                  onChanged: (String value) {
-                    ref
-                        .read(rentalContractDraftProvider.notifier)
-                        .updateBuildingNumber(value);
-                  },
                 ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: TextFormField(
-                  key: const Key('rental_floor_number_input'),
-                  controller: _floorNumberController,
-                  textInputAction: TextInputAction.next,
-                  decoration: _fieldDecoration(
-                    context,
-                    label: context.l10n.floor,
-                    hint: context.l10n.floor,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: TextFormField(
+                    key: const Key('rental_floor_number_input'),
+                    controller: _floorNumberController,
+                    textInputAction: TextInputAction.next,
+                    decoration: _fieldDecoration(
+                      context,
+                      label: context.l10n.floor,
+                      hint: context.l10n.floor,
+                    ),
+                    onChanged: (String value) {
+                      ref
+                          .read(rentalContractDraftProvider.notifier)
+                          .updateFloorNumber(value);
+                    },
                   ),
-                  onChanged: (String value) {
-                    ref
-                        .read(rentalContractDraftProvider.notifier)
-                        .updateFloorNumber(value);
-                  },
                 ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: TextFormField(
-                  key: const Key('rental_unit_number_input'),
-                  controller: _unitNumberController,
-                  textInputAction: TextInputAction.next,
-                  decoration: _fieldDecoration(
-                    context,
-                    label: context.l10n.unit,
-                    hint: context.l10n.unit,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: TextFormField(
+                    key: const Key('rental_unit_number_input'),
+                    controller: _unitNumberController,
+                    textInputAction: TextInputAction.next,
+                    decoration: _fieldDecoration(
+                      context,
+                      label: context.l10n.unit,
+                      hint: context.l10n.unit,
+                    ),
+                    onChanged: (String value) {
+                      ref
+                          .read(rentalContractDraftProvider.notifier)
+                          .updateUnitNumber(value);
+                    },
                   ),
-                  onChanged: (String value) {
-                    ref
-                        .read(rentalContractDraftProvider.notifier)
-                        .updateUnitNumber(value);
-                  },
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
+          ],
         ],
       ),
     );
@@ -678,98 +825,115 @@ class _RentalContractFormScreenState
     RentalContractDraft draft,
     RentalContractDraftValidation? validation,
   ) {
+    final RentalCategory category = draft.category;
+    final bool layout = RentalCategoryRegistry.usesResidentialLayout(category);
+
     return _FormSection(
-      icon: Icons.home_work_outlined,
-      title: context.l10n.propertyDetails,
+      icon: rentalCategoryIcon(category),
+      title: rentalAssetDetailsTitle(category),
       child: Column(
         children: <Widget>[
-          _CounterField(
-            key: const Key('rental_rooms_counter'),
-            title: context.l10n.rooms,
-            subtitle: context.l10n.totalRoomCount,
-            value: draft.rooms,
-            errorText: validation?.errorFor(RentalContractDraftField.rooms),
-            onDecrease: () {
-              final int current = draft.rooms ?? 0;
+          if (layout) ...<Widget>[
+            _CounterField(
+              key: const Key('rental_rooms_counter'),
+              title: context.l10n.rooms,
+              subtitle: context.l10n.totalRoomCount,
+              value: draft.rooms,
+              errorText: validation?.errorFor(RentalContractDraftField.rooms),
+              onDecrease: () {
+                final int current = draft.rooms ?? 0;
 
-              if (current <= 1) {
-                return;
-              }
+                if (current <= 1) {
+                  return;
+                }
 
-              ref
-                  .read(rentalContractDraftProvider.notifier)
-                  .updateRooms(current - 1);
-            },
-            onIncrease: () {
-              final int current = draft.rooms ?? 0;
+                ref
+                    .read(rentalContractDraftProvider.notifier)
+                    .updateRooms(current - 1);
+              },
+              onIncrease: () {
+                final int current = draft.rooms ?? 0;
 
-              ref
-                  .read(rentalContractDraftProvider.notifier)
-                  .updateRooms(current + 1);
-            },
-          ),
-          const Divider(height: 28),
-          _CounterField(
-            key: const Key('rental_bathrooms_counter'),
-            title: context.l10n.bathrooms,
-            subtitle: context.l10n.totalBathroomCount,
-            value: draft.bathrooms,
-            errorText: validation?.errorFor(RentalContractDraftField.bathrooms),
-            onDecrease: () {
-              final int current = draft.bathrooms ?? 0;
-
-              if (current <= 1) {
-                return;
-              }
-
-              ref
-                  .read(rentalContractDraftProvider.notifier)
-                  .updateBathrooms(current - 1);
-            },
-            onIncrease: () {
-              final int current = draft.bathrooms ?? 0;
-
-              ref
-                  .read(rentalContractDraftProvider.notifier)
-                  .updateBathrooms(current + 1);
-            },
-          ),
-          const Divider(height: 28),
-          _BooleanSettingRow(
-            key: const Key('rental_furnished_toggle'),
-            title: context.l10n.furnished,
-            subtitle: draft.furnished
-                ? context.l10n.propertyFurnished
-                : context.l10n.propertyUnfurnished,
-            value: draft.furnished,
-            onChanged: (bool value) {
-              ref
-                  .read(rentalContractDraftProvider.notifier)
-                  .updateFurnished(value);
-            },
-          ),
-          const SizedBox(height: 18),
-          TextFormField(
-            key: const Key('rental_property_area_input'),
-            controller: _areaController,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            textInputAction: TextInputAction.next,
-            decoration: _fieldDecoration(
-              context,
-              label: context.l10n.approximateArea,
-              hint: '120',
-              suffixText: context.l10n.squareMeterUnit,
-              errorText: validation?.errorFor(
-                RentalContractDraftField.approximateAreaSqM,
-              ),
+                ref
+                    .read(rentalContractDraftProvider.notifier)
+                    .updateRooms(current + 1);
+              },
             ),
-            onChanged: (String value) {
-              ref
-                  .read(rentalContractDraftProvider.notifier)
-                  .updateApproximateAreaSqM(_parsePositiveDouble(value));
-            },
+            const Divider(height: 28),
+            _CounterField(
+              key: const Key('rental_bathrooms_counter'),
+              title: context.l10n.bathrooms,
+              subtitle: context.l10n.totalBathroomCount,
+              value: draft.bathrooms,
+              errorText: validation?.errorFor(
+                RentalContractDraftField.bathrooms,
+              ),
+              onDecrease: () {
+                final int current = draft.bathrooms ?? 0;
+
+                if (current <= 1) {
+                  return;
+                }
+
+                ref
+                    .read(rentalContractDraftProvider.notifier)
+                    .updateBathrooms(current - 1);
+              },
+              onIncrease: () {
+                final int current = draft.bathrooms ?? 0;
+
+                ref
+                    .read(rentalContractDraftProvider.notifier)
+                    .updateBathrooms(current + 1);
+              },
+            ),
+            const Divider(height: 28),
+            _BooleanSettingRow(
+              key: const Key('rental_furnished_toggle'),
+              title: context.l10n.furnished,
+              subtitle: draft.furnished
+                  ? context.l10n.propertyFurnished
+                  : context.l10n.propertyUnfurnished,
+              value: draft.furnished,
+              onChanged: (bool value) {
+                ref
+                    .read(rentalContractDraftProvider.notifier)
+                    .updateFurnished(value);
+              },
+            ),
+            const SizedBox(height: 18),
+          ],
+          if (RentalCategoryRegistry.usesArea(category)) ...<Widget>[
+            TextFormField(
+              key: const Key('rental_property_area_input'),
+              controller: _areaController,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              textInputAction: TextInputAction.next,
+              decoration: _fieldDecoration(
+                context,
+                label: context.l10n.approximateArea,
+                hint: '120',
+                suffixText: context.l10n.squareMeterUnit,
+                errorText: validation?.errorFor(
+                  RentalContractDraftField.approximateAreaSqM,
+                ),
+              ),
+              onChanged: (String value) {
+                ref
+                    .read(rentalContractDraftProvider.notifier)
+                    .updateApproximateAreaSqM(_parsePositiveDouble(value));
+              },
+            ),
+            const SizedBox(height: 16),
+          ],
+          ..._buildAttributeFields(
+            context,
+            draft,
+            validation,
+            RentalAttributeSection.details,
           ),
-          const SizedBox(height: 16),
           TextFormField(
             key: const Key('rental_property_description_input'),
             controller: _propertyDescriptionController,
@@ -789,6 +953,166 @@ class _RentalContractFormScreenState
         ],
       ),
     );
+  }
+
+  Widget _buildRentalTerms(
+    BuildContext context,
+    RentalContractDraft draft,
+    RentalContractDraftValidation? validation,
+  ) {
+    final List<Widget> fields = _buildAttributeFields(
+      context,
+      draft,
+      validation,
+      RentalAttributeSection.terms,
+    );
+
+    return _FormSection(
+      icon: Icons.rule_outlined,
+      title: context.l10n.rentalTerms,
+      child: Column(
+        key: const Key('rental_terms_section'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: fields.isEmpty
+            ? <Widget>[const SizedBox.shrink()]
+            : fields.sublist(0, fields.length - 1),
+      ),
+    );
+  }
+
+  /// Category attribute fields of [section], built from the same counters,
+  /// switches, text fields and dropdowns used elsewhere on RNT-02. Each
+  /// field is followed by a 16px spacer.
+  List<Widget> _buildAttributeFields(
+    BuildContext context,
+    RentalContractDraft draft,
+    RentalContractDraftValidation? validation,
+    RentalAttributeSection section,
+  ) {
+    final List<RentalAttributeField> fields =
+        RentalCategoryRegistry.visibleFields(
+          draft.category,
+          draft.subtype,
+          section,
+          draft.attributes,
+        );
+
+    final List<Widget> widgets = <Widget>[];
+
+    for (final RentalAttributeField field in fields) {
+      widgets
+        ..add(_buildAttributeField(context, draft, validation, field))
+        ..add(const SizedBox(height: 16));
+    }
+
+    return widgets;
+  }
+
+  Widget _buildAttributeField(
+    BuildContext context,
+    RentalContractDraft draft,
+    RentalContractDraftValidation? validation,
+    RentalAttributeField field,
+  ) {
+    final String label = rentalAttributeLabel(field.key);
+    final String? errorText = validation?.attributeErrorFor(field.key);
+    final Object? value = draft.attributes[field.key];
+    final RentalContractDraftNotifier notifier = ref.read(
+      rentalContractDraftProvider.notifier,
+    );
+
+    void update(Object? next) {
+      notifier.updateAttribute(field.key, next);
+      _syncAttributeControllers(exceptKey: field.key);
+    }
+
+    switch (field.type) {
+      case RentalAttributeType.boolean:
+        final bool checked = value == true;
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            _BooleanSettingRow(
+              key: Key('rental_attribute_${field.key}'),
+              title: label,
+              subtitle: checked ? context.l10n.yes : context.l10n.no,
+              value: checked,
+              onChanged: update,
+            ),
+            if (errorText != null) ...<Widget>[
+              const SizedBox(height: 6),
+              Text(
+                errorText,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.error,
+                ),
+              ),
+            ],
+          ],
+        );
+
+      case RentalAttributeType.choice:
+        return DropdownButtonFormField<String>(
+          key: Key('rental_attribute_${field.key}'),
+          initialValue: field.options.contains(value) ? value as String : null,
+          isExpanded: true,
+          decoration: _fieldDecoration(
+            context,
+            label: label,
+            hint: context.l10n.selectOption,
+            errorText: errorText,
+          ),
+          items: field.options
+              .map(
+                (String option) => DropdownMenuItem<String>(
+                  value: option,
+                  child: Text(rentalAttributeOptionLabel(option)),
+                ),
+              )
+              .toList(),
+          onChanged: update,
+        );
+
+      case RentalAttributeType.integer:
+      case RentalAttributeType.decimal:
+      case RentalAttributeType.text:
+        final bool numeric = field.type != RentalAttributeType.text;
+
+        return TextFormField(
+          key: Key('rental_attribute_${field.key}'),
+          controller: _attributeController(field.key, draft),
+          keyboardType: !numeric
+              ? TextInputType.text
+              : TextInputType.numberWithOptions(
+                  decimal: field.type == RentalAttributeType.decimal,
+                ),
+          maxLines: field.maxLength != null && field.maxLength! > 100 ? 3 : 1,
+          minLines: 1,
+          textInputAction: TextInputAction.next,
+          decoration: _fieldDecoration(
+            context,
+            label: label,
+            hint: field.required ? null : context.l10n.optionalField,
+            suffixText: field.isMoney ? L10n.current.currencyJod : null,
+            errorText: errorText,
+          ),
+          onChanged: (String text) {
+            final String trimmed = text.trim();
+
+            if (trimmed.isEmpty) {
+              update(null);
+              return;
+            }
+
+            update(switch (field.type) {
+              RentalAttributeType.integer => int.tryParse(trimmed),
+              RentalAttributeType.decimal => double.tryParse(trimmed),
+              _ => text,
+            });
+          },
+        );
+    }
   }
 
   Widget _buildPaymentConfiguration(
@@ -1033,6 +1357,12 @@ class _RentalContractFormScreenState
         ? _formatEditableNumber(draft.upfrontAmount)
         : '';
 
+    _securityDepositController.text = _formatEditableNumber(
+      draft.securityDepositAmount,
+    );
+
+    _disposeAttributeControllers();
+
     _controllerFlowKey = flowKey;
   }
 
@@ -1053,6 +1383,75 @@ class _RentalContractFormScreenState
     _propertyDescriptionController.clear();
 
     _upfrontAmountController.clear();
+    _securityDepositController.clear();
+    _disposeAttributeControllers();
+  }
+
+  void _disposeAttributeControllers() {
+    for (final TextEditingController controller
+        in _attributeControllers.values) {
+      controller.dispose();
+    }
+
+    _attributeControllers.clear();
+  }
+
+  TextEditingController _attributeController(
+    String key,
+    RentalContractDraft draft,
+  ) {
+    return _attributeControllers.putIfAbsent(key, () {
+      final Object? value = draft.attributes[key];
+
+      return TextEditingController(
+        text: value == null
+            ? ''
+            : value is num
+            ? _formatEditableNumber(value.toDouble())
+            : value.toString(),
+      );
+    });
+  }
+
+  /// Clears text fields whose attribute was dropped (subtype, category or
+  /// condition change), except the field currently being edited.
+  void _syncAttributeControllers({String? exceptKey}) {
+    final RentalContractDraft? draft = ref
+        .read(rentalContractDraftProvider)
+        .draft;
+
+    if (draft == null) {
+      return;
+    }
+
+    for (final MapEntry<String, TextEditingController> entry
+        in _attributeControllers.entries) {
+      if (entry.key != exceptKey &&
+          !draft.attributes.containsKey(entry.key) &&
+          entry.value.text.isNotEmpty) {
+        entry.value.clear();
+      }
+    }
+  }
+
+  Future<void> _changeCategory(RentalContractDraft draft) async {
+    final RentalCategory? category = await showRentalCategoryPicker(
+      context,
+      selected: draft.category,
+    );
+
+    if (category == null || category == draft.category || !mounted) {
+      return;
+    }
+
+    ref.read(rentalContractDraftProvider.notifier).updateCategory(category);
+
+    _areaController.clear();
+    _buildingNumberController.clear();
+    _floorNumberController.clear();
+    _unitNumberController.clear();
+    _disposeAttributeControllers();
+    setState(() {});
   }
 
   List<String> _governorateOptions(String currentValue) {
@@ -1338,14 +1737,30 @@ class _FieldLabel extends StatelessWidget {
   }
 }
 
+class _BillingOption {
+  const _BillingOption({
+    required this.key,
+    required this.value,
+    required this.unitLabel,
+  });
+
+  final Key key;
+  final int value;
+  final String unitLabel;
+}
+
+/// Billing frequency tiles (months for MONTH, days / weeks for DAY / WEEK),
+/// in the original RNT-02 tile style.
 class _PaymentFrequencySelector extends StatelessWidget {
   const _PaymentFrequencySelector({
+    required this.options,
     required this.value,
     required this.onChanged,
   });
 
-  final RentalPaymentFrequency? value;
-  final ValueChanged<RentalPaymentFrequency> onChanged;
+  final List<_BillingOption> options;
+  final int? value;
+  final ValueChanged<int> onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -1353,20 +1768,18 @@ class _PaymentFrequencySelector extends StatelessWidget {
     final ColorScheme colors = theme.colorScheme;
 
     return Row(
-      children: RentalPaymentFrequency.values.map((
-        RentalPaymentFrequency frequency,
-      ) {
-        final bool selected = value == frequency;
+      children: options.map((_BillingOption option) {
+        final bool selected = value == option.value;
 
         return Expanded(
           child: Padding(
             padding: EdgeInsetsDirectional.only(
-              end: frequency == RentalPaymentFrequency.values.last ? 0 : 8,
+              end: option == options.last ? 0 : 8,
             ),
             child: InkWell(
-              key: Key('rental_payment_frequency_${frequency.months}'),
+              key: option.key,
               borderRadius: BorderRadius.circular(12),
-              onTap: () => onChanged(frequency),
+              onTap: () => onChanged(option.value),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 160),
                 padding: const EdgeInsets.symmetric(
@@ -1383,7 +1796,7 @@ class _PaymentFrequencySelector extends StatelessWidget {
                 child: Column(
                   children: <Widget>[
                     Text(
-                      '${frequency.months}',
+                      '${option.value}',
                       style: theme.textTheme.titleMedium?.copyWith(
                         color: selected ? colors.onPrimary : colors.onSurface,
                         fontWeight: FontWeight.w900,
@@ -1391,7 +1804,7 @@ class _PaymentFrequencySelector extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      frequency.months == 1 ? 'month' : 'months',
+                      option.unitLabel,
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: selected
                             ? colors.onPrimary
@@ -1405,6 +1818,65 @@ class _PaymentFrequencySelector extends StatelessWidget {
           ),
         );
       }).toList(),
+    );
+  }
+}
+
+/// Read-only rental category row at the top of RNT-02, with a Change link
+/// while creating (the category is locked after the first revision).
+class _CategoryRow extends StatelessWidget {
+  const _CategoryRow({required this.category, required this.onChange});
+
+  final RentalCategory category;
+  final VoidCallback? onChange;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colors = theme.colorScheme;
+
+    return Container(
+      key: const Key('rental_category_row'),
+      padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: colors.outlineVariant.withValues(alpha: 0.55),
+        ),
+      ),
+      child: Row(
+        children: <Widget>[
+          Icon(rentalCategoryIcon(category), size: 22, color: colors.primary),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  context.l10n.rentalCategoryLabel,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  category.label,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (onChange != null)
+            TextButton(
+              key: const Key('rental_category_change'),
+              onPressed: onChange,
+              child: Text(context.l10n.changeRentalCategory),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -1605,6 +2077,49 @@ class _UpfrontCoverageMessage extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final ColorScheme colors = theme.colorScheme;
 
+    if (!draft.isMonthly) {
+      final RentalPaymentPreview preview = draft.paymentPreview;
+      final int? covered = preview.installmentsCovered;
+
+      if (draft.effectiveUpfrontAmount <= 0 || preview.totalAmount == null) {
+        return Text(
+          context.l10n.enterPriceToPreview,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: colors.onSurfaceVariant,
+            height: 1.4,
+          ),
+        );
+      }
+
+      if (covered == null) {
+        return Text(
+          context.l10n.upfrontWholePaymentsOnly,
+          key: const Key('rental_upfront_remainder_warning'),
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: colors.error,
+            height: 1.4,
+          ),
+        );
+      }
+
+      return Row(
+        key: const Key('rental_upfront_exact_coverage'),
+        children: <Widget>[
+          Icon(Icons.check_circle_outline, size: 19, color: colors.primary),
+          const SizedBox(width: 7),
+          Expanded(
+            child: Text(
+              context.l10n.upfrontCoversPayments(covered),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.primary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
     if (draft.effectiveUpfrontAmount <= 0 ||
         draft.monthlyRent == null ||
         draft.monthlyRent! <= 0) {
@@ -1707,8 +2222,26 @@ class _PaymentPreviewCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
+          if (preview.isShortTerm) ...<Widget>[
+            _PreviewRow(
+              label: context.l10n.totalContractValue,
+              value: preview.totalAmount == null
+                  ? '—'
+                  : L10n.current.amountJod(_formatMoney(preview.totalAmount!)),
+            ),
+            const SizedBox(height: 10),
+            _PreviewRow(
+              label: context.l10n.numberOfPayments,
+              value: preview.installmentCount == null
+                  ? '—'
+                  : '${preview.installmentCount}',
+            ),
+            const SizedBox(height: 10),
+          ],
           _PreviewRow(
-            label: context.l10n.scheduledPaymentLower,
+            label: preview.isShortTerm
+                ? context.l10n.regularPayment
+                : context.l10n.scheduledPaymentLower,
             value: L10n.current.amountJod(
               _formatMoney(preview.scheduledPaymentAmount),
             ),
@@ -1719,10 +2252,16 @@ class _PaymentPreviewCard extends StatelessWidget {
             value: L10n.current.amountJod(_formatMoney(preview.upfrontAmount)),
           ),
           const SizedBox(height: 10),
-          _PreviewRow(
-            label: context.l10n.fullMonthsCoveredLower,
-            value: '${preview.fullMonthsCovered}',
-          ),
+          if (preview.isShortTerm)
+            _PreviewRow(
+              label: context.l10n.paymentsCoveredByUpfront,
+              value: '${preview.installmentsCovered ?? 0}',
+            )
+          else
+            _PreviewRow(
+              label: context.l10n.fullMonthsCoveredLower,
+              value: '${preview.fullMonthsCovered}',
+            ),
           if (preview.remainderAmount > 0) ...<Widget>[
             const SizedBox(height: 10),
             _PreviewRow(
@@ -1972,10 +2511,13 @@ InputDecoration _fieldDecoration(
   String? errorText,
   String? suffixText,
   Widget? suffixIcon,
+  String? helperText,
 }) {
   return InputDecoration(
     labelText: label,
     hintText: hint,
+    helperText: helperText,
+    helperMaxLines: 2,
     errorText: errorText,
     suffixText: suffixText,
     suffixIcon: suffixIcon,

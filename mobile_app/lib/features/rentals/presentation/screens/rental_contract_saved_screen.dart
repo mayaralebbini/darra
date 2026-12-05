@@ -5,6 +5,7 @@ import 'package:darra_app/core/router/app_routes.dart';
 import 'package:darra_app/features/rentals/domain/models/rental_contract_submission_models.dart';
 import 'package:darra_app/features/rentals/presentation/providers/rental_contract_share_provider.dart';
 import 'package:darra_app/features/rentals/presentation/providers/rental_contract_submission_provider.dart';
+import 'package:darra_app/features/rentals/presentation/widgets/rental_category_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -427,7 +428,7 @@ class _ContractSummaryCard extends StatelessWidget {
                 ),
                 alignment: Alignment.center,
                 child: Icon(
-                  Icons.home_work_outlined,
+                  rentalCategoryIcon(result.asset.category),
                   color: colors.onPrimaryContainer,
                 ),
               ),
@@ -440,6 +441,7 @@ class _ContractSummaryCard extends StatelessWidget {
                   ),
                 ),
               ),
+              RentalCategoryChip(category: result.asset.category),
             ],
           ),
           const SizedBox(height: 18),
