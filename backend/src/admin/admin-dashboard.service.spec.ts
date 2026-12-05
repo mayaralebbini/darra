@@ -9,9 +9,69 @@ type RepositoryMock = jest.Mocked<
     | 'getUserCounts'
     | 'getAssociationCounts'
     | 'getTransactionCounts'
+    | 'getTransactionTrends'
+    | 'getRentalCounts'
+    | 'getPaymentCounts'
     | 'getRecentActivitySources'
   >
 >;
+
+const trends = {
+  days: [
+    { date: '2026-08-29', completed: 2, pending: 0, failed: 1 },
+    { date: '2026-08-30', completed: 6, pending: 2, failed: 1 },
+  ],
+  byType: [
+    { type: 'RENTAL_RECEIVED' as const, count: 3, amount: '1050.00' },
+    { type: 'RENTAL_PAID' as const, count: 3, amount: '1050.00' },
+    { type: 'JAM3ETE_PAYOUT' as const, count: 1, amount: '500.00' },
+    { type: 'JAM3ETE_CONTRIBUTION' as const, count: 5, amount: '250.00' },
+  ],
+};
+
+const rentals = {
+  total: 5,
+  inSetup: 2,
+  active: 2,
+  ended: 1,
+  byCategory: [
+    {
+      category: 'RESIDENTIAL' as const,
+      total: 3,
+      inSetup: 1,
+      active: 1,
+      ended: 1,
+    },
+    {
+      category: 'COMMERCIAL' as const,
+      total: 1,
+      inSetup: 0,
+      active: 1,
+      ended: 0,
+    },
+    { category: 'VEHICLE' as const, total: 1, inSetup: 1, active: 0, ended: 0 },
+    {
+      category: 'MACHINERY' as const,
+      total: 0,
+      inSetup: 0,
+      active: 0,
+      ended: 0,
+    },
+  ],
+};
+
+const payments = {
+  total: 4,
+  statuses: [
+    { status: 'SCHEDULED' as const, count: 1 },
+    { status: 'DUE' as const, count: 0 },
+    { status: 'PROCESSING' as const, count: 0 },
+    { status: 'PAID' as const, count: 2 },
+    { status: 'RETRYING' as const, count: 0 },
+    { status: 'OVERDUE' as const, count: 0 },
+    { status: 'FAILED' as const, count: 1 },
+  ],
+};
 
 describe('AdminDashboardService', () => {
   let repository: RepositoryMock;
@@ -22,8 +82,15 @@ describe('AdminDashboardService', () => {
       getUserCounts: jest.fn(),
       getAssociationCounts: jest.fn(),
       getTransactionCounts: jest.fn(),
+      getTransactionTrends: jest.fn(),
+      getRentalCounts: jest.fn(),
+      getPaymentCounts: jest.fn(),
       getRecentActivitySources: jest.fn(),
     };
+
+    repository.getTransactionTrends.mockResolvedValue(trends);
+    repository.getRentalCounts.mockResolvedValue(rentals);
+    repository.getPaymentCounts.mockResolvedValue(payments);
 
     service = new AdminDashboardService(
       repository as unknown as AdminDashboardRepository,
@@ -137,6 +204,10 @@ describe('AdminDashboardService', () => {
       failed: 2,
     });
 
+    expect(result.transactionTrends).toEqual(trends);
+    expect(result.rentals).toEqual(rentals);
+    expect(result.payments).toEqual(payments);
+
     expect(result.recentActivity).toHaveLength(4);
     expect(
       result.recentActivity?.map((item) => item.occurredAt.toISOString()),
@@ -193,6 +264,36 @@ describe('AdminDashboardService', () => {
     expect(result.recentActivity).toEqual([]);
   });
 
+  it('keeps the basic totals when the chart sections are unavailable', async () => {
+    repository.getUserCounts.mockResolvedValue({
+      total: 1,
+      active: 1,
+      inactive: 0,
+    });
+    repository.getAssociationCounts.mockRejectedValue(new Error('a'));
+    repository.getTransactionCounts.mockRejectedValue(new Error('t'));
+    repository.getTransactionTrends.mockRejectedValue(new Error('trends'));
+    repository.getRentalCounts.mockRejectedValue(new Error('rentals'));
+    repository.getPaymentCounts.mockRejectedValue(new Error('payments'));
+    repository.getRecentActivitySources.mockRejectedValue(new Error('r'));
+
+    const result = await service.getDashboard();
+
+    expect(result.partial).toBe(true);
+    expect(result.unavailableSections).toEqual([
+      'ASSOCIATIONS',
+      'TRANSACTIONS',
+      'TRANSACTION_TRENDS',
+      'RENTALS',
+      'PAYMENTS',
+      'RECENT_ACTIVITY',
+    ]);
+    expect(result.users).not.toBeNull();
+    expect(result.transactionTrends).toBeNull();
+    expect(result.rentals).toBeNull();
+    expect(result.payments).toBeNull();
+  });
+
   it('returns the stable dashboard unavailable error when every section fails', async () => {
     repository.getUserCounts.mockRejectedValue(new Error('users'));
     repository.getAssociationCounts.mockRejectedValue(
@@ -201,6 +302,9 @@ describe('AdminDashboardService', () => {
     repository.getTransactionCounts.mockRejectedValue(
       new Error('transactions'),
     );
+    repository.getTransactionTrends.mockRejectedValue(new Error('trends'));
+    repository.getRentalCounts.mockRejectedValue(new Error('rentals'));
+    repository.getPaymentCounts.mockRejectedValue(new Error('payments'));
     repository.getRecentActivitySources.mockRejectedValue(
       new Error('activity'),
     );

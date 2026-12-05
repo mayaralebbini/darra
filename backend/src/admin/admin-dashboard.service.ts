@@ -14,13 +14,23 @@ export class AdminDashboardService {
   constructor(private readonly repository: AdminDashboardRepository) {}
 
   async getDashboard(): Promise<AdminDashboardData> {
-    const [usersResult, associationsResult, transactionsResult, recentResult] =
-      await Promise.allSettled([
-        this.repository.getUserCounts(),
-        this.repository.getAssociationCounts(),
-        this.repository.getTransactionCounts(),
-        this.repository.getRecentActivitySources(),
-      ]);
+    const [
+      usersResult,
+      associationsResult,
+      transactionsResult,
+      trendsResult,
+      rentalsResult,
+      paymentsResult,
+      recentResult,
+    ] = await Promise.allSettled([
+      this.repository.getUserCounts(),
+      this.repository.getAssociationCounts(),
+      this.repository.getTransactionCounts(),
+      this.repository.getTransactionTrends(),
+      this.repository.getRentalCounts(),
+      this.repository.getPaymentCounts(),
+      this.repository.getRecentActivitySources(),
+    ]);
 
     const users = usersResult.status === 'fulfilled' ? usersResult.value : null;
 
@@ -34,6 +44,15 @@ export class AdminDashboardService {
         ? transactionsResult.value
         : null;
 
+    const transactionTrends =
+      trendsResult.status === 'fulfilled' ? trendsResult.value : null;
+
+    const rentals =
+      rentalsResult.status === 'fulfilled' ? rentalsResult.value : null;
+
+    const payments =
+      paymentsResult.status === 'fulfilled' ? paymentsResult.value : null;
+
     const recentSources =
       recentResult.status === 'fulfilled' ? recentResult.value : null;
 
@@ -41,6 +60,9 @@ export class AdminDashboardService {
       users === null &&
       associationCounts === null &&
       transactions === null &&
+      transactionTrends === null &&
+      rentals === null &&
+      payments === null &&
       recentSources === null
     ) {
       throw this.dashboardUnavailable();
@@ -58,6 +80,18 @@ export class AdminDashboardService {
 
     if (transactions === null) {
       unavailableSections.push('TRANSACTIONS');
+    }
+
+    if (transactionTrends === null) {
+      unavailableSections.push('TRANSACTION_TRENDS');
+    }
+
+    if (rentals === null) {
+      unavailableSections.push('RENTALS');
+    }
+
+    if (payments === null) {
+      unavailableSections.push('PAYMENTS');
     }
 
     if (recentSources === null) {
@@ -83,6 +117,12 @@ export class AdminDashboardService {
             },
 
       transactions,
+
+      transactionTrends,
+
+      rentals,
+
+      payments,
 
       recentActivity:
         recentSources === null ? null : this.buildRecentActivity(recentSources),

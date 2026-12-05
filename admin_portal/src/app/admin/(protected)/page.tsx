@@ -8,6 +8,9 @@ import {
   type AdminDashboardData,
   type AssociationStatusKey,
   type DashboardActivityKind,
+  type DashboardPaymentStatus,
+  type DashboardRentalCategory,
+  type DashboardTransactionType,
 } from "@/components/admin/dashboard/admin-dashboard";
 import { AdminApiError } from "@/lib/api/api-error";
 import { adminServerApiRequest } from "@/lib/api/server-api";
@@ -24,7 +27,13 @@ type BackendAssociationStatus =
   | "CANCELLED";
 
 type BackendDashboardSection =
-  "USERS" | "ASSOCIATIONS" | "TRANSACTIONS" | "RECENT_ACTIVITY";
+  | "USERS"
+  | "ASSOCIATIONS"
+  | "TRANSACTIONS"
+  | "TRANSACTION_TRENDS"
+  | "RENTALS"
+  | "PAYMENTS"
+  | "RECENT_ACTIVITY";
 
 type BackendDashboardActivityKind =
   | "USER_REGISTERED"
@@ -59,6 +68,42 @@ type BackendAdminDashboardData = {
     completed: number;
     pending: number;
     failed: number;
+  } | null;
+
+  transactionTrends: {
+    days: Array<{
+      date: string;
+      completed: number;
+      pending: number;
+      failed: number;
+    }>;
+    byType: Array<{
+      type: DashboardTransactionType;
+      count: number;
+      amount: string;
+    }>;
+  } | null;
+
+  rentals: {
+    total: number;
+    inSetup: number;
+    active: number;
+    ended: number;
+    byCategory: Array<{
+      category: DashboardRentalCategory;
+      total: number;
+      inSetup: number;
+      active: number;
+      ended: number;
+    }>;
+  } | null;
+
+  payments: {
+    total: number;
+    statuses: Array<{
+      status: DashboardPaymentStatus;
+      count: number;
+    }>;
   } | null;
 
   recentActivity: Array<{
@@ -168,6 +213,7 @@ function mapDashboardData(
 
               return {
                 key: presentation.key,
+                status: status.status,
                 label: presentation.label,
                 value: status.count,
               };
@@ -175,6 +221,13 @@ function mapDashboardData(
           },
 
     transactions: backendData.transactions,
+
+    // Older backends do not send the chart sections; treat them as unavailable.
+    transactionTrends: backendData.transactionTrends ?? null,
+
+    rentals: backendData.rentals ?? null,
+
+    payments: backendData.payments ?? null,
 
     recentActivity:
       backendData.recentActivity === null
