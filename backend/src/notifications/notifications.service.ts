@@ -229,9 +229,24 @@ export class NotificationsService {
       title: item.title.trim(),
       message: item.message.trim(),
       createdAt: item.createdAt.toISOString(),
-      readAt: item.readAt?.toISOString() ?? null,
+      readAt: this.projectReadAt(item)?.toISOString() ?? null,
       target: this.projectTarget(item.target),
     };
+  }
+
+  /**
+   * A stored read timestamp earlier than the creation timestamp (for example
+   * rows written while the database session clock was in a different time
+   * zone than the application) still means "read". Clamp it to createdAt so
+   * one skewed row never makes the whole inbox fail and the public contract
+   * (readAt >= createdAt) holds.
+   */
+  private projectReadAt(item: NotificationRepositoryItem): Date | null {
+    if (item.readAt === null) {
+      return null;
+    }
+
+    return item.readAt < item.createdAt ? item.createdAt : item.readAt;
   }
 
   private projectTarget(
@@ -347,7 +362,6 @@ export class NotificationsService {
         !this.isUuidV4(item.id) ||
         item.title.trim().length === 0 ||
         item.message.trim().length === 0 ||
-        (item.readAt !== null && item.readAt < item.createdAt) ||
         !ids.add(item.id)
       ) {
         throw this.notificationsServerError();

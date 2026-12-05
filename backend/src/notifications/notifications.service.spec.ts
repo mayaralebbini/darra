@@ -109,6 +109,53 @@ describe('NotificationsService', () => {
     });
   });
 
+  it('clamps a stored readAt earlier than createdAt instead of failing the page', async () => {
+    const skewedId = randomUUID();
+    const healthyId = randomUUID();
+    const skewedCreatedAt = new Date('2026-12-05T16:04:32.959Z');
+
+    repository.listNotifications.mockResolvedValue({
+      items: [
+        {
+          id: skewedId,
+          module: 'WALLET',
+          type: 'PAYMENT_DUE',
+          title: 'Upcoming rental payment',
+          message: 'Your next simulated rental payment is scheduled.',
+          createdAt: skewedCreatedAt,
+          // Written 3h "early" by a non-UTC database session.
+          readAt: new Date('2026-12-05T14:58:19.100Z'),
+          target: null,
+        },
+        {
+          id: healthyId,
+          module: 'RENTALS',
+          type: 'RENTAL_CONTRACT_REVIEW',
+          title: 'Rental contract review',
+          message: 'A contract is waiting for your review.',
+          createdAt,
+          readAt: null,
+          target: null,
+        },
+      ],
+      unreadCount: 1,
+      hasMore: false,
+    });
+
+    const result = await service.listNotifications(userId, { limit: '20' });
+
+    expect(result.notifications).toHaveLength(2);
+    expect(result.notifications[0]).toMatchObject({
+      notificationId: skewedId,
+      createdAt: '2026-12-05T16:04:32.959Z',
+      readAt: '2026-12-05T16:04:32.959Z',
+    });
+    expect(result.notifications[1]).toMatchObject({
+      notificationId: healthyId,
+      readAt: null,
+    });
+  });
+
   it('maps association join-request target identities', async () => {
     const associationId = randomUUID();
     const requestId = randomUUID();
