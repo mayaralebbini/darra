@@ -447,6 +447,14 @@ function buildActiveContractRecord() {
 
         scheduledPaymentAmount: money(450),
 
+        pricingUnit: 'MONTH',
+
+        unitPrice: money(450),
+
+        billingEveryUnits: 1,
+
+        securityDepositAmount: money(0),
+
         description: 'Synthetic rental contract.',
         terms: 'Synthetic rental terms.',
         notes: 'Training-only notes.',
@@ -460,6 +468,9 @@ function buildActiveContractRecord() {
         property: {
           name: 'Al Yasmeen Apartment',
           type: 'APARTMENT',
+          category: 'RESIDENTIAL',
+          subtype: 'APARTMENT',
+          attributes: {},
           governorate: 'Amman',
           cityArea: 'Khalda',
           detailedAddress: 'Training address only',

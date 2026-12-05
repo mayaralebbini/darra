@@ -21,7 +21,7 @@ type NonNullTenantReviewResult = NonNullable<FindTenantReviewResult>;
 
 type TenantReviewRevision = NonNullTenantReviewResult['revisions'][number];
 
-type DecimalValue = TenantReviewRevision['monthlyRent'];
+type DecimalValue = NonNullable<TenantReviewRevision['scheduledPaymentAmount']>;
 
 describe('RentalTenantReviewService', () => {
   let service: RentalTenantReviewService;
@@ -83,6 +83,10 @@ describe('RentalTenantReviewService', () => {
           monthlyRent: decimal('450.00'),
           paymentFrequencyMonths: 1,
           scheduledPaymentAmount: decimal('450.00'),
+          pricingUnit: 'MONTH',
+          unitPrice: decimal('450.00'),
+          billingEveryUnits: 1,
+          securityDepositAmount: decimal('0.00'),
 
           description: 'Training rental contract.',
           terms: 'Training rental terms.',
@@ -99,6 +103,9 @@ describe('RentalTenantReviewService', () => {
           property: {
             name: 'Al Yasmeen Apartment',
             type: 'APARTMENT',
+            category: 'RESIDENTIAL',
+            subtype: 'APARTMENT',
+            attributes: {},
             governorate: 'Amman',
             cityArea: 'Khalda',
             detailedAddress: 'Synthetic training address',
@@ -373,6 +380,7 @@ describe('RentalTenantReviewService', () => {
       revisionNumber: 2,
       decision: 'APPROVE',
       notes: null,
+      drivingLicenseConfirmed: false,
     });
 
     expect(result).toEqual({

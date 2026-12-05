@@ -7,7 +7,9 @@ import {
 } from 'class-validator';
 
 import {
+  ADMIN_RENTAL_CATEGORIES,
   ADMIN_RENTAL_PROPERTY_TYPES,
+  type AdminRentalCategory,
   ADMIN_RENTAL_STATUSES,
   type AdminRentalPropertyType,
   type AdminRentalStatus,
@@ -26,6 +28,10 @@ export class AdminRentalsQueryDto {
   @IsOptional()
   @IsIn([...ADMIN_RENTAL_PROPERTY_TYPES])
   propertyType?: AdminRentalPropertyType;
+
+  @IsOptional()
+  @IsIn([...ADMIN_RENTAL_CATEGORIES])
+  category?: AdminRentalCategory;
 
   @IsOptional()
   @Matches(/^\d{4}-\d{2}-\d{2}$/)

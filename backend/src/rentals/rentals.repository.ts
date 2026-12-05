@@ -115,11 +115,19 @@ export class RentalsRepository {
             endDate: true,
             monthlyRent: true,
             paymentFrequencyMonths: true,
+            scheduledPaymentAmount: true,
+            pricingUnit: true,
+            unitPrice: true,
+            billingEveryUnits: true,
+            securityDepositAmount: true,
             createdAt: true,
 
             property: {
               select: {
                 name: true,
+                type: true,
+                category: true,
+                subtype: true,
               },
             },
 

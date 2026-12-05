@@ -10,6 +10,12 @@ import {
   RentalContractCalculatedPreview,
   RentalContractCalculatorService,
 } from './rental-contract-calculator.service';
+import {
+  categoryResponseFields,
+  propertyColumnsAreConsistent,
+  resolvePropertyAsset,
+  resolveRevisionPricing,
+} from './rental-revision-pricing';
 import { toRentalAttachmentViews } from './rental-contract-attachment.policy';
 import { RentalContractEditRepository } from './rental-contract-edit.repository';
 
@@ -81,11 +87,17 @@ export class RentalContractEditService {
       throw this.unavailable();
     }
 
-    const monthlyRent = this.decimalToNumber(revision.monthlyRent);
+    const asset = resolvePropertyAsset(property);
+    const pricing =
+      asset === null ? null : resolveRevisionPricing(revision, asset.category);
 
-    const scheduledPaymentAmount = this.decimalToNumber(
-      revision.scheduledPaymentAmount,
-    );
+    if (
+      asset === null ||
+      pricing === null ||
+      !propertyColumnsAreConsistent(property, asset, 0)
+    ) {
+      throw this.unavailable();
+    }
 
     const upfrontAmount = this.decimalToNumber(revision.upfrontAmount);
 
@@ -93,40 +105,47 @@ export class RentalContractEditService {
       revision.upfrontRemainderAmount,
     );
 
-    const approximateAreaSqM = this.decimalToNumber(
-      property.approximateAreaSqM,
-    );
-
-    if (
-      monthlyRent <= 0 ||
-      scheduledPaymentAmount <= 0 ||
-      upfrontAmount < 0 ||
-      persistedRemainderAmount < 0 ||
-      approximateAreaSqM <= 0 ||
-      property.rooms < 0 ||
-      property.bathrooms < 0
-    ) {
+    if (upfrontAmount < 0 || persistedRemainderAmount < 0) {
       throw this.unavailable();
     }
 
     let calculatedPreview: RentalContractCalculatedPreview;
 
     try {
-      calculatedPreview = this.calculator.calculatePreview({
-        startDate: revision.startDate,
-        endDate: revision.endDate,
-        monthlyRent,
-        paymentFrequencyMonths: revision.paymentFrequencyMonths,
-        upfrontReceived: revision.upfrontReceived,
-        upfrontAmount,
-      });
+      if (pricing.pricingUnit === 'MONTH') {
+        calculatedPreview = this.calculator.calculatePreview({
+          startDate: revision.startDate,
+          endDate: revision.endDate,
+          monthlyRent: pricing.unitPrice,
+          paymentFrequencyMonths: pricing.billingEveryUnits ?? 0,
+          upfrontReceived: revision.upfrontReceived,
+          upfrontAmount,
+          allowAnnualFrequency: asset.category === 'COMMERCIAL',
+        });
+      } else {
+        const shortTerm = this.calculator.buildShortTermSchedule({
+          pricingUnit: pricing.pricingUnit,
+          startDate: revision.startDate,
+          endDate: revision.endDate,
+          unitPrice: pricing.unitPrice,
+          billingEveryUnits: pricing.billingEveryUnits,
+          upfrontReceived: revision.upfrontReceived,
+          upfrontAmount,
+        });
+
+        calculatedPreview = {
+          scheduledPaymentAmount: shortTerm.scheduledPaymentAmount,
+          fullMonthsCovered: 0,
+          remainderAmount: 0,
+        };
+      }
     } catch {
       throw this.unavailable();
     }
 
     if (
       !this.sameMoney(
-        scheduledPaymentAmount,
+        pricing.scheduledPaymentAmount,
         calculatedPreview.scheduledPaymentAmount,
       ) ||
       revision.upfrontFullMonthsCovered !==
@@ -161,8 +180,9 @@ export class RentalContractEditService {
         contractName: revision.contractName,
         startDate: this.formatDate(revision.startDate),
         endDate: this.formatDate(revision.endDate),
-        monthlyRent,
-        paymentFrequencyMonths: revision.paymentFrequencyMonths,
+        monthlyRent: pricing.monthlyRent,
+        paymentFrequencyMonths: pricing.paymentFrequencyMonths,
+        ...categoryResponseFields(asset, pricing),
         description: revision.description,
         terms: revision.terms,
         notes: revision.notes,
@@ -176,6 +196,9 @@ export class RentalContractEditService {
       property: {
         name: property.name,
         type: property.type,
+        category: asset.category,
+        subtype: asset.subtype,
+        attributes: asset.attributes,
         governorate: property.governorate,
         cityArea: property.cityArea,
         detailedAddress: property.detailedAddress,
@@ -184,7 +207,10 @@ export class RentalContractEditService {
         unitNumber: property.unitNumber ?? '',
         rooms: property.rooms,
         bathrooms: property.bathrooms,
-        approximateAreaSqM,
+        approximateAreaSqM:
+          property.approximateAreaSqM === null
+            ? null
+            : this.decimalToNumber(property.approximateAreaSqM),
         furnished: property.furnished,
         description: property.description ?? '',
       },

@@ -147,6 +147,9 @@ export class RentalLinkVerificationRepository {
                 property: {
                   select: {
                     name: true,
+                    type: true,
+                    category: true,
+                    subtype: true,
                   },
                 },
               },

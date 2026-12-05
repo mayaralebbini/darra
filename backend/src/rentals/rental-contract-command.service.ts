@@ -16,9 +16,24 @@ import {
   ResubmitRentalContractDto,
 } from './dto/rental-contract-mutation.dto';
 import {
+  RentalCalculatedScheduleItem,
   RentalContractCalculationError,
   RentalContractCalculatorService,
 } from './rental-contract-calculator.service';
+import {
+  RENTAL_CATEGORY_REGISTRY,
+  RentalAttributeValidationError,
+  RentalAttributes,
+  RentalCategoryCode,
+  RentalPricingUnitCode,
+  RentalSubtypeCode,
+  allowedPricingUnits,
+  isRentalCategory,
+  isRentalPricingUnit,
+  isRentalSubtype,
+  legacyPropertyTypeFor,
+  validateRentalAttributes,
+} from './rental-category.registry';
 import { RentalContractAttachmentsService } from './rental-contract-attachments.service';
 import {
   CreateRentalContractTransactionResult,
@@ -56,8 +71,16 @@ interface NormalizedRentalContractMutation {
   endDate: Date;
   endDateResponse: string;
 
-  monthlyRent: number;
-  paymentFrequencyMonths: number;
+  category: RentalCategoryCode;
+  pricingUnit: RentalPricingUnitCode;
+
+  /** Price per pricing unit (equals the monthly rent for MONTH). */
+  unitPrice: number;
+
+  /** Requested billing option (months / days / weeks per installment). */
+  billingEveryUnits: number | null;
+
+  securityDepositAmount: number;
 
   description: string;
   terms: string;
@@ -68,7 +91,9 @@ interface NormalizedRentalContractMutation {
 
   property: {
     name: string;
-    type: RentalPropertyTypeValue;
+    type: RentalPropertyTypeValue | null;
+    subtype: RentalSubtypeCode;
+    attributes: RentalAttributes;
 
     governorate: string;
     cityArea: string;
@@ -78,15 +103,25 @@ interface NormalizedRentalContractMutation {
     floorNumber: string | null;
     unitNumber: string | null;
 
-    rooms: number;
-    bathrooms: number;
+    rooms: number | null;
+    bathrooms: number | null;
 
-    approximateAreaSqM: number;
+    approximateAreaSqM: number | null;
 
     furnished: boolean;
 
     description: string | null;
   };
+}
+
+interface UnifiedScheduleCalculation {
+  scheduledPaymentAmount: number;
+  billingEveryUnits: number | null;
+  totalAmount: number;
+  fullMonthsCovered: number;
+  remainderAmount: number;
+  firstDeductionDate: Date | null;
+  schedule: RentalCalculatedScheduleItem[];
 }
 
 @Injectable()
@@ -247,6 +282,13 @@ export class RentalContractCommandService {
           errors: [],
         });
 
+      case 'CATEGORY_LOCKED':
+        throw new BadRequestException({
+          code: 'INVALID_RENTAL_CONTRACT_REVISION',
+          message: 'The rental category cannot be changed after creation.',
+          errors: [],
+        });
+
       case 'CONTRACT_NOT_FOUND':
         throw new NotFoundException({
           code: 'RENTAL_CONTRACT_NOT_FOUND',
@@ -314,18 +356,6 @@ export class RentalContractCommandService {
 
     const endDate = this.dateOnly(dto.endDate, mode, 'End date is invalid.');
 
-    const monthlyRent = this.numberValue(
-      dto.monthlyRent,
-      mode,
-      'Monthly rent is invalid.',
-    );
-
-    const paymentFrequencyMonths = this.integerValue(
-      dto.paymentFrequencyMonths,
-      mode,
-      'Payment frequency is invalid.',
-    );
-
     const description = this.stringValue(
       dto.description,
       mode,
@@ -369,23 +399,302 @@ export class RentalContractCommandService {
       throw this.invalidPayload(mode, 'Property information is invalid.');
     }
 
-    const propertyType = this.propertyType(dto.property.type, mode);
+    const property = dto.property;
 
-    const approximateAreaSqM = this.numberValue(
-      dto.property.approximateAreaSqM,
-      mode,
-      'Property area is invalid.',
-    );
+    // Requests from builds without rental categories omit these fields and
+    // are treated as RESIDENTIAL + MONTH, exactly as before.
+    const category = this.category(dto.category, mode);
+    const definition = RENTAL_CATEGORY_REGISTRY[category];
 
-    if (approximateAreaSqM <= 0 || approximateAreaSqM > MAX_AREA_VALUE) {
-      throw this.invalidPayload(mode, 'Property area is invalid.');
+    let subtype: RentalSubtypeCode;
+    let legacyType: RentalPropertyTypeValue | null;
+
+    if (category === 'RESIDENTIAL') {
+      if (this.isAbsent(property.subtype)) {
+        legacyType = this.propertyType(property.type, mode);
+        subtype = legacyType;
+      } else {
+        subtype = this.subtype(property.subtype, category, mode);
+        legacyType = legacyPropertyTypeFor(category, subtype);
+
+        if (
+          !this.isAbsent(property.type) &&
+          this.propertyType(property.type, mode) !== legacyType
+        ) {
+          throw this.invalidPayload(
+            mode,
+            'Property type does not match the asset type.',
+          );
+        }
+      }
+    } else {
+      if (!this.isAbsent(property.type)) {
+        throw this.invalidPayload(
+          mode,
+          'Property type applies to residential contracts only.',
+        );
+      }
+
+      subtype = this.subtype(property.subtype, category, mode);
+      legacyType = null;
     }
 
-    this.assertMaximumTwoDecimals(
-      approximateAreaSqM,
-      mode,
-      'Property area is invalid.',
-    );
+    const pricingUnit = this.pricingUnit(dto.pricingUnit, mode);
+
+    if (!allowedPricingUnits(category, subtype).includes(pricingUnit)) {
+      throw this.invalidPayload(
+        mode,
+        'This pricing unit is not available for the selected asset type.',
+      );
+    }
+
+    let unitPrice: number;
+    let billingEveryUnits: number | null;
+
+    if (pricingUnit === 'MONTH') {
+      const monthlyRent = this.isAbsent(dto.monthlyRent)
+        ? undefined
+        : this.numberValue(dto.monthlyRent, mode, 'Monthly rent is invalid.');
+
+      const genericPrice = this.isAbsent(dto.unitPrice)
+        ? undefined
+        : this.numberValue(dto.unitPrice, mode, 'Unit price is invalid.');
+
+      if (monthlyRent === undefined && genericPrice === undefined) {
+        throw this.invalidPayload(mode, 'Monthly rent is invalid.');
+      }
+
+      if (
+        monthlyRent !== undefined &&
+        genericPrice !== undefined &&
+        Math.round(monthlyRent * 100) !== Math.round(genericPrice * 100)
+      ) {
+        throw this.invalidPayload(
+          mode,
+          'Monthly rent and unit price must match for monthly pricing.',
+        );
+      }
+
+      unitPrice = (monthlyRent ?? genericPrice)!;
+
+      const legacyFrequency = this.isAbsent(dto.paymentFrequencyMonths)
+        ? undefined
+        : this.integerValue(
+            dto.paymentFrequencyMonths,
+            mode,
+            'Payment frequency is invalid.',
+          );
+
+      const genericFrequency = this.isAbsent(dto.billingEveryUnits)
+        ? undefined
+        : this.integerValue(
+            dto.billingEveryUnits,
+            mode,
+            'Payment frequency is invalid.',
+          );
+
+      if (legacyFrequency === undefined && genericFrequency === undefined) {
+        throw this.invalidPayload(mode, 'Payment frequency is invalid.');
+      }
+
+      if (
+        legacyFrequency !== undefined &&
+        genericFrequency !== undefined &&
+        legacyFrequency !== genericFrequency
+      ) {
+        throw this.invalidPayload(mode, 'Payment frequency is invalid.');
+      }
+
+      billingEveryUnits = (legacyFrequency ?? genericFrequency)!;
+    } else {
+      if (!this.isAbsent(dto.monthlyRent)) {
+        throw this.invalidPayload(
+          mode,
+          'Monthly rent applies to monthly pricing only.',
+        );
+      }
+
+      if (!this.isAbsent(dto.paymentFrequencyMonths)) {
+        throw this.invalidPayload(
+          mode,
+          'Monthly payment frequency applies to monthly pricing only.',
+        );
+      }
+
+      unitPrice = this.numberValue(
+        dto.unitPrice,
+        mode,
+        'Unit price is invalid.',
+      );
+
+      billingEveryUnits = this.isAbsent(dto.billingEveryUnits)
+        ? null
+        : this.integerValue(
+            dto.billingEveryUnits,
+            mode,
+            'Payment frequency is invalid.',
+          );
+    }
+
+    let securityDepositAmount = 0;
+
+    if (!this.isAbsent(dto.securityDepositAmount)) {
+      securityDepositAmount = this.numberValue(
+        dto.securityDepositAmount,
+        mode,
+        'Security deposit is invalid.',
+      );
+
+      if (
+        securityDepositAmount < 0 ||
+        securityDepositAmount > MAX_MONEY_VALUE
+      ) {
+        throw this.invalidPayload(mode, 'Security deposit is invalid.');
+      }
+
+      this.assertMaximumTwoDecimals(
+        securityDepositAmount,
+        mode,
+        'Security deposit is invalid.',
+      );
+    }
+
+    let attributes: RentalAttributes;
+
+    try {
+      attributes = validateRentalAttributes(
+        category,
+        subtype,
+        property.attributes,
+      );
+    } catch (error) {
+      if (error instanceof RentalAttributeValidationError) {
+        throw this.invalidPayload(mode, error.message);
+      }
+
+      throw error;
+    }
+
+    const columns = definition.columns;
+
+    let approximateAreaSqM: number | null = null;
+
+    if (columns.areaSqM) {
+      approximateAreaSqM = this.numberValue(
+        property.approximateAreaSqM,
+        mode,
+        'Property area is invalid.',
+      );
+
+      if (approximateAreaSqM <= 0 || approximateAreaSqM > MAX_AREA_VALUE) {
+        throw this.invalidPayload(mode, 'Property area is invalid.');
+      }
+
+      this.assertMaximumTwoDecimals(
+        approximateAreaSqM,
+        mode,
+        'Property area is invalid.',
+      );
+    } else {
+      this.assertAbsent(
+        property.approximateAreaSqM,
+        mode,
+        'Property area does not apply to this category.',
+      );
+    }
+
+    let rooms: number | null = null;
+    let bathrooms: number | null = null;
+    let furnished = false;
+
+    if (columns.residentialLayout) {
+      const roomsOptional = (definition.optionalRoomsSubtypes ?? []).includes(
+        subtype,
+      );
+
+      rooms =
+        roomsOptional && this.isAbsent(property.rooms)
+          ? null
+          : this.nonNegativeSmallInteger(
+              property.rooms,
+              mode,
+              'Rooms value is invalid.',
+            );
+
+      bathrooms =
+        roomsOptional && this.isAbsent(property.bathrooms)
+          ? null
+          : this.nonNegativeSmallInteger(
+              property.bathrooms,
+              mode,
+              'Bathrooms value is invalid.',
+            );
+
+      furnished = this.booleanValue(
+        property.furnished,
+        mode,
+        'Furnished value is invalid.',
+      );
+    } else {
+      this.assertAbsent(
+        property.rooms,
+        mode,
+        'Rooms do not apply to this category.',
+      );
+      this.assertAbsent(
+        property.bathrooms,
+        mode,
+        'Bathrooms do not apply to this category.',
+      );
+
+      if (!this.isAbsent(property.furnished) && property.furnished !== false) {
+        throw this.invalidPayload(
+          mode,
+          'Furnished does not apply to this category.',
+        );
+      }
+    }
+
+    let buildingNumber: string | null = null;
+    let floorNumber: string | null = null;
+    let unitNumber: string | null = null;
+
+    if (columns.buildingAddress) {
+      buildingNumber = this.optionalString(
+        property.buildingNumber,
+        50,
+        mode,
+        'Building number is invalid.',
+      );
+      floorNumber = this.optionalString(
+        property.floorNumber,
+        50,
+        mode,
+        'Floor number is invalid.',
+      );
+      unitNumber = this.optionalString(
+        property.unitNumber,
+        50,
+        mode,
+        'Unit number is invalid.',
+      );
+    } else {
+      this.assertAbsent(
+        property.buildingNumber,
+        mode,
+        'Building number does not apply to this category.',
+      );
+      this.assertAbsent(
+        property.floorNumber,
+        mode,
+        'Floor number does not apply to this category.',
+      );
+      this.assertAbsent(
+        property.unitNumber,
+        mode,
+        'Unit number does not apply to this category.',
+      );
+    }
 
     return {
       contractName,
@@ -396,9 +705,11 @@ export class RentalContractCommandService {
       endDate,
       endDateResponse: this.formatDateOnly(endDate),
 
-      monthlyRent,
-
-      paymentFrequencyMonths,
+      category,
+      pricingUnit,
+      unitPrice,
+      billingEveryUnits,
+      securityDepositAmount,
 
       description,
       terms,
@@ -409,79 +720,51 @@ export class RentalContractCommandService {
 
       property: {
         name: this.requiredString(
-          dto.property.name,
+          property.name,
           100,
           mode,
           'Property name is required.',
           2,
         ),
 
-        type: propertyType,
+        type: legacyType,
+        subtype,
+        attributes,
 
         governorate: this.requiredString(
-          dto.property.governorate,
+          property.governorate,
           100,
           mode,
           'Governorate is required.',
         ),
 
         cityArea: this.requiredString(
-          dto.property.cityArea,
+          property.cityArea,
           160,
           mode,
           'City or area is required.',
         ),
 
         detailedAddress: this.requiredString(
-          dto.property.detailedAddress,
+          property.detailedAddress,
           500,
           mode,
           'Detailed address is required.',
         ),
 
-        buildingNumber: this.optionalString(
-          dto.property.buildingNumber,
-          50,
-          mode,
-          'Building number is invalid.',
-        ),
+        buildingNumber,
+        floorNumber,
+        unitNumber,
 
-        floorNumber: this.optionalString(
-          dto.property.floorNumber,
-          50,
-          mode,
-          'Floor number is invalid.',
-        ),
-
-        unitNumber: this.optionalString(
-          dto.property.unitNumber,
-          50,
-          mode,
-          'Unit number is invalid.',
-        ),
-
-        rooms: this.nonNegativeSmallInteger(
-          dto.property.rooms,
-          mode,
-          'Rooms value is invalid.',
-        ),
-
-        bathrooms: this.nonNegativeSmallInteger(
-          dto.property.bathrooms,
-          mode,
-          'Bathrooms value is invalid.',
-        ),
+        rooms,
+        bathrooms,
 
         approximateAreaSqM,
 
-        furnished: this.booleanValue(
-          dto.property.furnished,
-          mode,
-          'Furnished value is invalid.',
-        ),
+        furnished,
 
         description: this.optionalText(
-          dto.property.description,
+          property.description,
           mode,
           'Property description is invalid.',
         ),
@@ -491,24 +774,13 @@ export class RentalContractCommandService {
 
   private calculateAuthoritativeSchedule(
     input: NormalizedRentalContractMutation,
-  ) {
+  ): UnifiedScheduleCalculation {
     try {
-      const result = this.calculator.buildAuthoritativeSchedule({
-        startDate: input.startDate,
-        endDate: input.endDate,
-
-        monthlyRent: input.monthlyRent,
-
-        paymentFrequencyMonths: input.paymentFrequencyMonths,
-
-        upfrontReceived: input.upfrontReceived,
-
-        upfrontAmount: input.upfrontAmount,
-      });
-
       this.assertMoneyCapacity(
-        input.monthlyRent,
-        'Monthly rent is outside the supported range.',
+        input.unitPrice,
+        input.pricingUnit === 'MONTH'
+          ? 'Monthly rent is outside the supported range.'
+          : 'Unit price is outside the supported range.',
       );
 
       this.assertMoneyCapacity(
@@ -516,9 +788,64 @@ export class RentalContractCommandService {
         'Upfront amount is outside the supported range.',
       );
 
+      let result: UnifiedScheduleCalculation;
+
+      if (input.pricingUnit === 'MONTH') {
+        const monthly = this.calculator.buildAuthoritativeSchedule({
+          startDate: input.startDate,
+          endDate: input.endDate,
+
+          monthlyRent: input.unitPrice,
+
+          paymentFrequencyMonths: input.billingEveryUnits ?? 0,
+
+          upfrontReceived: input.upfrontReceived,
+
+          upfrontAmount: input.upfrontAmount,
+
+          allowAnnualFrequency: input.category === 'COMMERCIAL',
+        });
+
+        result = {
+          scheduledPaymentAmount: monthly.scheduledPaymentAmount,
+          billingEveryUnits: input.billingEveryUnits,
+          totalAmount:
+            Math.round(input.unitPrice * 100 * monthly.contractMonths) / 100,
+          fullMonthsCovered: monthly.fullMonthsCovered,
+          remainderAmount: monthly.remainderAmount,
+          firstDeductionDate: monthly.firstDeductionDate,
+          schedule: monthly.schedule,
+        };
+      } else {
+        const shortTerm = this.calculator.buildShortTermSchedule({
+          pricingUnit: input.pricingUnit,
+          startDate: input.startDate,
+          endDate: input.endDate,
+          unitPrice: input.unitPrice,
+          billingEveryUnits: input.billingEveryUnits,
+          upfrontReceived: input.upfrontReceived,
+          upfrontAmount: input.upfrontAmount,
+        });
+
+        result = {
+          scheduledPaymentAmount: shortTerm.scheduledPaymentAmount,
+          billingEveryUnits: shortTerm.billingEveryUnits,
+          totalAmount: shortTerm.totalAmount,
+          fullMonthsCovered: 0,
+          remainderAmount: 0,
+          firstDeductionDate: shortTerm.firstDeductionDate,
+          schedule: shortTerm.schedule,
+        };
+      }
+
       this.assertMoneyCapacity(
         result.scheduledPaymentAmount,
         'Scheduled payment amount is outside the supported range.',
+      );
+
+      this.assertMoneyCapacity(
+        result.totalAmount,
+        'Total contract amount is outside the supported range.',
       );
 
       this.assertMoneyCapacity(
@@ -555,14 +882,20 @@ export class RentalContractCommandService {
 
   private buildRevisionPersistence(
     normalized: NormalizedRentalContractMutation,
-    authoritative: ReturnType<
-      RentalContractCalculatorService['buildAuthoritativeSchedule']
-    >,
+    authoritative: UnifiedScheduleCalculation,
   ): RentalRevisionPersistenceInput {
+    const isMonth = normalized.pricingUnit === 'MONTH';
+
     const property: RentalPropertyPersistenceInput = {
       name: normalized.property.name,
 
       type: normalized.property.type,
+
+      category: normalized.category,
+
+      subtype: normalized.property.subtype,
+
+      attributes: normalized.property.attributes,
 
       governorate: normalized.property.governorate,
 
@@ -580,9 +913,10 @@ export class RentalContractCommandService {
 
       bathrooms: normalized.property.bathrooms,
 
-      approximateAreaSqMDb: this.toDecimalString(
-        normalized.property.approximateAreaSqM,
-      ),
+      approximateAreaSqMDb:
+        normalized.property.approximateAreaSqM === null
+          ? null
+          : this.toDecimalString(normalized.property.approximateAreaSqM),
 
       furnished: normalized.property.furnished,
 
@@ -600,11 +934,30 @@ export class RentalContractCommandService {
 
       endDateResponse: normalized.endDateResponse,
 
-      monthlyRentDb: this.toDecimalString(normalized.monthlyRent),
+      // Legacy monthly columns stay NULL for DAY / WEEK pricing.
+      monthlyRentDb: isMonth
+        ? this.toDecimalString(normalized.unitPrice)
+        : null,
 
-      monthlyRentResponse: normalized.monthlyRent,
+      monthlyRentResponse: isMonth ? normalized.unitPrice : null,
 
-      paymentFrequencyMonths: normalized.paymentFrequencyMonths,
+      paymentFrequencyMonths: isMonth ? authoritative.billingEveryUnits : null,
+
+      pricingUnit: normalized.pricingUnit,
+
+      unitPriceDb: this.toDecimalString(normalized.unitPrice),
+
+      unitPriceResponse: normalized.unitPrice,
+
+      billingEveryUnits: authoritative.billingEveryUnits,
+
+      securityDepositAmountDb: this.toDecimalString(
+        normalized.securityDepositAmount,
+      ),
+
+      securityDepositAmountResponse: normalized.securityDepositAmount,
+
+      totalAmountResponse: authoritative.totalAmount,
 
       scheduledPaymentAmountDb: this.toDecimalString(
         authoritative.scheduledPaymentAmount,
@@ -634,9 +987,10 @@ export class RentalContractCommandService {
 
       firstDeductionDate: authoritative.firstDeductionDate,
 
-      firstDeductionDateResponse: this.formatDateOnly(
-        authoritative.firstDeductionDate,
-      ),
+      firstDeductionDateResponse:
+        authoritative.firstDeductionDate === null
+          ? null
+          : this.formatDateOnly(authoritative.firstDeductionDate),
 
       property,
 
@@ -662,7 +1016,18 @@ export class RentalContractCommandService {
     };
   }
 
+  /**
+   * Canonical request payload for idempotency hashing. Category fields are
+   * only included when they differ from the pre-category defaults, so a
+   * legacy residential monthly request hashes exactly as it did before.
+   */
   private canonicalMutationPayload(input: NormalizedRentalContractMutation) {
+    const isMonth = input.pricingUnit === 'MONTH';
+
+    const legacySubtype =
+      input.category === 'RESIDENTIAL' &&
+      input.property.type === input.property.subtype;
+
     return {
       contractName: input.contractName,
 
@@ -670,9 +1035,23 @@ export class RentalContractCommandService {
 
       endDate: input.endDateResponse,
 
-      monthlyRent: input.monthlyRent,
+      monthlyRent: isMonth ? input.unitPrice : null,
 
-      paymentFrequencyMonths: input.paymentFrequencyMonths,
+      paymentFrequencyMonths: isMonth ? input.billingEveryUnits : null,
+
+      ...(input.category === 'RESIDENTIAL' ? {} : { category: input.category }),
+
+      ...(isMonth
+        ? {}
+        : {
+            pricingUnit: input.pricingUnit,
+            unitPrice: input.unitPrice,
+            billingEveryUnits: input.billingEveryUnits,
+          }),
+
+      ...(input.securityDepositAmount === 0
+        ? {}
+        : { securityDepositAmount: input.securityDepositAmount }),
 
       description: input.description,
 
@@ -690,6 +1069,12 @@ export class RentalContractCommandService {
         name: input.property.name,
 
         type: input.property.type,
+
+        ...(legacySubtype ? {} : { subtype: input.property.subtype }),
+
+        ...(Object.keys(input.property.attributes).length === 0
+          ? {}
+          : { attributes: input.property.attributes }),
 
         governorate: input.property.governorate,
 
@@ -796,6 +1181,78 @@ export class RentalContractCommandService {
     }
 
     return [...candidates];
+  }
+
+  private category(
+    value: unknown,
+    mode: RentalMutationMode,
+  ): RentalCategoryCode {
+    if (this.isAbsent(value)) {
+      return 'RESIDENTIAL';
+    }
+
+    const normalized =
+      typeof value === 'string' ? value.trim().toUpperCase() : value;
+
+    if (!isRentalCategory(normalized)) {
+      throw this.invalidPayload(mode, 'Rental category is invalid.');
+    }
+
+    return normalized;
+  }
+
+  private subtype(
+    value: unknown,
+    category: RentalCategoryCode,
+    mode: RentalMutationMode,
+  ): RentalSubtypeCode {
+    const normalized =
+      typeof value === 'string' ? value.trim().toUpperCase() : value;
+
+    if (
+      !isRentalSubtype(normalized) ||
+      !RENTAL_CATEGORY_REGISTRY[category].subtypes.includes(normalized)
+    ) {
+      throw this.invalidPayload(mode, 'Asset type is invalid.');
+    }
+
+    return normalized;
+  }
+
+  private pricingUnit(
+    value: unknown,
+    mode: RentalMutationMode,
+  ): RentalPricingUnitCode {
+    if (this.isAbsent(value)) {
+      return 'MONTH';
+    }
+
+    const normalized =
+      typeof value === 'string' ? value.trim().toUpperCase() : value;
+
+    if (!isRentalPricingUnit(normalized)) {
+      throw this.invalidPayload(mode, 'Pricing unit is invalid.');
+    }
+
+    return normalized;
+  }
+
+  private isAbsent(value: unknown): boolean {
+    return (
+      value === undefined ||
+      value === null ||
+      (typeof value === 'string' && value.trim().length === 0)
+    );
+  }
+
+  private assertAbsent(
+    value: unknown,
+    mode: RentalMutationMode,
+    message: string,
+  ): void {
+    if (!this.isAbsent(value)) {
+      throw this.invalidPayload(mode, message);
+    }
   }
 
   private propertyType(

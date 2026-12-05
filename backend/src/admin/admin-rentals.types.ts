@@ -1,3 +1,11 @@
+import {
+  RENTAL_CATEGORIES,
+  type RentalAttributes,
+  type RentalCategoryCode,
+  type RentalPricingUnitCode,
+  type RentalSubtypeCode,
+} from '../rentals/rental-category.registry';
+
 export const ADMIN_RENTAL_STATUSES = [
   'DRAFT',
   'WAITING_FOR_TENANT_VERIFICATION',
@@ -26,6 +34,10 @@ export const ADMIN_RENTAL_PROPERTY_TYPES = [
 
 export type AdminRentalPropertyType =
   (typeof ADMIN_RENTAL_PROPERTY_TYPES)[number];
+
+export const ADMIN_RENTAL_CATEGORIES = RENTAL_CATEGORIES;
+
+export type AdminRentalCategory = RentalCategoryCode;
 
 export const ADMIN_RENTAL_PAYMENT_STATUSES = [
   'SCHEDULED',
@@ -74,7 +86,10 @@ export interface AdminRentalParty {
 
 export interface AdminRentalPropertySummary {
   name: string;
-  type: AdminRentalPropertyType;
+  /** Legacy residential type; null for non-residential categories. */
+  type: AdminRentalPropertyType | null;
+  category: AdminRentalCategory;
+  subtype: RentalSubtypeCode | null;
   governorate: string;
   cityArea: string;
 }
@@ -88,8 +103,12 @@ export interface AdminRentalListItem {
   tenant: AdminRentalParty | null;
   status: AdminRentalStatus;
   property: AdminRentalPropertySummary | null;
-  monthlyRent: number;
-  paymentFrequencyMonths: number;
+  /** Legacy monthly fields: null for DAY / WEEK contracts. */
+  monthlyRent: number | null;
+  paymentFrequencyMonths: number | null;
+  pricingUnit: RentalPricingUnitCode;
+  unitPrice: number;
+  billingEveryUnits: number | null;
   startDate: string;
   endDate: string;
 }
@@ -109,6 +128,7 @@ export interface AdminRentalsListRepositoryInput {
   search?: string;
   status?: AdminRentalStatus;
   propertyType?: AdminRentalPropertyType;
+  category?: AdminRentalCategory;
   startFrom?: Date;
   startTo?: Date;
   page: number;
@@ -120,11 +140,12 @@ export interface AdminRentalPropertyDetails extends AdminRentalPropertySummary {
   buildingNumber: string | null;
   floorNumber: string | null;
   unitNumber: string | null;
-  rooms: number;
-  bathrooms: number;
-  approximateAreaSqM: number;
+  rooms: number | null;
+  bathrooms: number | null;
+  approximateAreaSqM: number | null;
   furnished: boolean;
   description: string | null;
+  attributes: RentalAttributes;
 }
 
 export interface AdminRentalSchedulePayment {
@@ -151,9 +172,13 @@ export interface AdminRentalRevisionDetails {
   contractName: string;
   startDate: string;
   endDate: string;
-  monthlyRent: number;
-  paymentFrequencyMonths: number;
+  monthlyRent: number | null;
+  paymentFrequencyMonths: number | null;
   scheduledPaymentAmount: number;
+  pricingUnit: RentalPricingUnitCode;
+  unitPrice: number;
+  billingEveryUnits: number | null;
+  securityDepositAmount: number;
   description: string;
   terms: string;
   notes: string;

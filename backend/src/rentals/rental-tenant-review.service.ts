@@ -16,6 +16,16 @@ import {
   RentalTenantReviewRepository,
 } from './rental-tenant-review.repository';
 import { toRentalAttachmentViews } from './rental-contract-attachment.policy';
+import {
+  ResolvedPropertyAsset,
+  ResolvedRevisionPricing,
+  categoryResponseFields,
+  decimalToNumber,
+  propertyColumnsAreConsistent,
+  resolvePropertyAsset,
+  resolveRevisionPricing,
+  scheduleAmountsAreConsistent,
+} from './rental-revision-pricing';
 
 type RentalTenantReviewRecord = NonNullable<
   Awaited<ReturnType<RentalTenantReviewRepository['findTenantReview']>>
@@ -67,7 +77,7 @@ export class RentalTenantReviewService {
       latestReview.status,
     );
 
-    this.validateRevisionIntegrity(latestRevision);
+    const { asset, pricing } = this.validateRevisionIntegrity(latestRevision);
 
     const revisionHistory = record.revisions.slice(1).map((revision) => {
       const review = revision.tenantReview;
@@ -138,13 +148,15 @@ export class RentalTenantReviewService {
 
       endDate: this.formatDateOnly(latestRevision.endDate),
 
-      monthlyRent: this.toNumber(latestRevision.monthlyRent),
+      monthlyRent: pricing.monthlyRent,
 
-      paymentFrequencyMonths: latestRevision.paymentFrequencyMonths,
+      paymentFrequencyMonths: pricing.paymentFrequencyMonths,
 
-      scheduledPaymentAmount: this.toNumber(
-        latestRevision.scheduledPaymentAmount,
-      ),
+      scheduledPaymentAmount: pricing.scheduledPaymentAmount,
+
+      ...categoryResponseFields(asset, pricing),
+
+      requiresDrivingLicenseConfirmation: asset.category === 'VEHICLE',
 
       upfront: {
         received: latestRevision.upfrontReceived,
@@ -172,6 +184,9 @@ export class RentalTenantReviewService {
       property: {
         name: property.name,
         type: property.type,
+        category: asset.category,
+        subtype: asset.subtype,
+        attributes: asset.attributes,
         governorate: property.governorate,
         cityArea: property.cityArea,
         detailedAddress: property.detailedAddress,
@@ -185,7 +200,7 @@ export class RentalTenantReviewService {
         rooms: property.rooms,
         bathrooms: property.bathrooms,
 
-        approximateAreaSqM: this.toNumber(property.approximateAreaSqM),
+        approximateAreaSqM: decimalToNumber(property.approximateAreaSqM),
 
         furnished: property.furnished,
 
@@ -232,6 +247,7 @@ export class RentalTenantReviewService {
       revisionNumber,
       decision: 'APPROVE',
       notes: null,
+      drivingLicenseConfirmed: dto.drivingLicenseConfirmed === true,
     });
 
     return this.resolveDecisionResult(result);
@@ -352,6 +368,14 @@ export class RentalTenantReviewService {
           errors: [],
         });
 
+      case 'DRIVING_LICENSE_CONFIRMATION_REQUIRED':
+        throw new BadRequestException({
+          code: 'RENTAL_DRIVING_LICENSE_CONFIRMATION_REQUIRED',
+          message:
+            'Confirm that you hold a valid driving license before approving this contract.',
+          errors: [],
+        });
+
       case 'DECISION_UNAVAILABLE':
         throw new ServiceUnavailableException({
           code: 'RENTAL_REVIEW_DECISION_UNAVAILABLE',
@@ -412,9 +436,10 @@ export class RentalTenantReviewService {
     throw this.reviewUnavailable();
   }
 
-  private validateRevisionIntegrity(
-    revision: RentalTenantReviewRevision,
-  ): void {
+  private validateRevisionIntegrity(revision: RentalTenantReviewRevision): {
+    asset: ResolvedPropertyAsset;
+    pricing: ResolvedRevisionPricing;
+  } {
     if (
       revision.revisionNumber < 1 ||
       !Number.isInteger(revision.revisionNumber)
@@ -422,36 +447,30 @@ export class RentalTenantReviewService {
       throw this.reviewUnavailable();
     }
 
+    // A one-day DAY contract starts and ends on the same date.
     if (
       revision.contractName.trim().length === 0 ||
-      revision.endDate <= revision.startDate
+      revision.endDate < revision.startDate ||
+      (revision.pricingUnit !== 'DAY' && revision.endDate <= revision.startDate)
     ) {
       throw this.reviewUnavailable();
     }
 
-    if (![1, 3, 6].includes(revision.paymentFrequencyMonths)) {
+    const property = revision.property;
+
+    if (property === null) {
       throw this.reviewUnavailable();
     }
 
-    const monthlyRent = this.toNumber(revision.monthlyRent);
+    const asset = resolvePropertyAsset(property);
 
-    const scheduledPaymentAmount = this.toNumber(
-      revision.scheduledPaymentAmount,
-    );
-
-    if (
-      !Number.isFinite(monthlyRent) ||
-      monthlyRent <= 0 ||
-      !Number.isFinite(scheduledPaymentAmount) ||
-      scheduledPaymentAmount <= 0
-    ) {
+    if (asset === null) {
       throw this.reviewUnavailable();
     }
 
-    if (
-      this.toCents(scheduledPaymentAmount) !==
-      this.toCents(monthlyRent * revision.paymentFrequencyMonths)
-    ) {
+    const pricing = resolveRevisionPricing(revision, asset.category);
+
+    if (pricing === null) {
       throw this.reviewUnavailable();
     }
 
@@ -483,25 +502,21 @@ export class RentalTenantReviewService {
       throw this.reviewUnavailable();
     }
 
-    const property = revision.property;
-
-    if (property === null) {
-      throw this.reviewUnavailable();
-    }
-
-    const area = this.toNumber(property.approximateAreaSqM);
-
     if (
       property.name.trim().length === 0 ||
       property.governorate.trim().length === 0 ||
       property.cityArea.trim().length === 0 ||
       property.detailedAddress.trim().length === 0 ||
-      !Number.isInteger(property.rooms) ||
-      property.rooms < 0 ||
-      !Number.isInteger(property.bathrooms) ||
-      property.bathrooms < 0 ||
-      !Number.isFinite(area) ||
-      area <= 0
+      !propertyColumnsAreConsistent(property, asset, 0)
+    ) {
+      throw this.reviewUnavailable();
+    }
+
+    if (
+      !scheduleAmountsAreConsistent(
+        pricing,
+        revision.schedule.map((item) => this.toNumber(item.amount)),
+      )
     ) {
       throw this.reviewUnavailable();
     }
@@ -523,6 +538,8 @@ export class RentalTenantReviewService {
         throw this.reviewUnavailable();
       }
     }
+
+    return { asset, pricing };
   }
 
   private requireRevisionNumber(value: unknown): number {

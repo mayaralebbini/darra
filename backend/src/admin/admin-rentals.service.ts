@@ -14,11 +14,15 @@ import {
   type AdminRentalsListData,
 } from './admin-rentals.types';
 import type { AdminRentalsQueryDto } from './dto/admin-rentals-query.dto';
+import {
+  RENTAL_CATEGORY_REGISTRY,
+  type RentalCategoryCode,
+  allowedBillingEveryUnits,
+  isRentalPricingUnit,
+} from '../rentals/rental-category.registry';
 
 const DEFAULT_PAGE_SIZE = 6;
 const MAX_PAGE_SIZE = 50;
-
-const VALID_PAYMENT_FREQUENCIES = [1, 3, 6] as const;
 
 @Injectable()
 export class AdminRentalsService {
@@ -67,6 +71,7 @@ export class AdminRentalsService {
       search: this.normalizeSearch(query.search),
       status: query.status,
       propertyType: query.propertyType,
+      category: query.category,
       startFrom,
       startTo,
       page,
@@ -111,14 +116,15 @@ export class AdminRentalsService {
     }
 
     if (
-      !VALID_PAYMENT_FREQUENCIES.includes(
-        item.paymentFrequencyMonths as 1 | 3 | 6,
+      !this.pricingIsConsistent(
+        item.property?.category ?? 'RESIDENTIAL',
+        item.pricingUnit,
+        item.unitPrice,
+        item.monthlyRent,
+        item.paymentFrequencyMonths,
+        item.billingEveryUnits,
       )
     ) {
-      throw this.rentalDataUnavailable();
-    }
-
-    if (!Number.isFinite(item.monthlyRent) || item.monthlyRent <= 0) {
       throw this.rentalDataUnavailable();
     }
 
@@ -135,6 +141,44 @@ export class AdminRentalsService {
     }
   }
 
+  /** Dual-format pricing check: legacy monthly fields only for MONTH. */
+  private pricingIsConsistent(
+    category: RentalCategoryCode,
+    pricingUnit: string,
+    unitPrice: number,
+    monthlyRent: number | null,
+    paymentFrequencyMonths: number | null,
+    billingEveryUnits: number | null,
+  ): boolean {
+    if (
+      !isRentalPricingUnit(pricingUnit) ||
+      RENTAL_CATEGORY_REGISTRY[category] === undefined ||
+      !Number.isFinite(unitPrice) ||
+      unitPrice <= 0
+    ) {
+      return false;
+    }
+
+    const allowed = allowedBillingEveryUnits(category, pricingUnit);
+
+    if (pricingUnit === 'MONTH') {
+      return (
+        monthlyRent !== null &&
+        Number.isFinite(monthlyRent) &&
+        monthlyRent > 0 &&
+        Math.round(monthlyRent * 100) === Math.round(unitPrice * 100) &&
+        paymentFrequencyMonths !== null &&
+        allowed.includes(paymentFrequencyMonths)
+      );
+    }
+
+    return (
+      monthlyRent === null &&
+      paymentFrequencyMonths === null &&
+      (billingEveryUnits === null || allowed.includes(billingEveryUnits))
+    );
+  }
+
   private validateDetails(data: AdminRentalDetailsData): void {
     const revision = data.latestRevision;
 
@@ -146,32 +190,40 @@ export class AdminRentalsService {
     }
 
     if (
-      !VALID_PAYMENT_FREQUENCIES.includes(
-        revision.paymentFrequencyMonths as 1 | 3 | 6,
+      !this.pricingIsConsistent(
+        revision.property?.category ?? 'RESIDENTIAL',
+        revision.pricingUnit,
+        revision.unitPrice,
+        revision.monthlyRent,
+        revision.paymentFrequencyMonths,
+        revision.billingEveryUnits,
       )
     ) {
       throw this.rentalDetailsUnavailable();
     }
 
-    if (!Number.isFinite(revision.monthlyRent) || revision.monthlyRent <= 0) {
-      throw this.rentalDetailsUnavailable();
-    }
-
     if (
       !Number.isFinite(revision.scheduledPaymentAmount) ||
-      revision.scheduledPaymentAmount <= 0
+      revision.scheduledPaymentAmount <= 0 ||
+      !Number.isFinite(revision.securityDepositAmount) ||
+      revision.securityDepositAmount < 0
     ) {
       throw this.rentalDetailsUnavailable();
     }
 
-    const expectedScheduledAmount =
-      revision.monthlyRent * revision.paymentFrequencyMonths;
-
     if (
-      Math.abs(revision.scheduledPaymentAmount - expectedScheduledAmount) >
-      0.005
+      revision.monthlyRent !== null &&
+      revision.paymentFrequencyMonths !== null
     ) {
-      throw this.rentalDetailsUnavailable();
+      const expectedScheduledAmount =
+        revision.monthlyRent * revision.paymentFrequencyMonths;
+
+      if (
+        Math.abs(revision.scheduledPaymentAmount - expectedScheduledAmount) >
+        0.005
+      ) {
+        throw this.rentalDetailsUnavailable();
+      }
     }
 
     if (
@@ -204,13 +256,22 @@ export class AdminRentalsService {
       throw this.rentalDetailsUnavailable();
     }
 
+    const columns =
+      RENTAL_CATEGORY_REGISTRY[revision.property.category]?.columns;
+    const area = revision.property.approximateAreaSqM;
+    const rooms = revision.property.rooms;
+    const bathrooms = revision.property.bathrooms;
+
     if (
-      !Number.isFinite(revision.property.approximateAreaSqM) ||
-      revision.property.approximateAreaSqM <= 0 ||
-      !Number.isInteger(revision.property.rooms) ||
-      revision.property.rooms < 0 ||
-      !Number.isInteger(revision.property.bathrooms) ||
-      revision.property.bathrooms < 0
+      columns === undefined ||
+      (columns.areaSqM
+        ? area === null || !Number.isFinite(area) || area <= 0
+        : area !== null) ||
+      [rooms, bathrooms].some(
+        (value) =>
+          value !== null &&
+          (!columns.residentialLayout || !Number.isInteger(value) || value < 0),
+      )
     ) {
       throw this.rentalDetailsUnavailable();
     }

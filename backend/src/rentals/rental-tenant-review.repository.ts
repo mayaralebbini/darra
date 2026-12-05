@@ -23,6 +23,11 @@ export interface DecideRentalTenantReviewInput {
   revisionNumber: number;
   decision: 'APPROVE' | 'RETURN';
   notes: string | null;
+  /**
+   * Tenant confirmed holding a valid driving license (approval only).
+   * Required to approve a VEHICLE revision; no license number is stored.
+   */
+  drivingLicenseConfirmed?: boolean;
 }
 
 export type RentalTenantReviewDecisionResult =
@@ -51,6 +56,9 @@ export type RentalTenantReviewDecisionResult =
     }
   | {
       kind: 'DECISION_UNAVAILABLE';
+    }
+  | {
+      kind: 'DRIVING_LICENSE_CONFIRMATION_REQUIRED';
     };
 
 interface LockedRentalReviewContract {
@@ -62,6 +70,7 @@ interface LockedRentalReviewContract {
 interface LockedRentalReviewRevision {
   id: string;
   revisionNumber: number;
+  category: string | null;
 }
 
 interface LockedRentalTenantReview {
@@ -111,6 +120,10 @@ export class RentalTenantReviewRepository {
             monthlyRent: true,
             paymentFrequencyMonths: true,
             scheduledPaymentAmount: true,
+            pricingUnit: true,
+            unitPrice: true,
+            billingEveryUnits: true,
+            securityDepositAmount: true,
 
             description: true,
             terms: true,
@@ -128,6 +141,9 @@ export class RentalTenantReviewRepository {
               select: {
                 name: true,
                 type: true,
+                category: true,
+                subtype: true,
+                attributes: true,
                 governorate: true,
                 cityArea: true,
                 detailedAddress: true,
@@ -262,13 +278,16 @@ export class RentalTenantReviewRepository {
         LockedRentalReviewRevision[]
       >`
         SELECT
-          id,
-          revision_number AS "revisionNumber"
-        FROM rental_contract_revisions
-        WHERE contract_id = ${input.contractId}::uuid
-        ORDER BY revision_number DESC
+          revision.id,
+          revision.revision_number AS "revisionNumber",
+          property.category::text AS category
+        FROM rental_contract_revisions AS revision
+        LEFT JOIN rental_property_snapshots AS property
+          ON property.revision_id = revision.id
+        WHERE revision.contract_id = ${input.contractId}::uuid
+        ORDER BY revision.revision_number DESC
         LIMIT 1
-        FOR UPDATE
+        FOR UPDATE OF revision
       `;
 
       if (revisions.length !== 1) {
@@ -337,6 +356,18 @@ export class RentalTenantReviewRepository {
 
       const now = new Date();
 
+      const requiresDrivingLicense = revision.category === 'VEHICLE';
+
+      if (
+        input.decision === 'APPROVE' &&
+        requiresDrivingLicense &&
+        input.drivingLicenseConfirmed !== true
+      ) {
+        return {
+          kind: 'DRIVING_LICENSE_CONFIRMATION_REQUIRED',
+        };
+      }
+
       if (input.decision === 'APPROVE') {
         await transaction.rentalTenantReview.update({
           where: {
@@ -346,6 +377,9 @@ export class RentalTenantReviewRepository {
             status: 'APPROVED',
             notes: null,
             decidedAt: now,
+            ...(requiresDrivingLicense
+              ? { drivingLicenseConfirmedAt: now }
+              : {}),
           },
         });
 
@@ -393,6 +427,9 @@ export class RentalTenantReviewRepository {
               revisionNumber: revision.revisionNumber,
               previousStatus: contract.status,
               newStatus: 'APPROVED',
+              ...(requiresDrivingLicense
+                ? { drivingLicenseConfirmed: true }
+                : {}),
             },
           },
         });

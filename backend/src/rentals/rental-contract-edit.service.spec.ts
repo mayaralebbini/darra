@@ -55,6 +55,14 @@ describe('RentalContractEditService', () => {
           paymentFrequencyMonths: 1,
           scheduledPaymentAmount: decimal('450.00'),
 
+          pricingUnit: 'MONTH',
+
+          unitPrice: decimal('450.00'),
+
+          billingEveryUnits: 1,
+
+          securityDepositAmount: decimal('0.00'),
+
           description: 'Training rental contract.',
           terms: 'Simulated rental terms.',
           notes: 'Landlord contract notes.',
@@ -68,6 +76,9 @@ describe('RentalContractEditService', () => {
           property: {
             name: 'Al Yasmeen Apartment',
             type: 'APARTMENT',
+            category: 'RESIDENTIAL',
+            subtype: 'APARTMENT',
+            attributes: {},
             governorate: 'Amman',
             cityArea: 'Khalda',
             detailedAddress: 'Training address only',
@@ -111,6 +122,12 @@ describe('RentalContractEditService', () => {
         endDate: '2027-08-31',
         monthlyRent: 450,
         paymentFrequencyMonths: 1,
+        category: 'RESIDENTIAL',
+        subtype: 'APARTMENT',
+        pricingUnit: 'MONTH',
+        unitPrice: 450,
+        billingEveryUnits: 1,
+        securityDepositAmount: 0,
         description: 'Training rental contract.',
         terms: 'Simulated rental terms.',
         notes: 'Landlord contract notes.',
@@ -123,6 +140,9 @@ describe('RentalContractEditService', () => {
       property: {
         name: 'Al Yasmeen Apartment',
         type: 'APARTMENT',
+        category: 'RESIDENTIAL',
+        subtype: 'APARTMENT',
+        attributes: {},
         governorate: 'Amman',
         cityArea: 'Khalda',
         detailedAddress: 'Training address only',

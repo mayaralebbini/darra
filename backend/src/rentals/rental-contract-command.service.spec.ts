@@ -145,6 +145,14 @@ describe('RentalContractCommandService', () => {
 
       scheduledPaymentAmount: input.revision.scheduledPaymentAmountResponse,
 
+      category: input.revision.property.category,
+      subtype: input.revision.property.subtype,
+      pricingUnit: input.revision.pricingUnit,
+      unitPrice: input.revision.unitPriceResponse,
+      billingEveryUnits: input.revision.billingEveryUnits,
+      securityDepositAmount: input.revision.securityDepositAmountResponse,
+      totalAmount: input.revision.totalAmountResponse,
+
       startDate: input.revision.startDateResponse,
 
       endDate: input.revision.endDateResponse,
@@ -272,6 +280,13 @@ describe('RentalContractCommandService', () => {
       monthlyRent: 450,
       paymentFrequencyMonths: 1,
       scheduledPaymentAmount: 450,
+      category: 'RESIDENTIAL',
+      subtype: 'APARTMENT',
+      pricingUnit: 'MONTH',
+      unitPrice: 450,
+      billingEveryUnits: 1,
+      securityDepositAmount: 0,
+      totalAmount: 5400,
       startDate: '2027-01-01',
       endDate: '2027-12-31',
 
@@ -591,6 +606,13 @@ describe('RentalContractCommandService', () => {
       monthlyRent: 450,
       paymentFrequencyMonths: 1,
       scheduledPaymentAmount: 450,
+      category: 'RESIDENTIAL',
+      subtype: 'APARTMENT',
+      pricingUnit: 'MONTH',
+      unitPrice: 450,
+      billingEveryUnits: 1,
+      securityDepositAmount: 0,
+      totalAmount: 5400,
       startDate: '2027-01-01',
       endDate: '2027-12-31',
 

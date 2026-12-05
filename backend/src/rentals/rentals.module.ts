@@ -25,6 +25,7 @@ import {
 } from './rental-termination.controller';
 import { RentalTerminationRepository } from './rental-termination.repository';
 import { RentalTerminationService } from './rental-termination.service';
+import { RentalCategoriesController } from './rental-categories.controller';
 import { RentalsController } from './rentals.controller';
 import { RentalsRepository } from './rentals.repository';
 import { RentalsService } from './rentals.service';
@@ -37,6 +38,7 @@ import { RentalTenantReviewService } from './rental-tenant-review.service';
 
   controllers: [
     RentalsController,
+    RentalCategoriesController,
     RentalLinkVerificationController,
     RentalTenantReviewController,
     RentalContractDetailsController,

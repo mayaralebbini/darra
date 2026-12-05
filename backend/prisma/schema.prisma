@@ -201,6 +201,47 @@ enum RentalPropertyType {
   OTHER
 }
 
+// Top-level rental category. Every contract created before categories
+// existed is RESIDENTIAL.
+enum RentalCategory {
+  RESIDENTIAL
+  COMMERCIAL
+  VEHICLE
+  MACHINERY
+}
+
+// Canonical asset subtype code, independent of translated labels. The
+// allowed subtypes of each category are defined in
+// src/rentals/rental-category.registry.ts. OTHER is shared by every
+// category. The residential codes reuse the RentalPropertyType names.
+enum RentalAssetSubtype {
+  APARTMENT
+  STUDIO
+  HOUSE
+  VILLA
+  CHALET_FARM
+  SHOP
+  OFFICE
+  WAREHOUSE
+  SHOWROOM
+  CAR
+  PICKUP_VAN
+  EXCAVATOR
+  LOADER
+  BULLDOZER
+  CRANE
+  FORKLIFT
+  GENERATOR
+  CONCRETE_MIXER
+  OTHER
+}
+
+enum RentalPricingUnit {
+  DAY
+  WEEK
+  MONTH
+}
+
 enum RentalLinkRequestStatus {
   PENDING
   APPROVED
@@ -824,9 +865,21 @@ model RentalContractRevision {
   contractName           String   @map("contract_name") @db.VarChar(160)
   startDate              DateTime @map("start_date") @db.Date
   endDate                DateTime @map("end_date") @db.Date
-  monthlyRent            Decimal  @map("monthly_rent") @db.Decimal(12, 2)
-  paymentFrequencyMonths Int      @map("payment_frequency_months") @db.SmallInt
+  // Legacy monthly columns: populated for MONTH revisions only, NULL for
+  // DAY / WEEK revisions (never a derived "fake" monthly amount).
+  monthlyRent            Decimal? @map("monthly_rent") @db.Decimal(12, 2)
+  paymentFrequencyMonths Int?     @map("payment_frequency_months") @db.SmallInt
+  // Regular installment amount. The last DAY / WEEK installment may differ.
   scheduledPaymentAmount Decimal  @map("scheduled_payment_amount") @db.Decimal(12, 2)
+
+  // Generic pricing. unitPrice / billingEveryUnits are nullable so rows
+  // written by older backend builds stay valid; readers fall back to
+  // monthlyRent / paymentFrequencyMonths (MONTH) when they are NULL.
+  pricingUnit           RentalPricingUnit @default(MONTH) @map("pricing_unit")
+  unitPrice             Decimal?          @map("unit_price") @db.Decimal(12, 2)
+  billingEveryUnits     Int?              @map("billing_every_units") @db.SmallInt
+  // Informational refundable deposit. Never charged or refunded.
+  securityDepositAmount Decimal           @default(0) @map("security_deposit_amount") @db.Decimal(12, 2)
 
   description String @db.Text
   terms       String @db.Text
@@ -905,25 +958,32 @@ model RentalContractAttachment {
 // ============================================================
 
 model RentalPropertySnapshot {
-  id                 String             @id @default(uuid()) @db.Uuid
-  revisionId         String             @unique @map("revision_id") @db.Uuid
-  name               String             @db.VarChar(160)
-  type               RentalPropertyType
-  governorate        String             @db.VarChar(100)
-  cityArea           String             @map("city_area") @db.VarChar(160)
-  detailedAddress    String             @map("detailed_address") @db.VarChar(500)
-  buildingNumber     String?            @map("building_number") @db.VarChar(50)
-  floorNumber        String?            @map("floor_number") @db.VarChar(50)
-  unitNumber         String?            @map("unit_number") @db.VarChar(50)
-  rooms              Int                @db.SmallInt
-  bathrooms          Int                @db.SmallInt
-  approximateAreaSqM Decimal            @map("approximate_area_sq_m") @db.Decimal(10, 2)
-  furnished          Boolean            @default(false)
-  description        String?            @db.Text
-  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  id                 String              @id @default(uuid()) @db.Uuid
+  revisionId         String              @unique @map("revision_id") @db.Uuid
+  name               String              @db.VarChar(160)
+  // Legacy residential type. NULL for non-residential snapshots.
+  type               RentalPropertyType?
+  category           RentalCategory      @default(RESIDENTIAL)
+  // NULL only for rows written before categories existed; read as `type`.
+  subtype            RentalAssetSubtype?
+  // Category-specific attributes validated by the category registry.
+  attributes         Json                @default("{}")
+  governorate        String              @db.VarChar(100)
+  cityArea           String              @map("city_area") @db.VarChar(160)
+  detailedAddress    String              @map("detailed_address") @db.VarChar(500)
+  buildingNumber     String?             @map("building_number") @db.VarChar(50)
+  floorNumber        String?             @map("floor_number") @db.VarChar(50)
+  unitNumber         String?             @map("unit_number") @db.VarChar(50)
+  rooms              Int?                @db.SmallInt
+  bathrooms          Int?                @db.SmallInt
+  approximateAreaSqM Decimal?            @map("approximate_area_sq_m") @db.Decimal(10, 2)
+  furnished          Boolean             @default(false)
+  description        String?             @db.Text
+  createdAt          DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
 
   revision RentalContractRevision @relation(fields: [revisionId], references: [id], onDelete: Restrict)
 
+  @@index([category])
   @@map("rental_property_snapshots")
 }
 
@@ -956,14 +1016,17 @@ model RentalScheduleItem {
 // ============================================================
 
 model RentalTenantReview {
-  id         String                   @id @default(uuid()) @db.Uuid
-  revisionId String                   @unique @map("revision_id") @db.Uuid
-  tenantId   String                   @map("tenant_id") @db.Uuid
-  status     RentalTenantReviewStatus @default(PENDING)
-  notes      String?                  @db.Text
-  decidedAt  DateTime?                @map("decided_at") @db.Timestamptz(3)
-  createdAt  DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt  DateTime                 @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id                        String                   @id @default(uuid()) @db.Uuid
+  revisionId                String                   @unique @map("revision_id") @db.Uuid
+  tenantId                  String                   @map("tenant_id") @db.Uuid
+  status                    RentalTenantReviewStatus @default(PENDING)
+  notes                     String?                  @db.Text
+  decidedAt                 DateTime?                @map("decided_at") @db.Timestamptz(3)
+  // Vehicle contracts: when this tenant confirmed holding a valid driving
+  // license while approving this revision. No license number is stored.
+  drivingLicenseConfirmedAt DateTime?                @map("driving_license_confirmed_at") @db.Timestamptz(3)
+  createdAt                 DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                 DateTime                 @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   revision RentalContractRevision @relation(fields: [revisionId], references: [id], onDelete: Restrict)
   tenant   User                   @relation("RentalTenantReviewTenant", fields: [tenantId], references: [id], onDelete: Restrict)

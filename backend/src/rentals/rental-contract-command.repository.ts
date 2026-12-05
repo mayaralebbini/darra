@@ -1,6 +1,12 @@
 import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '../database/prisma.service';
+import type {
+  RentalAttributes,
+  RentalCategoryCode,
+  RentalPricingUnitCode,
+  RentalSubtypeCode,
+} from './rental-category.registry';
 import { RentalContractAttachmentsRepository } from './rental-contract-attachments.repository';
 
 export type RentalPropertyTypeValue =
@@ -8,16 +14,20 @@ export type RentalPropertyTypeValue =
 
 export interface RentalPropertyPersistenceInput {
   name: string;
-  type: RentalPropertyTypeValue;
+  /** Legacy residential type; NULL for non-residential categories. */
+  type: RentalPropertyTypeValue | null;
+  category: RentalCategoryCode;
+  subtype: RentalSubtypeCode;
+  attributes: RentalAttributes;
   governorate: string;
   cityArea: string;
   detailedAddress: string;
   buildingNumber: string | null;
   floorNumber: string | null;
   unitNumber: string | null;
-  rooms: number;
-  bathrooms: number;
-  approximateAreaSqMDb: string;
+  rooms: number | null;
+  bathrooms: number | null;
+  approximateAreaSqMDb: string | null;
   furnished: boolean;
   description: string | null;
 }
@@ -43,10 +53,24 @@ export interface RentalRevisionPersistenceInput {
   endDate: Date;
   endDateResponse: string;
 
-  monthlyRentDb: string;
-  monthlyRentResponse: number;
+  /** Legacy monthly columns: NULL for DAY / WEEK pricing. */
+  monthlyRentDb: string | null;
+  monthlyRentResponse: number | null;
 
-  paymentFrequencyMonths: number;
+  paymentFrequencyMonths: number | null;
+
+  pricingUnit: RentalPricingUnitCode;
+
+  unitPriceDb: string;
+  unitPriceResponse: number;
+
+  /** NULL for single-payment DAY / WEEK contracts. */
+  billingEveryUnits: number | null;
+
+  securityDepositAmountDb: string;
+  securityDepositAmountResponse: number;
+
+  totalAmountResponse: number;
 
   scheduledPaymentAmountDb: string;
   scheduledPaymentAmountResponse: number;
@@ -65,8 +89,9 @@ export interface RentalRevisionPersistenceInput {
   upfrontRemainderAmountDb: string;
   upfrontRemainderAmountResponse: number;
 
-  firstDeductionDate: Date;
-  firstDeductionDateResponse: string;
+  /** NULL when a DAY / WEEK upfront payment covers every installment. */
+  firstDeductionDate: Date | null;
+  firstDeductionDateResponse: string | null;
 
   property: RentalPropertyPersistenceInput;
 
@@ -80,9 +105,17 @@ export interface RentalContractCreatedData {
   status: 'DRAFT';
   revisionNumber: 1;
 
-  monthlyRent: number;
-  paymentFrequencyMonths: number;
+  monthlyRent: number | null;
+  paymentFrequencyMonths: number | null;
   scheduledPaymentAmount: number;
+
+  category: RentalCategoryCode;
+  subtype: RentalSubtypeCode;
+  pricingUnit: RentalPricingUnitCode;
+  unitPrice: number;
+  billingEveryUnits: number | null;
+  securityDepositAmount: number;
+  totalAmount: number;
 
   startDate: string;
   endDate: string;
@@ -92,7 +125,7 @@ export interface RentalContractCreatedData {
     amount: number;
     fullMonthsCovered: number;
     remainderAmount: number;
-    firstDeductionDate: string;
+    firstDeductionDate: string | null;
   };
 
   schedule: Array<{
@@ -197,6 +230,9 @@ export type ResubmitRentalContractTransactionResult =
     }
   | {
       kind: 'CONTRACT_NOT_FOUND';
+    }
+  | {
+      kind: 'CATEGORY_LOCKED';
     }
   | {
       kind: 'FORBIDDEN';
@@ -353,6 +389,14 @@ export class RentalContractCommandRepository {
 
           scheduledPaymentAmount: input.revision.scheduledPaymentAmountDb,
 
+          pricingUnit: input.revision.pricingUnit,
+
+          unitPrice: input.revision.unitPriceDb,
+
+          billingEveryUnits: input.revision.billingEveryUnits,
+
+          securityDepositAmount: input.revision.securityDepositAmountDb,
+
           description: input.revision.description,
           terms: input.revision.terms,
           notes: input.revision.notes,
@@ -378,6 +422,12 @@ export class RentalContractCommandRepository {
 
           name: input.revision.property.name,
           type: input.revision.property.type,
+
+          category: input.revision.property.category,
+
+          subtype: input.revision.property.subtype,
+
+          attributes: input.revision.property.attributes,
 
           governorate: input.revision.property.governorate,
           cityArea: input.revision.property.cityArea,
@@ -481,6 +531,20 @@ export class RentalContractCommandRepository {
         paymentFrequencyMonths: input.revision.paymentFrequencyMonths,
 
         scheduledPaymentAmount: input.revision.scheduledPaymentAmountResponse,
+
+        category: input.revision.property.category,
+
+        subtype: input.revision.property.subtype,
+
+        pricingUnit: input.revision.pricingUnit,
+
+        unitPrice: input.revision.unitPriceResponse,
+
+        billingEveryUnits: input.revision.billingEveryUnits,
+
+        securityDepositAmount: input.revision.securityDepositAmountResponse,
+
+        totalAmount: input.revision.totalAmountResponse,
 
         startDate: input.revision.startDateResponse,
 
@@ -679,6 +743,12 @@ export class RentalContractCommandRepository {
                 status: true,
               },
             },
+
+            property: {
+              select: {
+                category: true,
+              },
+            },
           },
         },
       );
@@ -704,6 +774,18 @@ export class RentalContractCommandRepository {
 
         return {
           kind: 'STATE_CONFLICT',
+        };
+      }
+
+      // The rental category is fixed by the first revision.
+      if (
+        latestRevision.property !== null &&
+        latestRevision.property.category !== input.revision.property.category
+      ) {
+        await releaseIdempotencyClaim();
+
+        return {
+          kind: 'CATEGORY_LOCKED',
         };
       }
 
@@ -743,6 +825,14 @@ export class RentalContractCommandRepository {
 
           scheduledPaymentAmount: input.revision.scheduledPaymentAmountDb,
 
+          pricingUnit: input.revision.pricingUnit,
+
+          unitPrice: input.revision.unitPriceDb,
+
+          billingEveryUnits: input.revision.billingEveryUnits,
+
+          securityDepositAmount: input.revision.securityDepositAmountDb,
+
           description: input.revision.description,
           terms: input.revision.terms,
           notes: input.revision.notes,
@@ -769,6 +859,12 @@ export class RentalContractCommandRepository {
           name: input.revision.property.name,
 
           type: input.revision.property.type,
+
+          category: input.revision.property.category,
+
+          subtype: input.revision.property.subtype,
+
+          attributes: input.revision.property.attributes,
 
           governorate: input.revision.property.governorate,
 

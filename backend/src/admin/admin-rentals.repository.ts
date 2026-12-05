@@ -3,12 +3,19 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service';
 import { Prisma } from '../generated/prisma/client';
 import {
+  type AdminRentalCategory,
   ADMIN_RENTAL_TRANSACTION_TYPES,
   type AdminRentalDetailsRepositoryResult,
   type AdminRentalListItem,
   type AdminRentalsListRepositoryInput,
   type AdminRentalTransactionType,
 } from './admin-rentals.types';
+import {
+  type RentalAttributes,
+  type RentalPricingUnitCode,
+  type RentalSubtypeCode,
+  effectiveSubtype,
+} from '../rentals/rental-category.registry';
 
 interface RentalListRawRow {
   id: string;
@@ -28,10 +35,15 @@ interface RentalListRawRow {
   startDate: Date;
   endDate: Date;
   monthlyRent: unknown;
-  paymentFrequencyMonths: number;
+  paymentFrequencyMonths: number | null;
+  pricingUnit: string;
+  unitPrice: unknown;
+  billingEveryUnits: number | null;
 
   propertyName: string | null;
   propertyType: string | null;
+  propertyCategory: string | null;
+  propertySubtype: string | null;
   governorate: string | null;
   cityArea: string | null;
 }
@@ -83,6 +95,13 @@ export class AdminRentalsRepository {
             AND property.type::text = ${input.propertyType}
           `;
 
+    const categoryFilter =
+      input.category === undefined
+        ? Prisma.empty
+        : Prisma.sql`
+            AND property.category::text = ${input.category}
+          `;
+
     const startFromFilter =
       input.startFrom === undefined
         ? Prisma.empty
@@ -102,6 +121,7 @@ export class AdminRentalsRepository {
       ${searchFilter}
       ${statusFilter}
       ${propertyTypeFilter}
+      ${categoryFilter}
       ${startFromFilter}
       ${startToFilter}
     `;
@@ -130,9 +150,19 @@ export class AdminRentalsRepository {
           latest_revision.monthly_rent AS "monthlyRent",
           latest_revision.payment_frequency_months
             AS "paymentFrequencyMonths",
+          latest_revision.pricing_unit::text AS "pricingUnit",
+          COALESCE(latest_revision.unit_price, latest_revision.monthly_rent)
+            AS "unitPrice",
+          COALESCE(
+            latest_revision.billing_every_units,
+            latest_revision.payment_frequency_months
+          ) AS "billingEveryUnits",
 
           property.name AS "propertyName",
           property.type::text AS "propertyType",
+          property.category::text AS "propertyCategory",
+          COALESCE(property.subtype::text, property.type::text)
+            AS "propertySubtype",
           property.governorate AS "governorate",
           property.city_area AS "cityArea"
 
@@ -153,6 +183,9 @@ export class AdminRentalsRepository {
             revision.end_date,
             revision.monthly_rent,
             revision.payment_frequency_months,
+            revision.pricing_unit,
+            revision.unit_price,
+            revision.billing_every_units,
             revision.created_at
 
           FROM rental_contract_revisions revision
@@ -201,6 +234,9 @@ export class AdminRentalsRepository {
             revision.end_date,
             revision.monthly_rent,
             revision.payment_frequency_months,
+            revision.pricing_unit,
+            revision.unit_price,
+            revision.billing_every_units,
             revision.created_at
 
           FROM rental_contract_revisions revision
@@ -294,6 +330,10 @@ export class AdminRentalsRepository {
             monthlyRent: true,
             paymentFrequencyMonths: true,
             scheduledPaymentAmount: true,
+            pricingUnit: true,
+            unitPrice: true,
+            billingEveryUnits: true,
+            securityDepositAmount: true,
             description: true,
             terms: true,
             notes: true,
@@ -308,6 +348,9 @@ export class AdminRentalsRepository {
               select: {
                 name: true,
                 type: true,
+                category: true,
+                subtype: true,
+                attributes: true,
                 governorate: true,
                 cityArea: true,
                 detailedAddress: true,
@@ -662,10 +705,23 @@ export class AdminRentalsRepository {
           contractName: latestRevision.contractName,
           startDate: this.toDateOnly(latestRevision.startDate),
           endDate: this.toDateOnly(latestRevision.endDate),
-          monthlyRent: this.toNumber(latestRevision.monthlyRent),
+          monthlyRent:
+            latestRevision.monthlyRent === null
+              ? null
+              : this.toNumber(latestRevision.monthlyRent),
           paymentFrequencyMonths: latestRevision.paymentFrequencyMonths,
           scheduledPaymentAmount: this.toNumber(
             latestRevision.scheduledPaymentAmount,
+          ),
+          pricingUnit: latestRevision.pricingUnit,
+          unitPrice: this.toNumber(
+            latestRevision.unitPrice ?? latestRevision.monthlyRent ?? 0,
+          ),
+          billingEveryUnits:
+            latestRevision.billingEveryUnits ??
+            latestRevision.paymentFrequencyMonths,
+          securityDepositAmount: this.toNumber(
+            latestRevision.securityDepositAmount,
           ),
           description: latestRevision.description,
           terms: latestRevision.terms,
@@ -688,6 +744,11 @@ export class AdminRentalsRepository {
               : {
                   name: latestRevision.property.name,
                   type: latestRevision.property.type,
+                  category: latestRevision.property.category,
+                  subtype: effectiveSubtype(latestRevision.property),
+                  attributes: this.toAttributes(
+                    latestRevision.property.attributes,
+                  ),
                   governorate: latestRevision.property.governorate,
                   cityArea: latestRevision.property.cityArea,
                   detailedAddress: latestRevision.property.detailedAddress,
@@ -696,9 +757,12 @@ export class AdminRentalsRepository {
                   unitNumber: latestRevision.property.unitNumber,
                   rooms: latestRevision.property.rooms,
                   bathrooms: latestRevision.property.bathrooms,
-                  approximateAreaSqM: this.toNumber(
-                    latestRevision.property.approximateAreaSqM,
-                  ),
+                  approximateAreaSqM:
+                    latestRevision.property.approximateAreaSqM === null
+                      ? null
+                      : this.toNumber(
+                          latestRevision.property.approximateAreaSqM,
+                        ),
                   furnished: latestRevision.property.furnished,
                   description: latestRevision.property.description,
                 },
@@ -838,7 +902,7 @@ export class AdminRentalsRepository {
 
       property:
         row.propertyName === null ||
-        row.propertyType === null ||
+        row.propertyCategory === null ||
         row.governorate === null ||
         row.cityArea === null
           ? null
@@ -849,15 +913,29 @@ export class AdminRentalsRepository {
                 AdminRentalListItem['property']
               >['type'],
 
+              category: row.propertyCategory as AdminRentalCategory,
+
+              subtype: row.propertySubtype as RentalSubtypeCode | null,
+
               governorate: row.governorate,
               cityArea: row.cityArea,
             },
 
-      monthlyRent: this.toNumber(row.monthlyRent),
+      monthlyRent:
+        row.monthlyRent === null ? null : this.toNumber(row.monthlyRent),
       paymentFrequencyMonths: row.paymentFrequencyMonths,
+      pricingUnit: row.pricingUnit as RentalPricingUnitCode,
+      unitPrice: this.toNumber(row.unitPrice),
+      billingEveryUnits: row.billingEveryUnits,
       startDate: this.toDateOnly(row.startDate),
       endDate: this.toDateOnly(row.endDate),
     };
+  }
+
+  private toAttributes(value: unknown): RentalAttributes {
+    return typeof value === 'object' && value !== null && !Array.isArray(value)
+      ? (value as RentalAttributes)
+      : {};
   }
 
   private addEntityAuditFilter(

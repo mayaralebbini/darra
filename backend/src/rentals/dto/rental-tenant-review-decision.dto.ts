@@ -18,6 +18,15 @@ export class RentalTenantReviewDecisionDto {
   })
   @Allow()
   attachmentIds?: unknown;
+
+  @ApiPropertyOptional({
+    type: Boolean,
+    example: true,
+    description:
+      'Approval only: the tenant confirms holding a valid driving license. Required (true) to approve VEHICLE contracts; ignored otherwise. No license number is collected.',
+  })
+  @Allow()
+  drivingLicenseConfirmed?: unknown;
 }
 
 export class ReturnRentalTenantReviewDto extends RentalTenantReviewDecisionDto {

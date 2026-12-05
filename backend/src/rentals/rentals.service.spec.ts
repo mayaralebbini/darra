@@ -60,10 +60,23 @@ describe('RentalsService', () => {
           endDate: new Date('2027-08-31T00:00:00.000Z'),
           monthlyRent: decimal('450.00'),
           paymentFrequencyMonths: 1,
+
+          scheduledPaymentAmount: decimal('450.00'),
+
+          pricingUnit: 'MONTH',
+
+          unitPrice: decimal('450.00'),
+
+          billingEveryUnits: 1,
+
+          securityDepositAmount: decimal('0.00'),
           createdAt: new Date('2026-08-01T10:00:00.000Z'),
 
           property: {
             name: 'Abdoun Apartment',
+            type: 'APARTMENT',
+            category: 'RESIDENTIAL',
+            subtype: null,
           },
 
           tenantReview: {
@@ -121,6 +134,12 @@ describe('RentalsService', () => {
         otherParty: 'Tenant User',
         monthlyRent: 450,
         paymentFrequencyMonths: 1,
+        category: 'RESIDENTIAL',
+        subtype: 'APARTMENT',
+        pricingUnit: 'MONTH',
+        unitPrice: 450,
+        billingEveryUnits: 1,
+        securityDepositAmount: 0,
         startDate: '2026-09-01',
         endDate: '2027-08-31',
         permissions: {
@@ -177,9 +196,22 @@ describe('RentalsService', () => {
             endDate: new Date('2027-08-31T00:00:00.000Z'),
             monthlyRent: decimal('450.00'),
             paymentFrequencyMonths: 1,
+
+            scheduledPaymentAmount: decimal('450.00'),
+
+            pricingUnit: 'MONTH',
+
+            unitPrice: decimal('450.00'),
+
+            billingEveryUnits: 1,
+
+            securityDepositAmount: decimal('0.00'),
             createdAt: new Date('2026-08-01T10:00:00.000Z'),
             property: {
               name: 'Abdoun Apartment',
+              type: 'APARTMENT',
+              category: 'RESIDENTIAL',
+              subtype: null,
             },
             tenantReview: null,
           },
@@ -222,9 +254,22 @@ describe('RentalsService', () => {
             endDate: new Date('2027-08-31T00:00:00.000Z'),
             monthlyRent: decimal('450.00'),
             paymentFrequencyMonths: 1,
+
+            scheduledPaymentAmount: decimal('450.00'),
+
+            pricingUnit: 'MONTH',
+
+            unitPrice: decimal('450.00'),
+
+            billingEveryUnits: 1,
+
+            securityDepositAmount: decimal('0.00'),
             createdAt: new Date('2026-08-01T10:00:00.000Z'),
             property: {
               name: 'Abdoun Apartment',
+              type: 'APARTMENT',
+              category: 'RESIDENTIAL',
+              subtype: null,
             },
             tenantReview: {
               status: 'PENDING',
@@ -266,9 +311,22 @@ describe('RentalsService', () => {
             endDate: new Date('2027-08-31T00:00:00.000Z'),
             monthlyRent: decimal('450.00'),
             paymentFrequencyMonths: 1,
+
+            scheduledPaymentAmount: decimal('450.00'),
+
+            pricingUnit: 'MONTH',
+
+            unitPrice: decimal('450.00'),
+
+            billingEveryUnits: 1,
+
+            securityDepositAmount: decimal('0.00'),
             createdAt: new Date('2026-08-01T10:00:00.000Z'),
             property: {
               name: 'Abdoun Apartment',
+              type: 'APARTMENT',
+              category: 'RESIDENTIAL',
+              subtype: null,
             },
             tenantReview: {
               status: 'RETURNED_WITH_NOTES',

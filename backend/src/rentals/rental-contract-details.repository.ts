@@ -49,6 +49,10 @@ export class RentalContractDetailsRepository {
             monthlyRent: true,
             paymentFrequencyMonths: true,
             scheduledPaymentAmount: true,
+            pricingUnit: true,
+            unitPrice: true,
+            billingEveryUnits: true,
+            securityDepositAmount: true,
 
             description: true,
             terms: true,
@@ -64,6 +68,9 @@ export class RentalContractDetailsRepository {
               select: {
                 name: true,
                 type: true,
+                category: true,
+                subtype: true,
+                attributes: true,
                 governorate: true,
                 cityArea: true,
                 detailedAddress: true,

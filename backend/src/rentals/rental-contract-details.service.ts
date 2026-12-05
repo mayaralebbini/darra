@@ -7,6 +7,15 @@ import {
 
 import { toRentalAttachmentViews } from './rental-contract-attachment.policy';
 import { RentalContractDetailsRepository } from './rental-contract-details.repository';
+import {
+  ResolvedPropertyAsset,
+  ResolvedRevisionPricing,
+  decimalToNumber,
+  propertyColumnsAreConsistent,
+  resolvePropertyAsset,
+  resolveRevisionPricing,
+  scheduleAmountsAreConsistent,
+} from './rental-revision-pricing';
 
 type RentalContractDetailsRecord = NonNullable<
   Awaited<ReturnType<RentalContractDetailsRepository['findContractDetails']>>
@@ -50,7 +59,7 @@ export class RentalContractDetailsService {
       throw this.contractUnavailable();
     }
 
-    this.validateRevisionIntegrity(revision);
+    const { asset, pricing } = this.validateRevisionIntegrity(revision);
 
     const pendingTermination = record.terminationRequests[0];
 
@@ -94,9 +103,14 @@ export class RentalContractDetailsService {
               fullName: record.tenant.fullName.trim(),
             },
 
+      category: asset.category,
+
       property: {
         name: property.name,
         type: property.type,
+        category: asset.category,
+        subtype: asset.subtype,
+        attributes: asset.attributes,
         governorate: property.governorate,
         cityArea: property.cityArea,
         detailedAddress: property.detailedAddress,
@@ -107,7 +121,7 @@ export class RentalContractDetailsService {
 
         rooms: property.rooms,
         bathrooms: property.bathrooms,
-        approximateAreaSqM: this.toNumber(property.approximateAreaSqM),
+        approximateAreaSqM: decimalToNumber(property.approximateAreaSqM),
 
         furnished: property.furnished,
         description: property.description,
@@ -145,9 +159,14 @@ export class RentalContractDetailsService {
     return {
       ...baseResponse,
 
-      monthlyRent: this.toNumber(revision.monthlyRent),
-      paymentFrequencyMonths: revision.paymentFrequencyMonths,
-      scheduledPaymentAmount: this.toNumber(revision.scheduledPaymentAmount),
+      monthlyRent: pricing.monthlyRent,
+      paymentFrequencyMonths: pricing.paymentFrequencyMonths,
+      scheduledPaymentAmount: pricing.scheduledPaymentAmount,
+
+      pricingUnit: pricing.pricingUnit,
+      unitPrice: pricing.unitPrice,
+      billingEveryUnits: pricing.billingEveryUnits,
+      securityDepositAmount: pricing.securityDepositAmount,
 
       upfront: {
         received: revision.upfrontReceived,
@@ -392,9 +411,10 @@ export class RentalContractDetailsService {
     }
   }
 
-  private validateRevisionIntegrity(
-    revision: RentalContractDetailsRevision,
-  ): void {
+  private validateRevisionIntegrity(revision: RentalContractDetailsRevision): {
+    asset: ResolvedPropertyAsset;
+    pricing: ResolvedRevisionPricing;
+  } {
     if (
       !Number.isInteger(revision.revisionNumber) ||
       revision.revisionNumber <= 0 ||
@@ -406,35 +426,27 @@ export class RentalContractDetailsService {
     if (
       !Number.isFinite(revision.startDate.getTime()) ||
       !Number.isFinite(revision.endDate.getTime()) ||
-      revision.endDate.getTime() <= revision.startDate.getTime()
+      revision.endDate.getTime() < revision.startDate.getTime() ||
+      // Only a one-day DAY contract may start and end on the same date.
+      (revision.pricingUnit !== 'DAY' &&
+        revision.endDate.getTime() === revision.startDate.getTime())
     ) {
       throw this.contractUnavailable();
     }
 
-    const monthlyRent = this.toNumber(revision.monthlyRent);
-
-    const scheduledPaymentAmount = this.toNumber(
-      revision.scheduledPaymentAmount,
-    );
-
-    if (monthlyRent <= 0 || scheduledPaymentAmount <= 0) {
+    if (revision.property === null) {
       throw this.contractUnavailable();
     }
 
-    if (
-      revision.paymentFrequencyMonths !== 1 &&
-      revision.paymentFrequencyMonths !== 3 &&
-      revision.paymentFrequencyMonths !== 6
-    ) {
+    const asset = resolvePropertyAsset(revision.property);
+
+    if (asset === null) {
       throw this.contractUnavailable();
     }
 
-    if (
-      !this.sameMoney(
-        monthlyRent * revision.paymentFrequencyMonths,
-        scheduledPaymentAmount,
-      )
-    ) {
+    const pricing = resolveRevisionPricing(revision, asset.category);
+
+    if (pricing === null) {
       throw this.contractUnavailable();
     }
 
@@ -475,7 +487,7 @@ export class RentalContractDetailsService {
       throw this.contractUnavailable();
     }
 
-    this.validateProperty(revision);
+    this.validateProperty(revision, asset);
 
     const seenSequences = new Set<number>();
 
@@ -507,16 +519,24 @@ export class RentalContractDetailsService {
       ) {
         throw this.contractUnavailable();
       }
-
-      const amount = this.toNumber(item.amount);
-
-      if (amount <= 0 || !this.sameMoney(amount, scheduledPaymentAmount)) {
-        throw this.contractUnavailable();
-      }
     }
+
+    if (
+      !scheduleAmountsAreConsistent(
+        pricing,
+        revision.schedule.map((item) => this.toNumber(item.amount)),
+      )
+    ) {
+      throw this.contractUnavailable();
+    }
+
+    return { asset, pricing };
   }
 
-  private validateProperty(revision: RentalContractDetailsRevision): void {
+  private validateProperty(
+    revision: RentalContractDetailsRevision,
+    asset: ResolvedPropertyAsset,
+  ): void {
     const property = revision.property;
 
     if (property === null) {
@@ -528,17 +548,8 @@ export class RentalContractDetailsService {
       property.governorate.trim().length === 0 ||
       property.cityArea.trim().length === 0 ||
       property.detailedAddress.trim().length === 0 ||
-      !Number.isInteger(property.rooms) ||
-      property.rooms <= 0 ||
-      !Number.isInteger(property.bathrooms) ||
-      property.bathrooms <= 0
+      !propertyColumnsAreConsistent(property, asset, 1)
     ) {
-      throw this.contractUnavailable();
-    }
-
-    const approximateAreaSqM = this.toNumber(property.approximateAreaSqM);
-
-    if (approximateAreaSqM <= 0) {
       throw this.contractUnavailable();
     }
   }

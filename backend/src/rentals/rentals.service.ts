@@ -13,6 +13,15 @@ import {
   RentalLinkRequestCreatedData,
   RentalsRepository,
 } from './rentals.repository';
+import {
+  RENTAL_CATEGORY_REGISTRY,
+  RentalCategoryCode,
+  RentalPricingUnitCode,
+  RentalSubtypeCode,
+  effectiveSubtype,
+  isRentalCategory,
+} from './rental-category.registry';
+import { resolveRevisionPricing } from './rental-revision-pricing';
 
 const RENTAL_LINK_IDEMPOTENCY_SCOPE = 'rentals.contract-link-request.by-code';
 
@@ -51,8 +60,15 @@ export interface RentalHomeContractSummary {
   status: string;
   propertyName: string;
   otherParty: string | null;
-  monthlyRent: number;
-  paymentFrequencyMonths: number;
+  /** Legacy monthly fields: null for DAY / WEEK contracts. */
+  monthlyRent: number | null;
+  paymentFrequencyMonths: number | null;
+  category: RentalCategoryCode;
+  subtype: RentalSubtypeCode;
+  pricingUnit: RentalPricingUnitCode;
+  unitPrice: number;
+  billingEveryUnits: number | null;
+  securityDepositAmount: number;
   startDate: string;
   endDate: string;
   permissions: {
@@ -238,24 +254,30 @@ export class RentalsService {
       throw this.rentalHomeUnavailable();
     }
 
-    const monthlyRent = Number(revision.monthlyRent.toString());
+    const category = revision.property.category;
+    const subtype = effectiveSubtype(revision.property);
 
-    if (!Number.isFinite(monthlyRent) || monthlyRent <= 0) {
+    if (
+      !isRentalCategory(category) ||
+      subtype === null ||
+      !RENTAL_CATEGORY_REGISTRY[category].subtypes.includes(subtype)
+    ) {
       throw this.rentalHomeUnavailable();
     }
 
-    if (
-      revision.paymentFrequencyMonths !== 1 &&
-      revision.paymentFrequencyMonths !== 3 &&
-      revision.paymentFrequencyMonths !== 6
-    ) {
+    const pricing = resolveRevisionPricing(revision, category);
+
+    if (pricing === null) {
       throw this.rentalHomeUnavailable();
     }
 
     if (
       !Number.isFinite(revision.startDate.getTime()) ||
       !Number.isFinite(revision.endDate.getTime()) ||
-      revision.endDate.getTime() <= revision.startDate.getTime()
+      revision.endDate.getTime() < revision.startDate.getTime() ||
+      // Only a one-day DAY contract may start and end on the same date.
+      (pricing.pricingUnit !== 'DAY' &&
+        revision.endDate.getTime() === revision.startDate.getTime())
     ) {
       throw this.rentalHomeUnavailable();
     }
@@ -452,8 +474,14 @@ export class RentalsService {
         status: record.status,
         propertyName,
         otherParty,
-        monthlyRent,
-        paymentFrequencyMonths: revision.paymentFrequencyMonths,
+        monthlyRent: pricing.monthlyRent,
+        paymentFrequencyMonths: pricing.paymentFrequencyMonths,
+        category,
+        subtype,
+        pricingUnit: pricing.pricingUnit,
+        unitPrice: pricing.unitPrice,
+        billingEveryUnits: pricing.billingEveryUnits,
+        securityDepositAmount: pricing.securityDepositAmount,
         startDate: this.formatDateOnly(revision.startDate),
         endDate: this.formatDateOnly(revision.endDate),
 
