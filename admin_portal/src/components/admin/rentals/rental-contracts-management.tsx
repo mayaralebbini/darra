@@ -6,6 +6,7 @@ import {
   AlertCircle,
   Building2,
   CalendarDays,
+  Car,
   Check,
   ChevronDown,
   ChevronLeft,
@@ -17,10 +18,21 @@ import {
   RotateCcw,
   Search,
   ShieldCheck,
+  Store,
+  Tractor,
   UserRound,
 } from "lucide-react";
 import { useState, useTransition, type FormEvent, type ReactNode } from "react";
 
+import {
+  ADMIN_RENTAL_CATEGORIES,
+  RENTAL_CATEGORY_LABELS,
+  rentalCategoryLabel,
+  rentalPerUnitLabel,
+  rentalSubtypeLabel,
+  type AdminRentalCategory,
+  type AdminRentalPricingUnit,
+} from "@/lib/constants/rental-categories";
 import { ADMIN_ROUTES } from "@/lib/navigation/admin-routes";
 
 export type AdminRentalStatus =
@@ -45,6 +57,8 @@ export type RentalStatusFilter = "ALL" | AdminRentalStatus;
 
 export type RentalPropertyTypeFilter = "ALL" | AdminRentalPropertyType;
 
+export type RentalCategoryFilter = "ALL" | AdminRentalCategory;
+
 export type AdminRentalParty = {
   id: string;
   fullName: string;
@@ -53,7 +67,10 @@ export type AdminRentalParty = {
 
 export type AdminRentalPropertySummary = {
   name: string;
-  type: AdminRentalPropertyType;
+  /** Legacy residential type; null for non-residential categories. */
+  type: AdminRentalPropertyType | null;
+  category: AdminRentalCategory;
+  subtype: string | null;
   governorate: string;
   cityArea: string;
 };
@@ -71,8 +88,13 @@ export type AdminManagedRental = {
 
   property: AdminRentalPropertySummary | null;
 
-  monthlyRent: number;
-  paymentFrequencyMonths: number;
+  /** Legacy monthly fields: null for DAY / WEEK contracts. */
+  monthlyRent: number | null;
+  paymentFrequencyMonths: number | null;
+
+  pricingUnit: AdminRentalPricingUnit;
+  unitPrice: number;
+  billingEveryUnits: number | null;
 
   startDate: string;
   endDate: string;
@@ -94,6 +116,7 @@ export type AdminRentalsListData = {
 export type RentalsListFilters = {
   search: string;
   status: RentalStatusFilter;
+  category: RentalCategoryFilter;
   propertyType: RentalPropertyTypeFilter;
   startFrom: string;
   startTo: string;
@@ -114,6 +137,7 @@ export function RentalContractsManagement({
   const [draftFilters, setDraftFilters] = useState(() => ({
     search: filters.search,
     status: filters.status,
+    category: filters.category,
     propertyType: filters.propertyType,
     startFrom: filters.startFrom,
     startTo: filters.startTo,
@@ -152,6 +176,7 @@ export function RentalContractsManagement({
     setDraftFilters({
       search: "",
       status: "ALL",
+      category: "ALL",
       propertyType: "ALL",
       startFrom: "",
       startTo: "",
@@ -188,7 +213,7 @@ export function RentalContractsManagement({
           onSubmit={handleApplyFilters}
           className="border-b border-[#e1e6e3] bg-[#fbfcfa] px-5 py-4"
         >
-          <div className="grid gap-3 xl:grid-cols-[1.6fr_200px_180px_170px_170px]">
+          <div className="grid gap-3 xl:grid-cols-[1.6fr_200px_170px_170px_160px_160px]">
             <TextFilter
               label="Contract / Party"
               value={draftFilters.search}
@@ -228,6 +253,24 @@ export function RentalContractsManagement({
                 ["TERMINATION_REJECTED", "Termination rejected"],
                 ["TERMINATED", "Terminated"],
                 ["CANCELLED", "Cancelled"],
+              ]}
+            />
+
+            <FilterSelect
+              label="Category"
+              value={draftFilters.category}
+              onChange={(value) =>
+                setDraftFilters((current) => ({
+                  ...current,
+                  category: value as RentalCategoryFilter,
+                }))
+              }
+              options={[
+                ["ALL", "All categories"],
+                ...ADMIN_RENTAL_CATEGORIES.map(
+                  (category) =>
+                    [category, RENTAL_CATEGORY_LABELS[category]] as const,
+                ),
               ]}
             />
 
@@ -388,10 +431,12 @@ function RentalContractsTable({
 }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[1180px] border-collapse text-left">
+      <table className="w-full min-w-[1300px] border-collapse text-left">
         <thead>
           <tr className="border-b border-[#e1e6e3] text-[9px] font-medium uppercase tracking-[0.1em] text-[#849095]">
             <th className="px-5 py-3.5 font-medium">Contract</th>
+
+            <th className="px-4 py-3.5 font-medium">Category</th>
 
             <th className="px-4 py-3.5 font-medium">Property</th>
 
@@ -401,7 +446,7 @@ function RentalContractsTable({
 
             <th className="min-w-[175px] px-4 py-3.5 font-medium">Status</th>
 
-            <th className="px-4 py-3.5 font-medium">Monthly Rent</th>
+            <th className="px-4 py-3.5 font-medium">Price</th>
 
             <th className="px-4 py-3.5 font-medium">Contract Period</th>
 
@@ -439,10 +484,14 @@ function RentalRow({
       </td>
 
       <td className="px-4 py-3.5">
+        <CategoryBadge category={rental.property?.category ?? "RESIDENTIAL"} />
+      </td>
+
+      <td className="px-4 py-3.5">
         {rental.property ? (
           <div className="flex items-center gap-2">
             <span className="flex size-7 shrink-0 items-center justify-center rounded-[7px] bg-[#eef2f0] text-[#536a66]">
-              <PropertyIcon type={rental.property.type} />
+              <PropertyIcon property={rental.property} />
             </span>
 
             <span className="min-w-0">
@@ -451,7 +500,7 @@ function RentalRow({
               </strong>
 
               <small className="mt-1 block max-w-[170px] truncate text-[9px] text-[#839095]">
-                {formatPropertyType(rental.property.type)}
+                {formatPropertySubtype(rental.property)}
                 {" \u00B7 "}
                 {rental.property.cityArea}, {rental.property.governorate}
               </small>
@@ -502,8 +551,12 @@ function RentalRow({
 
       <td className="px-4 py-3.5">
         <strong className="whitespace-nowrap text-[11px] font-semibold text-[#35454b]">
-          JOD {moneyFormatter.format(rental.monthlyRent)}
+          JOD {moneyFormatter.format(rental.unitPrice)}
         </strong>
+
+        <small className="mt-1 block whitespace-nowrap text-[9px] text-[#899599]">
+          {rentalPerUnitLabel(rental.pricingUnit)}
+        </small>
       </td>
 
       <td className="px-4 py-3.5">
@@ -860,9 +913,9 @@ export function RentalContractsManagementSkeleton() {
       </header>
 
       <section className="overflow-hidden rounded-[12px] border border-[#d9dfdc] bg-white">
-        <div className="grid gap-3 border-b border-[#e1e6e3] bg-[#fbfcfa] px-5 py-4 xl:grid-cols-[1.6fr_200px_180px_170px_170px]">
+        <div className="grid gap-3 border-b border-[#e1e6e3] bg-[#fbfcfa] px-5 py-4 xl:grid-cols-[1.6fr_200px_170px_170px_160px_160px]">
           {Array.from({
-            length: 5,
+            length: 6,
           }).map((_, index) => (
             <div key={index} className="h-10 rounded-[9px] bg-[#e8ecea]" />
           ))}
@@ -873,10 +926,10 @@ export function RentalContractsManagementSkeleton() {
         }).map((_, index) => (
           <div
             key={index}
-            className="grid min-h-[64px] grid-cols-[1.3fr_1.3fr_0.9fr_0.9fr_1fr_0.8fr_1fr_0.5fr] items-center gap-5 border-b border-[#e8ebe9] px-5 last:border-b-0"
+            className="grid min-h-[64px] grid-cols-[1.3fr_0.8fr_1.3fr_0.9fr_0.9fr_1fr_0.8fr_1fr_0.5fr] items-center gap-5 border-b border-[#e8ebe9] px-5 last:border-b-0"
           >
             {Array.from({
-              length: 8,
+              length: 9,
             }).map((__, cell) => (
               <span key={cell} className="h-3 rounded bg-[#e8ecea]" />
             ))}
@@ -887,12 +940,36 @@ export function RentalContractsManagementSkeleton() {
   );
 }
 
-function PropertyIcon({ type }: { type: AdminRentalPropertyType }) {
-  if (type === "APARTMENT" || type === "STUDIO") {
+function PropertyIcon({
+  property,
+}: {
+  property: AdminRentalPropertySummary;
+}) {
+  if (property.category === "VEHICLE") {
+    return <Car className="size-3.5 stroke-[1.7]" />;
+  }
+
+  if (property.category === "MACHINERY") {
+    return <Tractor className="size-3.5 stroke-[1.7]" />;
+  }
+
+  if (property.category === "COMMERCIAL") {
+    return <Store className="size-3.5 stroke-[1.7]" />;
+  }
+
+  if (property.type === "APARTMENT" || property.type === "STUDIO") {
     return <Building2 className="size-3.5 stroke-[1.7]" />;
   }
 
   return <Home className="size-3.5 stroke-[1.7]" />;
+}
+
+function CategoryBadge({ category }: { category: AdminRentalCategory }) {
+  return (
+    <span className="inline-flex min-h-7 items-center whitespace-nowrap rounded-full border border-[#d9dfdc] bg-[#f1f3f2] px-3 py-1.5 text-[9px] font-semibold leading-4 text-[#536167]">
+      {rentalCategoryLabel(category)}
+    </span>
+  );
 }
 
 const moneyFormatter = new Intl.NumberFormat("en-US", {
@@ -913,8 +990,8 @@ function formatDate(value: string): string {
   return Number.isNaN(date.getTime()) ? "-" : dateFormatter.format(date);
 }
 
-function formatPropertyType(type: AdminRentalPropertyType): string {
-  return type.charAt(0) + type.slice(1).toLowerCase();
+function formatPropertySubtype(property: AdminRentalPropertySummary): string {
+  return rentalSubtypeLabel(property.subtype ?? property.type);
 }
 
 function statusLabel(status: AdminRentalStatus): string {
@@ -974,6 +1051,10 @@ function buildRentalsHref(filters: RentalsListFilters): string {
 
   if (filters.status !== "ALL") {
     params.set("status", filters.status);
+  }
+
+  if (filters.category !== "ALL") {
+    params.set("category", filters.category);
   }
 
   if (filters.propertyType !== "ALL") {

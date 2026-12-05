@@ -8,6 +8,7 @@ import {
   ArrowLeft,
   Building2,
   CalendarDays,
+  Car,
   ChevronDown,
   ChevronUp,
   CheckCircle2,
@@ -18,9 +19,24 @@ import {
   ReceiptText,
   RotateCcw,
   ShieldCheck,
+  Store,
+  Tractor,
   UserRound,
   type LucideIcon,
 } from "lucide-react";
+
+import {
+  rentalAttributeRows,
+  rentalBillingLabel,
+  rentalCategoryLabel,
+  rentalPerUnitLabel,
+  rentalPriceLabel,
+  rentalPricingUnitLabel,
+  rentalSubtypeLabel,
+  type AdminRentalAttributes,
+  type AdminRentalCategory,
+  type AdminRentalPricingUnit,
+} from "@/lib/constants/rental-categories";
 
 export type AdminRentalStatus =
   | "DRAFT"
@@ -77,18 +93,22 @@ export type AdminRentalParty = {
 
 export type AdminRentalPropertyDetails = {
   name: string;
-  type: AdminRentalPropertyType;
+  /** Legacy residential type; null for non-residential categories. */
+  type: AdminRentalPropertyType | null;
+  category: AdminRentalCategory;
+  subtype: string | null;
   governorate: string;
   cityArea: string;
   detailedAddress: string;
   buildingNumber: string | null;
   floorNumber: string | null;
   unitNumber: string | null;
-  rooms: number;
-  bathrooms: number;
-  approximateAreaSqM: number;
+  rooms: number | null;
+  bathrooms: number | null;
+  approximateAreaSqM: number | null;
   furnished: boolean;
   description: string | null;
+  attributes: AdminRentalAttributes;
 };
 
 export type AdminRentalSchedulePayment = {
@@ -115,9 +135,14 @@ export type AdminRentalRevisionDetails = {
   contractName: string;
   startDate: string;
   endDate: string;
-  monthlyRent: number;
-  paymentFrequencyMonths: number;
+  /** Legacy monthly fields: null for DAY / WEEK contracts. */
+  monthlyRent: number | null;
+  paymentFrequencyMonths: number | null;
   scheduledPaymentAmount: number;
+  pricingUnit: AdminRentalPricingUnit;
+  unitPrice: number;
+  billingEveryUnits: number | null;
+  securityDepositAmount: number;
   description: string;
   terms: string;
   notes: string;
@@ -301,19 +326,23 @@ export function RentalContractDetails({
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <SummaryCard
           icon={CircleDollarSign}
-          label="Monthly Rent"
-          value={`JOD ${moneyFormatter.format(revision.monthlyRent)}`}
-          detail={formatFrequency(revision.paymentFrequencyMonths)}
+          label={rentalPriceLabel(revision.pricingUnit)}
+          value={`JOD ${moneyFormatter.format(revision.unitPrice)}`}
+          detail={rentalBillingLabel(
+            revision.pricingUnit,
+            revision.billingEveryUnits,
+          )}
         />
 
         <SummaryCard
           icon={CalendarDays}
           label="Contract Period"
-          value={
-            contractMonths > 0
-              ? `${contractMonths} ${contractMonths === 1 ? "month" : "months"}`
-              : "-"
-          }
+          value={formatContractLength(
+            revision.pricingUnit,
+            revision.startDate,
+            revision.endDate,
+            contractMonths,
+          )}
           detail={`${formatDateOnly(revision.startDate)} - ${formatDateOnly(
             revision.endDate,
           )}`}
@@ -663,7 +692,21 @@ export function RentalContractDetails({
                 ["Revision", String(revision.revisionNumber)],
                 ["Start Date", formatDateOnly(revision.startDate)],
                 ["End Date", formatDateOnly(revision.endDate)],
-                ["Frequency", formatFrequency(revision.paymentFrequencyMonths)],
+                ["Category", rentalCategoryLabel(property?.category)],
+                ["Pricing Unit", rentalPricingUnitLabel(revision.pricingUnit)],
+                [
+                  rentalPriceLabel(revision.pricingUnit),
+                  `JOD ${moneyFormatter.format(revision.unitPrice)} ${rentalPerUnitLabel(
+                    revision.pricingUnit,
+                  )}`,
+                ],
+                [
+                  "Frequency",
+                  rentalBillingLabel(
+                    revision.pricingUnit,
+                    revision.billingEveryUnits,
+                  ),
+                ],
                 [
                   "Scheduled Amount",
                   `JOD ${moneyFormatter.format(
@@ -674,6 +717,14 @@ export function RentalContractDetails({
                   "Upfront Amount",
                   revision.upfrontReceived
                     ? `JOD ${moneyFormatter.format(revision.upfrontAmount)}`
+                    : "None",
+                ],
+                [
+                  "Security Deposit",
+                  revision.securityDepositAmount > 0
+                    ? `JOD ${moneyFormatter.format(
+                        revision.securityDepositAmount,
+                      )}`
                     : "None",
                 ],
               ]}
@@ -688,7 +739,7 @@ export function RentalContractDetails({
               <>
                 <div className="mb-4 flex items-center gap-3 rounded-[9px] bg-[#f5f8f6] p-3">
                   <span className="flex size-9 items-center justify-center rounded-[8px] bg-[#e7eeeb] text-[#536a66]">
-                    <Building2 className="size-4 stroke-[1.7]" />
+                    <CategoryIcon category={property.category} />
                   </span>
 
                   <div>
@@ -697,29 +748,25 @@ export function RentalContractDetails({
                     </strong>
 
                     <small className="mt-1 block text-[8px] text-[#839095]">
-                      {formatPropertyType(property.type)} | {property.cityArea},{" "}
+                      {rentalCategoryLabel(property.category)} |{" "}
+                      {rentalSubtypeLabel(property.subtype ?? property.type)} |{" "}
+                      {property.cityArea},{" "}
                       {property.governorate}
                     </small>
                   </div>
                 </div>
 
-                <DetailsList
-                  items={[
-                    ["Address", property.detailedAddress],
-                    ["Building", property.buildingNumber ?? "-"],
-                    ["Floor", property.floorNumber ?? "-"],
-                    ["Unit", property.unitNumber ?? "-"],
-                    ["Rooms", String(property.rooms)],
-                    ["Bathrooms", String(property.bathrooms)],
-                    [
-                      "Area",
-                      `${numberFormatter.format(
-                        property.approximateAreaSqM,
-                      )} m2`,
-                    ],
-                    ["Furnished", property.furnished ? "Yes" : "No"],
-                  ]}
-                />
+                <DetailsList items={propertyDetailItems(property)} />
+
+                {rentalAttributeRows(property.attributes).length > 0 ? (
+                  <div className="mt-4 border-t border-[#edf0ee] pt-4">
+                    <DetailsList
+                      items={rentalAttributeRows(property.attributes).map(
+                        (row) => [row.label, row.value] as [string, string],
+                      )}
+                    />
+                  </div>
+                ) : null}
               </>
             ) : (
               <InlineEmptyState
@@ -1169,16 +1216,96 @@ function calculateContractMonths(startDate: string, endDate: string): number {
   );
 }
 
-function formatFrequency(months: number): string {
-  if (months === 1) {
-    return "Every month";
+function addressLabel(category: AdminRentalCategory): string {
+  if (category === "VEHICLE") {
+    return "Pickup Location";
   }
 
-  return `Every ${months} months`;
+  if (category === "MACHINERY") {
+    return "Work Site";
+  }
+
+  return "Address";
 }
 
-function formatPropertyType(type: AdminRentalPropertyType): string {
-  return humanizeEnum(type);
+function propertyDetailItems(
+  property: AdminRentalPropertyDetails,
+): Array<[string, string]> {
+  const items: Array<[string, string]> = [
+    [addressLabel(property.category), property.detailedAddress],
+  ];
+
+  if (property.category === "RESIDENTIAL") {
+    items.push(
+      ["Building", property.buildingNumber ?? "-"],
+      ["Floor", property.floorNumber ?? "-"],
+      ["Unit", property.unitNumber ?? "-"],
+      ["Rooms", property.rooms === null ? "-" : String(property.rooms)],
+      [
+        "Bathrooms",
+        property.bathrooms === null ? "-" : String(property.bathrooms),
+      ],
+    );
+  }
+
+  if (property.category === "RESIDENTIAL" || property.category === "COMMERCIAL") {
+    items.push(
+      [
+        "Area",
+        property.approximateAreaSqM === null
+          ? "-"
+          : `${numberFormatter.format(property.approximateAreaSqM)} m2`,
+      ],
+      ["Furnished", property.furnished ? "Yes" : "No"],
+    );
+  }
+
+  return items;
+}
+
+function CategoryIcon({ category }: { category: AdminRentalCategory }) {
+  if (category === "VEHICLE") {
+    return <Car className="size-4 stroke-[1.7]" />;
+  }
+
+  if (category === "MACHINERY") {
+    return <Tractor className="size-4 stroke-[1.7]" />;
+  }
+
+  if (category === "COMMERCIAL") {
+    return <Store className="size-4 stroke-[1.7]" />;
+  }
+
+  return <Building2 className="size-4 stroke-[1.7]" />;
+}
+
+function formatContractLength(
+  unit: AdminRentalPricingUnit,
+  startDate: string,
+  endDate: string,
+  contractMonths: number,
+): string {
+  if (unit === "MONTH") {
+    return contractMonths > 0
+      ? `${contractMonths} ${contractMonths === 1 ? "month" : "months"}`
+      : "-";
+  }
+
+  const start = new Date(`${startDate}T00:00:00.000Z`);
+  const end = new Date(`${endDate}T00:00:00.000Z`);
+
+  if (
+    Number.isNaN(start.getTime()) ||
+    Number.isNaN(end.getTime()) ||
+    end.getTime() < start.getTime()
+  ) {
+    return "-";
+  }
+
+  // Inclusive on both ends, like the backend calculator.
+  const days = Math.round((end.getTime() - start.getTime()) / 86_400_000) + 1;
+
+  return `${days} ${days === 1 ? "day" : "days"}`;
 }
 
 function humanizeEnum(value: string): string {

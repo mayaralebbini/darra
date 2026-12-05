@@ -7,10 +7,12 @@ import {
   type AdminRentalPropertyType,
   type AdminRentalStatus,
   type AdminRentalsListData,
+  type RentalCategoryFilter,
   type RentalsListFilters,
 } from "@/components/admin/rentals/rental-contracts-management";
 import { AdminApiError } from "@/lib/api/api-error";
 import { adminServerApiRequest } from "@/lib/api/server-api";
+import { isAdminRentalCategory } from "@/lib/constants/rental-categories";
 import { requireAdminAccessToken } from "@/lib/auth/admin-session.server";
 import { ADMIN_ROUTES } from "@/lib/navigation/admin-routes";
 
@@ -97,6 +99,11 @@ function normalizeFilters(
   const rawStatus = firstValue(searchParams.status);
   const status = isRentalStatus(rawStatus) ? rawStatus : "ALL";
 
+  const rawCategory = firstValue(searchParams.category);
+  const category: RentalCategoryFilter = isAdminRentalCategory(rawCategory)
+    ? rawCategory
+    : "ALL";
+
   const rawPropertyType = firstValue(searchParams.propertyType);
   const propertyType = isRentalPropertyType(rawPropertyType)
     ? rawPropertyType
@@ -114,6 +121,7 @@ function normalizeFilters(
   return {
     search,
     status,
+    category,
     propertyType,
     startFrom,
     startTo,
@@ -130,6 +138,10 @@ function buildBackendPath(filters: RentalsListFilters): string {
 
   if (filters.status !== "ALL") {
     params.set("status", filters.status);
+  }
+
+  if (filters.category !== "ALL") {
+    params.set("category", filters.category);
   }
 
   if (filters.propertyType !== "ALL") {
