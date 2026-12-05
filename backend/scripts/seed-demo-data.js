@@ -133,6 +133,533 @@ async function upsertUser(client, user, passwordHash) {
   );
 }
 
+// ============================================================
+// RENTAL CATEGORY DEMO CONTRACTS
+// ============================================================
+//
+// One demo contract per new rental category / pricing unit. All are
+// READY_TO_START (approved by the demo tenant, starting in the future), so
+// no payments or wallet rows exist for them yet. Schedules follow the same
+// rules as RentalContractCalculatorService (inclusive dates, single payment
+// for short DAY / WEEK contracts, remainder on the last installment).
+
+const CATEGORY_DEMO_CONTRACTS = [
+  {
+    n: 3,
+    displayId: 'DEMO-RNT-003',
+    contractName: 'Downtown Amman Shop',
+    category: 'COMMERCIAL',
+    subtype: 'SHOP',
+    pricingUnit: 'MONTH',
+    unitPrice: 600,
+    billingEveryUnits: 1,
+    startDate: '2027-01-01',
+    endDate: '2027-12-31',
+    securityDeposit: 600,
+    property: {
+      name: 'Shop - King Faisal Street',
+      governorate: 'Amman',
+      cityArea: 'Downtown (Al-Balad)',
+      detailedAddress: 'Training address, King Faisal Street, Downtown Amman',
+      buildingNumber: '21',
+      floorNumber: 'Ground',
+      unitNumber: '2',
+      areaSqM: 45,
+      attributes: {
+        floorLevel: 'GROUND',
+        frontageWidthM: 4.5,
+        streetFacing: true,
+        permittedActivity: 'Clothing and accessories retail',
+        keyMoneyAmount: 5000,
+        annualIncreasePercent: 5,
+        separateMeters: true,
+        signageAllowed: true,
+        businessLicenseBy: 'TENANT',
+      },
+    },
+  },
+  {
+    n: 4,
+    displayId: 'DEMO-RNT-004',
+    contractName: 'Abdali Office',
+    category: 'COMMERCIAL',
+    subtype: 'OFFICE',
+    pricingUnit: 'MONTH',
+    unitPrice: 850,
+    billingEveryUnits: 3,
+    startDate: '2027-01-01',
+    endDate: '2027-12-31',
+    securityDeposit: 850,
+    property: {
+      name: 'Office - Abdali Boulevard',
+      governorate: 'Amman',
+      cityArea: 'Al-Abdali',
+      detailedAddress: 'Training address, Abdali Boulevard, Amman',
+      buildingNumber: '5',
+      floorNumber: '7',
+      unitNumber: '704',
+      areaSqM: 120,
+      attributes: {
+        floorLevel: 'UPPER',
+        streetFacing: false,
+        permittedActivity: 'Software consultancy offices',
+        annualIncreasePercent: 3,
+        separateMeters: true,
+        signageAllowed: false,
+        businessLicenseBy: 'TENANT',
+      },
+    },
+  },
+  {
+    n: 5,
+    displayId: 'DEMO-RNT-005',
+    contractName: 'Sahab Warehouse',
+    category: 'COMMERCIAL',
+    subtype: 'WAREHOUSE',
+    pricingUnit: 'MONTH',
+    unitPrice: 1200,
+    billingEveryUnits: 12,
+    startDate: '2027-01-01',
+    endDate: '2028-12-31',
+    securityDeposit: 2400,
+    property: {
+      name: 'Warehouse - Sahab Industrial City',
+      governorate: 'Amman',
+      cityArea: 'Sahab',
+      detailedAddress: 'Training address, King Abdullah II Industrial City, Sahab',
+      buildingNumber: '14',
+      floorNumber: null,
+      unitNumber: null,
+      areaSqM: 800,
+      attributes: {
+        floorLevel: 'GROUND',
+        streetFacing: true,
+        permittedActivity: 'Storage of packaged food products',
+        separateMeters: true,
+        signageAllowed: true,
+        businessLicenseBy: 'TENANT',
+      },
+    },
+  },
+  {
+    n: 6,
+    displayId: 'DEMO-RNT-006',
+    contractName: 'Toyota Corolla - 10 days',
+    category: 'VEHICLE',
+    subtype: 'CAR',
+    pricingUnit: 'DAY',
+    unitPrice: 30,
+    billingEveryUnits: null,
+    startDate: '2026-12-20',
+    endDate: '2026-12-29',
+    securityDeposit: 200,
+    licenseConfirmed: true,
+    property: {
+      name: 'Toyota Corolla 2022',
+      governorate: 'Amman',
+      cityArea: 'Khalda',
+      detailedAddress: 'Training pickup point, Khalda, Amman',
+      attributes: {
+        make: 'Toyota',
+        model: 'Corolla',
+        year: 2022,
+        plateNumber: '10-12345',
+        color: 'White',
+        transmission: 'AUTOMATIC',
+        fuelType: 'HYBRID',
+        seats: 5,
+        odometerKm: 48200,
+        includedKmPerDay: 250,
+        extraKmFee: 0.1,
+        fuelPolicy: 'SAME_LEVEL',
+        insuranceType: 'COMPREHENSIVE',
+        trafficFinesPaidBy: 'RENTER',
+        minimumDriverAge: 21,
+        deliveryIncluded: false,
+      },
+    },
+  },
+  {
+    n: 7,
+    displayId: 'DEMO-RNT-007',
+    contractName: 'Kia Picanto - weekly',
+    category: 'VEHICLE',
+    subtype: 'CAR',
+    pricingUnit: 'WEEK',
+    unitPrice: 140,
+    billingEveryUnits: 1,
+    startDate: '2027-01-02',
+    endDate: '2027-02-26',
+    securityDeposit: 150,
+    licenseConfirmed: true,
+    property: {
+      name: 'Kia Picanto 2021',
+      governorate: 'Irbid',
+      cityArea: 'University Street',
+      detailedAddress: 'Training pickup point, University Street, Irbid',
+      attributes: {
+        make: 'Kia',
+        model: 'Picanto',
+        year: 2021,
+        plateNumber: '22-67890',
+        color: 'Red',
+        transmission: 'AUTOMATIC',
+        fuelType: 'PETROL',
+        seats: 4,
+        odometerKm: 61500,
+        fuelPolicy: 'FULL_TO_FULL',
+        insuranceType: 'THIRD_PARTY',
+        trafficFinesPaidBy: 'RENTER',
+        minimumDriverAge: 23,
+        deliveryIncluded: true,
+      },
+    },
+  },
+  {
+    n: 8,
+    displayId: 'DEMO-RNT-008',
+    contractName: 'Hyundai excavator with operator',
+    category: 'MACHINERY',
+    subtype: 'EXCAVATOR',
+    pricingUnit: 'WEEK',
+    unitPrice: 1400,
+    billingEveryUnits: null,
+    startDate: '2027-01-10',
+    endDate: '2027-01-23',
+    securityDeposit: 1000,
+    property: {
+      name: 'Hyundai R215 Excavator',
+      governorate: 'Zarqa',
+      cityArea: 'Al-Hashemiya',
+      detailedAddress: 'Training work site, Al-Hashemiya, Zarqa',
+      attributes: {
+        make: 'Hyundai',
+        model: 'R215',
+        year: 2019,
+        serialNumber: 'HYD-R215-0098',
+        capacityValue: 21,
+        capacityUnit: 'TONS',
+        hourMeterAtHandover: 7420,
+        operatorIncluded: true,
+        operatorCostIncluded: true,
+        maxHoursPerDay: 10,
+        overtimeRatePerHour: 25,
+        fuelPaidBy: 'RENTER',
+        transportIncluded: true,
+        maintenanceBy: 'OWNER',
+        damageResponsibilityNote:
+          'Renter covers damage caused by misuse on site; normal wear is on the owner.',
+        insured: true,
+      },
+    },
+  },
+  {
+    n: 9,
+    displayId: 'DEMO-RNT-009',
+    contractName: '100 kVA generator - monthly',
+    category: 'MACHINERY',
+    subtype: 'GENERATOR',
+    pricingUnit: 'MONTH',
+    unitPrice: 900,
+    billingEveryUnits: 1,
+    startDate: '2027-01-01',
+    endDate: '2027-03-31',
+    securityDeposit: 500,
+    property: {
+      name: 'Perkins 100 kVA Generator',
+      governorate: 'Balqa',
+      cityArea: 'Al-Salt',
+      detailedAddress: 'Training work site, Al-Salt, Balqa',
+      attributes: {
+        make: 'Perkins',
+        model: 'P100',
+        year: 2020,
+        capacityValue: 100,
+        capacityUnit: 'KVA',
+        hourMeterAtHandover: 3100,
+        operatorIncluded: false,
+        maxHoursPerDay: 24,
+        fuelPaidBy: 'RENTER',
+        transportIncluded: true,
+        maintenanceBy: 'OWNER',
+        insured: false,
+      },
+    },
+  },
+  {
+    n: 10,
+    displayId: 'DEMO-RNT-010',
+    contractName: 'Dead Sea chalet - weekend',
+    category: 'RESIDENTIAL',
+    subtype: 'CHALET_FARM',
+    pricingUnit: 'DAY',
+    unitPrice: 180,
+    billingEveryUnits: null,
+    startDate: '2026-12-25',
+    endDate: '2026-12-26',
+    securityDeposit: 100,
+    property: {
+      name: 'Chalet - Dead Sea Road',
+      governorate: 'Balqa',
+      cityArea: 'Dead Sea (Sweimeh)',
+      detailedAddress: 'Training address, Dead Sea Road, Sweimeh',
+      buildingNumber: null,
+      floorNumber: null,
+      unitNumber: null,
+      rooms: 3,
+      bathrooms: 2,
+      areaSqM: 250,
+      furnished: true,
+      attributes: { maxGuests: 15, hasPool: true },
+    },
+  },
+];
+
+function categoryDemoId(prefix, n) {
+  return `${prefix}000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+}
+
+function dateOnlyUtc(value) {
+  return new Date(`${value}T00:00:00.000Z`);
+}
+
+function toIsoDate(date) {
+  return date.toISOString().slice(0, 10);
+}
+
+function addDays(date, days) {
+  return new Date(date.getTime() + days * 86400000);
+}
+
+function addMonths(date, months) {
+  const next = new Date(date.getTime());
+  next.setUTCMonth(next.getUTCMonth() + months);
+  return next;
+}
+
+function legacyTypeFor(category, subtype) {
+  if (category !== 'RESIDENTIAL') return null;
+  return ['APARTMENT', 'STUDIO', 'HOUSE', 'VILLA', 'OTHER'].includes(subtype)
+    ? subtype
+    : 'OTHER';
+}
+
+/** Demo schedule (whole months for MONTH; inclusive dates). */
+function buildCategoryDemoSchedule(contract) {
+  const start = dateOnlyUtc(contract.startDate);
+  const end = dateOnlyUtc(contract.endDate);
+  const cents = Math.round(contract.unitPrice * 100);
+  const items = [];
+
+  if (contract.pricingUnit === 'MONTH') {
+    let periodStart = start;
+    while (periodStart <= end) {
+      let next = addMonths(periodStart, contract.billingEveryUnits);
+      let periodEnd = addDays(next, -1);
+      if (periodEnd > end) periodEnd = end;
+      items.push({ start: periodStart, end: periodEnd, cents: cents * contract.billingEveryUnits });
+      periodStart = next;
+    }
+    return items;
+  }
+
+  const totalDays = Math.round((end - start) / 86400000) + 1;
+  const dailyCents = contract.pricingUnit === 'DAY' ? cents : cents / 7;
+  const totalCents = Math.round(dailyCents * totalDays);
+
+  if (contract.billingEveryUnits === null) {
+    return [{ start, end, cents: totalCents }];
+  }
+
+  const periodDays =
+    contract.pricingUnit === 'WEEK'
+      ? contract.billingEveryUnits * 7
+      : contract.billingEveryUnits;
+  let offset = 0;
+  let billed = 0;
+  while (offset < totalDays) {
+    const days = Math.min(periodDays, totalDays - offset);
+    const isLast = offset + days >= totalDays;
+    const amount = isLast ? totalCents - billed : Math.round(dailyCents * days);
+    items.push({
+      start: addDays(start, offset),
+      end: addDays(start, offset + days - 1),
+      cents: amount,
+    });
+    billed += amount;
+    offset += days;
+  }
+  return items;
+}
+
+async function seedCategoryDemoRentals(client) {
+  const contractIds = CATEGORY_DEMO_CONTRACTS.map((c) => categoryDemoId('30', c.n));
+  const revisionIds = CATEGORY_DEMO_CONTRACTS.map((c) => categoryDemoId('31', c.n));
+
+  // Reset only these deterministic demo rows.
+  await client.query(`DELETE FROM rental_tenant_reviews WHERE revision_id = ANY($1::uuid[])`, [revisionIds]);
+  await client.query(`DELETE FROM rental_schedule_items WHERE revision_id = ANY($1::uuid[])`, [revisionIds]);
+  await client.query(`DELETE FROM rental_property_snapshots WHERE revision_id = ANY($1::uuid[])`, [revisionIds]);
+  await client.query(`DELETE FROM rental_contract_history_events WHERE contract_id = ANY($1::uuid[])`, [contractIds]);
+  await client.query(`DELETE FROM rental_contract_revisions WHERE contract_id = ANY($1::uuid[])`, [contractIds]);
+  await client.query(`DELETE FROM rental_contracts WHERE id = ANY($1::uuid[])`, [contractIds]);
+
+  for (const contract of CATEGORY_DEMO_CONTRACTS) {
+    const contractId = categoryDemoId('30', contract.n);
+    const revisionId = categoryDemoId('31', contract.n);
+    const schedule = buildCategoryDemoSchedule(contract);
+    const isMonth = contract.pricingUnit === 'MONTH';
+    const p = contract.property;
+
+    await client.query(
+      `
+        INSERT INTO rental_contracts (
+          id, display_id, landlord_id, tenant_id, status,
+          tenant_linked_at, approved_at, ready_to_start_at,
+          created_at, updated_at
+        ) VALUES (
+          $1::uuid, $2, $3::uuid, $4::uuid, 'READY_TO_START',
+          NOW() - INTERVAL '4 days', NOW() - INTERVAL '3 days',
+          NOW() - INTERVAL '3 days', NOW() - INTERVAL '5 days', NOW()
+        )
+      `,
+      [contractId, contract.displayId, ids.users.owner, ids.users.tenant],
+    );
+
+    await client.query(
+      `
+        INSERT INTO rental_contract_revisions (
+          id, contract_id, revision_number, created_by_user_id,
+          contract_name, start_date, end_date,
+          monthly_rent, payment_frequency_months, scheduled_payment_amount,
+          pricing_unit, unit_price, billing_every_units, security_deposit_amount,
+          description, terms, notes,
+          upfront_received, upfront_amount, upfront_full_months_covered,
+          upfront_remainder_amount, first_deduction_date, created_at
+        ) VALUES (
+          $1::uuid, $2::uuid, 1, $3::uuid,
+          $4, $5::date, $6::date,
+          $7, $8, $9,
+          $10::"RentalPricingUnit", $11, $12, $13,
+          $14, 'Training contract only. No legal e-signature or real payment processing.',
+          'Demo contract for the rental categories walkthrough.',
+          FALSE, 0, 0, 0, $15::date, NOW() - INTERVAL '5 days'
+        )
+      `,
+      [
+        revisionId,
+        contractId,
+        ids.users.owner,
+        contract.contractName,
+        contract.startDate,
+        contract.endDate,
+        isMonth ? contract.unitPrice : null,
+        isMonth ? contract.billingEveryUnits : null,
+        (schedule[0].cents / 100).toFixed(2),
+        contract.pricingUnit,
+        contract.unitPrice,
+        contract.billingEveryUnits,
+        contract.securityDeposit,
+        `Synthetic ${contract.category.toLowerCase()} rental used only for training.`,
+        toIsoDate(schedule[0].start),
+      ],
+    );
+
+    await client.query(
+      `
+        INSERT INTO rental_property_snapshots (
+          id, revision_id, name, type, category, subtype, attributes,
+          governorate, city_area, detailed_address,
+          building_number, floor_number, unit_number,
+          rooms, bathrooms, approximate_area_sq_m, furnished,
+          description, created_at
+        ) VALUES (
+          $1::uuid, $2::uuid, $3, $4::"RentalPropertyType",
+          $5::"RentalCategory", $6::"RentalAssetSubtype", $7::jsonb,
+          $8, $9, $10, $11, $12, $13, $14, $15, $16, $17,
+          NULL, NOW()
+        )
+      `,
+      [
+        categoryDemoId('32', contract.n),
+        revisionId,
+        p.name,
+        legacyTypeFor(contract.category, contract.subtype),
+        contract.category,
+        contract.subtype,
+        JSON.stringify(p.attributes),
+        p.governorate,
+        p.cityArea,
+        p.detailedAddress,
+        p.buildingNumber ?? null,
+        p.floorNumber ?? null,
+        p.unitNumber ?? null,
+        p.rooms ?? null,
+        p.bathrooms ?? null,
+        p.areaSqM ?? null,
+        p.furnished === true,
+      ],
+    );
+
+    for (const [index, item] of schedule.entries()) {
+      await client.query(
+        `
+          INSERT INTO rental_schedule_items (
+            id, revision_id, sequence, period_start, period_end,
+            scheduled_date, amount, status, created_at, updated_at
+          ) VALUES (
+            $1::uuid, $2::uuid, $3, $4::date, $5::date,
+            $4::date, $6, 'SCHEDULED', NOW(), NOW()
+          )
+        `,
+        [
+          demoScheduleId(contract.n, index + 1),
+          revisionId,
+          index + 1,
+          toIsoDate(item.start),
+          toIsoDate(item.end),
+          (item.cents / 100).toFixed(2),
+        ],
+      );
+    }
+
+    await client.query(
+      `
+        INSERT INTO rental_tenant_reviews (
+          id, revision_id, tenant_id, status, notes, decided_at,
+          driving_license_confirmed_at, created_at, updated_at
+        ) VALUES (
+          $1::uuid, $2::uuid, $3::uuid, 'APPROVED',
+          'Approved for the demo scenario.', NOW() - INTERVAL '3 days',
+          $4::timestamptz, NOW() - INTERVAL '4 days', NOW()
+        )
+      `,
+      [
+        categoryDemoId('35', contract.n),
+        revisionId,
+        ids.users.tenant,
+        contract.licenseConfirmed ? new Date(Date.now() - 3 * 86400000).toISOString() : null,
+      ],
+    );
+
+    await client.query(
+      `
+        INSERT INTO rental_contract_history_events (
+          id, contract_id, kind, title, description, revision_number,
+          occurred_at, created_at
+        ) VALUES
+          ($1::uuid, $3::uuid, 'CONTRACT_CREATED', 'Contract created',
+           'The demo rental contract was created by the landlord.', 1,
+           NOW() - INTERVAL '5 days', NOW() - INTERVAL '5 days'),
+          ($2::uuid, $3::uuid, 'TENANT_REVIEW', 'Tenant approved contract',
+           'The tenant approved the latest contract revision.', 1,
+           NOW() - INTERVAL '3 days', NOW() - INTERVAL '3 days')
+      `,
+      [categoryDemoId('38', contract.n * 10 + 1), categoryDemoId('38', contract.n * 10 + 2), contractId],
+    );
+  }
+}
+
 async function main() {
   const client = new Client({ connectionString: DATABASE_URL });
   await client.connect();
@@ -747,6 +1274,8 @@ async function main() {
       [ids.rentals.active],
     );
 
+    await seedCategoryDemoRentals(client);
+
     // Payments and wallet activity.
     await client.query(
       `
@@ -962,6 +1491,7 @@ async function main() {
     console.log('Jam3ete demo IDs: DEMO-JAM-001 (public), DEMO-JAM-002 (private)');
     console.log('Private Jam3ete join code: DMO123');
     console.log('Rental demo IDs: DEMO-RNT-001 (active), DEMO-RNT-002 (verification pending)');
+    console.log('Rental category demo IDs: DEMO-RNT-003 to DEMO-RNT-010 (shop, office, warehouse, cars, excavator, generator, chalet)');
     console.log('Pending rental contract code: RNT123');
     console.log('\nThe seed resets only deterministic demo rows and leaves ordinary project data untouched.\n');
   } catch (error) {
