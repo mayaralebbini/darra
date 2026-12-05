@@ -1,11 +1,17 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import {
+  Activity,
   AlertCircle,
+  ArrowDownRight,
   ArrowLeftRight,
   ArrowRight,
+  ArrowUpRight,
+  CreditCard,
   KeyRound,
+  Minus,
   Network,
+  TrendingUp,
   UserPlus,
   Users,
   type LucideIcon,
@@ -63,6 +69,14 @@ export type DashboardPaymentStatus =
   | "OVERDUE"
   | "FAILED";
 
+export type DashboardPeriodSummary = {
+  transactions: number;
+  failedTransactions: number;
+  completedAmount: string;
+  newUsers: number;
+  newRentals: number;
+};
+
 export type AdminDashboardData = {
   partial: boolean;
   unavailableSections: ReadonlyArray<AdminDashboardSection>;
@@ -102,6 +116,10 @@ export type AdminDashboardData = {
       count: number;
       amount: string;
     }>;
+    periods: {
+      current: DashboardPeriodSummary;
+      previous: DashboardPeriodSummary;
+    };
   } | null;
 
   rentals: {
@@ -123,6 +141,7 @@ export type AdminDashboardData = {
     statuses: ReadonlyArray<{
       status: DashboardPaymentStatus;
       count: number;
+      amount: string;
     }>;
   } | null;
 
@@ -136,60 +155,40 @@ export type AdminDashboardData = {
   }> | null;
 };
 
-type MetricCardProps = {
-  title: string;
-  value: number | null;
-  icon: LucideIcon;
-  details: ReadonlyArray<{
-    label: string;
-    value?: number;
-  }>;
-  href: string;
-  actionLabel: string;
-  warning?: boolean;
-  unavailable?: boolean;
-  accent?: MetricAccent;
+/* ------------------------------------------------------------------ */
+/* Presentation constants                                              */
+/* ------------------------------------------------------------------ */
+
+type Tone = {
+  accent: string;
+  tint: string;
+  ink: string;
 };
 
-type MetricAccent = {
-  line: string;
-  iconBackground: string;
-  iconInk: string;
-  dot: string;
-};
-
-const metricAccents = {
-  users: {
-    line: DASHBOARD_CHART_COLORS.blue,
-    iconBackground: "#eaf0f7",
-    iconInk: "#2f5a8a",
-    dot: DASHBOARD_CHART_COLORS.blue,
+const tones = {
+  blue: {
+    accent: DASHBOARD_CHART_COLORS.blue,
+    tint: "#eaf0f7",
+    ink: "#2f5a8a",
   },
-  associations: {
-    line: DASHBOARD_CHART_COLORS.green,
-    iconBackground: "#e6f3ef",
-    iconInk: "#24785f",
-    dot: DASHBOARD_CHART_COLORS.green,
+  green: {
+    accent: DASHBOARD_CHART_COLORS.green,
+    tint: "#e6f3ef",
+    ink: "#24785f",
   },
-  rentals: {
-    line: DASHBOARD_CHART_COLORS.sand,
-    iconBackground: "#f8f0dc",
-    iconInk: "#94701c",
-    dot: DASHBOARD_CHART_COLORS.sand,
+  sand: {
+    accent: DASHBOARD_CHART_COLORS.sand,
+    tint: "#f8f0dc",
+    ink: "#8a6818",
   },
-  transactions: {
-    line: DASHBOARD_CHART_COLORS.violet,
-    iconBackground: "#f0ecf6",
-    iconInk: "#6c5191",
-    dot: DASHBOARD_CHART_COLORS.violet,
+  violet: {
+    accent: DASHBOARD_CHART_COLORS.violet,
+    tint: "#f0ecf6",
+    ink: "#6c5191",
   },
-  failed: {
-    line: DASHBOARD_CHART_COLORS.red,
-    iconBackground: "#f8e9e5",
-    iconInk: "#a2422f",
-    dot: DASHBOARD_CHART_COLORS.red,
-  },
-} satisfies Record<string, MetricAccent>;
+  red: { accent: DASHBOARD_CHART_COLORS.red, tint: "#f8e9e5", ink: "#a2422f" },
+  sage: { accent: "#6f8987", tint: "#eef2f0", ink: "#41534f" },
+} satisfies Record<string, Tone>;
 
 // Fixed colour per association status, ordered so neighbouring donut
 // slices stay distinguishable (validated for colour-blind readers).
@@ -242,19 +241,6 @@ const paymentStatusPresentation: Record<
   FAILED: { label: "Failed", color: DASHBOARD_CHART_COLORS.red },
 };
 
-const amountFormatter = new Intl.NumberFormat("en-US", {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
-
-function formatAmount(value: string): string {
-  const amount = Number(value);
-
-  return Number.isFinite(amount)
-    ? `${amountFormatter.format(amount)} JOD`
-    : "—";
-}
-
 const activityIcons: Record<DashboardActivityKind, LucideIcon> = {
   user: UserPlus,
   association: Network,
@@ -262,134 +248,341 @@ const activityIcons: Record<DashboardActivityKind, LucideIcon> = {
   failed: AlertCircle,
 };
 
+/* ------------------------------------------------------------------ */
+/* Formatting and insight helpers                                      */
+/* ------------------------------------------------------------------ */
+
+const numberFormatter = new Intl.NumberFormat("en-US");
+
+const compactAmountFormatter = new Intl.NumberFormat("en-US", {
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
+
+const amountFormatter = new Intl.NumberFormat("en-US", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
 function formatNumber(value: number): string {
-  return new Intl.NumberFormat("en-US").format(value);
+  return numberFormatter.format(value);
 }
+
+function toAmount(value: string): number {
+  const amount = Number(value);
+
+  return Number.isFinite(amount) ? amount : 0;
+}
+
+function formatAmount(value: string | number): string {
+  const amount = typeof value === "number" ? value : toAmount(value);
+
+  return `${amountFormatter.format(amount)} JOD`;
+}
+
+function formatCompactAmount(value: number): string {
+  return `${value >= 10_000 ? compactAmountFormatter.format(value) : amountFormatter.format(value)} JOD`;
+}
+
+function percentOf(part: number, total: number): number | null {
+  return total > 0 ? (part / total) * 100 : null;
+}
+
+function formatPercent(value: number | null): string {
+  if (value === null) {
+    return "—";
+  }
+
+  return `${value > 0 && value < 10 ? value.toFixed(1) : Math.round(value)}%`;
+}
+
+type Delta = {
+  text: string;
+  direction: "up" | "down" | "flat";
+  // Whether this change is good news for the business.
+  sentiment: "good" | "bad" | "neutral";
+  title: string;
+};
+
+/** Relative change of a count between the last 30 days and the 30 before. */
+function countDelta(
+  current: number,
+  previous: number,
+  higherIsBetter = true,
+): Delta {
+  if (current === previous) {
+    return {
+      text: "0%",
+      direction: "flat",
+      sentiment: "neutral",
+      title: "Same as the previous 30 days",
+    };
+  }
+
+  const direction = current > previous ? "up" : "down";
+  const good = (direction === "up") === higherIsBetter;
+  const text =
+    previous === 0
+      ? `+${formatNumber(current)}`
+      : `${Math.round(Math.abs(((current - previous) / previous) * 100))}%`;
+
+  return {
+    text,
+    direction,
+    sentiment: good ? "good" : "bad",
+    title: `${formatNumber(current)} in the last 30 days vs ${formatNumber(previous)} in the 30 days before`,
+  };
+}
+
+/** Change of a rate in percentage points. */
+function rateDelta(
+  current: number | null,
+  previous: number | null,
+  higherIsBetter: boolean,
+): Delta | null {
+  if (current === null || previous === null) {
+    return null;
+  }
+
+  const difference = current - previous;
+
+  if (Math.abs(difference) < 0.05) {
+    return {
+      text: "0 pts",
+      direction: "flat",
+      sentiment: "neutral",
+      title: "Same rate as the previous 30 days",
+    };
+  }
+
+  const direction = difference > 0 ? "up" : "down";
+  const good = (direction === "up") === higherIsBetter;
+
+  return {
+    text: `${Math.abs(difference).toFixed(1)} pts`,
+    direction,
+    sentiment: good ? "good" : "bad",
+    title: `${formatPercent(current)} in the last 30 days vs ${formatPercent(previous)} before`,
+  };
+}
+
+function DeltaChip({ delta }: { delta: Delta | null }) {
+  if (delta === null) {
+    return null;
+  }
+
+  const Icon =
+    delta.direction === "up"
+      ? ArrowUpRight
+      : delta.direction === "down"
+        ? ArrowDownRight
+        : Minus;
+
+  const palette =
+    delta.sentiment === "good"
+      ? "bg-[#e6f3ef] text-[#1f6f57]"
+      : delta.sentiment === "bad"
+        ? "bg-[#f8e9e5] text-[#9a3f2c]"
+        : "bg-[#eef1f0] text-[#5d6a70]";
+
+  return (
+    <span
+      className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[9px] font-semibold ${palette}`}
+      title={delta.title}
+    >
+      <Icon aria-hidden="true" className="size-3 stroke-[2]" />
+      {delta.text}
+      <span className="sr-only"> vs previous 30 days</span>
+    </span>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Building blocks                                                     */
+/* ------------------------------------------------------------------ */
+
+type MetricCardProps = {
+  title: string;
+  value: string;
+  icon: LucideIcon;
+  tone: Tone;
+  href: string;
+  delta?: Delta | null;
+  insight: ReactNode;
+  unavailable?: boolean;
+};
 
 function MetricCard({
   title,
   value,
   icon: Icon,
-  details,
+  tone,
   href,
-  actionLabel,
-  warning = false,
+  delta = null,
+  insight,
   unavailable = false,
-  accent,
 }: MetricCardProps) {
   return (
-    <article className="relative flex min-h-[188px] flex-col overflow-hidden rounded-[12px] border border-[#d9dfdc] bg-white p-4 shadow-[0_8px_24px_rgba(16,24,32,0.045)] sm:p-[18px]">
+    <Link
+      href={href}
+      className="group relative flex min-h-[104px] flex-col overflow-hidden rounded-[12px] border border-[#d9dfdc] bg-white px-4 pb-3 pt-3.5 shadow-[0_8px_24px_rgba(16,24,32,0.045)] transition hover:border-[#c8d1cd] hover:shadow-[0_10px_28px_rgba(16,24,32,0.08)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6f8987]"
+    >
       <span
-        className={`absolute left-[18px] top-0 h-[3px] w-10 rounded-b-full ${
-          warning ? "bg-[#9b705c]" : "bg-[#6f8987]"
-        }`}
-        style={accent ? { backgroundColor: accent.line } : undefined}
+        className="absolute inset-x-0 top-0 h-[3px]"
+        style={{ backgroundColor: tone.accent }}
         aria-hidden="true"
       />
 
-      <div className="flex items-start justify-between gap-3">
-        <p className="pt-1 text-[11px] font-medium text-[#536167]">{title}</p>
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-[11px] font-medium text-[#536167]">{title}</p>
         <span
-          className={`flex size-9 shrink-0 items-center justify-center rounded-[9px] ${
-            warning
-              ? "bg-[#f2ece9] text-[#8a6d61]"
-              : "bg-[#eef2f0] text-[#41534f]"
-          }`}
-          style={
-            accent
-              ? {
-                  backgroundColor: accent.iconBackground,
-                  color: accent.iconInk,
-                }
-              : undefined
-          }
+          className="flex size-7 shrink-0 items-center justify-center rounded-[8px]"
+          style={{ backgroundColor: tone.tint, color: tone.ink }}
         >
-          <Icon aria-hidden="true" className="size-[18px] stroke-[1.65]" />
+          <Icon aria-hidden="true" className="size-[15px] stroke-[1.75]" />
         </span>
       </div>
 
-      <p className="mt-3 text-[30px] font-semibold leading-none tracking-[-0.035em] text-[#101820]">
-        {value === null ? "—" : formatNumber(value)}
+      <div className="mt-1.5 flex items-baseline gap-2">
+        <p className="text-[26px] font-semibold leading-none tracking-[-0.035em] text-[#101820]">
+          {unavailable ? "—" : value}
+        </p>
+        {unavailable ? null : <DeltaChip delta={delta} />}
+      </div>
+
+      <p className="mt-auto truncate pt-2 text-[9px] text-[#6e7b80]">
+        {unavailable ? "Temporarily unavailable" : insight}
       </p>
 
-      <div className="mt-3 flex min-h-4 flex-wrap items-center gap-x-3 gap-y-1.5">
-        {details.map((detail) => (
-          <span
-            key={detail.label}
-            className="inline-flex items-center gap-1.5 text-[9px] text-[#6e7b80]"
-          >
-            <span
-              className={`size-1.5 rounded-full ${
-                warning ? "bg-[#a27b6a]" : "bg-[#78918e]"
-              }`}
-              style={accent ? { backgroundColor: accent.dot } : undefined}
-              aria-hidden="true"
-            />
-            {detail.value === undefined
-              ? detail.label
-              : `${formatNumber(detail.value)} ${detail.label}`}
-          </span>
-        ))}
-      </div>
-
-      <div className="mt-auto border-t border-[#e5e9e7] pt-3.5">
-        {unavailable ? (
-          <span className="inline-flex w-full items-center justify-between gap-3 text-[9px] font-medium text-[#7b878b]">
-            <span>Temporarily unavailable</span>
-          </span>
-        ) : (
-          <Link
-            href={href}
-            className="group inline-flex w-full items-center justify-between gap-3 text-[9px] font-medium text-[#35454b] transition hover:text-[#101820] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6f8987]"
-          >
-            <span>{actionLabel}</span>
-            <ArrowRight
-              aria-hidden="true"
-              className="size-3.5 stroke-[1.7] transition group-hover:translate-x-0.5"
-            />
-          </Link>
-        )}
-      </div>
-    </article>
+      <ArrowRight
+        aria-hidden="true"
+        className="absolute bottom-3 right-3 size-3 stroke-[1.8] text-[#9aa7ab] opacity-0 transition group-hover:translate-x-0.5 group-hover:opacity-100"
+      />
+    </Link>
   );
 }
 
-type PanelHeadingProps = {
+function Panel({
+  title,
+  description,
+  icon: Icon,
+  tone,
+  aside,
+  className = "",
+  children,
+}: {
   title: string;
   description: string;
-};
-
-function PanelHeading({ title, description }: PanelHeadingProps) {
+  icon: LucideIcon;
+  tone: Tone;
+  aside?: ReactNode;
+  className?: string;
+  children: ReactNode;
+}) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-[#e5e9e7] px-5 py-[18px]">
-      <div>
-        <h2 className="text-[13px] font-semibold text-[#101820]">{title}</h2>
-        <p className="mt-1 text-[9px] leading-4 text-[#758287]">
-          {description}
-        </p>
+    <section
+      className={`flex min-w-0 flex-col rounded-[12px] border border-[#d9dfdc] bg-white p-4 shadow-[0_8px_24px_rgba(16,24,32,0.04)] ${className}`}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 items-start gap-2.5">
+          <span
+            className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-[8px]"
+            style={{ backgroundColor: tone.tint, color: tone.ink }}
+          >
+            <Icon aria-hidden="true" className="size-[15px] stroke-[1.75]" />
+          </span>
+          <div className="min-w-0">
+            <h2 className="truncate text-[12px] font-semibold text-[#101820]">
+              {title}
+            </h2>
+            <p className="mt-0.5 truncate text-[9px] text-[#758287]">
+              {description}
+            </p>
+          </div>
+        </div>
+        {aside}
       </div>
+
+      <div className="mt-3 flex-1">{children}</div>
+    </section>
+  );
+}
+
+/** A small headline reading shown in a panel's top-right corner. */
+function Reading({
+  value,
+  label,
+  delta = null,
+}: {
+  value: string;
+  label: string;
+  delta?: Delta | null;
+}) {
+  return (
+    <div className="shrink-0 text-right">
+      <div className="flex items-center justify-end gap-1.5">
+        <DeltaChip delta={delta} />
+        <strong className="text-[15px] font-semibold leading-none tracking-[-0.02em] text-[#101820]">
+          {value}
+        </strong>
+      </div>
+      <p className="mt-1 text-[8.5px] text-[#758287]">{label}</p>
     </div>
   );
 }
 
+function PanelUnavailable({ subject }: { subject: string }) {
+  return (
+    <div className="flex h-full min-h-[172px] flex-col items-center justify-center rounded-[9px] border border-dashed border-[#d9dfdc] bg-[#fafbf9] px-4 text-center">
+      <p className="text-[10px] font-medium text-[#536167]">
+        {subject} are temporarily unavailable.
+      </p>
+      <p className="mt-1 text-[9px] text-[#849095]">
+        Use Refresh to try again.
+      </p>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Dashboard                                                           */
+/* ------------------------------------------------------------------ */
+
 export function AdminDashboard({ data }: { data: AdminDashboardData }) {
-  const activeAssociations =
-    data.associations?.statuses.find((status) => status.key === "active")
-      ?.value ?? 0;
+  const statusCount = (key: AssociationStatusKey) =>
+    data.associations?.statuses.find((status) => status.key === key)?.value ??
+    0;
 
-  const readyAssociations =
-    data.associations?.statuses.find((status) => status.key === "ready")
-      ?.value ?? 0;
+  const current = data.transactionTrends?.periods.current ?? null;
+  const previous = data.transactionTrends?.periods.previous ?? null;
 
-  const failedTransactionRate =
+  const failureRate =
     data.transactions === null
       ? null
-      : data.transactions.total > 0
-        ? (data.transactions.failed / data.transactions.total) * 100
-        : 0;
+      : percentOf(data.transactions.failed, data.transactions.total);
+
+  const currentFailureRate =
+    current === null
+      ? null
+      : percentOf(current.failedTransactions, current.transactions);
+
+  const previousFailureRate =
+    previous === null
+      ? null
+      : percentOf(previous.failedTransactions, previous.transactions);
+
+  const associationActiveShare =
+    data.associations === null
+      ? null
+      : percentOf(statusCount("active"), data.associations.total);
+
+  const rentalActiveShare =
+    data.rentals === null
+      ? null
+      : percentOf(data.rentals.active, data.rentals.total);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <DashboardHeader />
 
       {data.partial ? (
@@ -399,121 +592,111 @@ export function AdminDashboard({ data }: { data: AdminDashboardData }) {
       ) : null}
 
       <section
-        className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5"
-        aria-label="Administration totals"
+        className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5"
+        aria-label="Key readings"
       >
         <MetricCard
-          title="Total Users"
-          value={data.users?.total ?? null}
+          title="Users"
+          value={formatNumber(data.users?.total ?? 0)}
           icon={Users}
-          details={
-            data.users
-              ? [
-                  { label: "Active", value: data.users.active },
-                  { label: "Inactive", value: data.users.inactive },
-                ]
-              : [{ label: "Unavailable" }]
-          }
+          tone={tones.blue}
           href={ADMIN_ROUTES.users}
-          actionLabel="Manage users"
           unavailable={data.users === null}
-          accent={metricAccents.users}
+          delta={
+            current && previous
+              ? countDelta(current.newUsers, previous.newUsers)
+              : null
+          }
+          insight={
+            current
+              ? `${formatNumber(current.newUsers)} new in 30 days · ${formatPercent(
+                  percentOf(data.users?.active ?? 0, data.users?.total ?? 0),
+                )} active`
+              : `${formatNumber(data.users?.active ?? 0)} active`
+          }
         />
 
         <MetricCard
           title="Associations"
-          value={data.associations?.total ?? null}
+          value={formatNumber(data.associations?.total ?? 0)}
           icon={Network}
-          details={
-            data.associations
-              ? [
-                  { label: "Active", value: activeAssociations },
-                  { label: "Ready", value: readyAssociations },
-                ]
-              : [{ label: "Unavailable" }]
-          }
+          tone={tones.green}
           href={ADMIN_ROUTES.associations}
-          actionLabel="Review associations"
           unavailable={data.associations === null}
-          accent={metricAccents.associations}
+          insight={`${formatPercent(associationActiveShare)} active · ${formatNumber(
+            statusCount("open"),
+          )} open for joining`}
         />
 
         <MetricCard
           title="Rental Contracts"
-          value={data.rentals?.total ?? null}
+          value={formatNumber(data.rentals?.total ?? 0)}
           icon={KeyRound}
-          details={
-            data.rentals
-              ? [
-                  { label: "Active", value: data.rentals.active },
-                  { label: "In setup", value: data.rentals.inSetup },
-                ]
-              : [{ label: "Unavailable" }]
-          }
+          tone={tones.sand}
           href={ADMIN_ROUTES.rentals}
-          actionLabel="Review rentals"
           unavailable={data.rentals === null}
-          accent={metricAccents.rentals}
+          delta={
+            current && previous
+              ? countDelta(current.newRentals, previous.newRentals)
+              : null
+          }
+          insight={`${formatPercent(rentalActiveShare)} active · ${formatNumber(
+            data.rentals?.inSetup ?? 0,
+          )} in setup`}
         />
 
         <MetricCard
-          title="Mock Transactions"
-          value={data.transactions?.total ?? null}
-          icon={ArrowLeftRight}
-          details={
-            data.transactions
-              ? [
-                  {
-                    label: "Completed",
-                    value: data.transactions.completed,
-                  },
-                  { label: "Pending", value: data.transactions.pending },
-                ]
-              : [{ label: "Unavailable" }]
+          title="Completed Volume · 30d"
+          value={
+            current
+              ? formatCompactAmount(toAmount(current.completedAmount))
+              : "—"
           }
+          icon={TrendingUp}
+          tone={tones.violet}
           href={ADMIN_ROUTES.transactions}
-          actionLabel="View simulated activity"
-          unavailable={data.transactions === null}
-          accent={metricAccents.transactions}
+          unavailable={current === null}
+          delta={
+            current && previous
+              ? countDelta(
+                  Math.round(toAmount(current.completedAmount)),
+                  Math.round(toAmount(previous.completedAmount)),
+                )
+              : null
+          }
+          insight={
+            current
+              ? `${formatNumber(current.transactions)} transactions in 30 days`
+              : ""
+          }
         />
 
         <MetricCard
-          title="Failed Transactions"
-          value={data.transactions?.failed ?? null}
+          title="Failure Rate"
+          value={formatPercent(failureRate)}
           icon={AlertCircle}
-          details={
-            failedTransactionRate === null
-              ? [{ label: "Unavailable" }]
-              : [
-                  {
-                    label: `${failedTransactionRate.toFixed(1)}% of simulated activity`,
-                  },
-                ]
-          }
+          tone={tones.red}
           href={`${ADMIN_ROUTES.transactions}?status=FAILED`}
-          actionLabel="Review failed transactions"
-          warning
           unavailable={data.transactions === null}
-          accent={metricAccents.failed}
+          delta={rateDelta(currentFailureRate, previousFailureRate, false)}
+          insight={`${formatNumber(data.transactions?.failed ?? 0)} of ${formatNumber(
+            data.transactions?.total ?? 0,
+          )} simulated transactions failed`}
         />
       </section>
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(280px,1fr)]">
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+        <TransactionsTrendPanel
+          transactionTrends={data.transactionTrends}
+          className="md:col-span-2"
+        />
         <AssociationStatusPanel associations={data.associations} />
-        <UsersPanel users={data.users} />
-      </div>
+        <UsersPanel users={data.users} current={current} />
 
-      <TransactionsTrendPanel transactionTrends={data.transactionTrends} />
-
-      <div className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
         <RentalsPanel rentals={data.rentals} />
         <TransactionTypesPanel transactionTrends={data.transactionTrends} />
         <PaymentsPanel payments={data.payments} />
-      </div>
-
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,2.25fr)_minmax(250px,1fr)]">
         <RecentActivityPanel recentActivity={data.recentActivity} />
-        <QuickLinksPanel />
       </div>
     </div>
   );
@@ -521,14 +704,14 @@ export function AdminDashboard({ data }: { data: AdminDashboardData }) {
 
 function DashboardHeader() {
   return (
-    <header className="flex flex-col justify-between gap-5 pb-2 sm:flex-row sm:items-end">
+    <header className="flex flex-col justify-between gap-3 pb-1 sm:flex-row sm:items-center">
       <div className="min-w-0">
-        <h1 className="text-[34px] font-semibold leading-none tracking-[-0.04em] text-[#101820] sm:text-[40px]">
+        <h1 className="text-[28px] font-semibold leading-none tracking-[-0.04em] text-[#101820]">
           Dashboard
         </h1>
-        <p className="mt-3 max-w-3xl text-[12px] leading-5 text-[#657278]">
-          Monitor users, associations, and simulated transaction activity across
-          the DARRA administration workspace.
+        <p className="mt-1.5 text-[11px] text-[#657278]">
+          Key readings across users, associations, rentals and simulated
+          payments. Arrows compare the last 30 days with the 30 days before.
         </p>
       </div>
 
@@ -558,24 +741,61 @@ function DashboardPartialNotice({
 
   return (
     <div
-      className="flex items-start gap-3 rounded-[10px] border border-[#e2d7cf] bg-[#faf7f4] px-4 py-3 text-[#66564e]"
+      className="flex items-start gap-3 rounded-[10px] border border-[#e2d7cf] bg-[#faf7f4] px-4 py-2.5 text-[#66564e]"
       role="status"
     >
       <AlertCircle
         aria-hidden="true"
         className="mt-0.5 size-4 shrink-0 stroke-[1.7]"
       />
-      <div>
-        <p className="text-[11px] font-semibold">
-          Some dashboard totals are unavailable.
-        </p>
-        <p className="mt-1 text-[9px] leading-4 text-[#81726a]">
-          {unavailableText.length > 0
-            ? `Unavailable sections: ${unavailableText}. Refresh to try again.`
-            : "Refresh to try loading the unavailable information again."}
-        </p>
-      </div>
+      <p className="text-[10px]">
+        <strong className="font-semibold">
+          Some dashboard readings are unavailable.
+        </strong>{" "}
+        {unavailableText.length > 0
+          ? `Unavailable: ${unavailableText}. Refresh to try again.`
+          : "Refresh to try again."}
+      </p>
     </div>
+  );
+}
+
+function TransactionsTrendPanel({
+  transactionTrends,
+  className,
+}: {
+  transactionTrends: AdminDashboardData["transactionTrends"];
+  className?: string;
+}) {
+  const current = transactionTrends?.periods.current;
+  const previous = transactionTrends?.periods.previous;
+
+  return (
+    <Panel
+      title="Simulated Transactions · Last 30 Days"
+      description="Daily wallet transactions by status. Click a day to open it."
+      icon={Activity}
+      tone={tones.violet}
+      className={className}
+      aside={
+        current && previous ? (
+          <Reading
+            value={formatNumber(current.transactions)}
+            label="transactions in 30 days"
+            delta={countDelta(current.transactions, previous.transactions)}
+          />
+        ) : undefined
+      }
+    >
+      {transactionTrends === null ? (
+        <PanelUnavailable subject="Transaction charts" />
+      ) : (
+        <TransactionsTrendChart
+          days={transactionTrends.days}
+          transactionsHref={ADMIN_ROUTES.transactions}
+        />
+      )}
+    </Panel>
   );
 }
 
@@ -584,165 +804,102 @@ function AssociationStatusPanel({
 }: {
   associations: AdminDashboardData["associations"];
 }) {
-  if (associations === null) {
-    return (
-      <section className="rounded-[12px] border border-[#d9dfdc] bg-white px-5 py-5 shadow-[0_8px_24px_rgba(16,24,32,0.04)]">
-        <div className="flex items-start justify-between gap-5">
-          <div>
-            <h2 className="text-[13px] font-semibold text-[#101820]">
-              Association Status Overview
-            </h2>
-            <p className="mt-1 text-[9px] leading-4 text-[#758287]">
-              Current operational distribution across all associations.
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-5 rounded-[9px] border border-dashed border-[#d9dfdc] bg-[#fafbf9] px-4 py-8 text-center">
-          <p className="text-[10px] font-medium text-[#536167]">
-            Association totals are temporarily unavailable.
-          </p>
-          <p className="mt-1 text-[9px] text-[#849095]">
-            Use Refresh to try again.
-          </p>
-        </div>
-      </section>
-    );
-  }
+  const active =
+    associations?.statuses.find((status) => status.key === "active")?.value ??
+    0;
 
   return (
-    <section className="rounded-[12px] border border-[#d9dfdc] bg-white px-5 py-5 shadow-[0_8px_24px_rgba(16,24,32,0.04)]">
-      <div className="flex items-start justify-between gap-5">
-        <div>
-          <h2 className="text-[13px] font-semibold text-[#101820]">
-            Association Status Overview
-          </h2>
-          <p className="mt-1 text-[9px] leading-4 text-[#758287]">
-            Current operational distribution across all associations.
-          </p>
-        </div>
+    <Panel
+      title="Association Status"
+      description="Lifecycle of every association."
+      icon={Network}
+      tone={tones.green}
+      aside={
+        associations ? (
+          <Reading
+            value={formatPercent(percentOf(active, associations.total))}
+            label="running now"
+          />
+        ) : undefined
+      }
+    >
+      {associations === null ? (
+        <PanelUnavailable subject="Association totals" />
+      ) : (
+        <div className="flex h-full flex-col items-center justify-between gap-3">
+          <DonutChart
+            size={128}
+            centerLabel="Associations"
+            ariaLabel={`Associations by status: ${associations.statuses
+              .map((status) => `${status.label} ${status.value}`)
+              .join(", ")}.`}
+            slices={associations.statuses.map((status) => ({
+              key: status.key,
+              label: status.label,
+              value: status.value,
+              color: associationStatusColors[status.key],
+              href: `${ADMIN_ROUTES.associations}?status=${encodeURIComponent(status.status)}`,
+            }))}
+          />
 
-        <div className="flex shrink-0 items-baseline gap-2">
-          <strong className="text-lg font-semibold tracking-[-0.03em] text-[#101820]">
-            {formatNumber(associations.total)}
-          </strong>
-          <span className="text-[9px] text-[#758287]">Total</span>
-        </div>
-      </div>
-
-      <div className="mt-5 grid items-center gap-6 md:grid-cols-[200px_minmax(0,1fr)]">
-        <DonutChart
-          centerLabel="Associations"
-          ariaLabel={`Associations by status: ${associations.statuses
-            .map((status) => `${status.label} ${status.value}`)
-            .join(", ")}.`}
-          slices={associations.statuses.map((status) => ({
-            key: status.key,
-            label: status.label,
-            value: status.value,
-            color: associationStatusColors[status.key],
-            href: `${ADMIN_ROUTES.associations}?status=${encodeURIComponent(status.status)}`,
-          }))}
-        />
-
-        <ul className="grid gap-x-5 sm:grid-cols-2">
-          {associations.statuses.map((status) => (
-            <li key={status.key} className="border-b border-[#e5e9e7]">
-              <Link
-                href={`${ADMIN_ROUTES.associations}?status=${encodeURIComponent(status.status)}`}
-                className="group flex min-h-10 items-center justify-between gap-4 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6f8987]"
-              >
-                <span className="flex items-center gap-2 text-[9px] text-[#657278] group-hover:text-[#26343d]">
-                  <span
-                    className="size-2 shrink-0 rounded-[2px]"
-                    style={{
-                      backgroundColor: associationStatusColors[status.key],
-                    }}
-                    aria-hidden="true"
-                  />
-                  {status.label}
-                </span>
-                <span className="text-[9px] font-semibold text-[#26343d]">
-                  {formatNumber(status.value)}
-                  <span className="ml-1.5 font-normal text-[#8a9498]">
-                    {associations.total > 0
-                      ? `${Math.round((status.value / associations.total) * 100)}%`
-                      : "0%"}
+          <ul className="grid w-full grid-cols-2 gap-x-3 gap-y-1">
+            {associations.statuses.map((status) => (
+              <li key={status.key}>
+                <Link
+                  href={`${ADMIN_ROUTES.associations}?status=${encodeURIComponent(status.status)}`}
+                  className="flex items-center justify-between gap-2 rounded-[5px] px-1 py-0.5 text-[9px] text-[#657278] transition hover:bg-[#f3f5f4] hover:text-[#26343d]"
+                >
+                  <span className="flex min-w-0 items-center gap-1.5">
+                    <span
+                      className="size-2 shrink-0 rounded-[2px]"
+                      style={{
+                        backgroundColor: associationStatusColors[status.key],
+                      }}
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">{status.label}</span>
                   </span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
+                  <strong className="font-semibold text-[#26343d]">
+                    {formatNumber(status.value)}
+                  </strong>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </Panel>
   );
 }
 
-function ChartPanel({
-  title,
-  description,
-  aside,
-  children,
+function UsersPanel({
+  users,
+  current,
 }: {
-  title: string;
-  description: string;
-  aside?: ReactNode;
-  children: ReactNode;
+  users: AdminDashboardData["users"];
+  current: DashboardPeriodSummary | null;
 }) {
   return (
-    <section className="flex flex-col rounded-[12px] border border-[#d9dfdc] bg-white px-5 py-5 shadow-[0_8px_24px_rgba(16,24,32,0.04)]">
-      <div className="flex items-start justify-between gap-5">
-        <div>
-          <h2 className="text-[13px] font-semibold text-[#101820]">{title}</h2>
-          <p className="mt-1 text-[9px] leading-4 text-[#758287]">
-            {description}
-          </p>
-        </div>
-        {aside}
-      </div>
-
-      <div className="mt-5 flex-1">{children}</div>
-    </section>
-  );
-}
-
-function PanelUnavailable({ subject }: { subject: string }) {
-  return (
-    <div className="rounded-[9px] border border-dashed border-[#d9dfdc] bg-[#fafbf9] px-4 py-8 text-center">
-      <p className="text-[10px] font-medium text-[#536167]">
-        {subject} are temporarily unavailable.
-      </p>
-      <p className="mt-1 text-[9px] text-[#849095]">
-        Use Refresh to try again.
-      </p>
-    </div>
-  );
-}
-
-function PanelTotal({ value, label }: { value: number; label: string }) {
-  return (
-    <div className="flex shrink-0 items-baseline gap-2">
-      <strong className="text-lg font-semibold tracking-[-0.03em] text-[#101820]">
-        {formatNumber(value)}
-      </strong>
-      <span className="text-[9px] text-[#758287]">{label}</span>
-    </div>
-  );
-}
-
-function UsersPanel({ users }: { users: AdminDashboardData["users"] }) {
-  return (
-    <ChartPanel
+    <Panel
       title="User Accounts"
-      description="Active and inactive customer accounts."
+      description="Customer accounts by status."
+      icon={Users}
+      tone={tones.blue}
+      aside={
+        current ? (
+          <Reading
+            value={`+${formatNumber(current.newUsers)}`}
+            label="joined in 30 days"
+          />
+        ) : undefined
+      }
     >
       {users === null ? (
         <PanelUnavailable subject="User totals" />
       ) : (
-        <div className="flex flex-col items-center gap-4">
+        <div className="flex h-full flex-col items-center justify-between gap-3">
           <DonutChart
-            size={168}
+            size={128}
             centerLabel="Users"
             ariaLabel={`Users: ${users.active} active, ${users.inactive} inactive.`}
             slices={[
@@ -762,60 +919,54 @@ function UsersPanel({ users }: { users: AdminDashboardData["users"] }) {
               },
             ]}
           />
-          <ChartLegend
-            className="justify-center"
-            items={[
-              {
-                key: "active",
-                label: "Active",
-                color: DASHBOARD_CHART_COLORS.green,
-                value: users.active,
-              },
-              {
-                key: "inactive",
-                label: "Inactive",
-                color: DASHBOARD_CHART_COLORS.mist,
-                value: users.inactive,
-              },
-            ]}
-          />
+          <div className="w-full space-y-1.5">
+            <ChartLegend
+              className="justify-center"
+              items={[
+                {
+                  key: "active",
+                  label: "Active",
+                  color: DASHBOARD_CHART_COLORS.green,
+                  value: users.active,
+                },
+                {
+                  key: "inactive",
+                  label: "Inactive",
+                  color: DASHBOARD_CHART_COLORS.mist,
+                  value: users.inactive,
+                },
+              ]}
+            />
+            <p className="text-center text-[9px] text-[#758287]">
+              {formatPercent(percentOf(users.active, users.total))} of accounts
+              are active
+            </p>
+          </div>
         </div>
       )}
-    </ChartPanel>
-  );
-}
-
-function TransactionsTrendPanel({
-  transactionTrends,
-}: {
-  transactionTrends: AdminDashboardData["transactionTrends"];
-}) {
-  return (
-    <ChartPanel
-      title="Simulated Transactions · Last 30 Days"
-      description="Daily wallet transactions by status (Amman time). Click a day to open its transactions."
-    >
-      {transactionTrends === null ? (
-        <PanelUnavailable subject="Transaction charts" />
-      ) : (
-        <TransactionsTrendChart
-          days={transactionTrends.days}
-          transactionsHref={ADMIN_ROUTES.transactions}
-        />
-      )}
-    </ChartPanel>
+    </Panel>
   );
 }
 
 function RentalsPanel({ rentals }: { rentals: AdminDashboardData["rentals"] }) {
+  const top =
+    rentals === null
+      ? null
+      : [...rentals.byCategory].sort((a, b) => b.total - a.total)[0];
+
   return (
-    <ChartPanel
+    <Panel
       title="Rentals by Category"
-      description="Contracts per category, split by lifecycle stage."
+      description="Contracts per category and lifecycle stage."
+      icon={KeyRound}
+      tone={tones.sand}
       aside={
-        rentals === null ? undefined : (
-          <PanelTotal value={rentals.total} label="Total" />
-        )
+        rentals && top && top.total > 0 ? (
+          <Reading
+            value={formatPercent(percentOf(top.total, rentals.total))}
+            label={`${RENTAL_CATEGORY_LABELS[top.category].replace(" & equipment", "")} share`}
+          />
+        ) : undefined
       }
     >
       {rentals === null ? (
@@ -823,7 +974,7 @@ function RentalsPanel({ rentals }: { rentals: AdminDashboardData["rentals"] }) {
       ) : (
         <>
           <ChartLegend
-            className="mb-3"
+            className="mb-2"
             items={RENTAL_STAGE_SERIES.map((series) => ({
               key: series.key,
               label: series.label,
@@ -846,7 +997,7 @@ function RentalsPanel({ rentals }: { rentals: AdminDashboardData["rentals"] }) {
           />
         </>
       )}
-    </ChartPanel>
+    </Panel>
   );
 }
 
@@ -855,10 +1006,30 @@ function TransactionTypesPanel({
 }: {
   transactionTrends: AdminDashboardData["transactionTrends"];
 }) {
+  const rentalVolume =
+    transactionTrends?.byType
+      .filter((item) => item.type === "RENTAL_PAID")
+      .reduce((sum, item) => sum + toAmount(item.amount), 0) ?? 0;
+
+  const jam3eteVolume =
+    transactionTrends?.byType
+      .filter((item) => item.type === "JAM3ETE_CONTRIBUTION")
+      .reduce((sum, item) => sum + toAmount(item.amount), 0) ?? 0;
+
   return (
-    <ChartPanel
-      title="Transactions by Type"
-      description="All simulated wallet transactions, with total amounts."
+    <Panel
+      title="Money Movement by Type"
+      description="All simulated transactions. Hover for amounts."
+      icon={ArrowLeftRight}
+      tone={tones.blue}
+      aside={
+        transactionTrends ? (
+          <Reading
+            value={formatCompactAmount(rentalVolume + jam3eteVolume)}
+            label="paid in (rent + contributions)"
+          />
+        ) : undefined
+      }
     >
       {transactionTrends === null ? (
         <PanelUnavailable subject="Transaction charts" />
@@ -882,7 +1053,7 @@ function TransactionTypesPanel({
           }))}
         />
       )}
-    </ChartPanel>
+    </Panel>
   );
 }
 
@@ -891,37 +1062,70 @@ function PaymentsPanel({
 }: {
   payments: AdminDashboardData["payments"];
 }) {
+  const find = (status: DashboardPaymentStatus) =>
+    payments?.statuses.find((item) => item.status === status);
+
+  const paid = find("PAID")?.count ?? 0;
+  const overdue = find("OVERDUE");
+  const failed = find("FAILED")?.count ?? 0;
+
+  // Of the payments that have reached their outcome (paid, overdue or
+  // failed), how many were actually collected.
+  const collectionRate = percentOf(paid, paid + (overdue?.count ?? 0) + failed);
+
   return (
-    <ChartPanel
-      title="Payment Status"
-      description="Scheduled rental and Jam3ete payments by status."
+    <Panel
+      title="Payment Collection"
+      description="Scheduled rent and Jam3ete payments by status."
+      icon={CreditCard}
+      tone={tones.green}
       aside={
-        payments === null ? undefined : (
-          <PanelTotal value={payments.total} label="Payments" />
-        )
+        payments ? (
+          <Reading
+            value={formatPercent(collectionRate)}
+            label="collection rate"
+          />
+        ) : undefined
       }
     >
       {payments === null ? (
         <PanelUnavailable subject="Payment totals" />
       ) : (
-        <ColumnBarChart
-          valueLabel="Payments"
-          emptyMessage="No payments scheduled yet."
-          ariaLabel={`Payments by status: ${payments.statuses
-            .map(
-              (item) =>
-                `${paymentStatusPresentation[item.status].label} ${item.count}`,
-            )
-            .join(", ")}.`}
-          items={payments.statuses.map((item) => ({
-            key: item.status,
-            label: paymentStatusPresentation[item.status].label,
-            value: item.count,
-            color: paymentStatusPresentation[item.status].color,
-          }))}
-        />
+        <>
+          <p className="mb-2 flex flex-wrap gap-x-3 gap-y-1 text-[9px] text-[#657278]">
+            <span>
+              Overdue{" "}
+              <strong className="font-semibold text-[#9a3f2c]">
+                {formatAmount(overdue?.amount ?? "0")}
+              </strong>
+            </span>
+            <span>
+              Paid{" "}
+              <strong className="font-semibold text-[#1f6f57]">
+                {formatAmount(find("PAID")?.amount ?? "0")}
+              </strong>
+            </span>
+          </p>
+          <ColumnBarChart
+            valueLabel="Payments"
+            emptyMessage="No payments scheduled yet."
+            ariaLabel={`Payments by status: ${payments.statuses
+              .map(
+                (item) =>
+                  `${paymentStatusPresentation[item.status].label} ${item.count}`,
+              )
+              .join(", ")}.`}
+            items={payments.statuses.map((item) => ({
+              key: item.status,
+              label: paymentStatusPresentation[item.status].label,
+              value: item.count,
+              color: paymentStatusPresentation[item.status].color,
+              detail: formatAmount(item.amount),
+            }))}
+          />
+        </>
       )}
-    </ChartPanel>
+    </Panel>
   );
 }
 
@@ -931,150 +1135,67 @@ function RecentActivityPanel({
   recentActivity: AdminDashboardData["recentActivity"];
 }) {
   return (
-    <section className="overflow-hidden rounded-[12px] border border-[#d9dfdc] bg-white shadow-[0_8px_24px_rgba(16,24,32,0.04)]">
-      <PanelHeading
-        title="Recent Activity"
-        description="Latest administrative events across the portal."
-      />
-
+    <Panel
+      title="Recent Activity"
+      description="Latest events across the portal."
+      icon={Activity}
+      tone={tones.sage}
+    >
       {recentActivity === null ? (
-        <div className="px-5 py-8 text-center">
-          <p className="text-[10px] font-medium text-[#536167]">
-            Recent activity is temporarily unavailable.
-          </p>
-          <p className="mt-1 text-[9px] text-[#849095]">
-            Use Refresh to try again.
-          </p>
-        </div>
+        <PanelUnavailable subject="Recent events" />
       ) : recentActivity.length === 0 ? (
-        <div className="px-5 py-8 text-center">
-          <p className="text-[10px] font-medium text-[#536167]">
-            No recent activity yet.
-          </p>
-          <p className="mt-1 text-[9px] text-[#849095]">
-            New user, association, and simulated transaction activity will
-            appear here.
-          </p>
+        <div className="flex min-h-[172px] items-center justify-center text-center text-[10px] text-[#536167]">
+          No recent activity yet.
         </div>
       ) : (
-        <div className="px-5">
+        <ul>
           {recentActivity.map((activity) => {
             const Icon = activityIcons[activity.kind];
             const warning = activity.kind === "failed";
 
             return (
-              <Link
+              <li
                 key={activity.id}
-                href={activity.href}
-                className="group grid min-h-[66px] grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-3 border-b border-[#e5e9e7] py-2.5 last:border-b-0 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#6f8987] sm:grid-cols-[36px_minmax(0,1fr)_auto_16px]"
+                className="border-b border-[#eef1ef] last:border-b-0"
               >
-                <span
-                  className={`flex size-9 items-center justify-center rounded-[9px] ${
-                    warning
-                      ? "bg-[#f2ece9] text-[#8a6d61]"
-                      : "bg-[#eef2f0] text-[#41534f]"
-                  }`}
+                <Link
+                  href={activity.href}
+                  className="group grid min-h-[48px] grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-2.5 py-1.5 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#6f8987]"
                 >
-                  <Icon
-                    aria-hidden="true"
-                    className="size-[17px] stroke-[1.65]"
-                  />
-                </span>
+                  <span
+                    className="flex size-7 items-center justify-center rounded-[8px]"
+                    style={{
+                      backgroundColor: warning
+                        ? tones.red.tint
+                        : tones.sage.tint,
+                      color: warning ? tones.red.ink : tones.sage.ink,
+                    }}
+                  >
+                    <Icon
+                      aria-hidden="true"
+                      className="size-[14px] stroke-[1.75]"
+                    />
+                  </span>
 
-                <span className="min-w-0">
-                  <strong className="block truncate text-[10px] font-semibold text-[#26343d]">
-                    {activity.title}
-                  </strong>
-                  <small className="mt-1 block truncate text-[9px] text-[#758287]">
-                    {activity.context}
-                  </small>
-                </span>
+                  <span className="min-w-0">
+                    <strong className="block truncate text-[10px] font-semibold text-[#26343d] group-hover:text-[#101820]">
+                      {activity.title}
+                    </strong>
+                    <small className="block truncate text-[8.5px] text-[#758287]">
+                      {activity.context}
+                    </small>
+                  </span>
 
-                <time className="text-[9px] text-[#8a9498]">
-                  {activity.time}
-                </time>
-
-                <ArrowRight
-                  aria-hidden="true"
-                  className="hidden size-3.5 stroke-[1.7] text-[#78918e] transition group-hover:translate-x-0.5 sm:block"
-                />
-              </Link>
+                  <time className="whitespace-nowrap text-[8.5px] text-[#8a9498]">
+                    {activity.time}
+                  </time>
+                </Link>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
-    </section>
-  );
-}
-
-function QuickLinksPanel() {
-  return (
-    <aside className="overflow-hidden rounded-[12px] border border-[#d9dfdc] bg-white shadow-[0_8px_24px_rgba(16,24,32,0.04)]">
-      <PanelHeading
-        title="Quick Links"
-        description="Common administration areas."
-      />
-
-      <nav className="grid gap-2 p-5" aria-label="Dashboard quick links">
-        {[
-          {
-            label: "Manage Users",
-            description: "View and manage accounts",
-            href: ADMIN_ROUTES.users,
-            icon: Users,
-          },
-          {
-            label: "Review Associations",
-            description: "Monitor lifecycle status",
-            href: ADMIN_ROUTES.associations,
-            icon: Network,
-          },
-          {
-            label: "Review Rentals",
-            description: "Contracts across all categories",
-            href: ADMIN_ROUTES.rentals,
-            icon: KeyRound,
-          },
-          {
-            label: "View Mock Transactions",
-            description: "Review simulated activity",
-            href: ADMIN_ROUTES.transactions,
-            icon: ArrowLeftRight,
-          },
-        ].map((link) => {
-          const Icon = link.icon;
-
-          return (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="group grid min-h-[58px] grid-cols-[34px_minmax(0,1fr)_14px] items-center gap-3 rounded-[9px] border border-[#e1e6e3] px-3 py-2.5 transition hover:border-[#ccd5d1] hover:bg-[#f8f9f7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6f8987]"
-            >
-              <span className="flex size-[34px] items-center justify-center rounded-[8px] bg-[#eef2f0] text-[#41534f]">
-                <Icon
-                  aria-hidden="true"
-                  className="size-[17px] stroke-[1.65]"
-                />
-              </span>
-
-              <span className="min-w-0">
-                <strong className="block truncate text-[10px] font-semibold text-[#26343d]">
-                  {link.label}
-                </strong>
-                <small className="mt-1 block truncate text-[8px] text-[#849095]">
-                  {link.description}
-                </small>
-              </span>
-
-              <ArrowRight
-                aria-hidden="true"
-                className="size-3.5 stroke-[1.7] text-[#78918e] transition group-hover:translate-x-0.5"
-              />
-            </Link>
-          );
-        })}
-      </nav>
-    </aside>
+    </Panel>
   );
 }
 
@@ -1110,62 +1231,41 @@ export function AdminDashboardErrorState() {
 
 export function AdminDashboardSkeleton() {
   return (
-    <div className="animate-pulse space-y-4" aria-label="Loading dashboard">
-      <header className="flex flex-col justify-between gap-5 pb-2 sm:flex-row sm:items-end">
+    <div className="animate-pulse space-y-3" aria-label="Loading dashboard">
+      <header className="flex flex-col justify-between gap-3 pb-1 sm:flex-row sm:items-center">
         <div>
-          <div className="h-10 w-48 rounded-md bg-[#e6eae8]" />
-          <div className="mt-3 h-4 w-[min(620px,75vw)] rounded bg-[#edf0ef]" />
+          <div className="h-7 w-40 rounded-md bg-[#e6eae8]" />
+          <div className="mt-2 h-3 w-[min(520px,70vw)] rounded bg-[#edf0ef]" />
         </div>
         <div className="h-10 w-24 rounded-[9px] bg-[#e6eae8]" />
       </header>
 
-      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
+      <section className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
         {Array.from({ length: 5 }).map((_, index) => (
           <div
             key={index}
-            className="min-h-[188px] rounded-[12px] border border-[#e1e6e3] bg-white p-[18px]"
+            className="min-h-[104px] rounded-[12px] border border-[#e1e6e3] bg-white p-4"
           >
-            <div className="flex justify-between">
-              <div className="h-3 w-24 rounded bg-[#e6eae8]" />
-              <div className="size-9 rounded-[9px] bg-[#edf0ef]" />
-            </div>
-            <div className="mt-4 h-8 w-20 rounded bg-[#e6eae8]" />
-            <div className="mt-4 h-3 w-28 rounded bg-[#edf0ef]" />
-            <div className="mt-8 h-px bg-[#edf0ef]" />
-            <div className="mt-4 h-3 w-32 rounded bg-[#edf0ef]" />
+            <div className="h-3 w-20 rounded bg-[#e6eae8]" />
+            <div className="mt-3 h-6 w-16 rounded bg-[#e6eae8]" />
+            <div className="mt-4 h-2.5 w-28 rounded bg-[#edf0ef]" />
           </div>
         ))}
       </section>
 
-      <section className="min-h-[170px] rounded-[12px] border border-[#e1e6e3] bg-white p-5">
-        <div className="h-3 w-44 rounded bg-[#e6eae8]" />
-        <div className="mt-3 h-3 w-72 max-w-full rounded bg-[#edf0ef]" />
-        <div className="mt-7 h-2 rounded-full bg-[#edf0ef]" />
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {Array.from({ length: 7 }).map((_, index) => (
-            <div key={index} className="h-7 rounded bg-[#f0f2f1]" />
-          ))}
-        </div>
-      </section>
-
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,2.25fr)_minmax(250px,1fr)]">
-        <section className="min-h-[290px] rounded-[12px] border border-[#e1e6e3] bg-white p-5">
-          <div className="h-3 w-32 rounded bg-[#e6eae8]" />
-          <div className="mt-6 space-y-4">
-            {Array.from({ length: 4 }).map((_, index) => (
-              <div key={index} className="h-12 rounded bg-[#f0f2f1]" />
-            ))}
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+        {Array.from({ length: 7 }).map((_, index) => (
+          <div
+            key={index}
+            className={`min-h-[250px] rounded-[12px] border border-[#e1e6e3] bg-white p-4 ${
+              index === 0 ? "md:col-span-2" : ""
+            }`}
+          >
+            <div className="h-3 w-32 rounded bg-[#e6eae8]" />
+            <div className="mt-2 h-2.5 w-44 max-w-full rounded bg-[#edf0ef]" />
+            <div className="mt-5 h-[172px] rounded-[9px] bg-[#f0f2f1]" />
           </div>
-        </section>
-
-        <aside className="min-h-[290px] rounded-[12px] border border-[#e1e6e3] bg-white p-5">
-          <div className="h-3 w-24 rounded bg-[#e6eae8]" />
-          <div className="mt-6 space-y-3">
-            {Array.from({ length: 3 }).map((_, index) => (
-              <div key={index} className="h-[58px] rounded bg-[#f0f2f1]" />
-            ))}
-          </div>
-        </aside>
+        ))}
       </div>
     </div>
   );

@@ -9,6 +9,7 @@ import {
   type AssociationStatusKey,
   type DashboardActivityKind,
   type DashboardPaymentStatus,
+  type DashboardPeriodSummary,
   type DashboardRentalCategory,
   type DashboardTransactionType,
 } from "@/components/admin/dashboard/admin-dashboard";
@@ -82,6 +83,10 @@ type BackendAdminDashboardData = {
       count: number;
       amount: string;
     }>;
+    periods: {
+      current: DashboardPeriodSummary;
+      previous: DashboardPeriodSummary;
+    };
   } | null;
 
   rentals: {
@@ -103,6 +108,7 @@ type BackendAdminDashboardData = {
     statuses: Array<{
       status: DashboardPaymentStatus;
       count: number;
+      amount: string;
     }>;
   } | null;
 
@@ -223,7 +229,9 @@ function mapDashboardData(
     transactions: backendData.transactions,
 
     // Older backends do not send the chart sections; treat them as unavailable.
-    transactionTrends: backendData.transactionTrends ?? null,
+    transactionTrends: backendData.transactionTrends?.periods
+      ? backendData.transactionTrends
+      : null,
 
     rentals: backendData.rentals ?? null,
 

@@ -27,6 +27,22 @@ const trends = {
     { type: 'JAM3ETE_PAYOUT' as const, count: 1, amount: '500.00' },
     { type: 'JAM3ETE_CONTRIBUTION' as const, count: 5, amount: '250.00' },
   ],
+  periods: {
+    current: {
+      transactions: 12,
+      failedTransactions: 2,
+      completedAmount: '2850.00',
+      newUsers: 3,
+      newRentals: 2,
+    },
+    previous: {
+      transactions: 8,
+      failedTransactions: 1,
+      completedAmount: '1900.00',
+      newUsers: 1,
+      newRentals: 1,
+    },
+  },
 };
 
 const rentals = {
@@ -63,13 +79,13 @@ const rentals = {
 const payments = {
   total: 4,
   statuses: [
-    { status: 'SCHEDULED' as const, count: 1 },
-    { status: 'DUE' as const, count: 0 },
-    { status: 'PROCESSING' as const, count: 0 },
-    { status: 'PAID' as const, count: 2 },
-    { status: 'RETRYING' as const, count: 0 },
-    { status: 'OVERDUE' as const, count: 0 },
-    { status: 'FAILED' as const, count: 1 },
+    { status: 'SCHEDULED' as const, count: 1, amount: '350.00' },
+    { status: 'DUE' as const, count: 0, amount: '0.00' },
+    { status: 'PROCESSING' as const, count: 0, amount: '0.00' },
+    { status: 'PAID' as const, count: 2, amount: '700.00' },
+    { status: 'RETRYING' as const, count: 0, amount: '0.00' },
+    { status: 'OVERDUE' as const, count: 0, amount: '0.00' },
+    { status: 'FAILED' as const, count: 1, amount: '350.00' },
   ],
 };
 

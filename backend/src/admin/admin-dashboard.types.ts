@@ -113,9 +113,24 @@ export interface AdminDashboardTransactionTypeItem {
   amount: string;
 }
 
+// Totals for one rolling window of ADMIN_DASHBOARD_TREND_DAYS x 24h.
+export interface AdminDashboardPeriodSummary {
+  transactions: number;
+  failedTransactions: number;
+  // Sum of COMPLETED transaction amounts in JOD, fixed two decimals.
+  completedAmount: string;
+  newUsers: number;
+  newRentals: number;
+}
+
 export interface AdminDashboardTransactionTrends {
   days: AdminDashboardTransactionTrendDay[];
   byType: AdminDashboardTransactionTypeItem[];
+  // The last window and the window before it, for "vs previous" deltas.
+  periods: {
+    current: AdminDashboardPeriodSummary;
+    previous: AdminDashboardPeriodSummary;
+  };
 }
 
 export interface AdminDashboardRentalCategoryItem {
@@ -137,6 +152,8 @@ export interface AdminDashboardRentalCounts {
 export interface AdminDashboardPaymentStatusItem {
   status: AdminDashboardPaymentStatus;
   count: number;
+  // Sum of amounts in JOD, fixed two decimals.
+  amount: string;
 }
 
 export interface AdminDashboardPaymentCounts {

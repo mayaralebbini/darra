@@ -27,6 +27,15 @@ type TrendDayRawRow = {
   failed: number;
 };
 
+type PeriodTransactionRawRow = {
+  currentTransactions: number;
+  currentFailed: number;
+  currentCompletedAmount: string | null;
+  previousTransactions: number;
+  previousFailed: number;
+  previousCompletedAmount: string | null;
+};
+
 type RentalCategoryStatusRawRow = {
   category: string;
   status: string;
@@ -34,6 +43,12 @@ type RentalCategoryStatusRawRow = {
 };
 
 const DASHBOARD_TIME_ZONE = 'Asia/Amman';
+
+function toAmount(value: string | null | undefined): string {
+  const amount = Number(value ?? 0);
+
+  return Number.isFinite(amount) ? amount.toFixed(2) : '0.00';
+}
 
 @Injectable()
 export class AdminDashboardRepository {
@@ -164,7 +179,20 @@ export class AdminDashboardRepository {
   }
 
   async getTransactionTrends(): Promise<AdminDashboardTransactionTrends> {
-    const [dayRows, typeGroups] = await Promise.all([
+    const now = new Date();
+    const periodMs = ADMIN_DASHBOARD_TREND_DAYS * 24 * 60 * 60 * 1000;
+    const currentStart = new Date(now.getTime() - periodMs);
+    const previousStart = new Date(now.getTime() - 2 * periodMs);
+
+    const [
+      dayRows,
+      typeGroups,
+      periodRows,
+      currentUsers,
+      previousUsers,
+      currentRentals,
+      previousRentals,
+    ] = await Promise.all([
       this.prisma.$queryRaw<TrendDayRawRow[]>`
         WITH days AS (
           SELECT generate_series(
@@ -200,9 +228,69 @@ export class AdminDashboardRepository {
           amount: true,
         },
       }),
+
+      this.prisma.$queryRaw<PeriodTransactionRawRow[]>`
+        SELECT
+          (COUNT(*) FILTER (WHERE occurred_at >= ${currentStart}))::int
+            AS "currentTransactions",
+          (COUNT(*) FILTER (
+            WHERE occurred_at >= ${currentStart} AND status = 'FAILED'
+          ))::int AS "currentFailed",
+          (SUM(amount) FILTER (
+            WHERE occurred_at >= ${currentStart} AND status = 'COMPLETED'
+          ))::text AS "currentCompletedAmount",
+          (COUNT(*) FILTER (WHERE occurred_at < ${currentStart}))::int
+            AS "previousTransactions",
+          (COUNT(*) FILTER (
+            WHERE occurred_at < ${currentStart} AND status = 'FAILED'
+          ))::int AS "previousFailed",
+          (SUM(amount) FILTER (
+            WHERE occurred_at < ${currentStart} AND status = 'COMPLETED'
+          ))::text AS "previousCompletedAmount"
+
+        FROM wallet_transactions
+
+        WHERE occurred_at >= ${previousStart}
+          AND occurred_at <= ${now}
+      `,
+
+      this.prisma.user.count({
+        where: { role: 'USER', createdAt: { gte: currentStart, lte: now } },
+      }),
+      this.prisma.user.count({
+        where: {
+          role: 'USER',
+          createdAt: { gte: previousStart, lt: currentStart },
+        },
+      }),
+      this.prisma.rentalContract.count({
+        where: { createdAt: { gte: currentStart, lte: now } },
+      }),
+      this.prisma.rentalContract.count({
+        where: { createdAt: { gte: previousStart, lt: currentStart } },
+      }),
     ]);
 
+    const period = periodRows[0];
+
     return {
+      periods: {
+        current: {
+          transactions: Number(period?.currentTransactions ?? 0),
+          failedTransactions: Number(period?.currentFailed ?? 0),
+          completedAmount: toAmount(period?.currentCompletedAmount),
+          newUsers: currentUsers,
+          newRentals: currentRentals,
+        },
+        previous: {
+          transactions: Number(period?.previousTransactions ?? 0),
+          failedTransactions: Number(period?.previousFailed ?? 0),
+          completedAmount: toAmount(period?.previousCompletedAmount),
+          newUsers: previousUsers,
+          newRentals: previousRentals,
+        },
+      },
+
       days: dayRows.map((row) => ({
         date: row.date,
         completed: Number(row.completed),
@@ -299,12 +387,20 @@ export class AdminDashboardRepository {
       _count: {
         _all: true,
       },
+      _sum: {
+        amount: true,
+      },
     });
 
-    const statuses = ADMIN_DASHBOARD_PAYMENT_STATUSES.map((status) => ({
-      status,
-      count: groups.find((group) => group.status === status)?._count._all ?? 0,
-    }));
+    const statuses = ADMIN_DASHBOARD_PAYMENT_STATUSES.map((status) => {
+      const group = groups.find((item) => item.status === status);
+
+      return {
+        status,
+        count: group?._count._all ?? 0,
+        amount: group?._sum.amount?.toFixed(2) ?? '0.00',
+      };
+    });
 
     return {
       total: statuses.reduce((sum, item) => sum + item.count, 0),

@@ -26,6 +26,9 @@ const AXIS_INK = "#758287";
 const GRID_INK = "#edf0ef";
 const SURFACE = "#ffffff";
 
+// Compact so two chart rows fit on one laptop screen.
+const CHART_HEIGHT = 172;
+
 const numberFormatter = new Intl.NumberFormat("en-US");
 
 function formatNumber(value: number): string {
@@ -139,7 +142,7 @@ export function ChartLegend({
 
 export function ChartEmptyState({ message }: { message: string }) {
   return (
-    <div className="flex h-full min-h-[180px] items-center justify-center rounded-[9px] border border-dashed border-[#d9dfdc] bg-[#fafbf9] px-4 text-center">
+    <div className="flex h-full min-h-[172px] items-center justify-center rounded-[9px] border border-dashed border-[#d9dfdc] bg-[#fafbf9] px-4 text-center">
       <p className="text-[10px] font-medium text-[#536167]">{message}</p>
     </div>
   );
@@ -335,7 +338,7 @@ export function TransactionsTrendChart({
   return (
     <div>
       <ChartLegend
-        className="mb-3"
+        className="mb-2"
         items={totals.map((series) => ({
           key: series.key,
           label: series.label,
@@ -348,7 +351,7 @@ export function TransactionsTrendChart({
         <ChartEmptyState message="No simulated transactions in the last 30 days." />
       ) : (
         <ChartFrame
-          height={220}
+          height={CHART_HEIGHT}
           label={`Simulated transactions per day over the last ${days.length} days: ${totals
             .map((series) => `${series.value} ${series.label.toLowerCase()}`)
             .join(", ")}.`}
@@ -505,7 +508,7 @@ export function HorizontalBarChart({
   }
 
   return (
-    <ChartFrame height={Math.max(150, items.length * 44)} label={ariaLabel}>
+    <ChartFrame height={CHART_HEIGHT} label={ariaLabel}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart
           data={items.map((item) => ({ ...item }))}
@@ -612,7 +615,7 @@ export function ColumnBarChart({
   }
 
   return (
-    <ChartFrame height={220} label={ariaLabel}>
+    <ChartFrame height={CHART_HEIGHT} label={ariaLabel}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart
           data={items.map((item) => ({ ...item }))}
@@ -655,6 +658,9 @@ export function ColumnBarChart({
                       value: formatNumber(item.value),
                       color: item.color,
                     },
+                    ...(item.detail
+                      ? [{ label: "Amount", value: item.detail }]
+                      : []),
                     { label: "Share", value: formatPercent(item.value, total) },
                   ]}
                   footer={item.href ? "Click to open the list" : undefined}
@@ -730,7 +736,7 @@ export function RentalsByCategoryChart({
 
   return (
     <ChartFrame
-      height={220}
+      height={CHART_HEIGHT}
       label={`Rental contracts by category: ${categories
         .map(
           (item) => `${item.label} ${item.inSetup + item.active + item.ended}`,

@@ -24,6 +24,10 @@ function getSectionLabel(pathname: string): string {
     return "Associations";
   }
 
+  if (pathname.startsWith(ADMIN_ROUTES.rentals)) {
+    return "Rentals";
+  }
+
   if (pathname.startsWith(ADMIN_ROUTES.transactions)) {
     return "Mock Transactions";
   }
