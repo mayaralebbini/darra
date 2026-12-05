@@ -779,7 +779,7 @@ describe('DARRA Rentals batch 7C commands (e2e)', () => {
 
     expect(revision.createdByUserId).toBe(landlord.id);
 
-    expect(revision.monthlyRent.toNumber()).toBe(450);
+    expect(revision.monthlyRent?.toNumber()).toBe(450);
 
     expect(revision.scheduledPaymentAmount.toNumber()).toBe(450);
 
